@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Oracle Society</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #05050a;
+  --deep:   #09090f;
+  --panel:  #0d0d15;
+  --border: #18182a;
+  --amber:  #f5a623;
+  --green:  #2ecc71;
+  --red:    #e74c3c;
+  --blue:   #3498db;
+  --purple: #9b59b6;
+  --white:  #e8e8f0;
+  --dim:    #3a3a52;
+  --wm: #f5a623; --br: #2ecc71; --im: #3498db; --gw: #e74c3c; --np: #9b59b6;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--white);font-family:'DM Mono',monospace;font-size:12px;
+  height:100vh;display:grid;grid-template-rows:52px 1fr 140px 44px;overflow:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(
+  0deg,transparent,transparent 3px,rgba(0,0,0,.018) 3px,rgba(0,0,0,.018) 4px);
+  pointer-events:none;z-index:9999;}
+
+/* HEADER */
+header{background:var(--deep);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+.logo{font-family:'Bebas Neue';font-size:24px;letter-spacing:5px;color:var(--amber);
+  text-shadow:0 0 18px rgba(245,166,35,.25);}
+.logo em{color:var(--white);opacity:.3;font-style:normal;}
+.hdr-right{display:flex;align-items:center;gap:18px;font-size:10px;letter-spacing:1.5px;color:var(--dim);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:blink 2s infinite;display:inline-block;margin-right:5px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.badge{background:var(--amber);color:#000;font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:10px;}
+a.nav-link{color:var(--amber);text-decoration:none;font-size:10px;letter-spacing:1px;
+  border:1px solid var(--amber);padding:3px 8px;border-radius:2px;
+  transition:background .2s;}
+a.nav-link:hover{background:var(--amber);color:#000;}
+
+/* MAIN 3-COL */
+.main{display:grid;grid-template-columns:220px 1fr 220px;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{background:var(--deep);border-right:1px solid var(--border);
+  overflow-y:auto;padding:12px 10px;}
+.sidebar.right{border-right:none;border-left:1px solid var(--border);}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+.sec-title{font-size:8px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;
+  margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+
+/* Agent cards */
+.agent-card{background:var(--panel);border:1px solid var(--border);
+  border-left:3px solid;border-radius:3px;padding:8px 10px;margin-bottom:6px;
+  cursor:pointer;transition:opacity .2s;}
+.agent-card:hover{opacity:.85;}
+.ac-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.ac-icon{font-size:14px;}
+.ac-name{font-family:'Space Mono';font-size:10px;font-weight:700;letter-spacing:.5px;}
+.ac-wr{margin-left:auto;font-size:9px;color:var(--green);}
+.ac-bio{font-size:9px;color:var(--dim);line-height:1.4;font-style:italic;margin-bottom:5px;}
+.ac-port{font-size:10px;color:var(--white);margin-bottom:4px;}
+.ac-chips{display:flex;flex-wrap:wrap;gap:3px;}
+.chip{font-size:8px;letter-spacing:1px;padding:1px 5px;border-radius:2px;border:1px solid;}
+.chip.BUY{color:var(--green);border-color:var(--green);}
+.chip.SELL{color:var(--red);border-color:var(--red);}
+.chip.HOLD{color:var(--dim);border-color:var(--dim);}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;overflow:hidden;}
+.chat-top{padding:8px 16px;border-bottom:1px solid var(--border);background:var(--deep);
+  display:flex;align-items:center;justify-content:space-between;font-size:10px;
+  letter-spacing:1.5px;color:var(--dim);}
+.chat-feed{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;}
+.chat-feed::-webkit-scrollbar{width:3px;}
+.chat-feed::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* Message */
+.msg{display:flex;gap:9px;align-items:flex-start;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.msg-av{width:28px;height:28px;border-radius:3px;display:flex;align-items:center;
+  justify-content:center;font-size:14px;flex-shrink:0;border:1px solid var(--border);}
+.msg-body{flex:1;min-width:0;}
+.msg-meta{display:flex;align-items:baseline;gap:7px;margin-bottom:2px;}
+.msg-name{font-family:'Space Mono';font-size:10px;font-weight:700;}
+.msg-time{font-size:8px;color:var(--dim);}
+.msg-tag{font-size:7px;letter-spacing:1.5px;padding:1px 4px;border-radius:2px;border:1px solid;text-transform:uppercase;}
+.msg-tag.vote{color:var(--amber);border-color:var(--amber);}
+.msg-tag.consensus{color:#fff;border-color:#fff;}
+.msg-tag.news{color:var(--blue);border-color:var(--blue);}
+.msg-tag.social{color:var(--purple);border-color:var(--purple);}
+.msg-tag.reply{color:var(--green);border-color:var(--green);}
+.msg-tag.creator{color:var(--amber);border-color:var(--amber);background:rgba(245,166,35,.1);}
+.msg-text{font-size:11px;line-height:1.5;word-break:break-word;}
+.msg-text.is-consensus{color:#fff;font-weight:bold;}
+.msg-text.is-creator{color:var(--amber);}
+.vote-badge{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:2px;
+  font-size:9px;font-family:'Space Mono';letter-spacing:2px;font-weight:700;}
+.vote-badge.BUY{background:rgba(46,204,113,.12);color:var(--green);}
+.vote-badge.SELL{background:rgba(231,76,60,.12);color:var(--red);}
+.vote-badge.HOLD{background:rgba(58,58,82,.3);color:var(--dim);}
+
+/* CREATOR — special creator messages */
+.msg.creator-msg .msg-av{border-color:var(--amber);box-shadow:0 0 8px rgba(245,166,35,.2);}
+
+/* Right sidebar — consensus */
+.con-card{background:var(--panel);border:1px solid var(--border);border-radius:3px;
+  padding:10px;margin-bottom:6px;}
+.con-sym{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--amber);}
+.con-sig{font-family:'Space Mono';font-size:12px;font-weight:700;letter-spacing:2px;margin:4px 0;}
+.con-sig.BUY{color:var(--green);}
+.con-sig.SELL{color:var(--red);}
+.con-sig.HOLD{color:var(--dim);}
+.bar-wrap{height:3px;background:var(--border);border-radius:2px;margin-bottom:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width .5s;}
+.bar-fill.BUY{background:var(--green);}
+.bar-fill.SELL{background:var(--red);}
+.bar-fill.HOLD{background:var(--dim);}
+.con-meta{display:flex;justify-content:space-between;font-size:8px;color:var(--dim);}
+.con-tally{display:flex;gap:8px;font-size:8px;margin-top:4px;}
+.t-buy{color:var(--green);} .t-sell{color:var(--red);} .t-hold{color:var(--dim);}
+
+/* Weight bars */
+.wr-row{margin-bottom:7px;}
+.wr-head{display:flex;justify-content:space-between;margin-bottom:2px;}
+.wr-name{font-size:9px;} .wr-val{font-size:8px;color:var(--dim);}
+.wr-bar-wrap{height:2px;background:var(--border);border-radius:1px;overflow:hidden;}
+.wr-bar-fill{height:100%;border-radius:1px;transition:width .5s;}
+
+/* Leaderboard */
+.lb-row{display:flex;align-items:center;gap:6px;padding:5px 8px;
+  background:var(--panel);border:1px solid var(--border);border-radius:3px;margin-bottom:4px;}
+.lb-rank{font-family:'Bebas Neue';font-size:16px;color:var(--dim);width:16px;}
+.lb-rank.r1{color:var(--amber);}
+.lb-rank.r2{color:var(--white);}
+.lb-rank.r3{color:#cd7f32;}
+.lb-name{font-size:10px;font-weight:700;flex:1;}
+.lb-val{font-size:10px;text-align:right;}
+.lb-pnl{font-size:9px;text-align:right;}
+.pos{color:var(--green);} .neg{color:var(--red);}
+
+/* CREATOR INPUT BAR */
+.input-bar{background:var(--deep);border-top:1px solid var(--border);
+  display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:0;}
+.target-select{background:var(--panel);border:none;border-right:1px solid var(--border);
+  color:var(--amber);font-family:'DM Mono';font-size:11px;padding:0 10px;
+  height:100%;outline:none;cursor:pointer;}
+.target-select option{background:var(--panel);}
+.creator-input{background:transparent;border:none;color:var(--white);
+  font-family:'DM Mono';font-size:12px;padding:0 14px;height:100%;outline:none;width:100%;}
+.creator-input::placeholder{color:var(--dim);}
+.send-btn{background:var(--amber);color:#000;border:none;font-family:'Bebas Neue';
+  font-size:14px;letter-spacing:2px;padding:0 20px;height:100%;cursor:pointer;
+  transition:background .15s;}
+.send-btn:hover{background:#e6951a;}
+
+/* FOOTER */
+footer{background:var(--deep);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;font-size:8px;letter-spacing:1.5px;color:var(--dim);}
+.rfbar{width:100px;height:2px;background:var(--border);border-radius:1px;overflow:hidden;}
+.rffill{height:100%;background:var(--amber);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ORACLE<em>SOCIETY</em></div>
+  <div class="hdr-right">
+    <span><span class="dot"></span>LIVE</span>
+    <span id="clock">00:00:00</span>
+    <span class="badge" id="msg-badge">0</span>
+    <a class="nav-link" href="http://localhost:8766/burncrow_dashboard.html">← MAIN DASH</a>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- LEFT: Agents + Leaderboard -->
+  <aside class="sidebar">
+    <div class="sec-title">The Society</div>
+    <div id="agent-list">Loading...</div>
+    <div class="sec-title" style="margin-top:14px">Leaderboard</div>
+    <div id="leaderboard">—</div>
+  </aside>
+
+  <!-- CENTER: Chat -->
+  <div class="chat-wrap">
+    <div class="chat-top">
+      <span>ORACLE SOCIETY LIVE CHAT</span>
+      <span id="chat-status" style="color:var(--green)">● CONNECTED</span>
+    </div>
+    <div class="chat-feed" id="chat-feed">
+      <div style="color:var(--dim);text-align:center;padding:30px;font-size:11px">
+        Waiting for agents...<br>
+        <span style="font-size:9px;opacity:.4">Start oracle_society_board.py + oracle_society_agents.py</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Consensus + Weights -->
+  <aside class="sidebar right">
+    <div class="sec-title">Consensus Signals</div>
+    <div id="consensus-cards">—</div>
+    <div class="sec-title" style="margin-top:14px">Agent Weights (Win Rate)</div>
+    <div id="weight-bars">—</div>
+  </aside>
+
+</div>
+
+<!-- CREATOR INPUT -->
+<div class="input-bar">
+  <select class="target-select" id="target-select">
+    <option value="@all">📢 Broadcast</option>
+    <option value="@WaterMountain">⛰ WaterMountain</option>
+    <option value="@BullRaven">🐦 BullRaven</option>
+    <option value="@IronMonk">🧘 IronMonk</option>
+    <option value="@GlitchWitch">🔮 GlitchWitch</option>
+    <option value="@NexusPulse">📡 NexusPulse</option>
+  </select>
+  <input class="creator-input" id="creator-input"
+    placeholder="Type a message to the society... (Enter to send)"
+    autocomplete="off" spellcheck="false">
+  <button class="send-btn" onclick="sendMessage()">SEND</button>
+</div>
+
+<footer>
+  <span>BURNCROW ORACLE SOCIETY v2 — $10k EACH</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span>REFRESH 8s</span>
+    <div class="rfbar"><div class="rffill" id="rfill"></div></div>
+  </div>
+  <span>5 AGENTS · WEIGHTED CONSENSUS · CREATOR CHAT</span>
+</footer>
+
+<script>
+const BOARD = 'http://localhost:8803';
+const PORT  = 'http://localhost:8804';
+const REFRESH = 8000;
+let lastTs = 0, allMsgs = [];
+
+const COLORS = {WaterMountain:'#f5a623',BullRaven:'#2ecc71',IronMonk:'#3498db',
+                GlitchWitch:'#e74c3c',NexusPulse:'#9b59b6',CONSENSUS:'#ffffff',Creator:'#f5a623'};
+const ICONS  = {WaterMountain:'⛰',BullRaven:'🐦',IronMonk:'🧘',
+                GlitchWitch:'🔮',NexusPulse:'📡',CONSENSUS:'⚡',Creator:'👤'};
+const BIOS   = {
+  WaterMountain:'Arc/tension analyst. Precise. Patient.',
+  BullRaven:'Momentum trader. Volume is truth.',
+  IronMonk:'Macro fundamentalist. Slow capital.',
+  GlitchWitch:'Contrarian. Fades consensus traps.',
+  NexusPulse:'Social sentiment scanner.',
+};
+
+// Clock
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.toUTCString().split(' ')[4]+' UTC';
+},1000);
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function usd(v){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+// ── Render message ─────────────────────────────────────────────
+function renderMsg(m){
+  const isCreator = m.agent==='Creator';
+  const col  = COLORS[m.agent]||'#888';
+  const icon = ICONS[m.agent]||'?';
+  const tag  = m.type&&m.type!=='analysis'
+    ? `<span class="msg-tag ${isCreator?'creator':m.type}">${isCreator?'CREATOR':m.type}</span>` : '';
+  const badge = m.vote?`<div><span class="vote-badge ${m.vote}">${m.vote}</span></div>`:'';
+  const tcls  = m.type==='consensus'?'msg-text is-consensus':isCreator?'msg-text is-creator':'msg-text';
+  return `<div class="msg${isCreator?' creator-msg':''}" data-id="${m.id}">
+    <div class="msg-av" style="border-color:${col}30">${icon}</div>
+    <div class="msg-body">
+      <div class="msg-meta">
+        <span class="msg-name" style="color:${col}">${esc(m.agent)}</span>
+        <span class="msg-time">${m.time_str||''}</span>
+        ${tag}
+      </div>
+      <div class="${tcls}">${esc(m.text)}</div>
+      ${badge}
+    </div>
+  </div>`;
+}
+
+// ── Fetch chat ─────────────────────────────────────────────────
+async function fetchChat(){
+  try{
+    const r=await fetch(`${BOARD}/chat?since=${lastTs}`,{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    document.getElementById('msg-badge').textContent=d.total||0;
+    document.getElementById('chat-status').textContent='● CONNECTED';
+    document.getElementById('chat-status').style.color='var(--green)';
+    if(d.messages&&d.messages.length){
+      const feed=document.getElementById('chat-feed');
+      const atBot=feed.scrollHeight-feed.scrollTop-feed.clientHeight<80;
+      if(lastTs===0){
+        feed.innerHTML='';
+        allMsgs=d.messages;
+        feed.innerHTML=d.messages.map(renderMsg).join('');
+      } else {
+        d.messages.forEach(m=>{allMsgs.push(m);feed.insertAdjacentHTML('beforeend',renderMsg(m));});
+      }
+      if(d.messages.length) lastTs=d.messages[d.messages.length-1].ts;
+      if(atBot) feed.scrollTop=feed.scrollHeight;
+    }
+  }catch(e){
+    document.getElementById('chat-status').textContent='● DISCONNECTED';
+    document.getElementById('chat-status').style.color='var(--red)';
+  }
+}
+
+// ── Fetch consensus ────────────────────────────────────────────
+async function fetchConsensus(){
+  try{
+    const r=await fetch(`${BOARD}/consensus`,{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    const sigs=d.signals||{};
+    const syms=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
+    document.getElementById('consensus-cards').innerHTML=syms.map(sym=>{
+      const s=sigs[sym]||{};
+      const sig=s.signal||'HOLD', score=s.score||0;
+      const t=s.tallies||{}, short=sym.replace('USDT','');
+      return `<div class="con-card">
+        <div class="con-sym">${short}</div>
+        <div class="con-sig ${sig}">${sig}</div>
+        <div class="bar-wrap"><div class="bar-fill ${sig}" style="width:${score}%"></div></div>
+        <div class="con-meta"><span>Score ${score.toFixed(0)}%</span><span>${s.vote_count||0} votes</span></div>
+        <div class="con-tally">
+          <span class="t-buy">▲${(t.BUY||0).toFixed(2)}</span>
+          <span class="t-sell">▼${(t.SELL||0).toFixed(2)}</span>
+          <span class="t-hold">—${(t.HOLD||0).toFixed(2)}</span>
+        </div>
+      </div>`;
+    }).join('');
+    // Weight bars
+    const stats=d.agent_stats||{};
+    const ags=['WaterMountain','BullRaven','IronMonk','GlitchWitch','NexusPulse'];
+    document.getElementById('weight-bars').innerHTML=ags.map(a=>{
+      const s=stats[a]||{win_rate:50,total:0};
+      const wr=s.win_rate||50, col=COLORS[a];
+      return `<div class="wr-row">
+        <div class="wr-head">
+          <span class="wr-name" style="color:${col}">${ICONS[a]} ${a}</span>
+          <span class="wr-val">${wr.toFixed(0)}% (${s.total||0})</span>
+        </div>
+        <div class="wr-bar-wrap">
+          <div class="wr-bar-fill" style="width:${wr}%;background:${col}"></div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+// ── Fetch leaderboard ──────────────────────────────────────────
+async function fetchLeaderboard(){
+  try{
+    const r=await fetch(`${PORT}/leaderboard`,{signal:AbortSignal.timeout(5000)});
+    const board=await r.json();
+    document.getElementById('leaderboard').innerHTML=board.map(b=>{
+      const pnlCls=b.pnl>=0?'pos':'neg';
+      const sign=b.pnl>=0?'+':'';
+      return `<div class="lb-row">
+        <span class="lb-rank r${b.rank}">${b.rank}</span>
+        <span class="lb-name" style="color:${COLORS[b.agent]||'#888'}">${ICONS[b.agent]||''} ${b.agent}</span>
+        <div>
+          <div class="lb-val">${usd(b.value)}</div>
+          <div class="lb-pnl ${pnlCls}">${sign}${usd(b.pnl)} (${sign}${b.pnl_pct.toFixed(1)}%)</div>
+        </div>
+      </div>`;
+    }).join('');
+    // Update agent cards with live portfolio data
+    const all={};
+    board.forEach(b=>all[b.agent]=b);
+    // Update chips from recent messages
+    const votes={};
+    allMsgs.slice(-40).forEach(m=>{
+      if(m.vote&&m.symbol){
+        if(!votes[m.agent]) votes[m.agent]={};
+        votes[m.agent][m.symbol]=m.vote;
+      }
+    });
+    const ags=['WaterMountain','BullRaven','IronMonk','GlitchWitch','NexusPulse'];
+    document.getElementById('agent-list').innerHTML=ags.map(a=>{
+      const b=all[a]||{value:10000,pnl:0,pnl_pct:0,win_rate:50};
+      const pnlCls=b.pnl>=0?'pos':'neg';
+      const sign=b.pnl>=0?'+':'';
+      const col=COLORS[a];
+      const chips=Object.entries(votes[a]||{}).map(([sym,v])=>
+        `<span class="chip ${v}">${sym.replace('USDT','')}:${v}</span>`).join('');
+      return `<div class="agent-card" style="border-left-color:${col}">
+        <div class="ac-head">
+          <span class="ac-icon">${ICONS[a]}</span>
+          <span class="ac-name" style="color:${col}">${a}</span>
+          <span class="ac-wr">${b.win_rate.toFixed(0)}%WR</span>
+        </div>
+        <div class="ac-bio">${BIOS[a]||''}</div>
+        <div class="ac-port">${usd(b.value)} <span class="${pnlCls}">${sign}${usd(b.pnl)}</span></div>
+        ${chips?`<div class="ac-chips">${chips}</div>`:''}
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+// ── Send creator message ───────────────────────────────────────
+async function sendMessage(){
+  const inp = document.getElementById('creator-input');
+  const tgt = document.getElementById('target-select').value;
+  const text = inp.value.trim();
+  if(!text) return;
+  const fullText = tgt==='@all' ? text : `${tgt} ${text}`;
+  try{
+    await fetch(`${BOARD}/post`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({agent:'Creator', text:fullText, type:'analysis'})
+    });
+    inp.value='';
+    setTimeout(fetchChat, 500);
+  }catch(e){
+    // Board may not support POST yet — show locally anyway
+    const feed=document.getElementById('chat-feed');
+    const fakeMsg={id:Date.now(),ts:Date.now()/1000,
+      time_str:new Date().toUTCString().split(' ')[4],
+      agent:'Creator',icon:'👤',color:'#f5a623',
+      text:fullText,type:'analysis',vote:null};
+    feed.insertAdjacentHTML('beforeend',renderMsg(fakeMsg));
+    feed.scrollTop=feed.scrollHeight;
+    inp.value='';
+  }
+}
+
+document.getElementById('creator-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') sendMessage();
+});
+
+// ── Refresh bar ────────────────────────────────────────────────
+function animRfBar(){
+  const b=document.getElementById('rfill');
+  b.style.transition='none'; b.style.width='0%';
+  setTimeout(()=>{b.style.transition=`width ${REFRESH}ms linear`;b.style.width='100%';},50);
+}
+
+async function refresh(){
+  animRfBar();
+  await fetchChat();
+  await fetchConsensus();
+  await fetchLeaderboard();
+}
+refresh();
+setInterval(refresh, REFRESH);
+</script>
+</body>
+</html>

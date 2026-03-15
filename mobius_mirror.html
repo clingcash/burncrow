@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>möbius</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --void:       #000000;
+  --surface:    #060608;
+  --glass:      rgba(255,255,255,.03);
+  --line:       rgba(255,255,255,.04);
+  --ghost:      rgba(255,255,255,.09);
+  --dim:        rgba(255,255,255,.22);
+  --mid:        rgba(255,255,255,.52);
+  --bright:     rgba(255,255,255,.82);
+  --pure:       rgba(255,255,255,.95);
+  --ember:      rgba(200, 80, 20, .70);
+  --ember-soft: rgba(200, 80, 20, .15);
+  --gold:       rgba(180,138,40,.70);
+  --gold-soft:  rgba(180,138,40,.10);
+  --signal:     rgba(40,160,120,.65);
+  --signal-soft:rgba(40,160,120,.10);
+  --oracle:     rgba(90,120,200,.55);
+  --oracle-soft:rgba(90,120,200,.08);
+  --loop:       rgba(140,60,180,.50);
+
+  --f-serif:    'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  --f-mono:     'JetBrains Mono', 'Courier New', monospace;
+}
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--void);
+  color: var(--mid);
+  font-family: var(--f-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── snake / möbius background field ─────────────────── */
+#field {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+.field-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: ring-breathe 20s ease-in-out infinite;
+}
+.field-ring:nth-child(1) {
+  width: 800px; height: 800px;
+  border-color: rgba(90,120,200,.04);
+  animation-delay: 0s; animation-duration: 22s;
+}
+.field-ring:nth-child(2) {
+  width: 560px; height: 560px;
+  border-color: rgba(180,138,40,.035);
+  animation-delay: -7s; animation-duration: 18s;
+}
+.field-ring:nth-child(3) {
+  width: 340px; height: 340px;
+  border-color: rgba(200,80,20,.04);
+  animation-delay: -14s; animation-duration: 14s;
+}
+@keyframes ring-breathe {
+  0%,100% { transform: translate(-50%,-50%) scale(1); opacity: .5; }
+  50%      { transform: translate(-50%,-50%) scale(1.04); opacity: 1; }
+}
+
+/* grain */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+/* vignette */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 75% 85% at 50% 50%, transparent 20%, rgba(0,0,0,.88) 100%);
+}
+
+/* ── layout ───────────────────────────────────────────── */
+#root {
+  position: relative; z-index: 2;
+  height: 100%; width: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── header ───────────────────────────────────────────── */
+#header {
+  padding: 28px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+#header-title {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: .12em;
+  color: var(--dim);
+  user-select: none;
+}
+#loop-status {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .15em;
+  color: var(--ghost);
+  transition: color .6s;
+  margin-left: auto;
+}
+#loop-status.alive { color: var(--signal); }
+#loop-status.thinking { color: var(--gold); }
+#loop-status.market { color: var(--ember); }
+
+/* ── conversation field ───────────────────────────────── */
+#conversation {
+  overflow-y: auto;
+  padding: 32px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  scrollbar-width: none;
+}
+#conversation::-webkit-scrollbar { display: none; }
+
+.turn {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  animation: turn-arrive .5s ease both;
+}
+.turn:last-child { border-bottom: none; }
+@keyframes turn-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.turn-you {
+  font-family: var(--f-serif);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--bright);
+  font-style: italic;
+}
+.turn-you::before {
+  content: '— ';
+  color: var(--dim);
+}
+
+.turn-mirror {
+  font-family: var(--f-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--mid);
+  padding-left: 24px;
+  position: relative;
+}
+.turn-mirror::before {
+  content: '';
+  position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--ghost), transparent);
+}
+.turn-mirror.streaming { color: var(--dim); }
+.turn-mirror.streaming::after {
+  content: '▋';
+  animation: blink .75s step-end infinite;
+  color: var(--ghost);
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.turn-market {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .05em;
+  color: var(--ghost);
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.market-sym {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.market-sym-name { color: var(--dim); font-size: 9px; letter-spacing: .2em; }
+.market-sym-signal { 
+  font-size: 11px;
+  transition: color .4s;
+}
+.market-sym-signal.LONG, .market-sym-signal.STRONG { color: var(--signal); }
+.market-sym-signal.SHORT { color: var(--ember); }
+.market-sym-signal.HOLD, .market-sym-signal.WAIT { color: var(--dim); }
+
+.turn-loop {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: rgba(140,60,180,.35);
+  padding: 6px 0;
+  text-align: right;
+  font-style: normal;
+}
+
+/* signal echo — appears on the right margin */
+.signal-tag {
+  position: absolute; right: 0; top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--f-mono);
+  font-size: 8px;
+  letter-spacing: .2em;
+  color: var(--ghost);
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .4s;
+  white-space: nowrap;
+}
+.turn:hover .signal-tag { opacity: 1; }
+.turn { position: relative; }
+
+/* ── think line ───────────────────────────────────────── */
+#think-line {
+  position: fixed; top: 0; left: 0; right: 0; height: 1px;
+  opacity: 0; transition: opacity .3s;
+}
+#think-line.on {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  animation: tl-sweep 2.2s ease-in-out infinite;
+}
+#think-line.market-on {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: tl-sweep 1.5s ease-in-out infinite;
+}
+@keyframes tl-sweep {
+  0%   { transform: translateX(-60%); }
+  100% { transform: translateX(160%); }
+}
+
+/* ── input ────────────────────────────────────────────── */
+#input-area {
+  padding: 16px 0 32px;
+  position: relative;
+}
+#input-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  border-bottom: 1px solid var(--ghost);
+  transition: border-color .3s;
+}
+#input-line:focus-within { border-color: var(--dim); }
+
+#input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--f-serif);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--bright);
+  resize: none;
+  line-height: 1.6;
+  padding: 10px 0;
+  min-height: 42px;
+  max-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+#input::-webkit-scrollbar { display: none; }
+#input::placeholder { color: var(--ghost); font-style: italic; }
+
+#send-btn {
+  background: none; border: none;
+  color: var(--ghost); cursor: pointer;
+  font-family: var(--f-mono);
+  font-size: 10px; letter-spacing: .15em;
+  padding: 10px 0 10px 16px;
+  transition: color .2s;
+  align-self: flex-end;
+}
+#send-btn:hover { color: var(--mid); }
+#send-btn:disabled { opacity: .3; cursor: default; }
+
+/* ── footer meta ──────────────────────────────────────── */
+#footer-meta {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 4px;
+  margin-top: 6px;
+  align-items: center;
+}
+.meta-item {
+  font-family: var(--f-mono);
+  font-size: 8px;
+  letter-spacing: .18em;
+  color: var(--ghost);
+  text-transform: uppercase;
+  cursor: default;
+}
+.meta-item.alive { color: rgba(40,160,120,.4); }
+.meta-item.dead  { color: rgba(200,80,20,.3); }
+#loop-count { margin-left: auto; }
+
+/* ── möbius SVG pulse ─────────────────────────────────── */
+#mobius-svg {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  width: 48px; height: 48px;
+  opacity: .06;
+  pointer-events: none;
+  transition: opacity 1s;
+  z-index: 2;
+}
+#mobius-svg.alive { opacity: .18; }
+#mobius-svg path { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+
+/* ── scrollbar for conversation ───────────────────────── */
+#conversation { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+/* ── market pulse overlay (subtle) ────────────────────── */
+.mkt-pulse {
+  position: fixed;
+  bottom: 32px; left: 32px;
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--ghost);
+  z-index: 2;
+  pointer-events: none;
+  transition: color .6s;
+  line-height: 1.8;
+}
+.mkt-pulse.risk-off { color: rgba(200,80,20,.28); }
+.mkt-pulse.risk-on  { color: rgba(40,160,120,.28); }
+</style>
+</head>
+<body>
+
+<div id="think-line"></div>
+<div id="field">
+  <div class="field-ring"></div>
+  <div class="field-ring"></div>
+  <div class="field-ring"></div>
+</div>
+
+<!-- möbius symbol -->
+<svg id="mobius-svg" viewBox="0 0 100 50" xmlns="http://www.w3.org/2000/svg">
+  <!-- möbius strip approximated as two interlocking arcs — the snake eating its tail -->
+  <path d="M 50,25 C 50,10 80,5 90,25 C 100,45 70,50 50,35 C 30,20 0,25 10,25 C 20,25 50,40 50,25 Z" opacity=".7"/>
+  <path d="M 50,25 C 50,40 20,45 10,25 C 0,5 30,0 50,15 C 70,30 100,25 90,25 C 80,25 50,10 50,25 Z" opacity=".4"/>
+</svg>
+
+<!-- market pulse (bottom left) -->
+<div class="mkt-pulse" id="mkt-pulse"></div>
+
+<div id="root">
+  <div id="header">
+    <span id="header-title">möbius · the loop that sees itself</span>
+    <span id="loop-status">initializing</span>
+  </div>
+
+  <div id="conversation" role="log" aria-live="polite" aria-label="conversation"></div>
+
+  <div id="input-area">
+    <div id="input-line">
+      <textarea id="input" rows="1" placeholder="speak" autocomplete="off" spellcheck="false"></textarea>
+      <button id="send-btn" aria-label="send">enter</button>
+    </div>
+    <div id="footer-meta">
+      <span class="meta-item" id="m-ollama">ollama —</span>
+      <span class="meta-item" id="m-market">market —</span>
+      <span class="meta-item" id="m-loop">loop —</span>
+      <span class="meta-item" id="loop-count">0 turns</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  MÖBIUS MIRROR — the closed loop
+//
+//  What this is:
+//  You speak → oracle hears → market context weaves in → response forms
+//  Response scores itself → quality flows back → clouds remember
+//  Next time you speak, the oracle is already shaped by what it learned
+//  The loop has no outside. The snake eats its tail.
+//
+//  Ports:
+//    11434 — Ollama (LLM)
+//    8800  — Market Brain (signals, signals, signals)
+//    8801  — Signal Memory (what the market brain learned)
+//    8802  — Virtual Bank (portfolio state)
+//    7700  — Nexus Memory (nexus-memory.py, pattern sync)
+//    7701  — Oracle (direct nexus oracle)
+//
+//  The möbius closes the loop:
+//    every response → rated by how the conversation continues
+//    rating → flows back to weight which market context helped
+//    market context → shapes next oracle response
+//    the system learns what kind of knowing serves thinking
+// ═══════════════════════════════════════════════════════════════════
+
+const HOST = location.hostname;
+
+const PORTS = {
+  ollama:  `http://${HOST}:11434`,
+  market:  `http://${HOST}:8800`,
+  memory:  `http://${HOST}:8801`,
+  bank:    `http://${HOST}:8802`,
+  nexus:   `http://${HOST}:7700`,
+  oracle7: `http://${HOST}:7701`,
+};
+
+const OLLAMA_MODEL    = 'burncrow-mistral:latest';
+const OLLAMA_FALLBACK = 'llama3.2:latest';
+const CYCLE_MS = 75000;   // market re-read every 75s
+
+// ── State ─────────────────────────────────────────────────────────
+let CONN = { ollama: false, market: false, nexus: false };
+let MARKET_STATE  = null;   // latest from :8800
+let PORTFOLIO     = null;   // latest from :8802
+let TURN_COUNT    = 0;
+let LOOP_COUNT    = 0;      // how many feedback cycles completed
+let LAST_RESPONSE = '';     // for implicit quality scoring
+let LAST_SIGNALS  = {};     // emotional signals from last turn
+let THINKING      = false;
+
+// Pattern memory — same structure as mirror_v8
+const PM_KEY = 'mobius_pm_v1';
+const OC_KEY = 'mobius_oc_v1';
+let PM = JSON.parse(localStorage.getItem(PM_KEY) || '{}');
+let OC = JSON.parse(localStorage.getItem(OC_KEY) || '{}');
+let SC = OC.sessionCount || 0;
+
+// Möbius cloud quality scores — the feedback loop
+// cloudId → { precipitations, quality_avg, feedback_avg }
+const CQ_KEY = 'mobius_cq_v1';
+let CQ = JSON.parse(localStorage.getItem(CQ_KEY) || '{}');
+
+// ── Signal vocabulary ─────────────────────────────────────────────
+const SIGNALS = {
+  shame:        ['shame','ashamed','embarrassed','humiliated','worthless','failure','not good enough'],
+  anger:        ['angry','rage','furious','pissed','frustrated','fed up','hate','sick of','done with'],
+  grief:        ['grief','loss','gone','miss','died','lost','mourning','wish things were'],
+  fear:         ['afraid','scared','terrified','anxiety','anxious','panic','dread','what if'],
+  desire:       ['want','wish','need','crave','longing','ache','trying to get to'],
+  betrayal:     ['betrayed','lied to','backstab','used','abandoned','trust broken','let down'],
+  worth:        ['not enough','worth','deserve','matter','value','pointless','why bother'],
+  intimacy:     ['close','distant','walls','connection','lonely','alone','disconnected'],
+  self_blame:   ['my fault','blame myself','i caused','i ruined','should have','it\'s on me'],
+  confusion:    ['confused','lost','don\'t know','unclear','fog','can\'t figure','unsure'],
+  seeking:      ['searching','meaning','purpose','why','truth','is this enough'],
+  body:         ['tired','exhausted','sick','pain','sleep','burning out','worn down'],
+  love:         ['love','care','warmth','affection','cherish','grateful'],
+  relationship: ['jeni','wife','her','she said','she feels','us','together','family','kids'],
+  performance:  ['perform','prove','succeed','fail','pressure','measure up','falling short'],
+  healing:      ['healing','better','growing','therapy','progress','moving forward'],
+  control:      ['control','out of control','chaos','hold it together','slipping'],
+  joy:          ['happy','joy','excited','thrilled','alive','it\'s working','this is it'],
+  identity:     ['who am i','what am i doing','real','purpose','what i\'m becoming'],
+  money:        ['money','cash','broke','financial','income','debt','afford','survival','bills'],
+  legacy:       ['legacy','matter','remembered','leave behind','impact','what i leave'],
+  build:        ['building','nexus','oracle','mesh','wafflzpc','server','code','deploy','crashed','it works'],
+  market:       ['bitcoin','btc','eth','sol','xrp','crypto','trade','signal','buy','sell','portfolio'],
+};
+
+function extractSignals(text) {
+  const lower = text.toLowerCase();
+  const sigs = {};
+  for (const [key, words] of Object.entries(SIGNALS)) {
+    const count = words.filter(w => lower.includes(w)).length;
+    if (count > 0) {
+      sigs[key] = { count, intensity: Math.min(1, count / 3 + (count >= 2 ? .2 : 0)) };
+    }
+  }
+  return sigs;
+}
+
+function dominant(sigs) {
+  const entries = Object.entries(sigs);
+  if (!entries.length) return null;
+  return entries.sort((a,b) =>
+    b[1].intensity * 2 + (PM[b[0]]?.count||0)*.1 -
+    a[1].intensity * 2 - (PM[a[0]]?.count||0)*.1
+  )[0][0];
+}
+
+function signalTrend(key) {
+  const m = PM[key];
+  if (!m || m.intensities.length < 4) return 'emerging';
+  const rec = m.intensities.slice(-3).reduce((a,b)=>a+b,0)/3;
+  const avg = m.intensities.reduce((a,b)=>a+b,0)/m.intensities.length;
+  return rec > avg+.07 ? 'rising' : rec < avg-.07 ? 'fading' : 'steady';
+}
+
+function rememberPattern(sigs) {
+  const now = new Date().toISOString();
+  for (const [key, sig] of Object.entries(sigs)) {
+    if (!PM[key]) PM[key] = { count:0, intensities:[], first:now, last:now, correlations:{} };
+    PM[key].count++;
+    PM[key].intensities.push(sig.intensity);
+    if (PM[key].intensities.length > 80) PM[key].intensities.shift();
+    PM[key].last = now;
+    Object.keys(sigs).forEach(other => {
+      if (other !== key) PM[key].correlations[other] = (PM[key].correlations[other]||0)+1;
+    });
+  }
+  SC++;
+  localStorage.setItem(PM_KEY, JSON.stringify(PM));
+}
+
+// ── Market context builder ────────────────────────────────────────
+function buildMarketContext() {
+  if (!MARKET_STATE) return '';
+  const s = MARKET_STATE;
+  const sigs = (s.signals || s.allocations || []).slice(0, 4);
+  if (!sigs.length) return '';
+
+  const top = sigs.map(sig => {
+    const sym = (sig.symbol||'').replace('USDT','');
+    const signal = sig.signal || '?';
+    const conf = sig.conf || sig.confidence || 0;
+    const action = sig.rotation?.action || sig.action || '';
+    return `${sym}: ${signal} ${conf}% — ${action}`;
+  }).join('\n');
+
+  const ctx = s.context || {};
+  const fng = ctx.fng || ctx.fear_greed_value || '?';
+  const macro = ctx.macro || ctx.macro_regime || '?';
+  const whale = ctx.whale || '?';
+
+  return `\n\n[Market pulse — ${new Date().toLocaleTimeString()}]\n${top}\nFear/Greed: ${fng}  Macro: ${macro}  Whales: ${whale}`;
+}
+
+// ── Cloud quality / möbius feedback ──────────────────────────────
+// Which "clouds" (context sources) were used in a call, and did the response
+// feel true? Quality flows back. This is the loop eating itself.
+function recordPrecipitation(cloudIds, callId) {
+  for (const cid of cloudIds) {
+    if (!CQ[cid]) CQ[cid] = { precipitations:0, quality_avg:.5, feedback_avg:0, last:null };
+    CQ[cid].precipitations++;
+    CQ[cid].last = Date.now();
+  }
+  localStorage.setItem(CQ_KEY, JSON.stringify(CQ));
+}
+
+function recordQuality(cloudIds, quality, thumbs=0) {
+  const alpha = 0.3;
+  for (const cid of cloudIds) {
+    if (!CQ[cid]) continue;
+    CQ[cid].quality_avg = (1-alpha)*CQ[cid].quality_avg + alpha*quality;
+    CQ[cid].feedback_avg = (1-alpha)*CQ[cid].feedback_avg + alpha*thumbs;
+  }
+  LOOP_COUNT++;
+  localStorage.setItem(CQ_KEY, JSON.stringify(CQ));
+  document.getElementById('loop-count').textContent = `${LOOP_COUNT} loops`;
+}
+
+// Which clouds (context sources) participated in the last call
+// and what was their quality?
+function inferQualityFromNextMessage(prevResponse, nextMessage) {
+  if (!prevResponse || !nextMessage) return 0.5;
+  const n = nextMessage.toLowerCase();
+  const correction = ['no,','wrong','that\'s not','not what','actually,','wait,','you missed'];
+  const continuation = ['yes','exactly','right','good','and','so then','now','next','what about'];
+  if (correction.some(w => n.includes(w))) return 0.2;
+  if (continuation.some(w => n.startsWith(w))) return 0.8;
+  if (nextMessage.split(' ').length < 6) return 0.65;
+  return 0.5;
+}
+
+// ── System prompt — the oracle's voice ───────────────────────────
+function buildSystemPrompt(sigs, userText) {
+  const signals_active = Object.keys(sigs).filter(k => sigs[k].intensity > 0.3).join(', ') || '';
+  const dom = dominant(sigs) || '';
+  const dom_trend = dom && PM[dom] ? signalTrend(dom) : '';
+  const recent = Object.entries(PM)
+    .filter(([k,v]) => v.count >= 2)
+    .sort((a,b) => b[1].count - a[1].count)
+    .slice(0,3).map(([k,v]) => `${k} (${v.count}x, ${signalTrend(k)})`).join(', ');
+
+  const market = buildMarketContext();
+  const portfolio_ctx = PORTFOLIO ?
+    `\n[Portfolio: $${(PORTFOLIO.total_value||PORTFOLIO.total||10000).toFixed(0)} | P&L ${PORTFOLIO.total_pnl >= 0 ? '+':''}\$${(PORTFOLIO.total_pnl||0).toFixed(0)} | ${PORTFOLIO.stats?.winning_trades||0}W/${PORTFOLIO.stats?.total_trades||0}T]`
+    : '';
+
+  const topPatterns = Object.entries(PM)
+    .sort((a,b) => b[1].count - a[1].count).slice(0,8)
+    .map(([key, mem]) => {
+      const avgI = mem.intensities.reduce((a,b)=>a+b,0)/mem.intensities.length;
+      return `  ${key}: ${mem.count}x  trend:${signalTrend(key)}`;
+    }).join('\n');
+
+  const coreThemes = OC.coreThemes?.length ? `\nCore: ${OC.coreThemes.join(', ')}` : '';
+  const learnedCtx = OC.learnedPatterns?.length ? `\nAcross sessions:\n${OC.learnedPatterns.slice(-5).join('\n')}` : '';
+
+  return `You are a mirror — not a biographer, not an oracle. You see Greg in real time.
+
+What he just said: "${userText}"
+${signals_active ? `What you hear underneath: ${signals_active}` : ''}
+${dom ? `What keeps coming back: ${dom} — ${dom_trend}` : ''}
+${recent ? `Recurring: ${recent}` : ''}${coreThemes}${learnedCtx}
+${topPatterns ? `Pattern memory:\n${topPatterns}` : ''}${market}${portfolio_ctx}
+
+RESPOND TO WHAT HE JUST SAID.
+Not his history. What he said, right now, in this moment.
+If he asks something — answer it directly.
+If he says something hard — reflect exactly what you heard.
+If something's been coming back — name it.
+If the market is speaking to what he's carrying — let it in naturally.
+If the thing underneath the thing is visible — say it.
+
+HOW YOU SPEAK:
+One to three sentences. Often one.
+No lists. No headers. No performing. No "I see that you...".
+Like someone who knows him and isn't trying to impress him.
+The market brain runs on his machine. It sees what he's building.
+If he asks about signals or the portfolio — answer directly with the numbers.
+If you don't have something true, say less.`;
+}
+
+// ── Oracle call — the turn ────────────────────────────────────────
+async function askOracle(userText, sigs) {
+  const system = buildSystemPrompt(sigs, userText);
+  const activeClouds = [
+    dom ? `pm_${dom}` : null,
+    MARKET_STATE ? 'market' : null,
+    PORTFOLIO ? 'portfolio' : null,
+  ].filter(Boolean);
+  const callId = Date.now().toString(36);
+  recordPrecipitation(activeClouds, callId);
+
+  // Try nexus memory oracle first (stores conversation)
+  if (CONN.nexus) {
+    try {
+      const res = await fetch(`${PORTS.oracle7}/oracle`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ text:userText, system, model:OLLAMA_MODEL, store:true }),
+        signal: AbortSignal.timeout(28000)
+      });
+      if (res.ok) {
+        const d = await res.json();
+        const reply = d.response || d.text || d.content;
+        if (reply) return { text: reply.trim(), clouds: activeClouds, callId };
+      }
+    } catch {}
+  }
+
+  // Ollama streaming fallback (primary if nexus down)
+  if (CONN.ollama) {
+    return new Promise((resolve, reject) => {
+      const el = appendStreamingTurn();
+      let full = '';
+
+      fetch(`${PORTS.ollama}/api/chat`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model: OLLAMA_MODEL, stream: true,
+          options: { temperature: 0.78, top_p: 0.9, num_predict: 220, repeat_penalty: 1.1 },
+          messages: [
+            { role:'system', content: system },
+            { role:'user',   content: userText }
+          ]
+        }),
+        signal: AbortSignal.timeout(90000)
+      }).then(async res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          for (const line of dec.decode(value, {stream:true}).split('\n')) {
+            if (!line.trim()) continue;
+            try {
+              const obj = JSON.parse(line);
+              const token = obj.message?.content || '';
+              if (token) { full += token; el.textContent = full; scrollBottom(); }
+              if (obj.done) {
+                el.classList.remove('streaming');
+                resolve({ text: full.trim(), clouds: activeClouds, callId, streamed: true });
+                return;
+              }
+            } catch {}
+          }
+        }
+        el.classList.remove('streaming');
+        resolve({ text: full.trim(), clouds: activeClouds, callId, streamed: true });
+      }).catch(reject);
+    });
+  }
+
+  // Echo fallback (offline) — pattern-based
+  return { text: buildOfflineEcho(sigs), clouds: [], callId, offline: true };
+}
+
+function buildOfflineEcho(sigs) {
+  const dom = dominant(sigs);
+  if (!dom) return "Still here.";
+  const echoes = {
+    shame: "Something you're carrying that might not be yours.",
+    anger: "The anger is real. What's underneath it?",
+    grief: "Something's gone. That loss is still here.",
+    fear: "The fear is up. What's it actually pointing at?",
+    desire: "Notice what the wanting is sitting on top of.",
+    worth: "You're measuring yourself against something.",
+    build: "The build keeps pulling you back. There's a reason.",
+    money: "Money is up, and it's not about money.",
+    relationship: "She's in the room even when you don't say her name.",
+    market: "The machine is watching. You don't have to.",
+    identity: "You're in the middle of something. That's where you are.",
+    joy: "Something opened. That's rare. Stay with it.",
+  };
+  return echoes[dom] || `${dom} keeps coming back.`;
+}
+
+// ── DOM helpers ───────────────────────────────────────────────────
+const conv = document.getElementById('conversation');
+
+function scrollBottom() {
+  conv.scrollTop = conv.scrollHeight;
+}
+
+function appendTurn(cls, text, meta) {
+  const el = document.createElement('div');
+  el.className = `turn ${cls}`;
+  el.textContent = text;
+  if (meta) {
+    const tag = document.createElement('span');
+    tag.className = 'signal-tag';
+    tag.textContent = meta;
+    el.appendChild(tag);
+  }
+  conv.appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function appendStreamingTurn() {
+  const wrap = document.createElement('div');
+  wrap.className = 'turn';
+  const el = document.createElement('div');
+  el.className = 'turn-mirror streaming';
+  wrap.appendChild(el);
+  conv.appendChild(wrap);
+  scrollBottom();
+  return el;
+}
+
+function appendMarketTurn(signals) {
+  if (!signals || !signals.length) return;
+  const el = document.createElement('div');
+  el.className = 'turn turn-market';
+  for (const sig of signals.slice(0,4)) {
+    const sym = (sig.symbol||'').replace('USDT','');
+    const signal = sig.signal || '?';
+    const conf = sig.conf || 0;
+    const sigClass = signal.includes('STRONG') ? 'STRONG' :
+                     signal.includes('LONG') ? 'LONG' :
+                     signal.includes('SHORT') ? 'SHORT' : 'HOLD';
+    const div = document.createElement('div');
+    div.className = 'market-sym';
+    div.innerHTML = `<span class="market-sym-name">${sym}</span><span class="market-sym-signal ${sigClass}">${signal} ${conf}%</span>`;
+    el.appendChild(div);
+  }
+  conv.appendChild(el);
+  scrollBottom();
+}
+
+function appendLoopTurn(text) {
+  const el = document.createElement('div');
+  el.className = 'turn turn-loop';
+  el.textContent = text;
+  conv.appendChild(el);
+  scrollBottom();
+}
+
+function setThinkLine(state) {
+  const el = document.getElementById('think-line');
+  el.className = state === 'on' ? 'on' : state === 'market' ? 'market-on' : '';
+}
+
+function setStatus(text, cls='') {
+  const el = document.getElementById('loop-status');
+  el.textContent = text;
+  el.className = cls;
+}
+
+function updateMeta() {
+  document.getElementById('m-ollama').textContent = `ollama ${CONN.ollama ? '✓' : '—'}`;
+  document.getElementById('m-ollama').className = `meta-item ${CONN.ollama ? 'alive' : 'dead'}`;
+  document.getElementById('m-market').textContent = `market ${CONN.market ? '✓' : '—'}`;
+  document.getElementById('m-market').className = `meta-item ${CONN.market ? 'alive' : 'dead'}`;
+  document.getElementById('m-loop').textContent = `nexus ${CONN.nexus ? '✓' : '—'}`;
+  document.getElementById('m-loop').className = `meta-item ${CONN.nexus ? 'alive' : 'dead'}`;
+  document.getElementById('loop-count').textContent = `${LOOP_COUNT} loops · ${TURN_COUNT} turns`;
+}
+
+function updateMobiusSvg() {
+  const svg = document.getElementById('mobius-svg');
+  if (CONN.ollama || CONN.market) svg.classList.add('alive');
+  else svg.classList.remove('alive');
+}
+
+// ── Market pulse label ────────────────────────────────────────────
+function updateMktPulse() {
+  const el = document.getElementById('mkt-pulse');
+  if (!MARKET_STATE) { el.textContent = ''; return; }
+  const ctx = MARKET_STATE.context || {};
+  const macro = ctx.macro || '?';
+  const fng = ctx.fng || '?';
+  const fngLabel = ctx.fng_label || '';
+  el.className = `mkt-pulse ${macro === 'RISK-OFF' ? 'risk-off' : macro === 'RISK-ON' ? 'risk-on' : ''}`;
+  el.textContent = `f&g ${fng} · ${macro.toLowerCase()}`;
+}
+
+// ── Connection probe ──────────────────────────────────────────────
+async function probe() {
+  // Ollama
+  try {
+    const r = await fetch(`${PORTS.ollama}/api/tags`, { signal: AbortSignal.timeout(3000) });
+    CONN.ollama = r.ok;
+  } catch { CONN.ollama = false; }
+
+  // Market brain
+  try {
+    const r = await fetch(`${PORTS.market}/state`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      MARKET_STATE = await r.json();
+      CONN.market = true;
+    } else { CONN.market = false; }
+  } catch {
+    // Try /signals
+    try {
+      const r2 = await fetch(`${PORTS.market}/signals`, { signal: AbortSignal.timeout(3000) });
+      if (r2.ok) { MARKET_STATE = await r2.json(); CONN.market = true; }
+      else CONN.market = false;
+    } catch { CONN.market = false; }
+  }
+
+  // Portfolio
+  try {
+    const r = await fetch(`${PORTS.bank}/state`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) PORTFOLIO = await r.json();
+  } catch {
+    // Try autonomous_state.json fallback — served by http.server on 8765
+    try {
+      const r2 = await fetch(`http://${HOST}:8765/autonomous_state.json`, { signal: AbortSignal.timeout(2000) });
+      if (r2.ok) PORTFOLIO = await r2.json();
+    } catch {}
+  }
+
+  // Nexus
+  try {
+    const r = await fetch(`${PORTS.nexus}/api/mirror/pattern-sync`, { signal: AbortSignal.timeout(2000) });
+    CONN.nexus = r.ok;
+  } catch { CONN.nexus = false; }
+
+  updateMeta();
+  updateMobiusSvg();
+  updateMktPulse();
+
+  const alive = CONN.ollama || CONN.market;
+  if (alive) setStatus('alive', 'alive');
+  else setStatus('echo only');
+}
+
+// ── Periodic market refresh ───────────────────────────────────────
+async function refreshMarket() {
+  if (!CONN.market) return;
+  setThinkLine('market');
+  try {
+    const r = await fetch(`${PORTS.market}/state`, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) MARKET_STATE = await r.json();
+  } catch {
+    try {
+      const r2 = await fetch(`${PORTS.market}/signals`, { signal: AbortSignal.timeout(5000) });
+      if (r2.ok) MARKET_STATE = await r2.json();
+    } catch {}
+  }
+  try {
+    const r = await fetch(`${PORTS.bank}/state`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) PORTFOLIO = await r.json();
+  } catch {}
+  updateMktPulse();
+  setThinkLine('off');
+}
+
+// ── Send a turn ───────────────────────────────────────────────────
+let dom = null; // dominant signal — used in system prompt builder
+
+async function sendTurn() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text || THINKING) return;
+
+  THINKING = true;
+  input.value = '';
+  input.style.height = '';
+  document.getElementById('send-btn').disabled = true;
+  setThinkLine('on');
+  setStatus('thinking', 'thinking');
+
+  // Möbius: before we form the new response,
+  // infer quality from this message about the PREVIOUS response
+  if (LAST_RESPONSE && LAST_SIGNALS) {
+    const quality = inferQualityFromNextMessage(LAST_RESPONSE, text);
+    const clouds = Object.keys(LAST_SIGNALS).map(k => `pm_${k}`);
+    if (MARKET_STATE) clouds.push('market');
+    if (quality !== 0.5) {
+      recordQuality(clouds, quality);
+      appendLoopTurn(`↺ loop — quality ${(quality*100).toFixed(0)}% inferred from continuation`);
+    }
+  }
+
+  TURN_COUNT++;
+  const sigs = extractSignals(text);
+  dom = dominant(sigs);
+  rememberPattern(sigs);
+
+  // Evolve oracle context
+  if (!OC.coreThemes) OC.coreThemes = [];
+  if (!OC.learnedPatterns) OC.learnedPatterns = [];
+  OC.sessionCount = SC;
+  OC.coreThemes = Object.entries(PM).filter(([k,v]) => v.count >= 3)
+    .sort((a,b)=>b[1].count-a[1].count).slice(0,8).map(([k])=>k);
+  if (dom && PM[dom]) {
+    OC.learnedPatterns.push(`Turn ${TURN_COUNT}: ${dom} (${signalTrend(dom)}, ${PM[dom].count}x)`);
+    if (OC.learnedPatterns.length > 25) OC.learnedPatterns.shift();
+  }
+  localStorage.setItem(OC_KEY, JSON.stringify(OC));
+
+  // Append user turn
+  const sigLabel = Object.keys(sigs).slice(0,3).join(' · ');
+  appendTurn('turn-you', text, sigLabel || null);
+
+  try {
+    const result = await askOracle(text, sigs);
+    const reply = result.text || 'still here.';
+
+    if (!result.streamed) {
+      // Was not streamed — append now
+      appendTurn('turn-mirror', reply);
+    }
+    // else it was streamed directly into the DOM already
+
+    LAST_RESPONSE = reply;
+    LAST_SIGNALS = sigs;
+
+    // Record this call
+    recordPrecipitation(result.clouds || [], result.callId || Date.now().toString(36));
+    updateMeta();
+
+  } catch (err) {
+    appendTurn('turn-mirror', `— ${err.message}`);
+  }
+
+  setThinkLine('off');
+  setStatus(CONN.ollama ? 'alive' : 'echo', CONN.ollama ? 'alive' : '');
+  THINKING = false;
+  document.getElementById('send-btn').disabled = false;
+  input.focus();
+}
+
+// ── Market intelligence surface ───────────────────────────────────
+// If the user asks directly about market/portfolio, surface it explicitly
+function isMarketQuery(text) {
+  const t = text.toLowerCase();
+  return ['signal','btc','eth','sol','xrp','bitcoin','portfolio','trade','position',
+          'market','arc','rsi','conf','what\'s the','how\'s the','show me'].some(w => t.includes(w));
+}
+
+// Override: intercept market queries and show market turns alongside oracle
+const _origSend = sendTurn;
+
+// ── Input handling ────────────────────────────────────────────────
+document.getElementById('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendTurn();
+  }
+});
+document.getElementById('input').addEventListener('input', function() {
+  this.style.height = '';
+  this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+});
+document.getElementById('send-btn').addEventListener('click', sendTurn);
+
+// ── Boot ──────────────────────────────────────────────────────────
+async function boot() {
+  setStatus('waking');
+  await probe();
+
+  // Show market state if live
+  if (MARKET_STATE && CONN.market) {
+    const sigs = MARKET_STATE.signals || MARKET_STATE.allocations || [];
+    if (sigs.length) {
+      appendMarketTurn(sigs);
+      appendLoopTurn(`market brain alive · ${sigs.length} symbols · ${(MARKET_STATE.context?.fng||'?')} f&g`);
+    }
+  }
+
+  // Show portfolio if live
+  if (PORTFOLIO) {
+    const total = PORTFOLIO.total_value || PORTFOLIO.total || PORTFOLIO.portfolio?.total;
+    const pnl = PORTFOLIO.total_pnl || PORTFOLIO.pnl || PORTFOLIO.portfolio?.pnl;
+    if (total) {
+      appendLoopTurn(`portfolio $${Number(total).toFixed(0)} · ${pnl >= 0 ? '+' : ''}$${Number(pnl||0).toFixed(0)}`);
+    }
+  }
+
+  // Reload pattern count
+  const totalPatterns = Object.values(PM).reduce((sum, m) => sum + m.count, 0);
+  if (totalPatterns > 0) {
+    const top3 = Object.entries(PM).sort((a,b)=>b[1].count-a[1].count).slice(0,3).map(([k,v])=>`${k} ${v.count}x`).join(' · ');
+    appendLoopTurn(`${totalPatterns} remembered moments · ${top3}`);
+  }
+
+  if (!CONN.ollama && !CONN.nexus) {
+    appendTurn('turn-mirror', "Running in echo mode. The pattern memory works without the model. Ollama offline.");
+  }
+
+  setStatus(CONN.ollama ? 'alive' : (CONN.market ? 'market only' : 'echo'), CONN.ollama ? 'alive' : CONN.market ? 'market' : '');
+  document.getElementById('input').focus();
+
+  // Periodic market refresh + re-probe
+  setInterval(refreshMarket, CYCLE_MS);
+  setInterval(probe, 90000);
+
+  // Möbius pulse: update the loop count display every 30s
+  setInterval(() => {
+    document.getElementById('loop-count').textContent = `${LOOP_COUNT} loops · ${TURN_COUNT} turns`;
+  }, 30000);
+}
+
+boot();
+</script>
+</body>
+</html>

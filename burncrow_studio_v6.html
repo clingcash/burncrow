@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — ORACLE BROADCAST v6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #080706;
+  --deep:    #0c0b0a;
+  --panel:   #0f0e0d;
+  --border:  #1e1c1a;
+  --ash:     #4a4640;
+  --mist:    #7a756e;
+  --fog:     #9e9890;
+  --cream:   #c8c4b8;
+  --gold:    #d4a847;
+  --gold-d:  #7a5a10;
+  --gold-h:  #f0c060;
+  --green:   #4a9e6a;
+  --red:     #c04848;
+  --blue:    #3a7aaa;
+  --teal:    #38b2cc;
+  --purple:  #7a5aaa;
+  --orange:  #c05a20;
+  --mono:    'IBM Plex Mono', monospace;
+  --sp:      'Space Mono', monospace;
+  --bc:      'Barlow Condensed', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--cream); font-family: var(--mono); font-size: 12px; overflow: hidden; }
+
+/* scanlines */
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
+  pointer-events: none; z-index: 9000;
+}
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── TOPBAR ── */
+#topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 14px; height: 40px;
+  background: var(--deep); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo { font-family: var(--sp); font-size: 14px; font-weight: 700; color: var(--gold); letter-spacing: .08em; }
+
+.on-air { display: flex; align-items: center; gap: 5px; font-size: 9px; letter-spacing: .15em; color: var(--red); }
+.oa-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.sdot { width: 6px; height: 6px; border-radius: 50%; background: var(--ash); transition: background .4s; flex-shrink: 0; }
+.sdot.live  { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.sdot.err   { background: var(--red); }
+.sdot.pulse { background: var(--gold); animation: glw 1.5s ease-in-out infinite; }
+@keyframes glw { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.svc { display: flex; align-items: center; gap: 4px; font-size: 9px; letter-spacing: .1em; color: var(--ash); }
+
+#tb-clock { font-size: 13px; color: var(--gold); letter-spacing: .08em; margin-left: auto; }
+
+/* voice controls */
+#voice-controls { display: flex; align-items: center; gap: 6px; }
+.vbtn {
+  background: none; border: 1px solid var(--border); color: var(--ash);
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+  padding: 3px 8px; cursor: pointer; transition: all .2s;
+}
+.vbtn:hover, .vbtn.active { border-color: var(--gold); color: var(--gold); }
+.vbtn.speaking { border-color: var(--green); color: var(--green); animation: glw 1s infinite; }
+
+/* ── TICKER ── */
+#ticker-bar { height: 24px; background: var(--gold); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; }
+.ticker-track { display: flex; white-space: nowrap; animation: tick 55s linear infinite; }
+@keyframes tick { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+.ti { font-family: var(--sp); font-size: 10px; font-weight: 700; color: #1a1000; padding: 0 18px; }
+.ti.up { color: #0a3a00; } .ti.dn { color: #4a0000; } .ti.sep { color: rgba(0,0,0,.3); }
+
+/* ── MAIN GRID ── */
+#main { display: grid; grid-template-columns: 220px 1fr 240px 220px; flex: 1; overflow: hidden; gap: 1px; background: var(--border); }
+.col { background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+.col-hdr { padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--deep); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.col-lbl { font-size: 8px; letter-spacing: .15em; color: var(--ash); text-transform: uppercase; }
+.scrollable { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ash) var(--bg); }
+.scrollable::-webkit-scrollbar { width: 3px; }
+.scrollable::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── SECTION ── */
+.sec { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.sec-lbl { font-size: 8px; letter-spacing: .15em; color: var(--ash); margin-bottom: 7px; }
+
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 10px; border-bottom: 1px solid rgba(30,28,26,.4); }
+.stat-row:last-child { border-bottom: none; }
+.sr-k { color: var(--ash); } .sr-v { color: var(--cream); font-family: var(--sp); }
+.sr-v.gold { color: var(--gold); } .sr-v.green { color: var(--green); } .sr-v.red { color: var(--red); }
+
+.bar-wrap { height: 2px; background: var(--border); margin: 5px 0; border-radius: 1px; overflow: hidden; }
+.bar { height: 100%; border-radius: 1px; transition: width 1s; }
+.bar.gold { background: var(--gold); } .bar.green { background: var(--green); } .bar.red { background: var(--red); }
+.bar.teal { background: var(--teal); }
+
+.coin-row { display: grid; grid-template-columns: 1fr auto auto; gap: 4px; align-items: center; padding: 4px 0; font-size: 11px; border-bottom: 1px solid rgba(30,28,26,.5); }
+.coin-row:last-child { border-bottom: none; }
+.cr-n { color: var(--gold); font-weight: 700; letter-spacing: .04em; }
+.cr-p { text-align: right; } .cr-c { width: 46px; text-align: right; font-size: 10px; }
+.cr-c.up { color: var(--green); } .cr-c.dn { color: var(--red); }
+
+/* ── FEAR & GREED GAUGE ── */
+.fg-gauge {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+}
+.fg-arc-wrap { position: relative; width: 100%; height: 60px; margin-bottom: 6px; }
+.fg-number { font-family: var(--sp); font-size: 28px; font-weight: 700; text-align: center; line-height: 1; }
+.fg-label  { font-size: 9px; letter-spacing: .1em; text-align: center; margin-top: 2px; }
+.fg-interp { font-size: 9px; color: var(--mist); text-align: center; line-height: 1.5; margin-top: 6px; padding: 0 4px; }
+
+/* ── REDDIT SENTIMENT ── */
+.reddit-bar {
+  display: flex; gap: 3px; height: 6px; margin: 6px 0;
+  border-radius: 3px; overflow: hidden;
+}
+.rb-bull { background: var(--green); transition: flex .8s; }
+.rb-neut { background: var(--ash); transition: flex .8s; }
+.rb-bear { background: var(--red); transition: flex .8s; }
+
+.news-item { padding: 6px 0; border-bottom: 1px solid rgba(30,28,26,.5); }
+.news-item:last-child { border-bottom: none; }
+.ni-title { font-size: 9px; color: var(--cream); line-height: 1.4; margin-bottom: 2px; }
+.ni-meta  { font-size: 8px; display: flex; gap: 6px; }
+.ni-src   { color: var(--ash); }
+.ni-sig   { font-size: 7px; padding: 1px 4px; border: 1px solid; }
+.ni-sig.BULL { border-color: var(--green); color: var(--green); }
+.ni-sig.BEAR { border-color: var(--red);   color: var(--red); }
+.ni-sig.NEUTRAL { border-color: var(--ash); color: var(--ash); }
+
+/* ── SMC CONCEPTS ── */
+.smc-concept { padding: 7px 0; border-bottom: 1px solid rgba(30,28,26,.4); cursor: pointer; }
+.smc-concept:last-child { border-bottom: none; }
+.smc-term { font-size: 10px; color: var(--gold); font-weight: 700; letter-spacing: .04em; margin-bottom: 3px; }
+.smc-def  { font-size: 9px; color: var(--mist); line-height: 1.5; display: none; }
+.smc-concept.open .smc-def { display: block; }
+
+/* ── BROADCAST CENTER ── */
+.cycle-bar { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; background: var(--deep); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.cycle-pill { font-family: var(--sp); font-size: 11px; color: var(--gold); letter-spacing: .06em; }
+.badge { font-size: 8px; letter-spacing: .12em; padding: 2px 7px; border: 1px solid; }
+.badge.live { border-color: var(--green); color: var(--green); }
+.badge.off  { border-color: var(--ash); color: var(--ash); }
+.badge.demo { border-color: var(--gold-d); color: var(--gold); }
+
+.seg-wrap { border-bottom: 1px solid var(--border); animation: fin .3s ease forwards; opacity: 0; }
+@keyframes fin { to { opacity: 1; } }
+.seg-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px 7px; cursor: pointer; user-select: none; }
+.seg-tag { font-size: 8px; letter-spacing: .1em; padding: 2px 7px; font-weight: 700; font-family: var(--sp); white-space: nowrap; }
+.seg-tag.opening { background: var(--gold); color: #000; }
+.seg-tag.macro   { background: var(--teal); color: #000; }
+.seg-tag.smc     { background: #c05a20; color: #fff; }
+.seg-tag.gnome   { background: var(--green); color: #000; }
+.seg-tag.family  { background: #ce93d8; color: #000; }
+.seg-tag.demo    { background: var(--red); color: #fff; }
+.seg-tag.closing { background: var(--ash); color: var(--gold); }
+.seg-tag.sponsor { background: var(--purple); color: #fff; }
+.seg-tag.default { background: var(--border); color: var(--cream); }
+.seg-ts { font-size: 9px; color: var(--ash); margin-left: auto; }
+
+/* voice play button */
+.seg-play {
+  background: none; border: 1px solid var(--border); color: var(--ash);
+  font-family: var(--mono); font-size: 9px; padding: 2px 7px;
+  cursor: pointer; transition: all .2s; flex-shrink: 0;
+}
+.seg-play:hover { border-color: var(--gold); color: var(--gold); }
+.seg-play.speaking { border-color: var(--green); color: var(--green); }
+
+.seg-body { padding: 0 14px 12px; font-size: 11px; color: var(--fog); line-height: 1.75; max-height: 200px; overflow: hidden; transition: max-height .4s; white-space: pre-wrap; }
+.seg-body.open { max-height: 2000px; }
+.seg-expand { font-size: 8px; color: var(--gold-d); padding: 0 14px 8px; cursor: pointer; letter-spacing: .08em; }
+.seg-expand:hover { color: var(--gold); }
+
+/* sponsor card */
+.sponsor-card {
+  margin: 8px 14px; padding: 10px 12px;
+  border: 1px solid var(--purple); border-left: 3px solid var(--purple);
+  background: rgba(122,90,170,.06);
+}
+.sc-name { font-family: var(--bc); font-weight: 900; font-size: 16px; color: #ce93d8; letter-spacing: .06em; margin-bottom: 3px; }
+.sc-tag  { font-size: 9px; color: var(--mist); margin-bottom: 6px; font-style: italic; }
+.sc-url  { font-size: 10px; color: var(--purple); letter-spacing: .04em; }
+.sc-token { display: inline-block; font-size: 8px; padding: 2px 6px; border: 1px solid var(--purple); color: var(--purple); margin-top: 5px; letter-spacing: .1em; }
+.sc-launch { font-size: 8px; color: var(--ash); margin-top: 3px; }
+
+.empty-bc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 200px; color: var(--ash); font-size: 10px; letter-spacing: .12em; }
+.empty-bc .big { font-family: var(--sp); font-size: 48px; color: var(--border); }
+
+/* chat */
+#chat-col { flex-shrink: 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; max-height: 150px; }
+#chat-msgs { flex: 1; overflow-y: auto; padding: 5px 12px; scrollbar-width: thin; scrollbar-color: var(--ash) var(--bg); }
+.msg { display: flex; gap: 6px; margin-bottom: 5px; font-size: 10px; line-height: 1.5; animation: fin .25s forwards; opacity: 0; }
+.msg .who { color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+.msg.oracle .who { color: var(--green); }
+#chat-form { display: flex; border-top: 1px solid var(--border); flex-shrink: 0; }
+#chat-in { flex: 1; background: transparent; border: none; outline: none; color: var(--gold); font-family: var(--mono); font-size: 11px; padding: 8px 12px; }
+#chat-in::placeholder { color: var(--ash); }
+#chat-btn { background: var(--gold); color: #000; border: none; padding: 0 14px; font-family: var(--sp); font-size: 10px; font-weight: 700; cursor: pointer; letter-spacing: .08em; }
+#chat-btn:hover { background: var(--gold-h); }
+
+/* ── RIGHT: HISTORY ── */
+.he { padding: 7px 11px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+.he:hover { background: rgba(212,168,71,.04); }
+.he.active { border-left: 2px solid var(--gold); background: rgba(212,168,71,.05); }
+.he-cycle { font-size: 10px; color: var(--gold); margin-bottom: 2px; }
+.he-ts    { font-size: 8px; color: var(--ash); margin-bottom: 2px; }
+.he-prev  { font-size: 9px; color: var(--mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.he-fg    { font-size: 8px; margin-top: 3px; }
+
+.cd-area { padding: 9px 12px; border-top: 1px solid var(--border); flex-shrink: 0; background: var(--deep); }
+.cd-lbl { font-size: 8px; letter-spacing: .12em; color: var(--ash); margin-bottom: 4px; }
+.cd-bg  { height: 2px; background: var(--border); margin-bottom: 4px; }
+.cd-bar { height: 100%; background: var(--gold); transition: width 1s linear; }
+#countdown { font-family: var(--sp); font-size: 18px; color: var(--gold); }
+
+.ingest-area { padding: 9px 11px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.ingest-lbl { font-size: 8px; letter-spacing: .12em; color: var(--ash); margin-bottom: 5px; }
+#ingest-ta { width: 100%; background: rgba(212,168,71,.04); border: 1px solid var(--gold-d); color: var(--gold); font-family: var(--mono); font-size: 9px; padding: 5px 7px; resize: none; outline: none; height: 44px; line-height: 1.5; }
+#ingest-ta::placeholder { color: var(--ash); }
+#ingest-btn { width: 100%; margin-top: 3px; background: transparent; border: 1px solid var(--gold-d); color: var(--gold-d); font-family: var(--sp); font-size: 9px; letter-spacing: .1em; padding: 4px; cursor: pointer; transition: all .2s; }
+#ingest-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+
+/* ── STATUS BAR ── */
+#statusbar { height: 21px; background: var(--deep); border-top: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; gap: 14px; flex-shrink: 0; font-size: 8px; letter-spacing: .1em; color: var(--ash); }
+.sb-item span { color: var(--gold-d); margin-left: 3px; }
+.sb-item span.live { color: var(--green); }
+.sb-item span.off  { color: var(--red); }
+.sb-sep { color: var(--border); }
+
+/* ── ROTATING SPONSOR BANNER ── */
+#sponsor-banner {
+  flex-shrink: 0; border-top: 1px solid var(--purple);
+  background: rgba(122,90,170,.08);
+  overflow: hidden; height: 28px;
+  display: flex; align-items: center;
+}
+#sponsor-track {
+  display: flex; white-space: nowrap;
+  animation: spons 80s linear infinite;
+  font-size: 10px; gap: 0;
+}
+@keyframes spons { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+.sp-item { padding: 0 30px; color: var(--mist); }
+.sp-item strong { color: #ce93d8; font-family: var(--bc); font-weight: 700; letter-spacing: .04em; }
+.sp-item a { color: var(--purple); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">🪶 BURNCROW</div>
+  <div class="on-air"><div class="oa-dot"></div> ON AIR</div>
+
+  <div class="svc">ORACLE <div class="sdot" id="d-oracle"></div></div>
+  <div class="svc">BRAIN <div class="sdot" id="d-brain"></div></div>
+  <div class="svc">NEWS <div class="sdot" id="d-news"></div></div>
+  <div class="svc">BCAST <div class="sdot" id="d-bcast"></div></div>
+
+  <div id="voice-controls">
+    <button class="vbtn" id="voice-toggle" onclick="toggleVoice()">🔊 VOICE OFF</button>
+    <button class="vbtn" id="voice-stop" onclick="stopVoice()">■ STOP</button>
+    <select id="voice-speed" style="background:var(--deep);border:1px solid var(--border);color:var(--ash);font-family:var(--mono);font-size:9px;padding:2px 4px;">
+      <option value="0.8">0.8x</option>
+      <option value="0.9">0.9x</option>
+      <option value="1.0" selected>1.0x</option>
+      <option value="1.1">1.1x</option>
+    </select>
+  </div>
+
+  <div id="tb-clock">--:--:--</div>
+</div>
+
+<!-- TICKER -->
+<div id="ticker-bar">
+  <div class="ticker-track" id="ticker"><span class="ti">LOADING...</span></div>
+</div>
+
+<!-- SPONSOR BANNER -->
+<div id="sponsor-banner">
+  <div id="sponsor-track">
+    <span class="sp-item">◆ <strong>RenergyChain</strong> — Energy-backed blockchain infrastructure — RNRG Token launches April 2026 — <strong>renergychain.com</strong> | docs.renergychain.org ◆</span>
+    <span class="sp-item">◆ <strong>ClingCatch</strong> — Immersive social media powered by the Cling token — Creator economy, services, and access to RECRD — <strong>clingcatch.com</strong> — CLING Token April 2026 ◆</span>
+    <span class="sp-item">◆ <strong>Bounderoo</strong> — DEX Settlement Layer — BurnCrow's trading infrastructure partner — BOUND Token April 2026 — <strong>bounderoo.com</strong> ◆</span>
+    <span class="sp-item">◆ <strong>RECRD</strong> — 100% ad revenue for creators — Accessible via ClingCatch — Powered by the Cling token economy — <strong>recrd.com</strong> ◆</span>
+    <span class="sp-item">◆ <strong>BurnCrow Oracle</strong> — Real Signals. Real Memory. Real Risk. — Autonomous trading oracle — Built on RenergyChain infrastructure ◆</span>
+    <span class="sp-item">◆ <strong>RenergyChain</strong> — Energy-backed blockchain infrastructure — RNRG Token launches April 2026 — <strong>renergychain.com</strong> | docs.renergychain.org ◆</span>
+    <span class="sp-item">◆ <strong>ClingCatch</strong> — Immersive social media powered by the Cling token — Creator economy, services, and access to RECRD — <strong>clingcatch.com</strong> — CLING Token April 2026 ◆</span>
+    <span class="sp-item">◆ <strong>Bounderoo</strong> — DEX Settlement Layer — BurnCrow's trading infrastructure partner — BOUND Token April 2026 — <strong>bounderoo.com</strong> ◆</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- COL 1: Signals + Sentiment -->
+  <div class="col">
+    <div class="col-hdr"><span class="col-lbl">SIGNALS & SENTIMENT</span><div class="sdot" id="sd-brain"></div></div>
+    <div class="scrollable">
+
+      <!-- Prices -->
+      <div class="sec">
+        <div class="sec-lbl">LIVE PRICES — :8800</div>
+        <div class="coin-row"><span class="cr-n">BTC</span><span id="p-btc" class="cr-p">—</span><span id="c-btc" class="cr-c">—</span></div>
+        <div class="coin-row"><span class="cr-n">ETH</span><span id="p-eth" class="cr-p">—</span><span id="c-eth" class="cr-c">—</span></div>
+        <div class="coin-row"><span class="cr-n">SOL</span><span id="p-sol" class="cr-p">—</span><span id="c-sol" class="cr-c">—</span></div>
+        <div class="coin-row"><span class="cr-n">XRP</span><span id="p-xrp" class="cr-p">—</span><span id="c-xrp" class="cr-c">—</span></div>
+      </div>
+
+      <!-- Primary signal -->
+      <div class="sec">
+        <div class="sec-lbl">ORACLE SIGNAL</div>
+        <div style="font-family:var(--sp);font-size:22px;color:var(--cream);margin-bottom:4px" id="sig-dir">—</div>
+        <div class="bar-wrap"><div class="bar gold" id="sig-bar" style="width:0%"></div></div>
+        <div class="stat-row"><span class="sr-k">CONF</span><span class="sr-v gold" id="sig-conf">—</span></div>
+        <div class="stat-row"><span class="sr-k">RSI</span><span class="sr-v" id="sig-rsi">—</span></div>
+        <div class="stat-row"><span class="sr-k">ARC</span><span class="sr-v" id="sig-arc">—</span></div>
+        <div style="margin-top:6px;font-size:9px;color:var(--mist);font-style:italic;border-left:2px solid var(--gold-d);padding-left:6px;line-height:1.5" id="smc-r">—</div>
+      </div>
+
+      <!-- Fear & Greed -->
+      <div class="col-hdr" style="border-top:1px solid var(--border)"><span class="col-lbl">FEAR & GREED — :7737</span><div class="sdot" id="sd-news"></div></div>
+
+      <div class="fg-gauge">
+        <div class="fg-number" id="fg-num" style="color:var(--ash)">—</div>
+        <div class="fg-label" id="fg-lbl">LOADING</div>
+        <div class="bar-wrap" style="width:100%"><div class="bar teal" id="fg-bar" style="width:0%"></div></div>
+        <div class="fg-interp" id="fg-interp">Awaiting Fear & Greed data...</div>
+      </div>
+
+      <!-- Reddit Sentiment -->
+      <div class="sec">
+        <div class="sec-lbl">REDDIT CROWD BIAS</div>
+        <div class="stat-row"><span class="sr-k">BIAS</span><span class="sr-v" id="rd-bias">—</span></div>
+        <div class="stat-row"><span class="sr-k">SENTIMENT</span><span class="sr-v" id="rd-sent">—</span></div>
+        <div class="reddit-bar" id="rd-bar">
+          <div class="rb-bull" style="flex:1" id="rb-bull"></div>
+          <div class="rb-neut" style="flex:1" id="rb-neut"></div>
+          <div class="rb-bear" style="flex:1" id="rb-bear"></div>
+        </div>
+        <div class="stat-row"><span class="sr-k">POSTS</span><span class="sr-v" id="rd-posts">—</span></div>
+        <div class="stat-row" style="font-size:9px;padding-top:4px"><span class="sr-k">CONTRARIAN READ</span></div>
+        <div style="font-size:9px;color:var(--mist);line-height:1.5;margin-top:4px;font-style:italic" id="rd-contrarian">—</div>
+      </div>
+
+      <!-- Macro -->
+      <div class="sec">
+        <div class="sec-lbl">MACRO CONTEXT</div>
+        <div class="stat-row"><span class="sr-k">BTC DOMINANCE</span><span class="sr-v gold" id="mc-dom">—</span></div>
+        <div class="stat-row"><span class="sr-k">MKT CAP CHANGE</span><span class="sr-v" id="mc-chg">—</span></div>
+        <div class="stat-row"><span class="sr-k">MACRO BIAS</span><span class="sr-v" id="mc-bias">—</span></div>
+        <div style="margin-top:6px;font-size:8px;color:var(--ash)">TRENDING</div>
+        <div id="mc-trending" style="margin-top:4px;font-size:9px;color:var(--mist);line-height:1.7">—</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COL 2: Broadcast Feed -->
+  <div class="col">
+    <div class="cycle-bar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="cycle-pill" id="cycle-num">CYCLE —</span>
+        <span class="badge off" id="bcast-badge">OFFLINE</span>
+        <span class="badge" id="fg-badge" style="display:none"></span>
+      </div>
+      <div style="font-size:9px;color:var(--mist)" id="bcast-ts">PORT 7736</div>
+    </div>
+    <div class="scrollable" id="segs-wrap">
+      <div class="empty-bc"><div class="big">◆</div><div>AWAITING BROADCAST</div></div>
+    </div>
+    <div id="chat-col">
+      <div class="col-hdr"><span class="col-lbl">SPEAK TO ORACLE — :7734</span><div class="sdot" id="sd-chat"></div></div>
+      <div id="chat-msgs"></div>
+      <div id="chat-form">
+        <input type="text" id="chat-in" placeholder="ask the oracle..." autocomplete="off">
+        <button id="chat-btn">TRANSMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COL 3: News Feed + SMC Concepts -->
+  <div class="col">
+    <div class="col-hdr"><span class="col-lbl">CRYPTO NEWS FEED</span><div class="sdot" id="sd-news2"></div></div>
+    <div class="scrollable">
+
+      <div class="sec" id="news-list">
+        <div style="font-size:9px;color:var(--ash);padding:8px 0">Loading news...</div>
+      </div>
+
+      <!-- SMC Concepts Reference -->
+      <div class="col-hdr" style="border-top:1px solid var(--border)"><span class="col-lbl">SMC CONCEPTS</span></div>
+      <div class="sec" id="smc-concepts"></div>
+
+      <!-- Partner Intel -->
+      <div class="col-hdr" style="border-top:1px solid var(--border)"><span class="col-lbl">PARTNER INTEL</span></div>
+      <div class="sec" id="partner-intel">
+        <div style="font-size:9px;color:var(--ash)">Crawling partner sites...</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COL 4: History + Tools -->
+  <div class="col">
+    <div class="col-hdr"><span class="col-lbl">BROADCAST HISTORY</span><div class="sdot" id="sd-hist"></div></div>
+    <div class="scrollable" id="history-list">
+      <div style="padding:14px 11px;font-size:9px;color:var(--ash)">Loading...</div>
+    </div>
+    <div class="cd-area">
+      <div class="cd-lbl">NEXT BROADCAST</div>
+      <div class="cd-bg"><div class="cd-bar" id="cd-bar" style="width:100%"></div></div>
+      <div id="countdown">— : —</div>
+    </div>
+    <div class="ingest-area">
+      <div class="ingest-lbl">FEED THE ORACLE</div>
+      <textarea id="ingest-ta" placeholder="thought, insight, observation..."></textarea>
+      <button id="ingest-btn">◆ INGEST INTO MEMORY</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <div class="sb-item">ORACLE<span id="sb-oracle">—</span></div><div class="sb-sep">|</div>
+  <div class="sb-item">BRAIN<span id="sb-brain">—</span></div><div class="sb-sep">|</div>
+  <div class="sb-item">NEWS<span id="sb-news">—</span></div><div class="sb-sep">|</div>
+  <div class="sb-item">BCAST<span id="sb-bcast">7736</span></div><div class="sb-sep">|</div>
+  <div class="sb-item">MEM<span id="sb-mem">—</span></div><div class="sb-sep">|</div>
+  <div class="sb-item">F&G<span id="sb-fg">—</span></div><div class="sb-sep">|</div>
+  <div class="sb-item" style="color:var(--green)">◆ v6 DNA-WIRED</div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// BURNCROW STUDIO v6 — Voice + News + Sentiment + Sponsors + SMC
+// DNA-verified: all traffic via 192.168.1.18:7700/proxy
+// ═══════════════════════════════════════════════════════════════════
+
+const PROXY  = 'http://192.168.1.18:7700/proxy';
+const ORACLE = `${PROXY}/7734`;
+const AWAKEN = `${PROXY}/7733`;
+const BRAIN  = `${PROXY}/8800`;
+const BANK   = `${PROXY}/8802`;
+const BCAST  = `${PROXY}/7736`;
+const NEWS   = `${PROXY}/7737`;
+
+const CYCLE_S = 120;
+
+// ── CLOCK ──────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('tb-clock').textContent = new Date().toTimeString().slice(0,8);
+}, 1000);
+
+// ── FETCH ──────────────────────────────────────────────────────────
+async function get(url, ms=4000) {
+  try {
+    const r = await fetch(url, {signal: AbortSignal.timeout(ms)});
+    if (!r.ok) throw Error(r.status);
+    return await r.json();
+  } catch { return null; }
+}
+
+async function post(url, body, ms=8000) {
+  try {
+    const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(ms)});
+    return await r.json();
+  } catch { return null; }
+}
+
+function dot(id, s) {
+  const el = document.getElementById(id);
+  if (el) el.className = 'sdot ' + (s === 'live' ? 'live' : s === 'err' ? 'err' : s === 'pulse' ? 'pulse' : '');
+}
+
+function sb(id, txt, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
+  el.className = cls || '';
+}
+
+function fmt(n, d=2) {
+  return n == null ? '—' : Number(n).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+
+function fmtP(p) { return p >= 1000 ? fmt(p,0) : p >= 1 ? fmt(p,2) : fmt(p,4); }
+
+// ── SMC CONCEPTS ──────────────────────────────────────────────────
+const SMC_CONCEPTS = [
+  {term:"SSL — Stop Loss Sweep", def:"Smart money hunts clusters of stop losses below support. When price briefly dips below a swing low to trigger retail stops — then reverses — that's a SSL sweep. The dip is the trap. The reversal is the signal."},
+  {term:"OTE Zone (0.618–0.786)", def:"The Optimal Trade Entry sits between the 0.618 and 0.786 Fibonacci retracement of a recent impulse move. This is where institutional orders are waiting. The market often returns here before continuing the original direction."},
+  {term:"Order Block", def:"The last bearish candle before a bullish impulse, or the last bullish candle before a bearish move. Represents an institutional order cluster. Price frequently returns to these zones to fill unfilled orders before moving on."},
+  {term:"FVG — Fair Value Gap", def:"A price gap created when a candle moves so fast it skips over a price range, leaving no wicks. Smart money 'closes the gap' by returning to fill orders in that range. Bullish FVGs are demand; bearish FVGs are supply."},
+  {term:"CHoCH — Change of Character", def:"A market structure shift signaling a trend reversal. In a downtrend, CHoCH occurs when price breaks above the previous swing high for the first time. The first sign the bears are losing control."},
+  {term:"BOS — Break of Structure", def:"Continuation signal. Price breaks the most recent swing high (uptrend) or swing low (downtrend), confirming the trend is intact. A BOS after a CHoCH locks in the new direction."},
+  {term:"Demand Zone", def:"A price area where buying was so strong it created a sharp move up. When price returns, buyers are expected to defend it again. The stronger the original move, the stronger the zone."},
+  {term:"Liquidity Hunt", def:"Before a real move, market makers take out obvious stop losses — above swing highs (buy stops) or below swing lows (sell stops). Identifying where stops are clustered tells you where price will be pushed before the real direction begins."},
+  {term:"Arc Position (0–100%)", def:"BurnCrow's proprietary market position indicator. 0% = deep demand, potential accumulation zone. 50% = neutral, no edge. 100% = supply zone, distribution likely. Combined with RSI for high-conviction setups."},
+];
+
+function renderSMC() {
+  const el = document.getElementById('smc-concepts');
+  el.innerHTML = '';
+  SMC_CONCEPTS.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'smc-concept';
+    div.innerHTML = `<div class="smc-term">▶ ${c.term}</div><div class="smc-def">${c.def}</div>`;
+    div.addEventListener('click', () => div.classList.toggle('open'));
+    el.appendChild(div);
+  });
+}
+
+// ── VOICE TTS ─────────────────────────────────────────────────────
+let voiceEnabled = false;
+let currentUtterance = null;
+let speechQueue = [];
+let isSpeaking = false;
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('voice-toggle');
+  btn.textContent = voiceEnabled ? '🔊 VOICE ON' : '🔊 VOICE OFF';
+  btn.className = 'vbtn' + (voiceEnabled ? ' active' : '');
+  if (!voiceEnabled) stopVoice();
+}
+
+function stopVoice() {
+  speechSynthesis.cancel();
+  speechQueue = [];
+  isSpeaking = false;
+  document.querySelectorAll('.seg-play').forEach(b => b.className = 'seg-play');
+}
+
+function speakText(text, btnEl) {
+  if (!('speechSynthesis' in window)) {
+    alert('Web Speech API not available in this browser. Use Chrome or Edge.');
+    return;
+  }
+  speechSynthesis.cancel();
+  const rate  = parseFloat(document.getElementById('voice-speed').value);
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate   = rate;
+  utter.pitch  = 0.95;
+  utter.volume = 1.0;
+
+  // Pick a deep voice if available
+  const voices = speechSynthesis.getVoices();
+  const deep = voices.find(v => v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('george'));
+  if (deep) utter.voice = deep;
+
+  if (btnEl) {
+    btnEl.className = 'seg-play speaking';
+    utter.onend = () => { btnEl.className = 'seg-play'; };
+    utter.onerror = () => { btnEl.className = 'seg-play'; };
+  }
+  speechSynthesis.speak(utter);
+}
+
+function autoSpeak(text) {
+  if (!voiceEnabled) return;
+  speakText(text, null);
+}
+
+// ── TICKER ──────────────────────────────────────────────────────────
+function setTicker(signals, fg) {
+  const items = [];
+  if (signals) {
+    for (const s of signals) {
+      const sym = (s.symbol||'BTCUSDT').replace('USDT','');
+      const p   = s.price ? '$' + fmtP(s.price) : '—';
+      const chg = s.chg24 != null ? (s.chg24 >= 0 ? '▲' : '▼') + Math.abs(s.chg24).toFixed(1) + '%' : '';
+      items.push(`<span class="ti">${sym} ${p}</span><span class="ti ${s.chg24>=0?'up':'dn'}">${chg}</span><span class="ti sep">◆</span>`);
+    }
+  }
+  if (fg && fg.value) {
+    items.push(`<span class="ti">F&G: ${fg.value} ${fg.label||''}</span><span class="ti sep">◆</span>`);
+  }
+  if (!items.length) return;
+  document.getElementById('ticker').innerHTML = (items.join('') + items.join(''));
+}
+
+// ── BRAIN ──────────────────────────────────────────────────────────
+async function fetchBrain() {
+  const d = await get(`${BRAIN}/signals`);
+  if (!d || !d.signals) { dot('d-brain','err'); dot('sd-brain','err'); sb('sb-brain','OFFLINE','off'); return; }
+  dot('d-brain','live'); dot('sd-brain','live'); sb('sb-brain','LIVE','live');
+  const primary = d.signals[0];
+  if (!primary) return;
+  const map = {BTCUSDT:['p-btc','c-btc'],ETHUSDT:['p-eth','c-eth'],SOLUSDT:['p-sol','c-sol'],XRPUSDT:['p-xrp','c-xrp']};
+  for (const s of d.signals) {
+    const ids = map[s.symbol||'BTCUSDT']; if (!ids) continue;
+    document.getElementById(ids[0]).textContent = s.price ? '$'+fmtP(s.price) : '—';
+    const ce = document.getElementById(ids[1]);
+    if (s.chg24 != null) { ce.textContent = (s.chg24>=0?'▲':'▼')+Math.abs(s.chg24).toFixed(1)+'%'; ce.className = 'cr-c '+(s.chg24>=0?'up':'dn'); }
+  }
+  const action = primary.signal||'—';
+  const conf   = primary.conf||0;
+  const sigEl  = document.getElementById('sig-dir');
+  sigEl.textContent = action;
+  sigEl.style.color = action.includes('BUY')||action.includes('LONG') ? 'var(--green)' : action.includes('SELL')||action.includes('SHORT') ? 'var(--red)' : 'var(--mist)';
+  document.getElementById('sig-conf').textContent = conf+'%';
+  document.getElementById('sig-bar').style.width  = conf+'%';
+  document.getElementById('sig-rsi').textContent  = (primary.rsi||'—').toString();
+  document.getElementById('sig-arc').textContent  = (primary.arc_pos||'—')+'%';
+  document.getElementById('smc-r').textContent    = (primary.reason||'—').slice(0,140);
+  setTicker(d.signals, _fgCache);
+}
+
+// ── NEWS SERVICE ──────────────────────────────────────────────────
+let _fgCache = {};
+
+async function fetchNews() {
+  const d = await get(`${NEWS}/all`, 8000);
+  if (!d) { dot('d-news','err'); dot('sd-news','err'); dot('sd-news2','err'); sb('sb-news','OFFLINE','off'); return; }
+  dot('d-news','live'); dot('sd-news','live'); dot('sd-news2','live'); sb('sb-news','LIVE','live');
+
+  // Fear & Greed
+  const fg = d.fear_greed || {};
+  _fgCache = fg;
+  if (fg.value != null) {
+    const num = document.getElementById('fg-num');
+    num.textContent = fg.value;
+    num.style.color = fg.value <= 25 ? 'var(--red)' : fg.value <= 45 ? 'var(--orange)' : fg.value <= 55 ? 'var(--cream)' : fg.value <= 75 ? 'var(--gold)' : 'var(--green)';
+    document.getElementById('fg-lbl').textContent = fg.label || '—';
+    document.getElementById('fg-bar').style.width = fg.value + '%';
+    document.getElementById('fg-interp').textContent = fg.interpretation || '—';
+    document.getElementById('sb-fg').textContent = fg.value + ' ' + (fg.label||'');
+    const badge = document.getElementById('fg-badge');
+    badge.style.display = '';
+    badge.textContent = 'F&G ' + fg.value;
+    badge.style.borderColor = badge.style.color = fg.value <= 30 ? 'var(--red)' : fg.value >= 70 ? 'var(--green)' : 'var(--ash)';
+  }
+
+  // Reddit
+  const rd = d.reddit || {};
+  if (rd.summary) {
+    const s = rd.summary;
+    const biasEl = document.getElementById('rd-bias');
+    biasEl.textContent = s.crowd_bias || '—';
+    biasEl.className   = 'sr-v ' + (s.crowd_bias === 'BULL' ? 'green' : s.crowd_bias === 'BEAR' ? 'red' : '');
+    document.getElementById('rd-sent').textContent = (s.avg_sentiment||0) > 0 ? '+'+s.avg_sentiment : s.avg_sentiment;
+    document.getElementById('rd-posts').textContent = `${s.bull_posts||0} bull · ${s.bear_posts||0} bear of ${s.total_posts||0}`;
+    // bar
+    const total = (s.bull_posts||0) + (s.bear_posts||0) + 1;
+    document.getElementById('rb-bull').style.flex = s.bull_posts||0;
+    document.getElementById('rb-bear').style.flex = s.bear_posts||0;
+    document.getElementById('rb-neut').style.flex = Math.max(1, total - (s.bull_posts||0) - (s.bear_posts||0));
+    // contrarian read
+    const fgV = fg.value || 50;
+    const rdB = s.crowd_bias;
+    let contrarian = '';
+    if (fgV <= 25 && rdB === 'BEAR') contrarian = '⚡ EXTREME FEAR + BEARISH CROWD → Classic accumulation zone. Smart money enters when everyone is scared.';
+    else if (fgV >= 75 && rdB === 'BULL') contrarian = '⚠ EXTREME GREED + BULLISH CROWD → Distribution zone. Smart money exits into retail euphoria.';
+    else if (fgV <= 40 && rdB === 'BEAR') contrarian = '📉 FEAR + BEARISH CROWD → Potential discount opportunity. Watch for structure confirmation.';
+    else if (fgV >= 60 && rdB === 'BULL') contrarian = '📈 GREED + BULLISH CROWD → Trail stops tight. Momentum is real but late-stage buyers are vulnerable.';
+    else contrarian = 'NEUTRAL ZONE → No clear contrarian edge. Wait for extremes before acting on crowd sentiment.';
+    document.getElementById('rd-contrarian').textContent = contrarian;
+  }
+
+  // Macro
+  const mac = d.macro || {};
+  if (mac.btc_dominance) {
+    document.getElementById('mc-dom').textContent = mac.btc_dominance + '%';
+    const chg = mac.market_cap_change_24h;
+    const chgEl = document.getElementById('mc-chg');
+    chgEl.textContent = chg != null ? (chg >= 0 ? '+' : '') + chg + '%' : '—';
+    chgEl.className   = 'sr-v ' + (chg >= 0 ? 'green' : 'red');
+    const biasEl = document.getElementById('mc-bias');
+    biasEl.textContent = mac.macro_bias || '—';
+    biasEl.className   = 'sr-v ' + (mac.macro_bias === 'RISK_ON' ? 'green' : mac.macro_bias === 'RISK_OFF' ? 'red' : '');
+    if (mac.trending) {
+      document.getElementById('mc-trending').textContent = mac.trending.map(t => `${t.symbol} (#${t.rank||'?'})`).join(' · ');
+    }
+  }
+
+  // News feed
+  const news = d.news || [];
+  const nl = document.getElementById('news-list');
+  nl.innerHTML = '';
+  if (!news.length) {
+    nl.innerHTML = '<div style="font-size:9px;color:var(--ash)">No news data — check news service at :7737</div>';
+  } else {
+    news.slice(0,12).forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'news-item';
+      div.innerHTML = `
+        <div class="ni-title">${(n.title||'').slice(0,90)}</div>
+        <div class="ni-meta">
+          <span class="ni-src">${n.source||'?'}</span>
+          <span class="ni-sig ${n.signal||'NEUTRAL'}">${n.signal||'?'}</span>
+        </div>
+      `;
+      if (n.url) div.style.cursor = 'pointer';
+      nl.appendChild(div);
+    });
+  }
+
+  // Partners
+  const partners = d.partners || {};
+  const pl = document.getElementById('partner-intel');
+  pl.innerHTML = '';
+  const partnerOrder = ['renergychain','clingcatch','bounderoo','recrd'];
+  for (const key of partnerOrder) {
+    const p = partners[key];
+    if (!p) continue;
+    const div = document.createElement('div');
+    div.style.cssText = 'padding:6px 0;border-bottom:1px solid var(--border)';
+    const pages = p.pages || [];
+    const ok = pages.filter(pg => pg.status === 'ok').length;
+    div.innerHTML = `
+      <div style="font-size:10px;color:var(--purple);font-weight:700;margin-bottom:2px">${p.name} <span style="color:var(--ash);font-size:8px">[${p.token}]</span></div>
+      <div style="font-size:8px;color:var(--mist);margin-bottom:3px">${p.desc}</div>
+      <div style="font-size:8px;color:var(--ash)">Launch: ${p.launch} · Pages crawled: ${ok}/${pages.length}</div>
+      ${p.summary ? `<div style="font-size:8px;color:var(--fog);margin-top:3px;line-height:1.5;font-style:italic">${p.summary.slice(0,120)}</div>` : ''}
+    `;
+    pl.appendChild(div);
+  }
+  if (!Object.keys(partners).length) {
+    pl.innerHTML = '<div style="font-size:9px;color:var(--ash)">Run crawler: python3 ~/oracle/burncrow_crawler.py</div>';
+  }
+}
+
+// ── ORACLE ──────────────────────────────────────────────────────────
+async function fetchOracle() {
+  const d = await get(`${ORACLE}/state`);
+  if (!d) { dot('d-oracle','err'); dot('sd-chat','err'); sb('sb-oracle','OFFLINE','off'); return; }
+  dot('d-oracle','live'); dot('sd-chat','live'); sb('sb-oracle','LIVE','live');
+  const mem = d.memory_chunks || 0;
+  sb('sb-mem', mem.toLocaleString());
+}
+
+// ── BROADCAST ───────────────────────────────────────────────────────
+let _lastTs = null;
+let _cdIntvl = null;
+
+function tagClass(name) {
+  const n = name.toLowerCase();
+  if (n.includes('opening'))  return 'opening';
+  if (n.includes('macro') || n.includes('sentiment')) return 'macro';
+  if (n.includes('smc'))      return 'smc';
+  if (n.includes('gnome'))    return 'gnome';
+  if (n.includes('family'))   return 'family';
+  if (n.includes('demo'))     return 'demo';
+  if (n.includes('closing'))  return 'closing';
+  if (n.includes('sponsor'))  return 'sponsor';
+  return 'default';
+}
+
+function renderSegs(data) {
+  if (!data) return;
+  const wrap = document.getElementById('segs-wrap');
+  wrap.innerHTML = '';
+
+  const segs = data.segments || [];
+  const ts   = data.ts || null;
+  const isSponsorCycle = !!data.sponsor;
+
+  // Sponsor card at top if this cycle has a sponsor
+  if (isSponsorCycle && data.sponsor) {
+    const sp = document.createElement('div');
+    sp.className = 'sponsor-card';
+    sp.innerHTML = `
+      <div class="sc-name">◆ ${data.sponsor}</div>
+      <div class="sc-tag">Partner Spotlight — April 2026 Token Launch</div>
+      <div class="sc-url">${getSponsorUrl(data.sponsor)}</div>
+      <div class="sc-token">${getSponsorToken(data.sponsor)} TOKEN</div>
+      <div class="sc-launch">Launching April 2026</div>
+    `;
+    wrap.appendChild(sp);
+  }
+
+  if (!segs.length) {
+    wrap.innerHTML += '<div class="empty-bc"><div class="big">◆</div><div>NO SEGMENTS</div></div>';
+    return;
+  }
+
+  segs.forEach((seg, i) => {
+    const name = seg.name || `SEG ${i+1}`;
+    const body = seg.content || seg.text || '';
+    const tc   = tagClass(name);
+    const time = ts ? new Date(ts*1000).toLocaleTimeString() : '';
+
+    const w = document.createElement('div');
+    w.className = 'seg-wrap';
+    w.style.animationDelay = (i*.07)+'s';
+
+    const h = document.createElement('div');
+    h.className = 'seg-head';
+    h.innerHTML = `
+      <span class="seg-tag ${tc}">${name}</span>
+      <button class="seg-play" onclick="event.stopPropagation();speakText('${body.replace(/'/g,"\'").replace(/\n/g,' ').slice(0,1000)}', this)">▶ PLAY</button>
+      <span class="seg-ts">${time}</span>
+    `;
+
+    const b = document.createElement('div');
+    b.className = 'seg-body';
+    b.textContent = body;
+
+    const e = document.createElement('div');
+    e.className = 'seg-expand';
+    e.textContent = '▼ EXPAND';
+
+    h.addEventListener('click', () => {
+      const open = b.classList.toggle('open');
+      e.textContent = open ? '▲ COLLAPSE' : '▼ EXPAND';
+    });
+
+    w.appendChild(h); w.appendChild(b); w.appendChild(e);
+    wrap.appendChild(w);
+  });
+
+  // Auto-speak opening segment if voice enabled
+  if (voiceEnabled && segs.length > 0) {
+    autoSpeak(segs[0].content || '');
+  }
+}
+
+function getSponsorUrl(name) {
+  const map = {'RenergyChain':'renergychain.com','ClingCatch':'clingcatch.com','Bounderoo':'bounderoo.com','RECRD':'recrd.com'};
+  for (const [k,v] of Object.entries(map)) if (name.includes(k)) return v;
+  return '';
+}
+
+function getSponsorToken(name) {
+  const map = {'RenergyChain':'RNRG','ClingCatch':'CLING','Bounderoo':'BOUND','RECRD':'RECRD'};
+  for (const [k,v] of Object.entries(map)) if (name.includes(k)) return v;
+  return '?';
+}
+
+function startCountdown(fromTs) {
+  if (_cdIntvl) clearInterval(_cdIntvl);
+  const tick = () => {
+    const rem = Math.max(CYCLE_S - (Math.floor(Date.now()/1000) - (fromTs||0)), 0);
+    document.getElementById('countdown').textContent = String(Math.floor(rem/60)).padStart(2,'0') + ':' + String(rem%60).padStart(2,'0');
+    document.getElementById('cd-bar').style.width = ((rem/CYCLE_S)*100)+'%';
+  };
+  tick(); _cdIntvl = setInterval(tick, 1000);
+}
+
+async function fetchBroadcast() {
+  const d = await get(`${BCAST}/latest`, 5000);
+  if (!d) { dot('d-bcast','err'); sb('sb-bcast','OFFLINE','off'); document.getElementById('bcast-badge').textContent = 'OFFLINE'; document.getElementById('bcast-badge').className = 'badge off'; return; }
+  dot('d-bcast','live'); sb('sb-bcast','7736 LIVE','live');
+  document.getElementById('bcast-badge').textContent = 'LIVE'; document.getElementById('bcast-badge').className = 'badge live';
+  const cycle = d.cycle || '—';
+  const ts    = d.ts || null;
+  document.getElementById('cycle-num').textContent = 'CYCLE #' + cycle;
+  if (ts) document.getElementById('bcast-ts').textContent = new Date(ts*1000).toLocaleString();
+  if (ts !== _lastTs) { _lastTs = ts; renderSegs(d); startCountdown(ts); }
+}
+
+async function fetchHistory() {
+  const d = await get(`${BCAST}/history`, 5000);
+  if (!d) return;
+  const list = d.broadcasts || d.history || (Array.isArray(d)?d:[]);
+  const el = document.getElementById('history-list');
+  el.innerHTML = '';
+  list.slice().reverse().forEach((b,i) => {
+    const ts    = b.ts||0;
+    const cycle = b.cycle||'—';
+    const segs  = b.segments||[];
+    const fg    = b.fear_greed||{};
+    const prev  = segs[0]?.content?.slice(0,60)||'...';
+    const entry = document.createElement('div');
+    entry.className = 'he' + (i===0?' active':'');
+    entry.innerHTML = `
+      <div class="he-cycle">CYCLE #${cycle}${b.sponsor?' ◆ '+b.sponsor:''}</div>
+      <div class="he-ts">${ts?new Date(ts*1000).toLocaleString():'—'}</div>
+      <div class="he-prev">${prev}</div>
+      ${fg.value?`<div class="he-fg" style="color:${fg.value<=30?'var(--red)':fg.value>=70?'var(--green)':'var(--ash)'}">F&G: ${fg.value} ${fg.label||''}</div>`:''}
+    `;
+    entry.addEventListener('click', () => {
+      document.querySelectorAll('.he').forEach(e=>e.classList.remove('active'));
+      entry.classList.add('active');
+      renderSegs(b);
+      document.getElementById('cycle-num').textContent = 'CYCLE #'+cycle;
+    });
+    el.appendChild(entry);
+  });
+  document.getElementById('sd-hist').className = list.length ? 'sdot live' : 'sdot err';
+}
+
+// ── CHAT ─────────────────────────────────────────────────────────────
+function addMsg(who, text, isOracle=false) {
+  const w = document.createElement('div');
+  w.className = 'msg'+(isOracle?' oracle':'');
+  w.innerHTML = `<span class="who">${who}</span><span class="body">${text}</span>`;
+  const el = document.getElementById('chat-msgs');
+  el.appendChild(w);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-in');
+  const msg = inp.value.trim(); if (!msg) return;
+  inp.value = '';
+  addMsg('▶ YOU', msg);
+  const r = await post(`${ORACLE}/chat`, {message: msg});
+  if (!r) { addMsg('◆ BURNCROW', '[oracle offline]', true); return; }
+  const reply = r.reply||r.response||r.content||JSON.stringify(r);
+  addMsg('◆ BURNCROW', reply, true);
+  if (voiceEnabled) speakText(reply, null);
+}
+
+document.getElementById('chat-btn').addEventListener('click', sendChat);
+document.getElementById('chat-in').addEventListener('keydown', e => { if (e.key==='Enter') sendChat(); });
+
+// ── INGEST ─────────────────────────────────────────────────────────
+document.getElementById('ingest-btn').addEventListener('click', async () => {
+  const ta  = document.getElementById('ingest-ta');
+  const txt = ta.value.trim(); if (!txt) return;
+  const btn = document.getElementById('ingest-btn');
+  btn.textContent = '◆ INGESTING...'; btn.disabled = true;
+  const r = await post(`${ORACLE}/ingest`, {content: txt, filename:'studio_'+Date.now()+'.md', source:'studio'});
+  ta.value = ''; btn.disabled = false;
+  btn.textContent = r ? '◆ INGESTED ✓' : '◆ ORACLE OFFLINE';
+  setTimeout(() => { btn.textContent = '◆ INGEST INTO MEMORY'; }, 2500);
+});
+
+// ── BOOT ────────────────────────────────────────────────────────────
+async function boot() {
+  renderSMC();
+  await Promise.all([fetchBrain(), fetchOracle(), fetchNews(), fetchBroadcast(), fetchHistory()]);
+  setInterval(fetchBrain,      15_000);
+  setInterval(fetchOracle,     30_000);
+  setInterval(fetchNews,       60_000);
+  setInterval(fetchBroadcast,  20_000);
+  setInterval(fetchHistory,    60_000);
+}
+
+boot();
+</script>
+</body>
+</html>

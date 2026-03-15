@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — LIVE BROADCAST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:     #000000;
+    --deep:      #080808;
+    --panel:     #0d0d0d;
+    --border:    #1a1a1a;
+    --amber:     #ffb300;
+    --amber-dim: #7a5500;
+    --amber-hot: #ffd54f;
+    --red:       #ff1744;
+    --red-dim:   #7a0010;
+    --green:     #00e676;
+    --green-dim: #004d1f;
+    --blue:      #40c4ff;
+    --muted:     #444444;
+    --text:      #cccccc;
+    --text-dim:  #666666;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* CRT scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Vignette */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* ─── HEADER ─────────────────────────────────── */
+  #header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--amber-dim);
+    background: var(--deep);
+    position: relative;
+  }
+
+  #header::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .on-air {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--red);
+  }
+
+  .on-air-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 6px;
+    color: var(--amber);
+    text-shadow: 0 0 30px rgba(255,179,0,0.4), 0 0 60px rgba(255,179,0,0.1);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .logo span {
+    color: var(--text-dim);
+    font-size: 14px;
+    letter-spacing: 8px;
+    display: block;
+    margin-top: -4px;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  #clock {
+    font-size: 22px;
+    color: var(--amber);
+    letter-spacing: 2px;
+  }
+
+  #date-line {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* ─── TICKER ─────────────────────────────────── */
+  #ticker-bar {
+    background: var(--amber);
+    color: var(--black);
+    height: 26px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ticker-inner {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    white-space: nowrap;
+    animation: ticker-scroll 40s linear infinite;
+  }
+
+  @keyframes ticker-scroll {
+    0% { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .ticker-item {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    padding: 0 30px;
+  }
+
+  .tick-up   { color: #1a4a00; }
+  .tick-down { color: #6a0000; }
+  .tick-sep  { color: rgba(0,0,0,0.3); }
+
+  /* ─── MAIN GRID ──────────────────────────────── */
+  #main {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    grid-template-rows: auto 1fr auto;
+    height: calc(100vh - 100px);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .panel {
+    background: var(--panel);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-header {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--amber-dim);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--deep);
+  }
+
+  .panel-header .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .panel-header .dot.live { background: var(--green); animation: blink 2s ease-in-out infinite; }
+  .panel-header .dot.hot  { background: var(--amber); }
+  .panel-header .dot.dead { background: var(--red-dim); }
+
+  /* ─── LEFT PANEL — SIGNALS ───────────────────── */
+  #left-panel {
+    grid-row: 1 / 4;
+    grid-column: 1;
+  }
+
+  .signal-block {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .signal-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .signal-value {
+    font-size: 20px;
+    color: var(--amber);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .signal-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .signal-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    margin-top: 6px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .signal-bar {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 2px;
+    transition: width 1.5s ease;
+  }
+
+  .signal-bar.green { background: var(--green); }
+  .signal-bar.red   { background: var(--red); }
+
+  .coin-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px;
+    align-items: center;
+    padding: 5px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+
+  .coin-row .name { color: var(--amber); font-weight: 700; letter-spacing: 1px; }
+  .coin-row .price { color: var(--text); text-align: right; }
+  .coin-row .chg { text-align: right; width: 52px; font-size: 10px; }
+  .chg.up { color: var(--green); }
+  .chg.dn { color: var(--red); }
+
+  /* Gnome body */
+  .gnome-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 14px;
+    font-size: 11px;
+    border-bottom: 1px solid rgba(26,26,26,0.5);
+  }
+
+  .gnome-stat .k { color: var(--text-dim); font-size: 10px; letter-spacing: 1px; }
+  .gnome-stat .v { color: var(--amber); }
+  .gnome-stat .v.racing { color: var(--red); animation: pulse-red 1s ease-in-out infinite; }
+  .gnome-stat .v.cool   { color: var(--blue); }
+
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .intention-box {
+    margin: 10px 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--amber-dim);
+    border-left: 3px solid var(--amber);
+    font-size: 10px;
+    color: var(--amber);
+    line-height: 1.4;
+    font-style: italic;
+  }
+
+  /* memory */
+  .memory-meter {
+    padding: 10px 14px;
+  }
+
+  .memory-count {
+    font-size: 28px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .memory-label {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+
+  /* ─── CENTER — BROADCAST FEED ────────────────── */
+  #center-top {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  #broadcast-area {
+    grid-row: 2;
+    grid-column: 2;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-dim) var(--black);
+  }
+
+  #broadcast-area::-webkit-scrollbar { width: 4px; }
+  #broadcast-area::-webkit-scrollbar-track { background: var(--black); }
+  #broadcast-area::-webkit-scrollbar-thumb { background: var(--amber-dim); }
+
+  #chat-area {
+    grid-row: 3;
+    grid-column: 2;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Cycle status bar */
+  .cycle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--deep);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+  }
+
+  .cycle-info { color: var(--text-dim); letter-spacing: 1px; }
+  .cycle-num  { color: var(--amber); font-size: 13px; letter-spacing: 2px; }
+
+  .status-pill {
+    padding: 2px 10px;
+    border-radius: 2px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  .status-pill.live   { background: var(--green-dim); color: var(--green); }
+  .status-pill.demo   { background: rgba(255,179,0,0.1); color: var(--amber); }
+  .status-pill.dead   { background: var(--red-dim); color: var(--red); }
+
+  /* Segment display */
+  .segment {
+    border-bottom: 1px solid var(--border);
+    animation: seg-in 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes seg-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .seg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .seg-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--black);
+    background: var(--amber);
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .seg-tag.market  { background: var(--blue);      color: var(--black); }
+  .seg-tag.smc     { background: #ff6d00;           color: var(--black); }
+  .seg-tag.gnome   { background: var(--green);      color: var(--black); }
+  .seg-tag.family  { background: #ce93d8;           color: var(--black); }
+  .seg-tag.demo    { background: var(--red);        color: var(--black); }
+  .seg-tag.closing { background: var(--amber-dim);  color: var(--amber-hot); }
+
+  .seg-ts { color: var(--text-dim); font-size: 10px; margin-left: auto; }
+
+  .seg-body {
+    padding: 0 16px 14px 16px;
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 12px;
+    max-height: 260px;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    white-space: pre-wrap;
+  }
+
+  .seg-body.expanded { max-height: 2000px; }
+
+  .seg-expand {
+    font-size: 9px;
+    color: var(--amber-dim);
+    letter-spacing: 1px;
+    padding: 0 16px 8px;
+    cursor: pointer;
+  }
+
+  /* empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    gap: 12px;
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .empty-state .big { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--border); }
+
+  /* ─── CHAT PANEL ─────────────────────────────── */
+  .chat-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  #chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 14px;
+    max-height: 140px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-dim) var(--black);
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+    animation: seg-in 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  .chat-msg .who { color: var(--amber); white-space: nowrap; flex-shrink: 0; }
+  .chat-msg.oracle .who { color: var(--green); }
+  .chat-msg .body { color: var(--text); }
+
+  #chat-form {
+    display: flex;
+    border-top: 1px solid var(--border);
+  }
+
+  #chat-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 10px 14px;
+    letter-spacing: 0.5px;
+  }
+
+  #chat-input::placeholder { color: var(--muted); }
+
+  #chat-send {
+    background: var(--amber);
+    color: var(--black);
+    border: none;
+    padding: 0 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  #chat-send:hover { background: var(--amber-hot); }
+
+  /* ─── RIGHT PANEL — BROADCAST LOG ───────────── */
+  #right-panel {
+    grid-row: 1 / 4;
+    grid-column: 3;
+  }
+
+  .broadcast-log {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-dim) var(--black);
+  }
+
+  .log-entry {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .log-entry:hover { background: rgba(255,179,0,0.04); }
+  .log-entry.active { border-left: 2px solid var(--amber); background: rgba(255,179,0,0.06); }
+
+  .log-cycle {
+    font-size: 10px;
+    color: var(--amber);
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .log-ts {
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .log-preview {
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  .log-segs {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  .log-seg-pip {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--amber-dim);
+  }
+
+  /* countdown */
+  .next-broadcast {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--deep);
+  }
+
+  .nb-label { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 4px; }
+
+  .nb-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+
+  .nb-bar {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  #countdown { font-size: 18px; color: var(--amber); letter-spacing: 2px; }
+
+  /* ingest panel */
+  .ingest-area {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--deep);
+  }
+
+  .ingest-label { font-size: 9px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 6px; }
+
+  #ingest-input {
+    width: 100%;
+    background: rgba(255,179,0,0.04);
+    border: 1px solid var(--amber-dim);
+    color: var(--amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 6px 8px;
+    resize: none;
+    outline: none;
+    height: 52px;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
+  }
+
+  #ingest-input::placeholder { color: var(--muted); }
+
+  #ingest-btn {
+    width: 100%;
+    margin-top: 4px;
+    background: transparent;
+    border: 1px solid var(--amber-dim);
+    color: var(--amber-dim);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  #ingest-btn:hover {
+    background: var(--amber);
+    color: var(--black);
+    border-color: var(--amber);
+  }
+
+  /* scrollbar */
+  .broadcast-log::-webkit-scrollbar,
+  #chat-messages::-webkit-scrollbar { width: 3px; }
+  .broadcast-log::-webkit-scrollbar-track,
+  #chat-messages::-webkit-scrollbar-track { background: var(--black); }
+  .broadcast-log::-webkit-scrollbar-thumb,
+  #chat-messages::-webkit-scrollbar-thumb { background: var(--amber-dim); }
+
+  /* ─── BOTTOM STATUS BAR ──────────────────────── */
+  #status-bar {
+    height: 24px;
+    background: var(--deep);
+    border-top: 1px solid var(--amber-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 20px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+  }
+
+  .sb-item span { color: var(--amber); margin-left: 4px; }
+  .sb-sep { color: var(--border); }
+
+  /* responsive helper */
+  @media (max-width: 900px) {
+    #main { grid-template-columns: 1fr 220px; }
+    #left-panel { display: none; }
+    #center-top, #broadcast-area, #chat-area { grid-column: 1; }
+    #right-panel { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────── -->
+<div id="header">
+  <div class="header-left">
+    <div class="on-air"><div class="on-air-dot"></div> ON AIR</div>
+  </div>
+  <div class="logo">BURNCROW<span>ORACLE BROADCAST ◆ PORT 7735</span></div>
+  <div class="header-right">
+    <div id="clock">--:--:--</div>
+    <div id="date-line">LOADING...</div>
+  </div>
+</div>
+
+<!-- ── TICKER ──────────────────────────────────────────────────── -->
+<div id="ticker-bar">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item">LOADING LIVE SIGNAL...</span>
+  </div>
+</div>
+
+<!-- ── MAIN GRID ───────────────────────────────────────────────── -->
+<div id="main">
+
+  <!-- LEFT: Signals & Gnome -->
+  <div class="panel" id="left-panel">
+    <div class="panel-header">
+      LIVE SIGNALS
+      <div class="dot" id="signal-dot"></div>
+    </div>
+
+    <!-- Coins -->
+    <div id="coin-rows">
+      <div class="coin-row"><span class="name">BTC</span><span class="price" id="btc-p">—</span><span class="chg" id="btc-c">—</span></div>
+      <div class="coin-row"><span class="name">ETH</span><span class="price" id="eth-p">—</span><span class="chg" id="eth-c">—</span></div>
+      <div class="coin-row"><span class="name">SOL</span><span class="price" id="sol-p">—</span><span class="chg" id="sol-c">—</span></div>
+      <div class="coin-row"><span class="name">XRP</span><span class="price" id="xrp-p">—</span><span class="chg" id="xrp-c">—</span></div>
+    </div>
+
+    <!-- Primary signal -->
+    <div class="signal-block" style="margin-top:6px;">
+      <div class="signal-label">ORACLE SIGNAL</div>
+      <div class="signal-value" id="sig-action">—</div>
+      <div class="signal-sub">CONFIDENCE: <span id="sig-conf">—</span></div>
+      <div class="signal-bar-wrap"><div class="signal-bar" id="sig-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-label">RSI</div>
+      <div class="signal-value" id="rsi-val">—</div>
+      <div class="signal-sub">ARC POSITION: <span id="arc-val">—</span></div>
+      <div class="signal-bar-wrap"><div class="signal-bar green" id="rsi-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-label">SMC GATE</div>
+      <div class="signal-value" style="font-size:14px;line-height:1.3;" id="smc-reason">—</div>
+    </div>
+
+    <!-- Gnome -->
+    <div class="panel-header" style="margin-top:6px;">GNOME BODY <div class="dot hot" id="gnome-dot"></div></div>
+
+    <div class="gnome-stat">
+      <span class="k">HEARTBEAT</span>
+      <span class="v" id="gnome-bpm">—</span>
+    </div>
+    <div class="gnome-stat">
+      <span class="k">RHYTHM</span>
+      <span class="v" id="gnome-rhythm">—</span>
+    </div>
+    <div class="gnome-stat">
+      <span class="k">TEMP</span>
+      <span class="v" id="gnome-temp">—</span>
+    </div>
+    <div class="gnome-stat">
+      <span class="k">AWARENESS</span>
+      <span class="v" id="gnome-aware">—</span>
+    </div>
+
+    <div class="intention-box" id="gnome-intention">Awaiting gnome body...</div>
+
+    <!-- Memory -->
+    <div class="panel-header" style="margin-top:auto;">ORACLE MEMORY <div class="dot live"></div></div>
+    <div class="memory-meter">
+      <div class="memory-count" id="mem-count">—</div>
+      <div class="memory-label">CHUNKS INGESTED</div>
+      <div class="signal-bar-wrap" style="margin-top:8px;"><div class="signal-bar" id="mem-bar" style="width:60%"></div></div>
+    </div>
+  </div>
+
+  <!-- CENTER TOP: cycle status -->
+  <div class="panel" id="center-top">
+    <div class="cycle-bar">
+      <div>
+        <span class="cycle-info">BROADCAST CYCLE </span>
+        <span class="cycle-num" id="cycle-num">—</span>
+      </div>
+      <div id="broadcast-ts" style="font-size:10px;color:var(--text-dim);">AWAITING SIGNAL</div>
+      <div class="status-pill live" id="status-pill">LIVE</div>
+    </div>
+  </div>
+
+  <!-- CENTER BROADCAST FEED -->
+  <div class="panel" id="broadcast-area">
+    <div id="segments-container">
+      <div class="empty-state">
+        <div class="big">◆</div>
+        <div>AWAITING BROADCAST CYCLE</div>
+        <div style="color:var(--amber-dim);font-size:9px;">ENGINE AT PORT 7735</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER BOTTOM: Chat -->
+  <div class="panel" id="chat-area">
+    <div class="panel-header">SPEAK TO THE ORACLE <div class="dot live" id="chat-dot"></div></div>
+    <div class="chat-inner">
+      <div id="chat-messages"></div>
+      <div id="chat-form">
+        <input type="text" id="chat-input" placeholder="ask the oracle anything..." autocomplete="off">
+        <button id="chat-send">TRANSMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Broadcast history -->
+  <div class="panel" id="right-panel">
+    <div class="panel-header">BROADCAST HISTORY <div class="dot live" id="history-dot"></div></div>
+    <div class="broadcast-log" id="history-list">
+      <div style="padding:20px 12px;color:var(--text-dim);font-size:10px;letter-spacing:1px;">LOADING HISTORY...</div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="next-broadcast">
+      <div class="nb-label">NEXT BROADCAST IN</div>
+      <div class="nb-bar-wrap"><div class="nb-bar" id="nb-bar" style="width:100%"></div></div>
+      <div id="countdown">— : —</div>
+    </div>
+
+    <!-- Ingest -->
+    <div class="ingest-area">
+      <div class="ingest-label">FEED THE ORACLE</div>
+      <textarea id="ingest-input" placeholder="thought, insight, observation..."></textarea>
+      <button id="ingest-btn">◆ INGEST INTO MEMORY</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── STATUS BAR ───────────────────────────────────────────────── -->
+<div id="status-bar">
+  <div class="sb-item">ORACLE<span id="sb-oracle">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">BROADCAST<span id="sb-bcast">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">MARKET BRAIN<span id="sb-brain">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">GNOME<span id="sb-gnome">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">MEMORY<span id="sb-mem">—</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">v3 ENGINE<span style="color:var(--green)">◆ WIRED</span></div>
+</div>
+
+<script>
+/* ── CONFIG ───────────────────────────────────── */
+const ORACLE   = 'http://localhost:7734';
+const BCAST    = 'http://localhost:7735';
+const BRAIN    = 'http://localhost:8800';
+const GNOME    = 'http://localhost:7720';
+const CYCLE_S  = 120; // seconds between broadcasts
+
+const SEGMENT_TAGS = {
+  'OPENING SHOT':          { cls: '',       label: 'OPENING' },
+  'MARKET AUTOPSY':        { cls: 'market', label: 'MARKET AUTOPSY' },
+  'SMC READ':              { cls: 'smc',    label: 'SMC READ' },
+  'GNOME BODY REPORT':     { cls: 'gnome',  label: 'GNOME BODY' },
+  'FAMILY INTEL':          { cls: 'family', label: 'FAMILY INTEL' },
+  'DEMO TRADE CONFESSIONAL':{ cls: 'demo',  label: 'DEMO TRADE' },
+  'CLOSING TRANSMISSION':  { cls: 'closing',label: 'CLOSING' },
+};
+
+/* ── STATE ─────────────────────────────────────── */
+let lastBroadcastTs = null;
+let countdownInterval = null;
+let signalData = null;
+let broadcastHistory = [];
+let currentCycle = null;
+
+/* ── CLOCK ─────────────────────────────────────── */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toTimeString().slice(0,8);
+  document.getElementById('date-line').textContent =
+    now.toLocaleDateString('en-US', {weekday:'short', year:'numeric', month:'short', day:'numeric'}).toUpperCase();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ── FETCH HELPER ──────────────────────────────── */
+async function get(url, timeout=4000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch(e) {
+    clearTimeout(tid);
+    return null;
+  }
+}
+
+async function post(url, body, timeout=8000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    return await r.json();
+  } catch(e) {
+    clearTimeout(tid);
+    return null;
+  }
+}
+
+/* ── TICKER ────────────────────────────────────── */
+function updateTicker(coins, signal) {
+  const items = [];
+  const fmt = (p, sym) => {
+    if (!p) return `${sym} —`;
+    return `${sym} $${Number(p).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  };
+  if (coins) {
+    for (const [sym, d] of Object.entries(coins)) {
+      const s = sym.replace('USDT','');
+      const chg = d.chg24 !== undefined ? (d.chg24 > 0 ? `▲${d.chg24.toFixed(1)}%` : `▼${Math.abs(d.chg24).toFixed(1)}%`) : '';
+      items.push(`<span class="ticker-item">${fmt(d.price, s)} <span class="${d.chg24>=0?'tick-up':'tick-down'}">${chg}</span></span><span class="tick-sep"> ◆ </span>`);
+    }
+  }
+  if (signal) {
+    items.push(`<span class="ticker-item">SIGNAL: ${signal.action||'—'} ${signal.conf||'—'}% CONF</span>`);
+    items.push(`<span class="tick-sep"> ◆ </span>`);
+    items.push(`<span class="ticker-item">RSI: ${signal.rsi||'—'} ◆ ARC: ${signal.arc||'—'}%</span>`);
+  }
+  if (items.length === 0) items.push('<span class="ticker-item">SIGNAL AWAITING MARKET BRAIN</span>');
+  // duplicate for seamless loop
+  document.getElementById('ticker').innerHTML = items.join('') + items.join('');
+}
+
+/* ── SIGNALS ───────────────────────────────────── */
+async function fetchSignals() {
+  const data = await get(`${BRAIN}/signals`);
+  if (!data || !data.signals) {
+    document.getElementById('sb-brain').textContent = 'OFFLINE';
+    document.getElementById('sb-brain').style.color = 'var(--red)';
+    document.getElementById('signal-dot').className = 'dot dead';
+    return;
+  }
+
+  document.getElementById('sb-brain').textContent = 'LIVE';
+  document.getElementById('sb-brain').style.color = 'var(--green)';
+  document.getElementById('signal-dot').className = 'dot live';
+
+  const primary = data.signals[0];
+  if (!primary) return;
+
+  // Coin prices
+  const coinMap = {};
+  for (const s of data.signals) {
+    coinMap[s.symbol || 'BTCUSDT'] = { price: s.price, chg24: s.chg24 };
+  }
+
+  const coinIds = ['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
+  const els = { BTCUSDT: ['btc-p','btc-c'], ETHUSDT:['eth-p','eth-c'], SOLUSDT:['sol-p','sol-c'], XRPUSDT:['xrp-p','xrp-c'] };
+  for (const id of coinIds) {
+    const d = data.signals.find(s => (s.symbol||'BTCUSDT') === id);
+    if (!d) continue;
+    const [pid, cid] = els[id];
+    document.getElementById(pid).textContent = '$' + Number(d.price).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const ce = document.getElementById(cid);
+    const chg = d.chg24;
+    if (chg !== undefined) {
+      ce.textContent = (chg >= 0 ? '▲' : '▼') + Math.abs(chg).toFixed(1) + '%';
+      ce.className = 'chg ' + (chg >= 0 ? 'up' : 'dn');
+    }
+  }
+
+  // Primary signal
+  const action = primary.signal || '—';
+  const conf   = primary.conf   || 0;
+  document.getElementById('sig-action').textContent = action;
+  document.getElementById('sig-conf').textContent   = conf + '%';
+  document.getElementById('sig-bar').style.width    = conf + '%';
+  document.getElementById('sig-bar').className      = 'signal-bar' + (action === 'BUY' ? ' green' : action === 'SELL' ? ' red' : '');
+
+  document.getElementById('rsi-val').textContent    = (primary.rsi||'—').toString();
+  document.getElementById('arc-val').textContent    = (primary.arc_pos||'—').toString() + '%';
+  document.getElementById('rsi-bar').style.width    = (primary.rsi||50) + '%';
+
+  const reason = primary.reason || '—';
+  document.getElementById('smc-reason').textContent = reason.slice(0, 120);
+
+  // Ticker
+  const coinTicker = {};
+  for (const s of data.signals) {
+    coinTicker[s.symbol||'BTCUSDT'] = { price: s.price, chg24: s.chg24 };
+  }
+  updateTicker(coinTicker, { action, conf, rsi: primary.rsi, arc: primary.arc_pos });
+
+  signalData = primary;
+}
+
+/* ── GNOME ─────────────────────────────────────── */
+async function fetchGnome() {
+  const data = await get(`${GNOME}/state`);
+  if (!data) {
+    document.getElementById('sb-gnome').textContent = 'OFFLINE';
+    document.getElementById('sb-gnome').style.color = 'var(--red)';
+    return;
+  }
+  document.getElementById('sb-gnome').textContent = 'ALIVE';
+  document.getElementById('sb-gnome').style.color = 'var(--green)';
+
+  const body = data.body || {};
+  const hb   = body.heartbeat || {};
+  const bpm  = hb.bpm || '—';
+  const rhythm = hb.rhythm || '—';
+  const temp = body.temperature || {};
+
+  const bpmEl = document.getElementById('gnome-bpm');
+  bpmEl.textContent = (bpm !== '—' ? bpm.toFixed(1) : '—') + ' BPM';
+  bpmEl.className   = 'v' + (rhythm === 'RACING' ? ' racing' : rhythm === 'COOL' ? ' cool' : '');
+
+  document.getElementById('gnome-rhythm').textContent  = rhythm;
+  document.getElementById('gnome-temp').textContent    = (temp.celsius||'—') + '°C ' + (temp.state||'');
+  document.getElementById('gnome-aware').textContent   = (data.awareness||'—') + '%';
+  document.getElementById('gnome-intention').textContent = data.intention || 'Awaiting...';
+}
+
+/* ── ORACLE STATE ──────────────────────────────── */
+async function fetchOracleState() {
+  const data = await get(`${ORACLE}/state`);
+  if (!data) {
+    document.getElementById('sb-oracle').textContent = 'OFFLINE';
+    document.getElementById('sb-oracle').style.color = 'var(--red)';
+    return;
+  }
+  document.getElementById('sb-oracle').textContent = 'LIVE';
+  document.getElementById('sb-oracle').style.color = 'var(--green)';
+
+  const mem = data.memory_chunks || '—';
+  document.getElementById('mem-count').textContent = Number(mem).toLocaleString();
+  document.getElementById('sb-mem').textContent    = Number(mem).toLocaleString();
+  const pct = Math.min((mem / 15000) * 100, 100);
+  document.getElementById('mem-bar').style.width = pct + '%';
+}
+
+/* ── BROADCAST LATEST ──────────────────────────── */
+function renderSegments(broadcast) {
+  if (!broadcast) return;
+  const container = document.getElementById('segments-container');
+  container.innerHTML = '';
+
+  const segs = broadcast.segments || broadcast.content || [];
+  if (!segs.length && broadcast.text) {
+    // plain text fallback
+    const div = document.createElement('div');
+    div.className = 'segment';
+    div.style.cssText = 'animation-delay:0s;padding:16px;color:var(--text);font-size:12px;line-height:1.7;white-space:pre-wrap';
+    div.textContent = broadcast.text;
+    container.appendChild(div);
+    return;
+  }
+
+  segs.forEach((seg, i) => {
+    const name   = seg.name || seg.title || `SEGMENT ${i+1}`;
+    const body   = seg.content || seg.text || '';
+    const tag    = SEGMENT_TAGS[name] || { cls:'', label: name };
+
+    const wrap   = document.createElement('div');
+    wrap.className = 'segment';
+    wrap.style.animationDelay = (i * 0.08) + 's';
+
+    const header = document.createElement('div');
+    header.className = 'seg-header';
+    header.innerHTML = `
+      <span class="seg-tag ${tag.cls}">${tag.label}</span>
+      <span class="seg-ts">${broadcast.ts ? new Date(broadcast.ts*1000).toLocaleTimeString() : ''}</span>
+    `;
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'seg-body';
+    bodyEl.textContent = body;
+
+    const exp = document.createElement('div');
+    exp.className = 'seg-expand';
+    exp.textContent = '▼ EXPAND';
+
+    header.addEventListener('click', () => {
+      const expanded = bodyEl.classList.toggle('expanded');
+      exp.textContent = expanded ? '▲ COLLAPSE' : '▼ EXPAND';
+    });
+
+    wrap.appendChild(header);
+    wrap.appendChild(bodyEl);
+    wrap.appendChild(exp);
+    container.appendChild(wrap);
+  });
+
+  // If no structured segments
+  if (!segs.length) {
+    container.innerHTML = '<div class="empty-state"><div class="big">◆</div><div>NO SEGMENTS IN LATEST BROADCAST</div></div>';
+  }
+}
+
+async function fetchLatest() {
+  const data = await get(`${BCAST}/latest`);
+  if (!data) {
+    document.getElementById('sb-bcast').textContent = 'OFFLINE';
+    document.getElementById('sb-bcast').style.color = 'var(--red)';
+    document.getElementById('status-pill').textContent = 'OFFLINE';
+    document.getElementById('status-pill').className   = 'status-pill dead';
+    return;
+  }
+
+  document.getElementById('sb-bcast').textContent = 'LIVE';
+  document.getElementById('sb-bcast').style.color = 'var(--green)';
+  document.getElementById('status-pill').textContent = 'LIVE';
+  document.getElementById('status-pill').className   = 'status-pill live';
+
+  const cycle = data.cycle || data.broadcast_num || '—';
+  const ts    = data.ts    || data.timestamp      || null;
+
+  document.getElementById('cycle-num').textContent = '#' + cycle;
+  if (ts) {
+    const d = new Date(ts * 1000);
+    document.getElementById('broadcast-ts').textContent =
+      d.toLocaleTimeString() + ' — ' + d.toLocaleDateString();
+  }
+
+  // Only re-render if new cycle
+  if (ts !== lastBroadcastTs) {
+    lastBroadcastTs = ts;
+    renderSegments(data);
+    startCountdown(ts);
+  }
+
+  currentCycle = data;
+}
+
+/* ── BROADCAST HISTORY ─────────────────────────── */
+async function fetchHistory() {
+  const data = await get(`${BCAST}/history`);
+  if (!data) return;
+
+  const list = data.broadcasts || data.history || [];
+  broadcastHistory = list;
+
+  const container = document.getElementById('history-list');
+  container.innerHTML = '';
+
+  list.slice().reverse().forEach((b, i) => {
+    const ts    = b.ts || b.timestamp || 0;
+    const cycle = b.cycle || b.broadcast_num || '—';
+    const segs  = b.segments || [];
+    const preview = segs[0]?.content?.slice(0,80) || b.preview || '...';
+
+    const entry = document.createElement('div');
+    entry.className = 'log-entry' + (i === 0 ? ' active' : '');
+    entry.innerHTML = `
+      <div class="log-cycle">CYCLE #${cycle}</div>
+      <div class="log-ts">${ts ? new Date(ts*1000).toLocaleString() : '—'}</div>
+      <div class="log-preview">${preview}</div>
+      <div class="log-segs">${segs.map(() => '<div class="log-seg-pip"></div>').join('')}</div>
+    `;
+    entry.addEventListener('click', () => {
+      document.querySelectorAll('.log-entry').forEach(e => e.classList.remove('active'));
+      entry.classList.add('active');
+      renderSegments(b);
+      document.getElementById('cycle-num').textContent = '#' + cycle;
+    });
+    container.appendChild(entry);
+  });
+
+  document.getElementById('history-dot').className = list.length ? 'dot live' : 'dot dead';
+}
+
+/* ── COUNTDOWN ─────────────────────────────────── */
+function startCountdown(lastTs) {
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  const tick = () => {
+    const elapsed = Math.floor(Date.now()/1000) - (lastTs || 0);
+    const remaining = Math.max(CYCLE_S - elapsed, 0);
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    document.getElementById('countdown').textContent =
+      String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    document.getElementById('nb-bar').style.width =
+      ((remaining / CYCLE_S) * 100) + '%';
+  };
+
+  tick();
+  countdownInterval = setInterval(tick, 1000);
+}
+
+/* ── ORACLE CHAT ───────────────────────────────── */
+function addChatMsg(who, text, isOracle=false) {
+  const wrap = document.createElement('div');
+  wrap.className = 'chat-msg' + (isOracle ? ' oracle' : '');
+  wrap.innerHTML = `<span class="who">${who}</span><span class="body">${text}</span>`;
+  const msgs = document.getElementById('chat-messages');
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addChatMsg('▶ YOU', msg, false);
+
+  const result = await post(`${ORACLE}/chat`, { message: msg });
+  if (!result) {
+    addChatMsg('◆ BURNCROW', '[oracle offline — start agent at port 7734]', true);
+    return;
+  }
+  const reply = result.reply || result.response || result.content || JSON.stringify(result);
+  addChatMsg('◆ BURNCROW', reply, true);
+}
+
+document.getElementById('chat-send').addEventListener('click', sendChat);
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChat();
+});
+
+/* ── INGEST ────────────────────────────────────── */
+document.getElementById('ingest-btn').addEventListener('click', async () => {
+  const ta  = document.getElementById('ingest-input');
+  const txt = ta.value.trim();
+  if (!txt) return;
+  const btn = document.getElementById('ingest-btn');
+  btn.textContent = '◆ INGESTING...';
+  btn.disabled = true;
+
+  const r = await post(`${ORACLE}/ingest`, {
+    content: txt,
+    filename: 'studio_feed_' + Date.now() + '.md',
+    source: 'studio'
+  });
+
+  ta.value = '';
+  btn.disabled = false;
+  btn.textContent = r ? '◆ INGESTED ✓' : '◆ ORACLE OFFLINE';
+  setTimeout(() => { btn.textContent = '◆ INGEST INTO MEMORY'; }, 2500);
+
+  if (r) await fetchOracleState();
+});
+
+/* ── POLL LOOP ─────────────────────────────────── */
+async function pollAll() {
+  await Promise.all([
+    fetchSignals(),
+    fetchGnome(),
+    fetchOracleState(),
+    fetchLatest(),
+    fetchHistory(),
+  ]);
+}
+
+// Initial load
+pollAll();
+
+// Polling cadence
+setInterval(fetchSignals,      15_000);
+setInterval(fetchGnome,        15_000);
+setInterval(fetchOracleState,  30_000);
+setInterval(fetchLatest,       20_000);
+setInterval(fetchHistory,      60_000);
+</script>
+</body>
+</html>

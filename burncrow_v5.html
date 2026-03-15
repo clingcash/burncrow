@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW ORACLE v5 — FULL AWAKENING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #0a0908;
+  --panel:  #0f0e0d;
+  --border: #1e1c1a;
+  --ash:    #4a4640;
+  --mist:   #7a756e;
+  --fog:    #9e9890;
+  --cream:  #c8c4b8;
+  --gold:   #d4a847;
+  --green:  #4a9e6a;
+  --red:    #c04848;
+  --blue:   #3a7aaa;
+  --purple: #7a5aaa;
+  --teal:   #38b2cc;
+  --mono:   'IBM Plex Mono', monospace;
+  --sp:     'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── LAYOUT ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 40px;
+}
+
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+#chart-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+#chart-canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#chart-canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+#indicators-strip {
+  height: 80px;
+  flex-shrink: 0;
+  position: relative;
+  border-top: 1px solid var(--border);
+}
+
+#rsi-canvas { display: block; }
+
+#crosshair-tip {
+  display: none;
+  position: absolute;
+  background: rgba(15,14,13,0.95);
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  font-size: 9px;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+/* ── SIDEBAR ── */
+#oracle-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--panel);
+}
+
+#oracle-sidebar::-webkit-scrollbar { width: 3px; }
+#oracle-sidebar::-webkit-scrollbar-track { background: var(--bg); }
+#oracle-sidebar::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── AGENT SIDEBAR (right) ── */
+#agent-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  background: var(--panel);
+}
+#agent-sidebar::-webkit-scrollbar { width: 3px; }
+#agent-sidebar::-webkit-scrollbar-track { background: var(--bg); }
+#agent-sidebar::-webkit-scrollbar-thumb { background: var(--ash); }
+
+.sidebar-section {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 8px;
+  letter-spacing: .15em;
+  color: var(--ash);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── TOPBAR ELEMENTS ── */
+#logo {
+  font-family: var(--sp);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .05em;
+  flex-shrink: 0;
+}
+
+.sym-btn, .tf-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--mist);
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: .05em;
+}
+.sym-btn:hover, .tf-btn:hover { border-color: var(--ash); color: var(--cream); }
+.sym-btn.active, .tf-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(212,168,71,.08); }
+
+#sym-row, #tf-row { display: flex; gap: 4px; }
+
+#ohlcv-row {
+  display: flex;
+  gap: 10px;
+  font-size: 9px;
+  color: var(--mist);
+  margin-left: auto;
+}
+.ohlcv-item { display: flex; gap: 4px; }
+.ohlcv-lbl { color: var(--ash); }
+
+#data-source-badge {
+  font-size: 7px;
+  letter-spacing: .1em;
+  color: var(--ash);
+  border: 1px solid var(--border);
+  padding: 2px 5px;
+}
+
+#phase-pill {
+  font-size: 8px;
+  letter-spacing: .1em;
+  padding: 2px 7px;
+  border: 1px solid;
+}
+#phase-pill.scanning { border-color: var(--blue); color: var(--blue); }
+#phase-pill.watching { border-color: var(--teal); color: var(--teal); }
+#phase-pill.aligning { border-color: var(--gold); color: var(--gold); }
+#phase-pill.firing   { border-color: var(--green); color: var(--green); }
+
+/* ── BUG ── */
+#bug {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10,9,8,.92);
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  padding: 5px 14px;
+  font-size: 10px;
+  z-index: 20;
+}
+.bug-item { display: flex; gap: 5px; align-items: center; }
+.bug-lbl { color: var(--ash); font-size: 8px; letter-spacing: .1em; }
+.val { font-family: var(--sp); font-size: 11px; }
+.val.long { color: var(--green); }
+.val.short { color: var(--red); }
+.val.wait { color: var(--mist); }
+.val.pos { color: var(--green); }
+.val.neg { color: var(--red); }
+.val.gold { color: var(--gold); }
+
+.breath-ring {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ash);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7px; color: var(--ash);
+  transition: all .5s;
+}
+.breath-ring.breathing {
+  border-color: var(--teal);
+  color: var(--teal);
+  box-shadow: 0 0 6px rgba(56,178,204,.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* ── SIGNAL CARD ── */
+.signal-main { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.signal-dir {
+  font-family: var(--sp);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+.signal-dir.long  { color: var(--green); }
+.signal-dir.short { color: var(--red); }
+.signal-dir.wait  { color: var(--mist); }
+.signal-meta { display: flex; flex-direction: column; gap: 2px; }
+.signal-sym  { font-size: 9px; color: var(--fog); letter-spacing: .1em; }
+.signal-conf { font-size: 11px; color: var(--cream); }
+
+.conf-bar-wrap { background: var(--border); height: 2px; margin-bottom: 8px; }
+.conf-bar { height: 2px; background: var(--gold); transition: width .5s; }
+
+.signal-levels { display: flex; flex-direction: column; gap: 4px; }
+.signal-level  { display: flex; justify-content: space-between; font-size: 9px; }
+.sl-lbl { color: var(--ash); }
+.sl-val { color: var(--cream); }
+.sl-val.target { color: var(--green); }
+.sl-val.stop   { color: var(--red); }
+
+/* ── ORACLE THOUGHT ── */
+#oracle-thought {
+  font-size: 9px;
+  line-height: 1.6;
+  color: var(--fog);
+  min-height: 60px;
+}
+.thought-cursor::after { content: '▋'; animation: blink .8s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.thought-meta { font-size: 8px; color: var(--ash); margin-top: 4px; display: flex; gap: 8px; }
+.thought-src { padding: 1px 4px; font-size: 7px; letter-spacing: .1em; }
+.thought-src.ai { border: 1px solid var(--teal); color: var(--teal); }
+.thought-src.fallback { border: 1px solid var(--ash); color: var(--ash); }
+
+/* ── FRAGMENT ── */
+.fragment-card { border: 1px solid var(--border); padding: 6px 8px; }
+.frag-num   { font-size: 7px; letter-spacing: .15em; color: var(--ash); margin-bottom: 3px; }
+.frag-title { font-size: 9px; color: var(--gold); margin-bottom: 4px; line-height: 1.4; }
+.frag-truth { font-size: 8px; color: var(--fog); margin-bottom: 3px; line-height: 1.5; }
+.frag-lesson{ font-size: 8px; color: var(--mist); font-style: italic; line-height: 1.4; }
+
+/* ── CASCADE ── */
+.cascade-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cascade-bar-bg { flex: 1; height: 4px; background: var(--border); }
+.cascade-bar { height: 4px; transition: width .5s; }
+.cascade-bar.long  { background: var(--green); }
+.cascade-bar.short { background: var(--red); }
+.cascade-bar.neutral { background: var(--ash); }
+.cascade-pct { font-size: 10px; color: var(--cream); width: 28px; text-align: right; }
+
+.sym-scores { display: flex; gap: 6px; flex-wrap: wrap; }
+.sym-score  { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ss-name    { font-size: 7px; letter-spacing: .1em; }
+.ss-sig     { font-size: 7px; padding: 1px 3px; border: 1px solid; }
+.ss-sig.long  { border-color: var(--green); color: var(--green); }
+.ss-sig.short { border-color: var(--red); color: var(--red); }
+.ss-sig.hold  { border-color: var(--ash); color: var(--ash); }
+
+/* ── MEMORY ── */
+.memory-stat { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 9px; }
+.ms-lbl { color: var(--ash); }
+.ms-val { color: var(--cream); }
+.ms-val.highlight { color: var(--gold); font-family: var(--sp); }
+
+.top-pattern { border: 1px solid var(--border); padding: 5px 7px; }
+.tp-name { font-size: 8px; color: var(--cream); margin-bottom: 2px; }
+.tp-wr   { font-size: 8px; color: var(--green); }
+
+/* ── PORTFOLIO ── */
+.portfolio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.port-stat { }
+.port-lbl  { font-size: 7px; letter-spacing: .1em; color: var(--ash); margin-bottom: 2px; }
+.port-val  { font-size: 11px; color: var(--cream); font-family: var(--sp); }
+.port-val.gold { color: var(--gold); }
+.port-val.pos  { color: var(--green); }
+.port-val.neg  { color: var(--red); }
+
+.holdings-list { display: flex; flex-direction: column; gap: 3px; }
+.holding-row { display: flex; gap: 6px; font-size: 9px; align-items: center; }
+.hr-sym { width: 28px; font-weight: 500; }
+.hr-val { flex: 1; text-align: right; }
+.hr-pnl { width: 50px; text-align: right; }
+.hr-pnl.pos { color: var(--green); }
+.hr-pnl.neg { color: var(--red); }
+
+/* ══════════════════════════════════════════════════════
+   AGENT BRAIN PANELS (new)
+══════════════════════════════════════════════════════ */
+
+/* Tree of Life status */
+.tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.tree-cycle {
+  font-family: var(--sp);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.tree-cycle-lbl { font-size: 7px; color: var(--ash); letter-spacing: .1em; }
+
+.lightning-path {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.seph-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 6px;
+  color: var(--ash);
+  transition: all .4s;
+  cursor: default;
+  position: relative;
+}
+.seph-dot.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 6px rgba(212,168,71,.4);
+  animation: seph-pulse 1s ease-in-out infinite;
+}
+.seph-dot.done {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(74,158,106,.1);
+}
+.seph-dot.error {
+  border-color: var(--red);
+  color: var(--red);
+}
+@keyframes seph-pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* Code ran indicator */
+.code-ran-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7px;
+  letter-spacing: .1em;
+  padding: 2px 6px;
+  border: 1px solid;
+  margin-bottom: 6px;
+}
+.code-ran-badge.yes { border-color: var(--green); color: var(--green); }
+.code-ran-badge.no  { border-color: var(--ash); color: var(--ash); }
+
+/* Question display */
+.agent-question {
+  font-size: 8px;
+  color: var(--teal);
+  line-height: 1.55;
+  margin-bottom: 6px;
+  border-left: 2px solid var(--teal);
+  padding-left: 6px;
+  font-style: italic;
+}
+
+/* Conclusion */
+.agent-conclusion {
+  font-size: 8px;
+  color: var(--fog);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+/* Da'ath verifier */
+.daath-clean {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 8px; color: var(--green);
+  padding: 4px 6px;
+  border: 1px solid rgba(74,158,106,.3);
+  background: rgba(74,158,106,.05);
+}
+.daath-flag {
+  font-size: 8px; color: var(--red);
+  padding: 4px 6px;
+  border: 1px solid rgba(192,72,72,.3);
+  background: rgba(192,72,72,.05);
+  line-height: 1.5;
+}
+
+/* Memory chunks */
+.chunk-bar-wrap { margin: 6px 0; }
+.chunk-bar-bg { background: var(--border); height: 3px; }
+.chunk-bar { height: 3px; background: var(--purple); transition: width 1s; }
+
+/* Code result */
+.code-result-box {
+  background: rgba(0,0,0,.4);
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  font-size: 8px;
+  color: var(--fog);
+  line-height: 1.5;
+  max-height: 80px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.code-result-box::-webkit-scrollbar { width: 2px; }
+.code-result-box::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* Memory search */
+.memory-search-wrap {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+#memory-search-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 6px;
+  outline: none;
+}
+#memory-search-input:focus { border-color: var(--ash); }
+#memory-search-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 8px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+#memory-search-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.memory-results { display: flex; flex-direction: column; gap: 5px; }
+.mem-result {
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  font-size: 8px;
+  color: var(--mist);
+  line-height: 1.5;
+}
+.mem-result-score {
+  font-size: 7px;
+  color: var(--ash);
+  margin-bottom: 2px;
+  letter-spacing: .08em;
+}
+
+/* Status dot */
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ash);
+  flex-shrink: 0;
+}
+.status-dot.live { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.status-dot.error { background: var(--red); }
+.status-dot.thinking { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+
+/* ── SPONSOR BAR ── */
+#sponsor-bar {
+  height: 20px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+#sponsor-text {
+  font-size: 8px;
+  color: var(--ash);
+  letter-spacing: .08em;
+  white-space: nowrap;
+  animation: ticker 60s linear infinite;
+}
+@keyframes ticker { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+
+/* ── AI STATUS ── */
+#ai-status {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  font-size: 8px;
+  letter-spacing: .1em;
+  z-index: 30;
+}
+#ai-status.live    { color: var(--green); }
+#ai-status.offline { color: var(--ash); }
+
+/* ── MODAL ── */
+#modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+#modal-overlay.open { display: flex; }
+#modal-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  max-width: 400px;
+  width: 90%;
+}
+#modal-title { font-family: var(--sp); font-size: 13px; color: var(--gold); margin-bottom: 10px; }
+#modal-body  { font-size: 10px; color: var(--fog); line-height: 1.6; margin-bottom: 14px; }
+.modal-close {
+  background: none; border: 1px solid var(--border);
+  color: var(--mist); font-family: var(--mono); font-size: 9px;
+  padding: 4px 12px; cursor: pointer; letter-spacing: .08em;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div id="logo">🪶 BURNCROW</div>
+    <div id="sym-row">
+      <button class="sym-btn active" onclick="switchSym('BTC',this)">BTC</button>
+      <button class="sym-btn" onclick="switchSym('ETH',this)">ETH</button>
+      <button class="sym-btn" onclick="switchSym('SOL',this)">SOL</button>
+      <button class="sym-btn" onclick="switchSym('XRP',this)">XRP</button>
+    </div>
+    <div id="tf-row">
+      <button class="tf-btn" onclick="switchTF('5m',this)">5m</button>
+      <button class="tf-btn active" onclick="switchTF('15m',this)">15m</button>
+      <button class="tf-btn" onclick="switchTF('1h',this)">1h</button>
+      <button class="tf-btn" onclick="switchTF('4h',this)">4h</button>
+      <button class="tf-btn" onclick="switchTF('1d',this)">1d</button>
+    </div>
+    <div id="phase-pill" class="scanning">SCANNING</div>
+    <div id="ohlcv-row">
+      <div class="ohlcv-item"><span class="ohlcv-lbl">O</span><span id="cs-open">—</span></div>
+      <div class="ohlcv-item"><span class="ohlcv-lbl">H</span><span id="cs-high">—</span></div>
+      <div class="ohlcv-item"><span class="ohlcv-lbl">L</span><span id="cs-low">—</span></div>
+      <div class="ohlcv-item"><span class="ohlcv-lbl">C</span><span id="cs-close">—</span></div>
+      <div class="ohlcv-item"><span class="ohlcv-lbl">V</span><span id="cs-vol">—</span></div>
+      <div class="ohlcv-item"><span class="ohlcv-lbl">RSI</span><span id="cs-rsi">—</span></div>
+    </div>
+    <div id="data-source-badge">—</div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- LEFT SIDEBAR: Oracle signals -->
+    <div id="oracle-sidebar">
+
+      <!-- Signal -->
+      <div class="sidebar-section" id="signal-card">
+        <div class="section-label">ORACLE CALL</div>
+        <div class="signal-main">
+          <div class="signal-dir wait" id="signal-dir">—</div>
+          <div class="signal-meta">
+            <div class="signal-sym" id="signal-sym">BTC/USD</div>
+            <div class="signal-conf" id="signal-conf">—%</div>
+          </div>
+        </div>
+        <div class="conf-bar-wrap"><div class="conf-bar" id="conf-bar" style="width:0%"></div></div>
+        <div class="signal-levels">
+          <div class="signal-level"><div class="sl-lbl">ZONE</div><div class="sl-val" id="sl-zone">—</div></div>
+          <div class="signal-level"><div class="sl-lbl">TARGET</div><div class="sl-val target" id="sl-target">—</div></div>
+          <div class="signal-level"><div class="sl-lbl">STOP</div><div class="sl-val stop" id="sl-stop">—</div></div>
+          <div class="signal-level"><div class="sl-lbl">ROTATION</div><div class="sl-val" id="sl-rotation" style="font-size:8px">—</div></div>
+        </div>
+      </div>
+
+      <!-- Oracle thought -->
+      <div class="sidebar-section" id="thought-section">
+        <div class="section-label">
+          ORACLE THOUGHT
+          <span id="ai-model-badge" class="thought-src fallback" style="font-size:7px">OFFLINE</span>
+        </div>
+        <div id="oracle-thought">Scanning market structure...</div>
+        <div class="thought-meta">
+          <span id="thought-time">—</span>
+          <span id="thought-phase">—</span>
+        </div>
+      </div>
+
+      <!-- Active fragment -->
+      <div class="sidebar-section" id="fragment-section">
+        <div class="section-label">ACTIVE MEMORY</div>
+        <div class="fragment-card">
+          <div class="frag-num" id="frag-num">FRAGMENT 001</div>
+          <div class="frag-title" id="frag-title">—</div>
+          <div class="frag-truth" id="frag-truth">—</div>
+          <div class="frag-lesson" id="frag-lesson">—</div>
+        </div>
+      </div>
+
+      <!-- Cascade -->
+      <div class="sidebar-section" id="cascade-section">
+        <div class="section-label">CASCADE ALIGNMENT</div>
+        <div class="cascade-bar-wrap">
+          <div class="cascade-bar-bg">
+            <div class="cascade-bar neutral" id="cascade-bar" style="width:0%"></div>
+          </div>
+          <div class="cascade-pct" id="cascade-pct">0%</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--mist);margin-bottom:8px">
+          <span id="cascade-dir">NEUTRAL</span> ·
+          <span id="cascade-stage">SCANNING</span> ·
+          Leader: <span id="cascade-leader" style="color:var(--ash)">—</span>
+        </div>
+        <div class="sym-scores" id="sym-scores"></div>
+      </div>
+
+      <!-- Oracle Memory weights -->
+      <div class="sidebar-section" id="memory-section">
+        <div class="section-label">ORACLE MEMORY</div>
+        <div class="memory-stat">
+          <div class="ms-lbl">SIGNALS LEARNED</div>
+          <div class="ms-val highlight" id="mem-total">—</div>
+        </div>
+        <div class="memory-stat">
+          <div class="ms-lbl">OVERALL WIN RATE</div>
+          <div class="ms-val" id="mem-wr">—</div>
+        </div>
+        <div class="memory-stat">
+          <div class="ms-lbl">PATTERNS TRACKED</div>
+          <div class="ms-val" id="mem-patterns">—</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--fog);margin:8px 0 4px;letter-spacing:.1em;">TOP PATTERN</div>
+        <div class="top-pattern">
+          <div class="tp-name" id="top-pattern-name">—</div>
+          <div class="tp-wr" id="top-pattern-wr">—</div>
+        </div>
+      </div>
+
+      <!-- Portfolio -->
+      <div class="sidebar-section" id="portfolio-section">
+        <div class="section-label">PORTFOLIO</div>
+        <div class="portfolio-grid">
+          <div class="port-stat"><div class="port-lbl">TOTAL VALUE</div><div class="port-val gold" id="port-total">—</div></div>
+          <div class="port-stat"><div class="port-lbl">CASH</div><div class="port-val" id="port-cash">—</div></div>
+          <div class="port-stat"><div class="port-lbl">P&L</div><div class="port-val" id="port-pnl">—</div></div>
+          <div class="port-stat"><div class="port-lbl">DRAWDOWN</div><div class="port-val" id="port-dd">—</div></div>
+        </div>
+        <div class="holdings-list" id="holdings-list"></div>
+      </div>
+
+    </div><!-- /oracle-sidebar -->
+
+    <!-- CHART AREA -->
+    <div id="chart-area">
+      <div id="chart-canvas-wrap">
+        <canvas id="chart-canvas"></canvas>
+        <div id="crosshair-tip"></div>
+      </div>
+      <div id="indicators-strip">
+        <canvas id="rsi-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: Agent Brain -->
+    <div id="agent-sidebar">
+
+      <!-- Tree of Life status -->
+      <div class="sidebar-section">
+        <div class="section-label">
+          <div class="status-dot" id="agent-status-dot"></div>
+          LIGHTNING BOLT
+        </div>
+        <div class="tree-header">
+          <div>
+            <div class="tree-cycle" id="tree-cycle">—</div>
+            <div class="tree-cycle-lbl">CYCLE</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--fog)" id="agent-status-text">—</div>
+            <div style="font-size:8px;color:var(--ash)" id="agent-last-cycle">—</div>
+          </div>
+        </div>
+        <!-- Sephirot dots: K Ch Bi D Ch Ge Ti Ne Ho Y Ma -->
+        <div class="lightning-path" id="lightning-path">
+          <div class="seph-dot" data-name="Kether"  title="Kether — Crown">K</div>
+          <div class="seph-dot" data-name="Chokmah" title="Chokmah — Wisdom">Ch</div>
+          <div class="seph-dot" data-name="Binah"   title="Binah — Memory">Bi</div>
+          <div class="seph-dot" data-name="Daath"   title="Da'ath — Verifier">D</div>
+          <div class="seph-dot" data-name="Chesed"  title="Chesed — Live Context">Cs</div>
+          <div class="seph-dot" data-name="Geburah" title="Geburah — Code">Ge</div>
+          <div class="seph-dot" data-name="Tiferet" title="Tiferet — Synthesis">Ti</div>
+          <div class="seph-dot" data-name="Netzach" title="Netzach — Signals">Ne</div>
+          <div class="seph-dot" data-name="Hod"     title="Hod — Stats">Ho</div>
+          <div class="seph-dot" data-name="Yesod"   title="Yesod — Memory Write">Ye</div>
+          <div class="seph-dot" data-name="Malkuth" title="Malkuth — Deploy">Ma</div>
+        </div>
+        <div id="code-ran-badge" class="code-ran-badge no">○ NO CODE RAN</div>
+      </div>
+
+      <!-- Current question -->
+      <div class="sidebar-section">
+        <div class="section-label">CHOKMAH — CURRENT QUESTION</div>
+        <div class="agent-question" id="agent-question">Awaiting first cycle...</div>
+      </div>
+
+      <!-- Conclusion -->
+      <div class="sidebar-section">
+        <div class="section-label">TIFERET — CONCLUSION</div>
+        <div class="agent-conclusion" id="agent-conclusion">—</div>
+        <div id="daath-status"></div>
+      </div>
+
+      <!-- Code result -->
+      <div class="sidebar-section">
+        <div class="section-label">GEBURAH — CODE RESULT</div>
+        <div class="code-result-box" id="agent-code-result">—</div>
+      </div>
+
+      <!-- Boneyard memory -->
+      <div class="sidebar-section">
+        <div class="section-label">YESOD — BONEYARD MEMORY</div>
+        <div class="memory-stat">
+          <div class="ms-lbl">CHUNKS INDEXED</div>
+          <div class="ms-val highlight" id="agent-chunks">—</div>
+        </div>
+        <div class="chunk-bar-wrap">
+          <div class="chunk-bar-bg">
+            <div class="chunk-bar" id="chunk-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="memory-stat">
+          <div class="ms-lbl">DOMINANT SIGNAL</div>
+          <div class="ms-val" id="agent-dominant">—</div>
+        </div>
+        <div class="memory-stat">
+          <div class="ms-lbl">WIN RATE (REAL)</div>
+          <div class="ms-val pos" id="agent-wr">—</div>
+        </div>
+        <div class="memory-stat">
+          <div class="ms-lbl">TOTAL P&L (REAL)</div>
+          <div class="ms-val" id="agent-pnl">—</div>
+        </div>
+      </div>
+
+      <!-- Memory search -->
+      <div class="sidebar-section">
+        <div class="section-label">BINAH — MEMORY SEARCH</div>
+        <div class="memory-search-wrap">
+          <input id="memory-search-input" type="text" placeholder="search boneyard..." />
+          <button id="memory-search-btn" onclick="searchMemory()">GO</button>
+        </div>
+        <div class="memory-results" id="memory-results"></div>
+      </div>
+
+      <!-- Recent discoveries -->
+      <div class="sidebar-section">
+        <div class="section-label">KETHER — RECENT DISCOVERIES</div>
+        <div id="recent-discoveries" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+
+    </div><!-- /agent-sidebar -->
+
+  </div><!-- /main -->
+
+</div><!-- /app -->
+
+<!-- Bug -->
+<div id="bug">
+  <div class="bug-item">
+    <div class="breath-ring" id="breath-ring"><span id="breath-num">0</span></div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">ASSET</div>
+    <div class="val gold" id="bug-asset">BTC/USD</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">PRICE</div>
+    <div class="val" id="bug-price">—</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">CALL</div>
+    <div class="val wait" id="bug-call">—</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">CONF</div>
+    <div class="val" id="bug-conf">—</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">P&L</div>
+    <div class="val" id="bug-pnl">—</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">W/R</div>
+    <div class="val" id="bug-wr">—</div>
+  </div>
+  <div class="bug-item">
+    <div class="bug-lbl">CYCLE</div>
+    <div class="val gold" id="bug-cycle">—</div>
+  </div>
+</div>
+
+<!-- Sponsor bar -->
+<div id="sponsor-bar">
+  <div id="sponsor-text">
+    Bounderoo.com — DEX Settlement Layer ·· RenergyChain.com — Powering the Oracle ·· Recrd.com — Records What Matters ·· ClingCatch.com — Catch Your Edge ·· BurnCrow Oracle — Real Signals. Real Memory. Real Risk. ·· Bounderoo.com — DEX Settlement Layer ··
+  </div>
+</div>
+
+<!-- AI status -->
+<div id="ai-status" class="offline">AI OFFLINE</div>
+
+<!-- Modal -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-title">—</div>
+    <div id="modal-body">—</div>
+    <button class="modal-close" onclick="closeModal()">CLOSE</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// BURNCROW ORACLE v5 — FULL AWAKENING + AGENT BRAIN
+// Body: :8802  Mind: :8800  Spirit: :7733  Brain: :7734
+// ══════════════════════════════════════════════════════════════════
+
+const BACKEND = 'http://192.168.1.18';
+const PROXY   = `${BACKEND}:7700/proxy`;
+const BRAIN   = `${BACKEND}:8800`;
+const BANK    = `${BACKEND}:8802`;
+const AWAKEN  = `${BACKEND}:7733`;
+const AGENT   = `${BACKEND}:7734`;
+const CG      = 'https://api.coingecko.com/api/v3';
+
+const SYM_MAP = {
+  BTC: { id:'bitcoin',  name:'Bitcoin',  pair:'BTC-USD' },
+  ETH: { id:'ethereum', name:'Ethereum', pair:'ETH-USD' },
+  SOL: { id:'solana',   name:'Solana',   pair:'SOL-USD' },
+  XRP: { id:'ripple',   name:'XRP',      pair:'XRP-USD' },
+};
+
+const COLORS = { BTC:'#d4a847', ETH:'#38b2cc', SOL:'#9945ff', XRP:'#3a7aaa' };
+const SYM_COLOR = s => COLORS[s] || '#c8c4b8';
+
+// ── STATE ──
+const state = {
+  sym: 'BTC', tf: '15m',
+  candles: [], prices: {},
+  signal: {}, portfolio: {},
+  cascade: {}, memory: {}, fragment: {},
+  phase: 'SCANNING', thought: '', thoughtTs: 0,
+  aiConnected: false, dataSource: 'none',
+  breath: 0,
+  // Agent brain state
+  agentCycle: 0,
+  agentStatus: 'offline',
+  agentQuestion: '',
+  agentConclusion: '',
+  agentCodeRan: false,
+  agentCodeResult: '',
+  agentChunks: 0,
+  agentDaathFlags: [],
+  agentRealStats: {},
+  agentDominantSignal: 'NEUTRAL',
+  agentRecentDiscoveries: [],
+  agentLastCycle: 0,
+};
+
+// ── UTILS ──
+const $ = id => document.getElementById(id);
+const fmt = (n, d=2) => n == null ? '—' : Number(n).toLocaleString('en-US', {minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtPrice = p => p >= 1000 ? fmt(p,0) : p >= 10 ? fmt(p,2) : fmt(p,4);
+const fmtPct = p => (p>=0?'+':'')+fmt(p,2)+'%';
+const elapsed = ts => {
+  const s = Math.round((Date.now()/1000) - ts);
+  return s < 60 ? s+'s ago' : Math.round(s/60)+'m ago';
+};
+
+// ══════════════════════════════════════════════════════════════════
+// AGENT BRAIN — :7734
+// ══════════════════════════════════════════════════════════════════
+
+async function fetchAgentState() {
+  try {
+    const r = await fetch(`${AGENT}/state`, {signal: AbortSignal.timeout(5000)});
+    if (r.ok) {
+      const d = await r.json();
+      applyAgentState(d);
+    }
+  } catch(e) {
+    $('agent-status-dot').className = 'status-dot error';
+    $('agent-status-text').textContent = 'OFFLINE';
+  }
+}
+
+function applyAgentState(d) {
+  state.agentCycle     = d.cycle || 0;
+  state.agentStatus    = d.status || 'idle';
+  state.agentQuestion  = d.question || '';
+  state.agentConclusion = d.conclusion || d.hypothesis || '';
+  state.agentCodeRan   = !!d.code_ran;
+  state.agentCodeResult = d.code_result || '';
+  state.agentChunks    = d.memory_chunks || 0;
+  state.agentLastCycle = d.last_cycle || 0;
+  state.agentRecentDiscoveries = d.recent_discoveries || [];
+
+  // Status dot
+  const dot = $('agent-status-dot');
+  const statusText = $('agent-status-text');
+  if (d.status === 'thinking' || d.status === 'running_code') {
+    dot.className = 'status-dot thinking';
+    statusText.textContent = d.status === 'thinking' ? 'THINKING...' : 'RUNNING CODE';
+    animateLightningBolt(d.status);
+  } else if (d.status === 'idle') {
+    dot.className = 'status-dot live';
+    statusText.textContent = 'IDLE';
+    completeLightningBolt();
+  } else if (d.status === 'error') {
+    dot.className = 'status-dot error';
+    statusText.textContent = 'ERROR';
+  }
+
+  // Cycle counter
+  $('tree-cycle').textContent = d.cycle || '—';
+  $('bug-cycle').textContent = d.cycle || '—';
+
+  // Last cycle time
+  if (d.last_cycle && d.last_cycle > 0) {
+    $('agent-last-cycle').textContent = elapsed(d.last_cycle);
+  }
+
+  // Question
+  if (d.question) {
+    $('agent-question').textContent = d.question.replace(/^["']|["']$/g, '');
+  }
+
+  // Conclusion
+  if (d.conclusion || d.hypothesis) {
+    const conc = (d.conclusion || d.hypothesis).replace(/^["']|["']$/g, '');
+    $('agent-conclusion').textContent = conc;
+  }
+
+  // Code ran badge
+  const badge = $('code-ran-badge');
+  if (d.code_ran) {
+    badge.className = 'code-ran-badge yes';
+    badge.textContent = '✓ CODE VERIFIED';
+  } else {
+    badge.className = 'code-ran-badge no';
+    badge.textContent = '○ NO CODE RAN';
+  }
+
+  // Code result
+  if (d.code_result) {
+    $('agent-code-result').textContent = d.code_result;
+  }
+
+  // Memory chunks
+  const chunks = d.memory_chunks || 0;
+  $('agent-chunks').textContent = chunks.toLocaleString();
+  const maxChunks = 10000;
+  $('chunk-bar').style.width = Math.min(100, (chunks/maxChunks)*100) + '%';
+
+  // Dominant signal from last cycle discovery
+  const discoveries = d.recent_discoveries || [];
+  if (discoveries.length > 0) {
+    updateRecentDiscoveries(discoveries);
+  }
+
+  // Real stats if available (from last Hod reading)
+  const realStats = d.real_stats || {};
+  if (realStats.win_rate != null) {
+    const wr = realStats.win_rate;
+    const pnl = realStats.total_pnl || 0;
+    $('agent-wr').textContent = wr.toFixed(1) + '%';
+    $('agent-wr').style.color = wr >= 50 ? 'var(--green)' : 'var(--red)';
+    const pnlEl = $('agent-pnl');
+    pnlEl.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl, 2);
+    pnlEl.className = 'ms-val ' + (pnl >= 0 ? 'pos' : 'neg');
+    $('agent-dominant').textContent = d.dominant_signal || 'NEUTRAL';
+  }
+
+  // Da'ath verifier
+  const flags = d.daath_flags || [];
+  const daathEl = $('daath-status');
+  if (flags.length > 0) {
+    daathEl.innerHTML = `<div class="daath-flag">⚠ ${flags.join(' · ')}</div>`;
+  } else if (d.code_ran) {
+    daathEl.innerHTML = `<div class="daath-clean"><span>✓</span> Da'ath verified</div>`;
+  } else {
+    daathEl.innerHTML = '';
+  }
+}
+
+function updateRecentDiscoveries(discoveries) {
+  const el = $('recent-discoveries');
+  el.innerHTML = '';
+  const recent = discoveries.slice(-4).reverse();
+  recent.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'font-size:8px;color:var(--mist);line-height:1.5;padding:4px 6px;border-left:2px solid var(--border)';
+    div.textContent = typeof d === 'string' ? d : (d.conclusion || JSON.stringify(d)).slice(0, 120);
+    el.appendChild(div);
+  });
+}
+
+// Lightning Bolt animation — lights up sephirot as cycle progresses
+let lightningInterval = null;
+let currentSeph = 0;
+const SEPH_ORDER = ['Kether','Chokmah','Binah','Daath','Chesed','Geburah','Tiferet','Netzach','Hod','Yesod','Malkuth'];
+
+function animateLightningBolt(status) {
+  if (lightningInterval) return; // already running
+  const dots = document.querySelectorAll('.seph-dot');
+  dots.forEach(d => d.className = 'seph-dot');
+  currentSeph = 0;
+
+  lightningInterval = setInterval(() => {
+    if (currentSeph > 0) {
+      dots[currentSeph - 1].className = 'seph-dot done';
+    }
+    if (currentSeph < dots.length) {
+      dots[currentSeph].className = 'seph-dot active';
+      currentSeph++;
+    } else {
+      clearInterval(lightningInterval);
+      lightningInterval = null;
+    }
+  }, 1200);
+}
+
+function completeLightningBolt() {
+  if (lightningInterval) {
+    clearInterval(lightningInterval);
+    lightningInterval = null;
+  }
+  const dots = document.querySelectorAll('.seph-dot');
+  dots.forEach(d => d.className = 'seph-dot done');
+}
+
+// Memory search via :7734/query
+async function searchMemory() {
+  const q = $('memory-search-input').value.trim();
+  if (!q) return;
+  const resultsEl = $('memory-results');
+  resultsEl.innerHTML = '<div style="font-size:8px;color:var(--ash)">searching...</div>';
+
+  try {
+    const r = await fetch(`${AGENT}/query?q=${encodeURIComponent(q)}`, {signal: AbortSignal.timeout(8000)});
+    if (r.ok) {
+      const d = await r.json();
+      const results = d.results || [];
+      resultsEl.innerHTML = '';
+      if (results.length === 0) {
+        resultsEl.innerHTML = '<div style="font-size:8px;color:var(--ash)">no results</div>';
+        return;
+      }
+      results.slice(0, 4).forEach(res => {
+        const div = document.createElement('div');
+        div.className = 'mem-result';
+        div.innerHTML = `<div class="mem-result-score">${res.file || 'boneyard'} · score ${(res.score||0).toFixed(2)}</div>${(res.text||'').slice(0,150)}`;
+        resultsEl.appendChild(div);
+      });
+    }
+  } catch(e) {
+    resultsEl.innerHTML = '<div style="font-size:8px;color:var(--red)">search failed</div>';
+  }
+}
+
+// Enter key on search
+document.addEventListener('DOMContentLoaded', () => {
+  const inp = $('memory-search-input');
+  if (inp) inp.addEventListener('keydown', e => { if(e.key==='Enter') searchMemory(); });
+});
+
+// ══════════════════════════════════════════════════════════════════
+// CANDLE FETCHING
+// ══════════════════════════════════════════════════════════════════
+const TF_CB = {'5m':'FIVE_MINUTE','15m':'FIFTEEN_MINUTE','1h':'ONE_HOUR','4h':'SIX_HOUR','1d':'ONE_DAY'};
+
+async function fetchCandles() {
+  const backendSym = state.sym + 'USDT';
+
+  try {
+    const r = await fetch(`${BRAIN}/candles?sym=${backendSym}&tf=${state.tf}`, {signal:AbortSignal.timeout(3500)});
+    if(r.ok) {
+      const d = await r.json();
+      if(d.candles && d.candles.length > 0) {
+        state.candles = d.candles.map(c=>({t:c.time*1000,o:c.open,h:c.high,l:c.low,c:c.close,v:c.volume}));
+        state.dataSource = 'LIVE BACKEND';
+        drawChart(); return;
+      }
+    }
+  } catch(e) {}
+
+  try {
+    const sym  = state.sym + '-USD';
+    const gran = TF_CB[state.tf] || 'FIFTEEN_MINUTE';
+    const secs = {'5m':300,'15m':900,'1h':3600,'4h':21600,'1d':86400}[state.tf]||900;
+    const end  = Math.floor(Date.now()/1000);
+    const start = end - secs * 150;
+    const r = await fetch(
+      `https://api.coinbase.com/api/v3/brokerage/market/products/${sym}/candles?start=${start}&end=${end}&granularity=${gran}&limit=150`,
+      {signal:AbortSignal.timeout(6000)}
+    );
+    if(r.ok) {
+      const d = await r.json();
+      const raw = d.candles || d;
+      if(raw && raw.length > 0) {
+        state.candles = raw.map(k=>({
+          t:parseInt(k.start)*1000,o:parseFloat(k.open),h:parseFloat(k.high),
+          l:parseFloat(k.low),c:parseFloat(k.close),v:parseFloat(k.volume)
+        })).sort((a,b)=>a.t-b.t);
+        state.dataSource = 'COINBASE';
+        drawChart(); return;
+      }
+    }
+  } catch(e) {}
+
+  try {
+    const id = SYM_MAP[state.sym]?.id;
+    const days = {'5m':1,'15m':1,'1h':7,'4h':30,'1d':90}[state.tf]||1;
+    const r = await fetch(`${CG}/coins/${id}/ohlc?vs_currency=usd&days=${days}`, {signal:AbortSignal.timeout(7000)});
+    if(r.ok) {
+      const raw = await r.json();
+      if(raw && raw.length > 0) {
+        state.candles = raw.map(k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:0}));
+        state.dataSource = 'COINGECKO';
+        drawChart(); return;
+      }
+    }
+  } catch(e) {}
+
+  state.candles = [];
+  state.dataSource = 'NONE';
+  drawChart();
+}
+
+// ── PRICES ──
+async function fetchPrices() {
+  try {
+    const r = await fetch(`${BANK}/portfolio`, {signal:AbortSignal.timeout(3000)});
+    if(r.ok) {
+      const d = await r.json();
+      const map = {BTCUSDT:'BTC',ETHUSDT:'ETH',SOLUSDT:'SOL',XRPUSDT:'XRP'};
+      if(d.prices) {
+        for(const [k,v] of Object.entries(d.prices)) {
+          const s = map[k];
+          if(s && v != null) state.prices[s] = parseFloat(v);
+        }
+      }
+      state.portfolio = d;
+      updatePortfolio(d);
+      updateBugPrice();
+      return;
+    }
+  } catch(e) {}
+
+  try {
+    const ids = Object.values(SYM_MAP).map(v=>v.id).join(',');
+    const r = await fetch(`${CG}/simple/price?ids=${ids}&vs_currencies=usd`, {signal:AbortSignal.timeout(5000)});
+    if(r.ok) {
+      const d = await r.json();
+      for(const [sym,info] of Object.entries(SYM_MAP)) {
+        if(d[info.id]) state.prices[sym] = d[info.id].usd;
+      }
+      updateBugPrice();
+    }
+  } catch(e) {}
+}
+
+// ── AWAKENING ──
+async function fetchAwakenState() {
+  try {
+    const r = await fetch(`${AWAKEN}/state`, {signal:AbortSignal.timeout(4000)});
+    if(r.ok) {
+      const d = await r.json();
+      applyAwakenState(d);
+      return true;
+    }
+  } catch(e) {}
+  await fetchBrainSignals();
+  return false;
+}
+
+function applyAwakenState(d) {
+  state.phase = d.phase || 'SCANNING';
+  state.breath = d.breath || 0;
+  state.aiConnected = !!d.thought;
+
+  if(d.thought && d.thought !== state.thought) {
+    state.thought = d.thought;
+    state.thoughtTs = d.thought_ts || 0;
+    typeThought(d.thought, d.thought_model || '');
+  }
+
+  if(d.best_signal) {
+    const bs = d.best_signal;
+    const sym = (bs.symbol||'').replace('USDT','');
+    state.signal = {dir:bs.signal||'WAIT',sym,conf:bs.conf||0,rsi:bs.rsi||50,arc:bs.arc_pos||50,rotation:bs.rotation||{},price:bs.price||0};
+  } else if(d.signals) {
+    const s = d.signals[state.sym+'USDT'] || {};
+    state.signal = {dir:s.signal||'WAIT',sym:state.sym,conf:s.conf||0,rsi:s.rsi||50,arc:s.arc_pos||50,rotation:s.rotation||{},price:s.price||state.prices[state.sym]||0};
+  }
+
+  if(d.cascade) state.cascade = d.cascade;
+  if(d.active_fragment) state.fragment = d.active_fragment;
+  if(d.weights) state.memory = d.weights;
+  if(d.signals) state.allSignals = d.signals;
+
+  updateSignalCard();
+  updateCascade();
+  updateFragment();
+  updateMemory();
+  updatePhase();
+  updateBug();
+}
+
+async function fetchBrainSignals() {
+  try {
+    const r = await fetch(`${BRAIN}/signals`, {signal:AbortSignal.timeout(3000)});
+    if(r.ok) {
+      const d = await r.json();
+      const signals = d.signals || [];
+      const currSig = signals.find(s=>s.symbol===state.sym+'USDT') || signals[0] || {};
+      if(currSig) {
+        state.signal = {dir:currSig.signal||'WAIT',sym:state.sym,conf:currSig.conf||0,rsi:currSig.rsi||50,arc:currSig.arc_pos||50,rotation:currSig.rotation||{},price:currSig.price||state.prices[state.sym]||0};
+        updateSignalCard();
+      }
+    }
+  } catch(e) {}
+}
+
+// ── SIGNAL CARD ──
+function updateSignalCard() {
+  const {dir,sym,conf,rotation} = state.signal;
+  if(!dir) return;
+
+  const dirEl = $('signal-dir');
+  dirEl.textContent = dir;
+  dirEl.className = 'signal-dir '+(dir.includes('LONG')?'long':dir.includes('SHORT')?'short':'wait');
+  $('signal-sym').textContent = (sym||state.sym)+'/USD';
+  $('signal-conf').textContent = Math.round(conf||0)+'%';
+  $('conf-bar').style.width = (conf||0)+'%';
+
+  if(state.candles.length > 10) {
+    const last = state.candles[state.candles.length-1];
+    const recent = state.candles.slice(-10);
+    const recentH = Math.max(...recent.map(c=>c.h));
+    const recentL = Math.min(...recent.map(c=>c.l));
+    $('sl-zone').textContent = '$'+fmtPrice(recentL)+' — $'+fmtPrice(recentH);
+    const isLong = dir.includes('LONG');
+    $('sl-target').textContent = '$'+fmtPrice(isLong?last.c*1.025:last.c*0.975);
+    $('sl-stop').textContent   = '$'+fmtPrice(isLong?last.c*0.985:last.c*1.015);
+  }
+
+  const rot = rotation?.action || '—';
+  $('sl-rotation').textContent = rot.length>28 ? rot.substring(0,28)+'…' : rot;
+
+  const callEl = $('bug-call');
+  callEl.textContent = dir;
+  callEl.className = 'val '+(dir.includes('LONG')?'long':dir.includes('SHORT')?'short':'wait');
+  $('bug-conf').textContent = Math.round(conf||0)+'%';
+}
+
+// ── CASCADE ──
+function updateCascade() {
+  const c = state.cascade;
+  if(!c || !c.alignment) return;
+  const pct = Math.round((c.alignment||0)*100);
+  const dir = (c.direction||'NEUTRAL').toLowerCase();
+  const bar = $('cascade-bar');
+  bar.style.width = pct+'%';
+  bar.className = 'cascade-bar '+(dir==='long'?'long':dir==='short'?'short':'neutral');
+  $('cascade-pct').textContent = pct+'%';
+  $('cascade-dir').textContent = c.direction||'NEUTRAL';
+  $('cascade-stage').textContent = c.stage||'—';
+  $('cascade-leader').textContent = (c.leader||'').replace('USDT','');
+
+  const scores = $('sym-scores');
+  scores.innerHTML = '';
+  const sigs = state.allSignals || {};
+  for(const [sym] of Object.entries(SYM_MAP)) {
+    const s = sigs[sym+'USDT'] || {};
+    const sig = s.signal || '—';
+    const cls = sig.includes('LONG')?'long':sig.includes('SHORT')?'short':'hold';
+    const el = document.createElement('div');
+    el.className = 'sym-score';
+    el.innerHTML = `<div class="ss-name" style="color:${SYM_COLOR(sym)}">${sym}</div><div class="ss-sig ${cls}">${sig}</div>`;
+    scores.appendChild(el);
+  }
+}
+
+// ── FRAGMENT ──
+function updateFragment() {
+  const f = state.fragment;
+  if(!f || !f.title) return;
+  $('frag-num').textContent  = `FRAGMENT ${String(f.id||1).padStart(3,'0')}`;
+  $('frag-title').textContent = f.title||'—';
+  $('frag-truth').textContent = f.truth||'—';
+  $('frag-lesson').textContent = f.lesson||'—';
+}
+
+// ── MEMORY ──
+function updateMemory() {
+  const m = state.memory;
+  if(!m) return;
+  $('mem-total').textContent    = (m.total_learned||0).toLocaleString();
+  $('mem-wr').textContent       = (m.overall_win_rate||0).toFixed(1)+'%';
+  $('mem-patterns').textContent = (m.patterns_count||0).toString();
+  const top = (m.top_patterns||[])[0] || {};
+  $('top-pattern-name').textContent = top.pattern ? top.pattern.replace(/\|/g,' › ') : '—';
+  $('top-pattern-wr').textContent   = top.wr ? top.wr.toFixed(1)+'% win rate ('+top.n+' signals)' : '—';
+}
+
+// ── PORTFOLIO ──
+function updatePortfolio(d) {
+  if(!d) return;
+  const pnl = d.total_pnl||0;
+  const dd  = d.drawdown_pct||0;
+  $('port-total').textContent = '$'+fmt(d.total_value||0,2);
+  $('port-cash').textContent  = '$'+fmt(d.usd_balance||0,2);
+  const pnlEl = $('port-pnl');
+  pnlEl.textContent = (pnl>=0?'+':'')+fmt(pnl,2);
+  pnlEl.className = 'port-val '+(pnl>=0?'pos':'neg');
+  $('port-dd').textContent = fmt(Math.abs(dd),2)+'%';
+
+  const hl = $('holdings-list');
+  hl.innerHTML = '';
+  (d.holdings||[]).forEach(h=>{
+    const sym = h.sym_short||h.symbol?.replace('USDT','')||'?';
+    const pnlH = h.pnl||0;
+    const row = document.createElement('div');
+    row.className = 'holding-row';
+    row.innerHTML = `<div class="hr-sym" style="color:${SYM_COLOR(sym)}">${sym}</div><div class="hr-val" style="color:var(--mist)">$${fmt(h.value||0,0)}</div><div class="hr-pnl ${pnlH>=0?'pos':'neg'}">${pnlH>=0?'+':''}${fmt(pnlH,2)}</div>`;
+    hl.appendChild(row);
+  });
+
+  const bugPnl = $('bug-pnl');
+  bugPnl.textContent = (pnl>=0?'+':'')+fmt(pnl,2);
+  bugPnl.className = 'val '+(pnl>=0?'pos':'neg');
+
+  const stats = d.stats||{};
+  const wr = stats.trades>0 ? Math.round(stats.wins/stats.trades*100) : 0;
+  $('bug-wr').textContent = wr+'%';
+}
+
+// ── THOUGHT TYPEWRITER ──
+let thoughtTimeout = null;
+function typeThought(text, model) {
+  if(thoughtTimeout) clearTimeout(thoughtTimeout);
+  const el = $('oracle-thought');
+  const metaEl = $('ai-model-badge');
+  metaEl.textContent = model ? (model.includes('burncrow')?'BURNCROW-AI':'AI') : 'FALLBACK';
+  metaEl.className = 'thought-src '+(model?'ai':'fallback');
+  $('ai-status').textContent = '● AI LIVE';
+  $('ai-status').className = 'live';
+  state.aiConnected = true;
+
+  let i = 0;
+  el.textContent = '';
+  el.classList.add('thought-cursor');
+
+  function step() {
+    if(i < text.length) {
+      el.textContent = text.slice(0, ++i);
+      thoughtTimeout = setTimeout(step, 14 + Math.random()*12);
+    } else {
+      el.classList.remove('thought-cursor');
+      $('thought-time').textContent = 'Updated '+elapsed(state.thoughtTs);
+    }
+  }
+  step();
+}
+
+// ── PHASE ──
+function updatePhase() {
+  const phase = state.phase || 'SCANNING';
+  const pill = $('phase-pill');
+  pill.textContent = phase;
+  pill.className = 'phase-pill '+phase.toLowerCase();
+}
+
+// ── BUG ──
+function updateBugPrice() {
+  const p = state.prices[state.sym];
+  if(p) $('bug-price').textContent = '$'+fmtPrice(p);
+}
+
+function updateBug() {
+  updateBugPrice();
+  const br = $('breath-ring');
+  $('breath-num').textContent = state.breath;
+  br.className = 'breath-ring '+(state.breath>0?'breathing':'');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CHART ENGINE
+// ══════════════════════════════════════════════════════════════════
+function calcRSI(candles, period=14) {
+  if(candles.length < period+1) return candles.map(()=>50);
+  const rsArr = [];
+  for(let i=0; i<candles.length; i++) {
+    if(i < period) { rsArr.push(50); continue; }
+    let g=0, l=0;
+    for(let j=i-period+1; j<=i; j++) {
+      const d = candles[j].c - candles[j-1].c;
+      if(d>0) g+=d; else l+=Math.abs(d);
+    }
+    const rs = g/(l||0.001);
+    rsArr.push(100 - 100/(1+rs));
+  }
+  return rsArr;
+}
+
+function calcEMA(closes, period) {
+  const k = 2/(period+1);
+  let e = closes[0];
+  return closes.map((c,i)=>{ if(i===0){return e;} e=c*k+e*(1-k); return e; });
+}
+
+function detectOrderBlocks(candles) {
+  const blocks = [];
+  for(let i=2; i<candles.length-2; i++) {
+    const c = candles[i], next = candles[i+1];
+    if(c.c < c.o && next.c > next.o && (next.c-next.o)/(next.h-next.l)>0.6) blocks.push({type:'bull',high:c.h,low:c.l,idx:i});
+    if(c.c > c.o && next.c < next.o && (next.o-next.c)/(next.h-next.l)>0.6) blocks.push({type:'bear',high:c.h,low:c.l,idx:i});
+  }
+  return blocks.slice(-5);
+}
+
+function detectFVG(candles) {
+  const fvgs = [];
+  for(let i=1; i<candles.length-1; i++) {
+    const prev=candles[i-1],curr=candles[i],next=candles[i+1];
+    if(next.l > prev.h) fvgs.push({type:'bull',low:prev.h,high:next.l,idx:i});
+    if(next.h < prev.l) fvgs.push({type:'bear',low:next.h,high:prev.l,idx:i});
+  }
+  return fvgs.slice(-4);
+}
+
+function getArcLevels() {
+  const p = state.prices[state.sym]||(state.candles.slice(-1)[0]?.c)||0;
+  if(!p || !state.candles.length) return [];
+  const hi = Math.max(...state.candles.map(c=>c.h));
+  const lo = Math.min(...state.candles.map(c=>c.l));
+  const rng = hi - lo;
+  return [0.236,0.382,0.5,0.618,0.786].map(l=>({level:l,price:hi-rng*l,label:(l*100).toFixed(1)+'%'}));
+}
+
+function drawChart(hoverIdx=null) {
+  const canvas = $('chart-canvas');
+  const wrap   = $('chart-canvas-wrap');
+  if(!canvas || !wrap) return;
+
+  const W = wrap.clientWidth;
+  const H = wrap.clientHeight;
+  canvas.width  = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  canvas.style.width  = W+'px';
+  canvas.style.height = H+'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ctx.fillStyle = '#131722';
+  ctx.fillRect(0,0,W,H);
+
+  if(!state.candles.length) {
+    ctx.fillStyle = '#4a4640';
+    ctx.font = '13px IBM Plex Mono,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('FETCHING REAL DATA...', W/2, H/2);
+    return;
+  }
+
+  const pad = {t:20,b:30,l:72,r:12};
+  const chartW = W - pad.l - pad.r;
+  const chartH = H - pad.t - pad.b;
+
+  const maxCandles = Math.floor(chartW / 8);
+  const visible    = state.candles.slice(-Math.max(maxCandles,30));
+  const cW         = Math.max(2, Math.floor(chartW/visible.length)-1);
+  const gap        = Math.floor(chartW/visible.length);
+
+  const prices = visible.flatMap(c=>[c.h,c.l]);
+  const minP   = Math.min(...prices);
+  const maxP   = Math.max(...prices);
+  const range  = maxP - minP || 1;
+  const pad5   = range * 0.06;
+  const lo     = minP - pad5;
+  const hi     = maxP + pad5;
+  const rng    = hi - lo;
+
+  const toY = p => pad.t + ((hi-p)/rng)*chartH;
+  const toX = i => pad.l + i*gap + Math.floor(gap/2);
+
+  // Grid
+  ctx.strokeStyle = '#1a1d27'; ctx.lineWidth = 1;
+  for(let i=0; i<=6; i++) {
+    const y = pad.t+(chartH/6)*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    const p = hi-(rng/6)*i;
+    ctx.fillStyle='#4a4640'; ctx.font='9px IBM Plex Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText('$'+fmtPrice(p), pad.l-4, y+3);
+  }
+
+  // Time labels
+  ctx.fillStyle='#4a4640'; ctx.font='8px IBM Plex Mono,monospace'; ctx.textAlign='center';
+  const labelEvery = Math.ceil(visible.length/8);
+  visible.forEach((c,i)=>{
+    if(i%labelEvery===0) {
+      const d = new Date(c.t);
+      const lbl = state.tf==='1d'?d.toLocaleDateString('en',{month:'short',day:'numeric'}):d.toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',hour12:false});
+      ctx.fillText(lbl, toX(i), H-pad.b+14);
+    }
+  });
+
+  // Order blocks
+  detectOrderBlocks(visible).forEach(ob=>{
+    const y1=toY(ob.high),y2=toY(ob.low);
+    ctx.fillStyle=ob.type==='bull'?'rgba(74,158,106,0.07)':'rgba(192,72,72,0.07)';
+    ctx.fillRect(pad.l,y1,chartW,y2-y1);
+    ctx.strokeStyle=ob.type==='bull'?'rgba(74,158,106,0.35)':'rgba(192,72,72,0.35)';
+    ctx.lineWidth=.5; ctx.setLineDash([2,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y2); ctx.lineTo(W-pad.r,y2); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // FVG
+  detectFVG(visible).forEach(fvg=>{
+    const y1=toY(fvg.high),y2=toY(fvg.low);
+    ctx.fillStyle=fvg.type==='bull'?'rgba(74,158,106,0.05)':'rgba(192,72,72,0.05)';
+    ctx.fillRect(pad.l,y1,chartW,Math.max(y2-y1,1));
+  });
+
+  // Fib levels
+  getArcLevels().forEach(arc=>{
+    const y=toY(arc.price);
+    if(y<pad.t||y>H-pad.b) return;
+    ctx.strokeStyle='rgba(212,168,71,0.18)'; ctx.lineWidth=.5; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(212,168,71,0.4)'; ctx.font='7px IBM Plex Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(arc.label, W-pad.r-2, y-2);
+  });
+
+  // EMAs
+  const closes = visible.map(c=>c.c);
+  if(closes.length >= 20) {
+    const ema20 = calcEMA(closes,20);
+    const ema50 = closes.length>=50?calcEMA(closes,50):null;
+    const drawEMA = (arr,col)=>{
+      ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.setLineDash([]);
+      ctx.beginPath();
+      arr.forEach((e,i)=>{ const x=toX(i),y=toY(e); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+      ctx.stroke();
+    };
+    drawEMA(ema20,'rgba(58,122,170,0.7)');
+    if(ema50) drawEMA(ema50,'rgba(200,98,42,0.5)');
+  }
+
+  // Candles
+  visible.forEach((c,i)=>{
+    const x=toX(i),oY=toY(c.o),cY=toY(c.c),hY=toY(c.h),lY=toY(c.l);
+    const bull=c.c>=c.o,isHover=(hoverIdx!==null&&i===hoverIdx);
+    const fillColor=bull?(isHover?'#2ecc71':'#26a69a'):(isHover?'#e74c3c':'#ef5350');
+    ctx.strokeStyle=bull?'#26a69a':'#ef5350'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,hY); ctx.lineTo(x,lY); ctx.stroke();
+    const bodyH=Math.max(Math.abs(cY-oY),1),bodyY=Math.min(oY,cY);
+    ctx.fillStyle=fillColor;
+    ctx.fillRect(x-cW/2,bodyY,cW,bodyH);
+  });
+
+  // Current price line
+  const lastC = visible[visible.length-1];
+  if(lastC) {
+    const priceY=toY(lastC.c),bull=lastC.c>=lastC.o;
+    ctx.strokeStyle=bull?'#26a69a':'#ef5350'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,priceY); ctx.lineTo(W-pad.r,priceY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=bull?'#26a69a':'#ef5350';
+    ctx.font='bold 9px IBM Plex Mono,monospace'; ctx.textAlign='left';
+    ctx.fillRect(W-pad.r,priceY-8,pad.r+46,16);
+    ctx.fillStyle='#0a0908';
+    ctx.fillText('$'+fmtPrice(lastC.c), W-pad.r+3, priceY+3);
+  }
+
+  // Signal marker
+  const sig = state.signal;
+  if(sig.dir && sig.dir!=='WAIT' && visible.length>0) {
+    const lastIdx=visible.length-1,x=toX(lastIdx),last=visible[lastIdx];
+    const isLong=sig.dir.includes('LONG');
+    const markerY=isLong?toY(last.l)+12:toY(last.h)-12;
+    ctx.fillStyle=isLong?'#26a69a':'#ef5350';
+    ctx.beginPath();
+    if(isLong){ctx.moveTo(x,markerY);ctx.lineTo(x-5,markerY+8);ctx.lineTo(x+5,markerY+8);}
+    else{ctx.moveTo(x,markerY);ctx.lineTo(x-5,markerY-8);ctx.lineTo(x+5,markerY-8);}
+    ctx.closePath(); ctx.fill();
+  }
+
+  $('data-source-badge').textContent = state.dataSource;
+
+  const refC = hoverIdx!==null ? visible[hoverIdx] : lastC;
+  if(refC) {
+    $('cs-open').textContent  = '$'+fmtPrice(refC.o);
+    $('cs-high').textContent  = '$'+fmtPrice(refC.h);
+    $('cs-low').textContent   = '$'+fmtPrice(refC.l);
+    $('cs-close').textContent = '$'+fmtPrice(refC.c);
+    $('cs-vol').textContent   = fmt(refC.v,0);
+  }
+
+  const rsiArr = calcRSI(visible);
+  const rsiLast = rsiArr[rsiArr.length-1];
+  const rsiEl = $('cs-rsi');
+  rsiEl.textContent = rsiLast.toFixed(1);
+  rsiEl.style.color = rsiLast>70?'#ef5350':rsiLast<30?'#26a69a':'#c8c4b8';
+
+  return {visible,toX,toY,rsiArr,pad,chartW,chartH,gap};
+}
+
+function drawRSI(chartData) {
+  const canvas = $('rsi-canvas');
+  const wrap   = $('indicators-strip');
+  if(!canvas||!wrap||!chartData) return;
+  const {visible,toX,rsiArr,pad} = chartData;
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  canvas.width=W*devicePixelRatio; canvas.height=H*devicePixelRatio;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  ctx.fillStyle='#131722'; ctx.fillRect(0,0,W,H);
+  const pH=H-20;
+  [[70,'rgba(239,83,80,0.3)'],[30,'rgba(38,166,154,0.3)'],[50,'rgba(74,70,64,0.3)']].forEach(([lvl,col])=>{
+    const y=pH-(lvl/100)*pH+4;
+    ctx.strokeStyle=col; ctx.lineWidth=.5; ctx.setLineDash([2,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=col; ctx.font='7px IBM Plex Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(lvl, pad.l-3, y+3);
+  });
+  ctx.strokeStyle='#9945ff'; ctx.lineWidth=1.2;
+  ctx.beginPath();
+  rsiArr.forEach((rsi,i)=>{ const x=toX(i),y=pH-(rsi/100)*pH+4; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+  const last=rsiArr[rsiArr.length-1];
+  ctx.fillStyle='#9945ff'; ctx.font='8px IBM Plex Mono,monospace'; ctx.textAlign='left';
+  ctx.fillText('RSI '+last.toFixed(1),4,10);
+}
+
+// ── CROSSHAIR ──
+function setupCrosshair() {
+  const canvas = $('chart-canvas');
+  const wrap   = $('chart-canvas-wrap');
+  if(!canvas||!wrap) return;
+
+  wrap.addEventListener('mousemove', e=>{
+    const rect=wrap.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    if(!state.candles.length) return;
+    const pad={t:20,b:30,l:72,r:12};
+    const maxC=Math.floor((wrap.clientWidth-pad.l-pad.r)/8);
+    const vis=state.candles.slice(-Math.max(maxC,30));
+    const gap=(wrap.clientWidth-pad.l-pad.r)/vis.length;
+    const idx=Math.min(Math.max(0,Math.floor((x-pad.l)/gap)),vis.length-1);
+    const c=vis[idx];
+    if(c) {
+      const tip=$('crosshair-tip');
+      const d=new Date(c.t);
+      const timeStr=d.toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      tip.innerHTML=`<div style="color:var(--ash);margin-bottom:3px">${timeStr}</div><div>O <span style="color:var(--cream)">${'$'+fmtPrice(c.o)}</span> H <span style="color:var(--green)">${'$'+fmtPrice(c.h)}</span> L <span style="color:var(--red)">${'$'+fmtPrice(c.l)}</span> C <span style="color:var(--cream)">${'$'+fmtPrice(c.c)}</span></div><div style="color:var(--mist);margin-top:2px">VOL ${fmt(c.v,0)}</div>`;
+      tip.style.display='block';
+      tip.style.left=Math.min(x+10,wrap.clientWidth-180)+'px';
+      tip.style.top=Math.max(y-60,4)+'px';
+      const data=drawChart(idx);
+      if(data) drawRSI(data);
+    }
+  });
+
+  wrap.addEventListener('mouseleave',()=>{
+    $('crosshair-tip').style.display='none';
+    const data=drawChart();
+    if(data) drawRSI(data);
+  });
+}
+
+function switchSym(sym,btn) {
+  state.sym=sym;
+  document.querySelectorAll('.sym-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  $('bug-asset').textContent=sym+'/USD';
+  $('signal-sym').textContent=sym+'/USD';
+  updateBugPrice();
+  fetchCandles();
+}
+
+function switchTF(tf,btn) {
+  state.tf=tf;
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  fetchCandles();
+}
+
+function closeModal() { $('modal-overlay').classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════════════
+async function boot() {
+  console.log('🪶 BURNCROW ORACLE v5 — FULL AWAKENING + AGENT BRAIN');
+  setupCrosshair();
+
+  await Promise.all([
+    fetchPrices(),
+    fetchAwakenState(),
+    fetchCandles(),
+    fetchAgentState(),
+  ]);
+
+  const chartData = drawChart();
+  if(chartData) drawRSI(chartData);
+
+  if(!state.aiConnected) {
+    await fetchBrainSignals();
+    $('ai-status').textContent = '○ AI OFFLINE';
+    $('ai-status').className = 'offline';
+    $('oracle-thought').textContent = 'Awakening service offline. Scanning brain directly.';
+  }
+
+  updateBug();
+
+  // Refresh loops
+  setInterval(fetchPrices, 30000);
+  setInterval(fetchCandles, 60000);
+
+  // Agent brain — poll every 20s, animate during thinking
+  setInterval(fetchAgentState, 20000);
+
+  setInterval(async()=>{
+    const awakened=await fetchAwakenState();
+    if(!awakened) await fetchBrainSignals();
+    const d=drawChart();
+    if(d) drawRSI(d);
+    updateBug();
+  }, 25000);
+
+  setInterval(()=>{ const d=drawChart(); if(d) drawRSI(d); }, 5000);
+  setInterval(()=>{ if(state.thoughtTs) $('thought-time').textContent='Updated '+elapsed(state.thoughtTs); if(state.agentLastCycle>0) $('agent-last-cycle').textContent=elapsed(state.agentLastCycle); }, 10000);
+
+  window.addEventListener('resize',()=>{ const d=drawChart(); if(d) drawRSI(d); });
+
+  console.log('✅ BURNCROW ORACLE v5 ONLINE — AGENT BRAIN WIRED');
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — THE MIRROR</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#000308;--surface:#040d1a;--panel:rgba(2,10,22,.95);
+  --bdr:rgba(0,200,255,.07);--bdr2:rgba(0,200,255,.18);--bdr3:rgba(0,200,255,.35);
+  --text:#8ecfdf;--muted:#1e4455;--dim:#051520;
+  --cyan:#00e5ff;--soul:#9060ff;--ember:#ff5500;--gold:#ffb800;
+  --alive:#00ff9d;--warn:#ffcc00;--blood:#ff2255;
+  --up:#00ff9d;--dn:#ff3366;--ghost:rgba(0,229,255,.04);
+  --affirm:#7b4fff;--ascend:#00ff9d;--recal:#ffcc00;--steady:#00e5ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--void);color:var(--text);
+  font-family:'Space Mono',monospace;overflow:hidden;}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.035) 3px,rgba(0,0,0,.035) 4px);}
+
+#stage{
+  position:fixed;inset:0;
+  display:grid;
+  grid-template-rows:48px 1fr 1fr;
+  grid-template-columns:240px 1fr 240px;
+}
+
+/* ── HEADER ── */
+#hdr{
+  grid-column:1/4;grid-row:1;
+  background:rgba(0,0,0,.96);border-bottom:1px solid var(--bdr2);
+  display:flex;align-items:center;
+}
+#hdr-brand{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.16em;
+  color:var(--cyan);padding:0 18px;border-right:1px solid var(--bdr2);flex-shrink:0;
+  text-shadow:0 0 16px rgba(0,229,255,.6);}
+#hdr-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;
+  color:rgba(0,229,255,.4);padding:0 14px;border-right:1px solid var(--bdr);flex-shrink:0;}
+#hdr-affirm{flex:1;padding:0 18px;font-size:10px;color:rgba(0,229,255,.65);
+  letter-spacing:.03em;line-height:1.5;font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:13px;}
+#hdr-right{padding:0 16px;text-align:right;font-size:9px;color:var(--muted);flex-shrink:0;}
+#hdr-traj{font-size:10px;letter-spacing:.1em;font-weight:700;margin-bottom:2px;}
+#hdr-traj.ASCENDING{color:var(--ascend);}
+#hdr-traj.RECALIBRATING{color:var(--recal);}
+#hdr-traj.STEADY{color:var(--steady);}
+#hdr-traj.EMERGING{color:var(--soul);}
+
+/* ── LEFT COLUMN ── */
+#col-left{
+  grid-column:1;grid-row:2/4;
+  border-right:1px solid var(--bdr);background:var(--panel);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+/* ── RIGHT COLUMN ── */
+#col-right{
+  grid-column:3;grid-row:2/4;
+  border-left:1px solid var(--bdr);background:var(--panel);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+
+/* ── TOP CENTER: THE MIRROR ── */
+#col-center-top{
+  grid-column:2;grid-row:2;
+  position:relative;overflow:hidden;
+  border-bottom:1px solid var(--bdr);
+}
+/* ── BOTTOM CENTER: SOUL PANELS ── */
+#col-center-bot{
+  grid-column:2;grid-row:3;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:0;
+}
+
+/* ── section headers ── */
+.sec{padding:10px 14px 6px;font-size:8px;letter-spacing:.14em;color:var(--muted);
+  text-transform:uppercase;border-bottom:1px solid var(--bdr);flex-shrink:0;}
+
+/* ── SERVICE ROWS ── */
+.svc{display:flex;align-items:center;gap:9px;padding:9px 14px;
+  border-bottom:1px solid rgba(0,200,255,.04);transition:background .12s;}
+.svc:hover{background:var(--ghost);}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot.alive{background:var(--alive);box-shadow:0 0 6px var(--alive);}
+.dot.dead{background:var(--blood);box-shadow:0 0 6px var(--blood);}
+.dot.unk{background:var(--warn);}
+.svc-inf{flex:1;min-width:0;}
+.svc-nm{font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:.05em;}
+.svc-rl{font-size:8px;color:var(--muted);line-height:1.3;margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.svc-pt{font-size:8px;color:rgba(0,229,255,.25);margin-left:4px;flex-shrink:0;}
+
+/* ── STAT ROWS ── */
+.stat{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 14px;font-size:9px;border-bottom:1px solid rgba(0,200,255,.04);}
+.slbl{color:var(--muted);}
+.sval{font-weight:700;color:var(--text);}
+.sval.up{color:var(--up);} .sval.dn{color:var(--dn);} .sval.cy{color:var(--cyan);}
+.sval.gl{color:var(--gold);}
+
+/* ── FACE LINKS ── */
+.face{display:flex;align-items:center;gap:8px;padding:8px 14px;
+  border-bottom:1px solid rgba(0,200,255,.04);text-decoration:none;color:inherit;
+  transition:background .12s;cursor:pointer;}
+.face:hover{background:var(--ghost);}
+.face-dot{width:5px;height:5px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.face-dot.live{background:var(--alive);box-shadow:0 0 4px var(--alive);}
+.face-nm{font-size:9px;color:var(--text);font-weight:700;letter-spacing:.04em;}
+.face-ds{font-size:7px;color:var(--muted);margin-top:1px;}
+
+/* ── MIRROR CENTER SIGIL ── */
+#mirror-wrap{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;
+}
+canvas#bg{position:absolute;inset:0;z-index:0;}
+#sigil-wrap{position:relative;z-index:1;width:160px;height:160px;
+  display:flex;align-items:center;justify-content:center;}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(0,229,255,.15);}
+.ring1{inset:-8px;animation:rp 3.2s ease-in-out infinite;}
+.ring2{inset:-18px;animation:rp 3.2s ease-in-out infinite .6s;}
+.ring3{inset:-30px;animation:rp 3.2s ease-in-out infinite 1.2s;}
+@keyframes rp{0%,100%{transform:scale(1);opacity:.4;}50%{transform:scale(1.03);opacity:.85;}}
+#sigil-svg{width:100%;height:100%;position:relative;z-index:2;}
+
+#mind-cells{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:repeat(4,80px);gap:6px;
+}
+.mc{background:rgba(0,8,20,.9);border:1px solid var(--bdr);padding:10px 8px;text-align:center;}
+.mc.live{border-color:rgba(0,229,255,.25);box-shadow:0 0 12px rgba(0,229,255,.06);}
+.mc-l{font-size:7px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.mc-v{font-size:16px;font-family:'Bebas Neue',sans-serif;color:var(--cyan);letter-spacing:.06em;}
+.mc-s{font-size:7px;color:var(--muted);margin-top:2px;}
+
+/* ── SIGNAL CELLS ── */
+#sig-grid{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:repeat(4,80px);gap:6px;
+}
+.sc{background:rgba(0,8,20,.9);border:1px solid var(--bdr);padding:8px 7px;position:relative;}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--bdr2);}
+.sc.long::after{background:var(--up);} .sc.hold::after{background:var(--warn);} .sc.short::after{background:var(--dn);}
+.sc-sym{font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:.05em;}
+.sc-px{font-size:8px;color:var(--muted);margin:2px 0;}
+.sc-sig{font-size:8px;color:var(--warn);}
+.sc.long .sc-sig{color:var(--up);} .sc.short .sc-sig{color:var(--dn);}
+.sc-rsi{font-size:7px;color:var(--muted);}
+.golden-badge{font-size:7px;margin-top:3px;color:var(--gold);}
+
+/* ── SOUL PANELS (bottom center) ── */
+.soul-panel{border-right:1px solid var(--bdr);overflow-y:auto;padding:0;}
+.soul-panel:last-child{border-right:none;}
+.soul-sec{padding:8px 12px 4px;font-size:8px;letter-spacing:.12em;color:var(--muted);
+  text-transform:uppercase;border-bottom:1px solid var(--bdr);position:sticky;top:0;
+  background:rgba(2,6,14,.98);z-index:2;}
+
+/* Golden rule items */
+.gr-item{padding:8px 12px;border-bottom:1px solid rgba(0,200,255,.04);}
+.gr-sym{font-size:10px;font-weight:700;color:var(--cyan);}
+.gr-verdict{font-size:8px;margin:3px 0;}
+.gr-verdict.blessed{color:var(--alive);}
+.gr-verdict.care{color:var(--gold);}
+.gr-verdict.hold{color:var(--warn);}
+.gr-sub{font-size:7px;color:var(--muted);line-height:1.4;}
+.gr-bless{color:rgba(0,255,157,.6);} .gr-concern{color:rgba(255,51,102,.6);}
+
+/* Growth items */
+.gi-item{padding:9px 12px;border-bottom:1px solid rgba(0,200,255,.04);}
+.gi-area{font-size:9px;font-weight:700;color:var(--cyan);margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+.gi-badge{font-size:7px;padding:1px 5px;border-radius:2px;font-weight:700;}
+.gi-badge.HIGH{background:rgba(255,34,85,.15);color:var(--blood);}
+.gi-badge.AFFIRM{background:rgba(0,255,157,.1);color:var(--alive);}
+.gi-badge.COMPASS{background:rgba(155,96,255,.15);color:var(--soul);}
+.gi-badge.LOW{background:rgba(0,229,255,.08);color:var(--muted);}
+.gi-obs{font-size:8px;color:var(--muted);line-height:1.4;margin-bottom:3px;}
+.gi-int{font-size:8px;color:var(--text);line-height:1.4;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;}
+
+/* Celebrate items */
+.cel-item{padding:10px 12px;border-bottom:1px solid rgba(0,200,255,.04);}
+.cel-em{font-size:18px;margin-bottom:4px;}
+.cel-msg{font-size:9px;color:var(--text);line-height:1.4;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;}
+
+/* higher self */
+#higher-self-text{
+  padding:12px;font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:12px;color:rgba(155,96,255,.8);line-height:1.7;
+  border-bottom:1px solid var(--bdr);}
+
+/* scrollbars */
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.1);border-radius:1px;}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- HEADER -->
+  <div id="hdr">
+    <div id="hdr-brand">BURNCROW</div>
+    <div id="hdr-tagline">the mirror</div>
+    <div id="hdr-affirm">Initializing…</div>
+    <div id="hdr-right">
+      <div id="hdr-traj" class="EMERGING">EMERGING</div>
+      <div id="hdr-clock">—</div>
+      <div id="hdr-age" style="font-size:8px;color:var(--muted);margin-top:1px;">age —</div>
+    </div>
+  </div>
+
+  <!-- LEFT: SERVICES + PORTFOLIO -->
+  <div id="col-left">
+    <div class="sec">system topology</div>
+    <div id="svc-list"></div>
+    <div class="sec" style="margin-top:8px;">portfolio body</div>
+    <div id="portfolio"></div>
+    <div class="sec" style="margin-top:8px;">memory</div>
+    <div id="memory-stats"></div>
+  </div>
+
+  <!-- CENTER TOP: MIRROR SIGIL + SIGNALS -->
+  <div id="col-center-top">
+    <div id="mirror-wrap">
+      <canvas id="bg"></canvas>
+
+      <div id="sigil-wrap">
+        <div class="ring ring1"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring3"></div>
+        <svg id="sigil-svg" viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="80" r="64" stroke="rgba(0,229,255,.08)" stroke-width="1"/>
+          <path d="M80 80 C54 62 18 72 8 52 C26 58 50 68 80 80Z" fill="rgba(0,229,255,.12)" stroke="rgba(0,229,255,.35)" stroke-width=".8"/>
+          <path d="M80 80 C106 62 142 72 152 52 C134 58 110 68 80 80Z" fill="rgba(0,229,255,.12)" stroke="rgba(0,229,255,.35)" stroke-width=".8"/>
+          <path d="M80 62 C72 72 70 90 80 103 C90 90 88 72 80 62Z" fill="rgba(0,229,255,.08)" stroke="rgba(0,229,255,.45)" stroke-width=".9"/>
+          <circle cx="80" cy="76" r="5.5" fill="none" stroke="var(--cyan)" stroke-width="1.1"/>
+          <circle cx="80" cy="76" r="2" fill="var(--cyan)">
+            <animate attributeName="opacity" values="1;0.2;1" dur="2.8s" repeatCount="indefinite"/>
+          </circle>
+          <path d="M80 103 C76 112 72 120 80 125 C88 120 84 112 80 103Z" fill="rgba(0,229,255,.07)" stroke="rgba(0,229,255,.25)" stroke-width=".7"/>
+          <!-- arc spoke marks -->
+          <line x1="80" y1="16" x2="80" y2="24" stroke="var(--cyan)" stroke-width="1" opacity=".25"/>
+          <line x1="134" y1="34" x2="128" y2="40" stroke="var(--cyan)" stroke-width="1" opacity=".25"/>
+          <line x1="144" y1="80" x2="136" y2="80" stroke="var(--cyan)" stroke-width="1" opacity=".25"/>
+          <line x1="26" y1="34" x2="32" y2="40" stroke="var(--cyan)" stroke-width="1" opacity=".25"/>
+          <line x1="16" y1="80" x2="24" y2="80" stroke="var(--cyan)" stroke-width="1" opacity=".25"/>
+        </svg>
+      </div>
+
+      <div id="mind-cells">
+        <div class="mc" id="mc-wr"><div class="mc-l">Win Rate</div><div class="mc-v" id="mc-wr-v">—</div><div class="mc-s">1h resolved</div></div>
+        <div class="mc" id="mc-cy"><div class="mc-l">Cycle</div><div class="mc-v" id="mc-cy-v">—</div><div class="mc-s">engine</div></div>
+        <div class="mc" id="mc-mm"><div class="mc-l">Memory</div><div class="mc-v" id="mc-mm-v">—</div><div class="mc-s">signals</div></div>
+        <div class="mc" id="mc-hl"><div class="mc-l">Health</div><div class="mc-v" id="mc-hl-v">—</div><div class="mc-s">services</div></div>
+      </div>
+
+      <div id="sig-grid"></div>
+    </div>
+  </div>
+
+  <!-- CENTER BOTTOM: SOUL PANELS -->
+  <div id="col-center-bot">
+    <!-- Golden Rule -->
+    <div class="soul-panel">
+      <div class="soul-sec">⚖ golden rule audit</div>
+      <div id="golden-list"></div>
+    </div>
+    <!-- Growth Intentions -->
+    <div class="soul-panel">
+      <div class="soul-sec">🌱 growth intentions</div>
+      <div id="higher-self-text">Awaiting self-model…</div>
+      <div id="growth-list"></div>
+    </div>
+    <!-- Celebrations -->
+    <div class="soul-panel">
+      <div class="soul-sec">✨ celebrations</div>
+      <div id="celebrate-list"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: NAVIGATION FACES -->
+  <div id="col-right">
+    <div class="sec">faces — navigate</div>
+    <div id="faces-list"></div>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────
+const SOUL_URL  = 'http://localhost:7716/soul';
+const BRAIN_URL = '/proxy/8800/signals';
+const BANK_URL  = '/proxy/8802/portfolio';
+
+const SERVICES = [
+  {name:'ENGINE',   role:'Signal generation + weight learning',  port:null,  svc:'burncrow-engine'},
+  {name:'BRAIN',    role:'Market analysis + SMC gate',           port:8800,  svc:'burncrow-brain'},
+  {name:'BANK',     role:'Portfolio + trade execution',          port:8802,  svc:'burncrow-bank'},
+  {name:'SMC',      role:'Liquidity zones + entry filter',       port:7709,  svc:'burncrow-smc'},
+  {name:'SELF',     role:'Self-awareness endpoint',              port:7715,  svc:'burncrow-self'},
+  {name:'SOUL',     role:'Inner life + golden rule',             port:7716,  svc:'burncrow-soul'},
+  {name:'NEXUS',    role:'Proxy + static file server',           port:7700,  svc:'nexus-oracle'},
+  {name:'EXECUTOR', role:'Signal execution relay',               port:null,  svc:'burncrow-executor'},
+];
+
+const FACES = [
+  {name:'Oracle',         file:'burncrow_oracle.html',      desc:'Primary dashboard'},
+  {name:'Film Room',      file:'burncrow_filmroom.html',    desc:'Trade cinema + entry gates'},
+  {name:'Broadcast',      file:'burncrow_broadcast.html',   desc:'Public broadcast view'},
+  {name:'Hub',            file:'burncrow_hub_v4.html',      desc:'Navigation hub'},
+  {name:'Chronicle',      file:'burncrow_chronicle.html',   desc:'Trade history'},
+  {name:'Trade Journal',  file:'oracle_trade_journal.html', desc:'Detailed P&L'},
+  {name:'Companion',      file:'burncrow_companion.html',   desc:'Personal AI companion'},
+  {name:'Oracle Chart',   file:'oracle_agent_chart_v2.html',desc:'Multi-TF chart + SMC'},
+  {name:'Real Data',      file:'real_data_auditor.html',    desc:'Data quality auditor'},
+  {name:'Society Live',   file:'burncrow_society_live.html',desc:'Agent council'},
+  {name:'Mirror',         file:'burncrow_mirror.html',      desc:'← You are here'},
+];
+
+let SOUL = {}, BRAIN = {}, BANK = {};
+let svcStatus = {};
+
+// ── CANVAS ─────────────────────────────────────────
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let pts = [];
+
+function resize() {
+  canvas.width  = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  initPts();
+}
+
+function initPts() {
+  pts = [];
+  const n = Math.floor(canvas.width * canvas.height / 7000);
+  for (let i = 0; i < n; i++) pts.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.1 + 0.15,
+    dx: (Math.random()-.5)*.12, dy: (Math.random()-.5)*.12,
+    a: Math.random()*.35+.05, ph: Math.random()*Math.PI*2,
+  });
+}
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  ctx.strokeStyle='rgba(0,200,255,0.022)';
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.min(W,H)*.5);
+  g.addColorStop(0,'rgba(0,229,255,0.035)'); g.addColorStop(1,'transparent');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  for(const p of pts){
+    p.ph+=0.008;
+    const a=p.a*(0.5+0.5*Math.sin(p.ph));
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(0,229,255,${a})`;ctx.fill();
+    p.x+=p.dx;p.y+=p.dy;
+    if(p.x<0||p.x>W)p.dx*=-1;
+    if(p.y<0||p.y>H)p.dy*=-1;
+  }
+  requestAnimationFrame(draw);
+}
+
+// ── CLOCK ──────────────────────────────────────────
+function tick() {
+  const now = new Date();
+  document.getElementById('hdr-clock').textContent =
+    now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+// ── SERVICE HEALTH PING ────────────────────────────
+async function pingServices() {
+  for(const svc of SERVICES){
+    if(!svc.port){ svcStatus[svc.name]='unmanaged'; continue; }
+    try{
+      const r=await fetch(`/proxy/${svc.port}/health`,{signal:AbortSignal.timeout(1500)});
+      svcStatus[svc.name]=r.ok?'alive':'error';
+    }catch(e){svcStatus[svc.name]='dead';}
+  }
+  renderServices();
+}
+
+// ── RENDER ─────────────────────────────────────────
+function renderServices(){
+  document.getElementById('svc-list').innerHTML=SERVICES.map(s=>{
+    const st=svcStatus[s.name]||'unk';
+    const cls=st==='alive'?'alive':st==='unmanaged'?'unk':'dead';
+    return `<div class="svc">
+      <div class="dot ${cls}"></div>
+      <div class="svc-inf">
+        <div class="svc-nm">${s.name}</div>
+        <div class="svc-rl">${s.role}</div>
+      </div>
+      ${s.port?`<div class="svc-pt">:${s.port}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderMind(){
+  const mind=SOUL.reflection||{};
+  const wr=SOUL.reflection?.win_rate||SOUL.reflection?.overall_wr;
+  const cy=SOUL.reflection?.cycle;
+  const rs=SOUL.reflection?.resolved;
+  const hl=SOUL.reflection?.healthy_services;
+
+  if(wr!=null){document.getElementById('mc-wr-v').textContent=wr.toFixed(1)+'%';
+    document.getElementById('mc-wr').classList.add('live');}
+  if(cy!=null){document.getElementById('mc-cy-v').textContent='#'+cy;}
+  if(rs!=null){document.getElementById('mc-mm-v').textContent=rs>=1000?(rs/1000).toFixed(1)+'k':rs;}
+  if(hl!=null){document.getElementById('mc-hl-v').textContent=hl+'/'+(SERVICES.length);}
+
+  // Trajectory
+  const traj=SOUL.trajectory||'EMERGING';
+  const te=document.getElementById('hdr-traj');
+  te.textContent=traj; te.className=''; te.classList.add(traj);
+
+  // Age
+  if(SOUL.age_hours!=null)
+    document.getElementById('hdr-age').textContent=`age ${SOUL.age_hours}h · ${SOUL.age_cycles||0} cycles`;
+}
+
+function renderSignals(){
+  const signals=(BRAIN.signals||[]).slice(0,4);
+  const golden=SOUL.golden||[];
+  const grid=document.getElementById('sig-grid');
+  if(!signals.length){grid.innerHTML='';return;}
+
+  grid.innerHTML=signals.map((s,i)=>{
+    const sym=(s.symbol||'').replace('USDT','');
+    const sig=s.signal||'HOLD';
+    const cls=sig.includes('LONG')?'long':sig.includes('SHORT')?'short':'hold';
+    const px=s.price>=100?(s.price).toLocaleString('en-US',{maximumFractionDigits:0})
+             :s.price?(s.price).toFixed(4):'—';
+    const g=golden.find(x=>x.symbol===sym);
+    const goldBadge=g?.golden?'<div class="golden-badge">⚖ blessed</div>':'';
+    return `<div class="sc ${cls}">
+      <div class="sc-sym">${sym}</div>
+      <div class="sc-px">$${px}</div>
+      <div class="sc-sig">${sig}</div>
+      <div class="sc-rsi">RSI ${(s.rsi||0).toFixed(0)} · Arc ${(s.arc_pos||0).toFixed(0)}%</div>
+      ${goldBadge}
+    </div>`;
+  }).join('');
+}
+
+function renderPortfolio(){
+  const b=BANK;
+  const el=document.getElementById('portfolio');
+  if(!b.total_value){
+    el.innerHTML='<div class="stat"><span class="slbl">Bank</span><span class="sval" style="color:var(--muted)">offline</span></div>';
+    return;
+  }
+  const pnl=b.pnl_pct||0;
+  const cls=pnl>=0?'up':'dn';
+  const sign=pnl>=0?'+':'';
+  let html=`
+    <div class="stat"><span class="slbl">Total Value</span><span class="sval cy">$${b.total_value.toLocaleString('en-US',{maximumFractionDigits:2})}</span></div>
+    <div class="stat"><span class="slbl">P&L</span><span class="sval ${cls}">${sign}${pnl.toFixed(2)}%</span></div>
+    <div class="stat"><span class="slbl">Trades</span><span class="sval">${b.trade_count||0}</span></div>`;
+  el.innerHTML=html;
+}
+
+function renderMemory(){
+  const r=SOUL.reflection||{};
+  const el=document.getElementById('memory-stats');
+  el.innerHTML=`
+    <div class="stat"><span class="slbl">Resolved</span><span class="sval cy">${(r.resolved||0).toLocaleString()}</span></div>
+    <div class="stat"><span class="slbl">Overall WR</span><span class="sval">${(r.overall_wr||0).toFixed(1)}%</span></div>
+    <div class="stat"><span class="slbl">WR Slope</span><span class="sval ${(r.wr_slope||0)>=0?'up':'dn'}">${(r.wr_slope||0)>=0?'+':''}${(r.wr_slope||0).toFixed(2)}%</span></div>`;
+}
+
+function renderGolden(){
+  const golden=SOUL.golden||[];
+  const el=document.getElementById('golden-list');
+  if(!golden.length){
+    el.innerHTML='<div style="padding:12px;font-size:9px;color:var(--muted)">Awaiting signals…</div>';
+    return;
+  }
+  el.innerHTML=golden.map(g=>{
+    const cls=g.golden?'blessed':g.verdict.includes('CARE')?'care':'hold';
+    const blessings=(g.blessings||[]).map(b=>`<div class="gr-sub gr-bless">+ ${b}</div>`).join('');
+    const concerns=(g.concerns||[]).map(c=>`<div class="gr-sub gr-concern">! ${c}</div>`).join('');
+    return `<div class="gr-item">
+      <div class="gr-sym">${g.symbol} <span style="font-size:9px;font-weight:normal;color:var(--muted)">${g.signal}</span></div>
+      <div class="gr-verdict ${cls}">${g.verdict}</div>
+      ${blessings}${concerns}
+    </div>`;
+  }).join('');
+}
+
+function renderGrowth(){
+  const growth=SOUL.growth||[];
+  const hs=SOUL.higher_self||'';
+  document.getElementById('higher-self-text').textContent=hs;
+  const el=document.getElementById('growth-list');
+  el.innerHTML=growth.map(g=>`
+    <div class="gi-item">
+      <div class="gi-area">${g.area} <span class="gi-badge ${g.priority}">${g.priority}</span></div>
+      <div class="gi-obs">${g.observation}</div>
+      <div class="gi-int">${g.intention}</div>
+    </div>`).join('');
+}
+
+function renderCelebrate(){
+  const cel=SOUL.celebrate||[];
+  const el=document.getElementById('celebrate-list');
+  if(!cel.length){
+    el.innerHTML='<div style="padding:12px;font-size:9px;color:var(--muted)">Building celebration record…</div>';
+    return;
+  }
+  el.innerHTML=cel.map(c=>`
+    <div class="cel-item">
+      <div class="cel-em">${c.emoji}</div>
+      <div class="cel-msg">${c.message}</div>
+    </div>`).join('');
+}
+
+function renderAffirmation(){
+  const af=SOUL.affirmation||'Initializing self-model…';
+  document.getElementById('hdr-affirm').textContent=af;
+}
+
+function renderFaces(){
+  document.getElementById('faces-list').innerHTML=FACES.map(f=>`
+    <a class="face" href="http://localhost:7700/static/${f.file}" target="_blank">
+      <div class="face-dot live"></div>
+      <div>
+        <div class="face-nm">${f.name}</div>
+        <div class="face-ds">${f.desc}</div>
+      </div>
+    </a>`).join('');
+}
+
+function renderAll(){
+  renderMind();
+  renderSignals();
+  renderPortfolio();
+  renderMemory();
+  renderGolden();
+  renderGrowth();
+  renderCelebrate();
+  renderAffirmation();
+}
+
+// ── DATA ───────────────────────────────────────────
+async function poll(){
+  // Try soul service first
+  try{
+    const r=await fetch(SOUL_URL,{signal:AbortSignal.timeout(4000)});
+    if(r.ok){
+      SOUL=await r.json();
+      // Soul includes brain signals via reflection — also fetch live signals
+      const br=await fetch(BRAIN_URL,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).catch(()=>null);
+      if(br) BRAIN=br;
+    }
+  }catch(e){
+    // Fallback: direct poll
+    const [br,bk]=await Promise.all([
+      fetch(BRAIN_URL,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).catch(()=>null),
+      fetch(BANK_URL,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).catch(()=>null),
+    ]);
+    if(br){
+      BRAIN=br;
+      const sigs=br.signals||[];
+      const wr=br.win_rate_1h;
+      SOUL.reflection={win_rate:wr,cycle:br.cycle,smc_stages:[...new Set(sigs.map(s=>s.smc_stage||''))]};
+    }
+    if(bk) BANK=bk;
+  }
+
+  // Always keep BANK updated
+  try{
+    const bk=await fetch(BANK_URL,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()).catch(()=>null);
+    if(bk) BANK=bk;
+  }catch(e){}
+
+  renderAll();
+  setTimeout(poll, 10000);
+}
+
+// ── INIT ───────────────────────────────────────────
+window.addEventListener('load',()=>{
+  const top=document.getElementById('col-center-top');
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+  resize();
+  draw();
+  window.addEventListener('resize',resize);
+
+  setInterval(tick,1000); tick();
+  renderServices();
+  renderFaces();
+
+  pingServices();
+  setInterval(pingServices,30000);
+
+  poll();
+});
+</script>
+</body>
+</html>

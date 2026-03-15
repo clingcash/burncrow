@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORACLE — CREATOR VAULT</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #04010A;
+  --deep:    #080410;
+  --surface: #0C0618;
+  --panel:   rgba(12,6,24,.92);
+  --border:  rgba(180,130,255,.1);
+  --text:    #C8B8E8;
+  --muted:   #5A4A72;
+  --dim:     #3A2A4A;
+  --gold:    #D4A83C;
+  --gold2:   #FFD060;
+  --win:     #38D870;
+  --loss:    #FF4060;
+  --purple:  #9B6EFF;
+  --cyan:    #40E0FF;
+  --ember:   #FF6B35;
+  --r:       8px;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; background:var(--ink); color:var(--text);
+  font-family:'JetBrains Mono', monospace; overflow:hidden; }
+
+/* ── Atmospheric background ─────────────────────────── */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 10%, rgba(155,110,255,.08), transparent),
+    radial-gradient(ellipse 50% 60% at 80% 80%, rgba(64,224,255,.05), transparent),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(212,168,60,.03), transparent);
+}
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(180,130,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180,130,255,.025) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+
+/* ── Layout ──────────────────────────────────────────── */
+#app {
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns: 260px 1fr 300px;
+  grid-template-rows: 60px 1fr 180px;
+  height:100vh;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+#hdr {
+  grid-column:1/-1;
+  display:flex; align-items:center; gap:20px;
+  padding:0 24px;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,1,10,.85);
+  backdrop-filter:blur(24px);
+}
+
+#hdr-logo {
+  font-family:'Syne', sans-serif;
+  font-weight:800; font-size:15px;
+  letter-spacing:.35em; color:var(--gold);
+  text-transform:uppercase;
+}
+#hdr-logo em { color:var(--purple); font-style:normal; }
+
+#hdr-sub {
+  font-size:7.5px; letter-spacing:.3em;
+  color:var(--muted); text-transform:uppercase;
+}
+
+#hdr-sep { flex:1; }
+
+#hdr-total {
+  font-family:'Syne', sans-serif;
+  font-weight:700; font-size:22px;
+  color:var(--gold2); letter-spacing:.04em;
+}
+#hdr-pnl { font-size:10px; letter-spacing:.05em; }
+#hdr-pnl.up   { color:var(--win); }
+#hdr-pnl.dn   { color:var(--loss); }
+#hdr-pnl.flat { color:var(--muted); }
+
+#live-ring {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--win); box-shadow:0 0 8px var(--win);
+  animation:pulse 2.2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+#live-ring.dead { background:var(--loss); box-shadow:0 0 8px var(--loss); animation:none; }
+
+/* ── Left panel ──────────────────────────────────────── */
+#left {
+  border-right:1px solid var(--border);
+  background:rgba(8,4,16,.6);
+  overflow-y:auto; padding:16px 12px;
+  display:flex; flex-direction:column; gap:12px;
+}
+#left::-webkit-scrollbar { width:2px; }
+#left::-webkit-scrollbar-thumb { background:var(--dim); }
+
+.sec-title {
+  font-family:'Syne', sans-serif;
+  font-size:7.5px; letter-spacing:.3em;
+  color:var(--muted); text-transform:uppercase;
+  margin-bottom:8px;
+  padding-bottom:5px;
+  border-bottom:1px solid var(--border);
+}
+
+/* Currency selector */
+#cur-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:3px;
+  max-height:240px; overflow-y:auto;
+}
+#cur-grid::-webkit-scrollbar { width:2px; }
+#cur-grid::-webkit-scrollbar-thumb { background:var(--dim); }
+
+.cur-btn {
+  padding:4px 3px;
+  border:1px solid var(--border); border-radius:4px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:7.5px; letter-spacing:.05em;
+  color:var(--muted); text-align:center;
+  cursor:pointer; background:transparent;
+  transition:all .15s; white-space:nowrap;
+}
+.cur-btn:hover { color:var(--text); border-color:var(--dim); }
+.cur-btn.active { color:var(--gold); border-color:rgba(212,168,60,.5);
+  background:rgba(212,168,60,.07); }
+
+/* Big converted value */
+#conv-wrap {
+  text-align:center; padding:12px 0;
+  border:1px solid var(--border); border-radius:var(--r);
+  background:rgba(212,168,60,.04);
+}
+#conv-flag { font-size:28px; line-height:1; }
+#conv-val {
+  font-family:'Syne', sans-serif; font-weight:800;
+  font-size:28px; color:var(--gold2);
+  letter-spacing:.02em; margin-top:4px;
+  transition:all .3s;
+}
+#conv-currency-name {
+  font-size:7.5px; letter-spacing:.2em;
+  color:var(--muted); margin-top:3px; text-transform:uppercase;
+}
+#conv-rate { font-size:8px; color:var(--dim); margin-top:2px; }
+
+/* Stat rows */
+.stat-section { }
+.stat-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 0; border-bottom:1px solid rgba(180,130,255,.04);
+  font-size:8.5px;
+}
+.stat-row:last-child { border:none; }
+.stat-lbl { color:var(--muted); }
+.stat-val { color:var(--text); font-weight:500; }
+.stat-val.up   { color:var(--win); }
+.stat-val.dn   { color:var(--loss); }
+.stat-val.gold { color:var(--gold); }
+.stat-val.pur  { color:var(--purple); }
+
+/* ── Center — vault visual ───────────────────────────── */
+#center {
+  background:rgba(4,1,10,.8);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:flex-end;
+  overflow:hidden; position:relative;
+  padding-bottom:16px;
+}
+
+#pool-canvas-wrap {
+  position:relative;
+  width:min(360px,85%);
+  flex:1; max-height:480px;
+  margin-top:20px;
+}
+
+#pool-canvas {
+  width:100%; height:100%;
+  display:block; border-radius:10px 10px 24px 24px;
+  border:1px solid rgba(180,130,255,.15);
+  box-shadow:0 0 40px rgba(155,110,255,.08), 0 0 80px rgba(64,224,255,.04);
+}
+
+/* Pool stats below canvas */
+#pool-stats {
+  display:flex; gap:24px; margin-top:12px;
+  font-size:9px;
+}
+.pool-stat { text-align:center; }
+.pool-stat-val {
+  font-family:'Syne', sans-serif; font-weight:700;
+  font-size:14px; color:var(--gold);
+}
+.pool-stat-lbl { color:var(--muted); font-size:7.5px; letter-spacing:.15em; text-transform:uppercase; margin-top:2px; }
+
+/* Asset layer legend */
+#layer-legend {
+  width:min(360px,85%);
+  margin-top:8px;
+  display:flex; flex-wrap:wrap; gap:4px;
+}
+.layer-chip {
+  display:flex; align-items:center; gap:4px;
+  font-size:8px; color:var(--muted);
+  padding:2px 6px; border-radius:3px;
+  background:rgba(180,130,255,.05);
+  border:1px solid var(--border);
+}
+.layer-dot { width:7px; height:7px; border-radius:1px; flex-shrink:0; }
+
+/* ── Right panel — agents + trades ──────────────────── */
+#right {
+  border-left:1px solid var(--border);
+  background:rgba(8,4,16,.6);
+  overflow-y:auto; padding:12px 10px;
+  display:flex; flex-direction:column; gap:10px;
+}
+#right::-webkit-scrollbar { width:2px; }
+#right::-webkit-scrollbar-thumb { background:var(--dim); }
+
+/* Agent cards */
+.agent-row {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 8px;
+  border:1px solid var(--border); border-radius:5px;
+  background:rgba(12,6,24,.7);
+  transition:border-color .2s;
+}
+.agent-row:hover { border-color:rgba(180,130,255,.25); }
+.agent-color { width:3px; height:32px; border-radius:2px; flex-shrink:0; }
+.agent-info { flex:1; }
+.agent-name {
+  font-family:'Syne', sans-serif; font-size:9px;
+  letter-spacing:.12em; font-weight:700; color:var(--text);
+}
+.agent-style {
+  font-size:7px; color:var(--muted); letter-spacing:.1em;
+  text-transform:uppercase; margin-top:1px;
+}
+.agent-val { text-align:right; }
+.agent-total { font-size:10px; font-weight:500; color:var(--text); }
+.agent-pnl { font-size:8px; margin-top:1px; }
+.agent-pnl.up { color:var(--win); }
+.agent-pnl.dn { color:var(--loss); }
+
+/* Trade feed */
+#trade-feed { flex:1; overflow-y:auto; }
+#trade-feed::-webkit-scrollbar { width:2px; }
+#trade-feed::-webkit-scrollbar-thumb { background:var(--dim); }
+
+.trade-row {
+  display:flex; align-items:center; gap:6px;
+  padding:4px 6px; border-bottom:1px solid rgba(180,130,255,.04);
+  font-size:7.5px; transition:background .1s;
+}
+.trade-row:hover { background:rgba(180,130,255,.04); }
+.trade-side {
+  width:28px; text-align:center; padding:1px 3px;
+  border-radius:2px; font-size:7px; letter-spacing:.08em;
+  flex-shrink:0;
+}
+.trade-side.BUY  { background:rgba(56,216,112,.15); color:var(--win); }
+.trade-side.SELL { background:rgba(255,64,96,.12);  color:var(--loss); }
+.trade-agent { color:var(--purple); min-width:60px; flex-shrink:0; font-size:7px; }
+.trade-sym   { color:var(--gold); min-width:28px; }
+.trade-price { color:var(--text); flex:1; }
+.trade-pnl   { min-width:40px; text-align:right; }
+.trade-pnl.up { color:var(--win); }
+.trade-pnl.dn { color:var(--loss); }
+.trade-time  { color:var(--dim); font-size:7px; min-width:36px; text-align:right; }
+
+/* ── Bottom bar ──────────────────────────────────────── */
+#bottom {
+  grid-column:1/-1;
+  border-top:1px solid var(--border);
+  background:rgba(4,1,10,.85);
+  display:flex; align-items:center;
+  gap:0;
+  overflow:hidden;
+}
+
+/* Scrolling ticker */
+#ticker-wrap {
+  flex:1; overflow:hidden; height:100%;
+  display:flex; align-items:center;
+  position:relative;
+}
+#ticker-inner {
+  display:flex; gap:40px;
+  animation:ticker-scroll 40s linear infinite;
+  white-space:nowrap;
+}
+@keyframes ticker-scroll {
+  0%   { transform:translateX(0); }
+  100% { transform:translateX(-50%); }
+}
+.tick-item {
+  display:flex; align-items:center; gap:8px;
+  font-size:10px; padding:0 4px;
+}
+.tick-sym   { color:var(--gold); font-family:'Syne',sans-serif; font-weight:700; }
+.tick-price { color:var(--text); }
+.tick-chg   { font-size:8.5px; }
+.tick-chg.up { color:var(--win); }
+.tick-chg.dn { color:var(--loss); }
+
+/* Right side of bottom: key stats bar */
+#bottom-stats {
+  width:300px; border-left:1px solid var(--border);
+  height:100%; display:flex; align-items:center;
+  padding:0 16px; gap:20px; flex-shrink:0;
+}
+.bstat { text-align:center; }
+.bstat-val {
+  font-family:'Syne',sans-serif; font-weight:700; font-size:13px;
+  color:var(--gold);
+}
+.bstat-lbl { font-size:7px; letter-spacing:.18em; color:var(--muted);
+  text-transform:uppercase; margin-top:1px; }
+
+/* ── Error toast ─────────────────────────────────────── */
+#toast {
+  position:fixed; bottom:200px; left:50%; transform:translateX(-50%);
+  background:rgba(12,6,24,.95); border:1px solid rgba(255,64,96,.3);
+  border-radius:6px; padding:8px 16px; font-size:9px; color:var(--loss);
+  display:none; z-index:50; letter-spacing:.1em;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ──────────────────────────────────────── -->
+  <div id="hdr">
+    <div>
+      <div id="hdr-logo">ORACLE <em>SOCIETY</em></div>
+      <div id="hdr-sub">Creator Vault · Real-time portfolio</div>
+    </div>
+    <div id="hdr-sep"></div>
+    <div id="live-ring"></div>
+    <div>
+      <div id="hdr-total">$—</div>
+      <div id="hdr-pnl" class="flat">—</div>
+    </div>
+  </div>
+
+  <!-- ── Left — Currency selector ─────────────────────── -->
+  <div id="left">
+    <div class="sec-title">Currency</div>
+
+    <div id="conv-wrap">
+      <div id="conv-flag">🇺🇸</div>
+      <div id="conv-val">$0</div>
+      <div id="conv-currency-name">US Dollar</div>
+      <div id="conv-rate">1 USD = 1.000 USD</div>
+    </div>
+
+    <div id="cur-grid"></div>
+
+    <div class="sec-title" style="margin-top:4px">Vault Stats</div>
+    <div class="stat-section">
+      <div class="stat-row"><span class="stat-lbl">Total Value</span><span id="s-total" class="stat-val gold">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Cash (USDT)</span><span id="s-cash"  class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Total P&L</span><span id="s-pnl"   class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">P&L %</span><span id="s-pct"   class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Peak Value</span><span id="s-peak"  class="stat-val pur">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Drawdown</span><span id="s-dd"    class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Total Trades</span><span id="s-trades" class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Win Rate</span><span id="s-wr"    class="stat-val">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Best Agent</span><span id="s-best" class="stat-val pur">—</span></div>
+      <div class="stat-row"><span class="stat-lbl">Active Agents</span><span id="s-agents" class="stat-val">—</span></div>
+    </div>
+  </div>
+
+  <!-- ── Center — Liquid pool ──────────────────────────── -->
+  <div id="center">
+    <div id="pool-canvas-wrap">
+      <canvas id="pool-canvas"></canvas>
+    </div>
+    <div id="pool-stats">
+      <div class="pool-stat">
+        <div class="pool-stat-val" id="ps-total">$0</div>
+        <div class="pool-stat-lbl">Total Value</div>
+      </div>
+      <div class="pool-stat">
+        <div class="pool-stat-val" id="ps-pnl">$0</div>
+        <div class="pool-stat-lbl">All-time P&L</div>
+      </div>
+      <div class="pool-stat">
+        <div class="pool-stat-val" id="ps-dd">0%</div>
+        <div class="pool-stat-lbl">Drawdown</div>
+      </div>
+    </div>
+    <div id="layer-legend"></div>
+  </div>
+
+  <!-- ── Right — Agents + Trades ──────────────────────── -->
+  <div id="right">
+    <div class="sec-title">Agent Performance</div>
+    <div id="agent-cards"></div>
+
+    <div class="sec-title" style="margin-top:4px">Trade History</div>
+    <div id="trade-feed"></div>
+  </div>
+
+  <!-- ── Bottom — Ticker ──────────────────────────────── -->
+  <div id="bottom">
+    <div id="ticker-wrap">
+      <div id="ticker-inner"></div>
+    </div>
+    <div id="bottom-stats">
+      <div class="bstat">
+        <div class="bstat-val" id="bs-agents">5</div>
+        <div class="bstat-lbl">Agents</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-val" id="bs-trades">0</div>
+        <div class="bstat-lbl">Trades</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-val" id="bs-session">—</div>
+        <div class="bstat-lbl">Session</div>
+      </div>
+      <div class="bstat">
+        <div class="bstat-val" id="bs-source">—</div>
+        <div class="bstat-lbl">Data</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ORACLE CREATOR VAULT — client JS
+═══════════════════════════════════════════════════════════ */
+const VAULT = 'http://localhost:8807';
+const BRAIN = 'http://localhost:8800';
+
+// State
+let portfolio   = null;
+let trades      = [];
+let liquidity   = {};
+let prices      = {};
+let activeCur   = { code:'USD', sym:'$', flag:'🇺🇸', name:'US Dollar', rate:1 };
+let currencies  = {};
+let waveOffset  = 0;
+let animId      = null;
+let dataSource  = '—';
+
+const AGENT_COLORS = {
+  WaterMountain: '#28B898',
+  BullRaven:     '#FF6B35',
+  IronMonk:      '#8888FF',
+  GlitchWitch:   '#FF40A0',
+  NexusPulse:    '#40D0FF',
+  CodingOracle:  '#D4A83C',
+};
+const AGENT_STYLES = {
+  WaterMountain: 'Swing',
+  BullRaven:     'Day Trade',
+  IronMonk:      'Position',
+  GlitchWitch:   'Scalp',
+  NexusPulse:    'Sentiment',
+  CodingOracle:  'Builder',
+};
+const ASSET_COLORS = {
+  USDT:'#00C8FF', USDC:'#00C8FF',
+  BTC:'#F7931A',  ETH:'#627EEA',
+  XRP:'#00AFF0',  SOL:'#9945FF',
+  BNB:'#F3BA2F',  AVAX:'#E84142',
+};
+
+/* ── Formatting ─────────────────────────────────────── */
+function fmtUSD(v, decimals=0) {
+  if (!v && v !== 0) return '—';
+  return '$' + Math.abs(v).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+function fmtCur(usd) {
+  if (!usd && usd !== 0) return '—';
+  const v = usd * (activeCur.rate || 1);
+  if (Math.abs(v) < 10)    return activeCur.sym + v.toFixed(3);
+  if (Math.abs(v) < 1000)  return activeCur.sym + v.toFixed(2);
+  if (Math.abs(v) < 1e6)   return activeCur.sym + Math.round(v).toLocaleString();
+  return activeCur.sym + (v/1e6).toFixed(2) + 'M';
+}
+function fmtPct(v) {
+  if (v === null || v === undefined) return '—';
+  return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+function fmtPrice(p) {
+  if (!p) return '—';
+  return p >= 1000 ? '$' + p.toLocaleString('en-US', {maximumFractionDigits:0})
+       : p >= 1    ? '$' + p.toFixed(2)
+       : '$' + p.toFixed(4);
+}
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts * 1000);
+  return d.getHours().toString().padStart(2,'0') + ':' +
+         d.getMinutes().toString().padStart(2,'0');
+}
+
+/* ── Current session ────────────────────────────────── */
+function getSession() {
+  const h = new Date().getUTCHours();
+  if (h >= 13 && h < 16) return 'NY OPEN';
+  if (h >= 7  && h < 10) return 'LDN OPEN';
+  if (h >= 13 && h < 22) return 'NY';
+  if (h >= 7  && h < 16) return 'LONDON';
+  if (h >= 0  && h < 6)  return 'DEAD';
+  return 'ASIA';
+}
+
+/* ── Currency setup ─────────────────────────────────── */
+const CUR_LIST = [
+  ['USD','$','🇺🇸','US Dollar',1],
+  ['EUR','€','🇪🇺','Euro',0.92],
+  ['GBP','£','🇬🇧','British Pound',0.79],
+  ['CAD','C$','🇨🇦','Canadian Dollar',1.36],
+  ['AUD','A$','🇦🇺','Australian Dollar',1.54],
+  ['JPY','¥','🇯🇵','Japanese Yen',149.5],
+  ['CHF','Fr','🇨🇭','Swiss Franc',0.88],
+  ['CNY','¥','🇨🇳','Chinese Yuan',7.24],
+  ['INR','₹','🇮🇳','Indian Rupee',83.1],
+  ['BRL','R$','🇧🇷','Brazilian Real',4.97],
+  ['NGN','₦','🇳🇬','Nigerian Naira',1550],
+  ['KES','KSh','🇰🇪','Kenyan Shilling',128],
+  ['GHS','₵','🇬🇭','Ghanaian Cedi',12.4],
+  ['ZAR','R','🇿🇦','South African Rand',18.6],
+  ['SGD','S$','🇸🇬','Singapore Dollar',1.34],
+  ['KRW','₩','🇰🇷','South Korean Won',1330],
+  ['MXN','$','🇲🇽','Mexican Peso',17.2],
+  ['AED','د.إ','🇦🇪','UAE Dirham',3.67],
+  ['TRY','₺','🇹🇷','Turkish Lira',32.1],
+  ['PHP','₱','🇵🇭','Philippine Peso',56.2],
+  ['IDR','Rp','🇮🇩','Indonesian Rupiah',15750],
+  ['VND','₫','🇻🇳','Vietnamese Dong',24500],
+  ['PLN','zł','🇵🇱','Polish Zloty',4.01],
+  ['SEK','kr','🇸🇪','Swedish Krona',10.4],
+  ['NZD','NZ$','🇳🇿','New Zealand Dollar',1.63],
+  ['UAH','₴','🇺🇦','Ukrainian Hryvnia',38.2],
+  ['TWD','NT$','🇹🇼','New Taiwan Dollar',31.8],
+  ['MYR','RM','🇲🇾','Malaysian Ringgit',4.72],
+  ['THB','฿','🇹🇭','Thai Baht',35.1],
+  ['ILS','₪','🇮🇱','Israeli Shekel',3.65],
+  ['SAR','﷼','🇸🇦','Saudi Riyal',3.75],
+  ['MAD','د.م.','🇲🇦','Moroccan Dirham',10.1],
+  ['EGP','E£','🇪🇬','Egyptian Pound',30.9],
+  ['CLP','$','🇨🇱','Chilean Peso',950],
+  ['COP','$','🇨🇴','Colombian Peso',3950],
+  ['ARS','$','🇦🇷','Argentine Peso',870],
+];
+
+function buildCurrencyGrid() {
+  const el = document.getElementById('cur-grid');
+  el.innerHTML = CUR_LIST.map(([code,sym,flag,name,rate]) =>
+    `<button class="cur-btn${code==='USD'?' active':''}"
+      onclick="setCurrency('${code}','${sym}','${flag}','${name}',${rate})"
+      title="${name}">${flag} ${code}</button>`
+  ).join('');
+}
+
+function setCurrency(code, sym, flag, name, fallbackRate) {
+  const rate = currencies[code] || fallbackRate || 1;
+  activeCur  = {code, sym, flag, name, rate};
+  document.querySelectorAll('.cur-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.includes(code));
+  });
+  updateConvertedDisplay();
+}
+
+function updateConvertedDisplay() {
+  if (!portfolio) return;
+  const total = portfolio.total_value || 0;
+  const rate  = currencies[activeCur.code] || activeCur.rate || 1;
+  activeCur.rate = rate;
+  const v = total * rate;
+  document.getElementById('conv-flag').textContent = activeCur.flag;
+  document.getElementById('conv-val').textContent  = fmtCur(total);
+  document.getElementById('conv-currency-name').textContent = activeCur.name.toUpperCase();
+  document.getElementById('conv-rate').textContent =
+    `1 USD = ${rate.toFixed(rate < 1 ? 4 : rate > 100 ? 0 : 3)} ${activeCur.code}`;
+}
+
+/* ── Pool canvas ─────────────────────────────────────── */
+function drawPool() {
+  const canvas = document.getElementById('pool-canvas');
+  const wrap   = document.getElementById('pool-canvas-wrap');
+  const W = wrap.clientWidth;
+  const H = wrap.clientHeight;
+  canvas.width  = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  if (!portfolio) {
+    ctx.fillStyle = '#04010A';
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  ctx.fillStyle = '#060210';
+  ctx.fillRect(0, 0, W, H);
+
+  const total = portfolio.total_value || 1;
+  const liq   = portfolio.liquidity || {};
+
+  // Build layers
+  const LAYER_ORDER = ['BTC','ETH','SOL','XRP','BNB','AVAX','USDT','USDC'];
+  const layers = [];
+
+  // USDT cash layer first (bottom)
+  const usdtVal = portfolio.usd_balance || 0;
+  if (usdtVal > 0) layers.push({name:'USDT', val:usdtVal, color:ASSET_COLORS.USDT});
+
+  // Crypto holdings
+  (portfolio.holdings || []).forEach(h => {
+    if (h.usd_value > 0) {
+      const color = ASSET_COLORS[h.symbol] || '#9B6EFF';
+      layers.push({name: h.symbol, val: h.usd_value, color});
+    }
+  });
+
+  if (!layers.length) {
+    layers.push({name:'USDT', val: total, color: ASSET_COLORS.USDT});
+  }
+
+  const totalLayered = layers.reduce((s, l) => s + l.val, 0) || total;
+  const fillRatio    = Math.min(1, totalLayered / Math.max(total, 1));
+  const fillH        = H * fillRatio * 0.85;
+  const baseY        = H;
+
+  // Draw each layer from bottom
+  let yOffset = 0;
+  layers.forEach((layer, i) => {
+    const layerH = (layer.val / totalLayered) * fillH;
+    const y1     = baseY - yOffset - layerH;
+    const y2     = baseY - yOffset;
+
+    // Wave effect on top layer
+    const isTop  = i === layers.length - 1;
+    if (isTop) {
+      ctx.beginPath();
+      const waveAmp  = 4;
+      const waveFreq = 0.025;
+      ctx.moveTo(0, y2);
+      for (let x = 0; x <= W; x += 2) {
+        const wy = y1 + Math.sin(x * waveFreq + waveOffset) * waveAmp
+                      + Math.sin(x * waveFreq * 1.7 + waveOffset * 0.8) * waveAmp * 0.5;
+        if (x === 0) ctx.moveTo(x, wy);
+        else         ctx.lineTo(x, wy);
+      }
+      ctx.lineTo(W, y2); ctx.lineTo(0, y2); ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, y1 - waveAmp, 0, y2);
+      grad.addColorStop(0, layer.color + 'CC');
+      grad.addColorStop(1, layer.color + '44');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Shine on top wave
+      ctx.strokeStyle = layer.color + '88';
+      ctx.lineWidth   = 1.2;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 2) {
+        const wy = y1 + Math.sin(x * waveFreq + waveOffset) * waveAmp
+                      + Math.sin(x * waveFreq * 1.7 + waveOffset * 0.8) * waveAmp * 0.5;
+        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    } else {
+      const grad = ctx.createLinearGradient(0, y1, 0, y2);
+      grad.addColorStop(0, layer.color + 'BB');
+      grad.addColorStop(1, layer.color + '33');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y1, W, layerH);
+    }
+
+    // Label
+    if (layerH > 18) {
+      ctx.fillStyle = 'rgba(255,255,255,.65)';
+      ctx.font = `bold 9px 'JetBrains Mono', monospace`;
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        `${layer.name}  ${fmtUSD(layer.val)}  (${(layer.val/total*100).toFixed(1)}%)`,
+        12, y2 - 6
+      );
+    }
+
+    yOffset += layerH;
+  });
+
+  // Glass shine
+  const shine = ctx.createLinearGradient(0, 0, W * 0.3, 0);
+  shine.addColorStop(0,   'rgba(255,255,255,.04)');
+  shine.addColorStop(0.5, 'rgba(255,255,255,.01)');
+  shine.addColorStop(1,   'transparent');
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 0, W, H);
+
+  // Border glow
+  ctx.strokeStyle = 'rgba(155,110,255,.2)';
+  ctx.lineWidth   = 1;
+  ctx.strokeRect(.5, .5, W-1, H-1);
+
+  // P&L text overlay
+  const pnl    = portfolio.total_pnl || 0;
+  const pnlPct = portfolio.pnl_pct || 0;
+  const pnlCol = pnl >= 0 ? '#38D870' : '#FF4060';
+  ctx.fillStyle = pnlCol;
+  ctx.font      = `bold 13px 'Syne', sans-serif`;
+  ctx.textAlign = 'right';
+  ctx.fillText((pnl >= 0 ? '+' : '') + fmtUSD(pnl) + '  ' + fmtPct(pnlPct),
+               W - 12, 28);
+
+  waveOffset += 0.02;
+}
+
+function animatePool() {
+  drawPool();
+  animId = requestAnimationFrame(animatePool);
+}
+
+/* ── UI Updates ─────────────────────────────────────── */
+function updateHeader() {
+  if (!portfolio) return;
+  const total  = portfolio.total_value || 0;
+  const pnl    = portfolio.total_pnl   || 0;
+  const pnlPct = portfolio.pnl_pct     || 0;
+  document.getElementById('hdr-total').textContent = fmtUSD(total);
+  const pe = document.getElementById('hdr-pnl');
+  pe.textContent = `${fmtUSD(pnl)}  (${fmtPct(pnlPct)})`;
+  pe.className   = pnl > 0 ? 'up' : pnl < 0 ? 'dn' : 'flat';
+}
+
+function updateStats() {
+  if (!portfolio) return;
+  const p = portfolio;
+  const st = p.stats || {};
+  const wr = st.win_trades && st.total_trades
+    ? (st.win_trades / st.total_trades * 100).toFixed(1) + '%' : '—';
+  const pnl = p.total_pnl || 0;
+  const dd  = p.drawdown_pct || 0;
+
+  const set = (id, val, cls) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.textContent = val;
+    if (cls) el.className = 'stat-val ' + cls;
+  };
+
+  set('s-total',  fmtUSD(p.total_value),  'gold');
+  set('s-cash',   fmtUSD(p.usd_balance),  '');
+  set('s-pnl',    (pnl>=0?'+':'')+fmtUSD(Math.abs(pnl)), pnl>=0?'up':'dn');
+  set('s-pct',    fmtPct(p.pnl_pct),      (p.pnl_pct||0)>=0?'up':'dn');
+  set('s-peak',   fmtUSD(p.peak_value),   'pur');
+  set('s-dd',     dd.toFixed(2)+'%',       dd > 10 ? 'dn' : dd > 5 ? 'gold' : '');
+  set('s-trades', st.total_trades || 0,   '');
+  set('s-wr',     wr,                      '');
+  set('s-best',   st.best_agent || '—',   'pur');
+  set('s-agents', p.agent_count || 0,     '');
+
+  document.getElementById('ps-total').textContent = fmtUSD(p.total_value);
+  document.getElementById('ps-pnl').textContent   = (pnl>=0?'+':'')+fmtUSD(Math.abs(pnl));
+  document.getElementById('ps-pnl').style.color   = pnl>=0?'var(--win)':'var(--loss)';
+  document.getElementById('ps-dd').textContent    = dd.toFixed(1)+'%';
+  document.getElementById('ps-dd').style.color    = dd>10?'var(--loss)':dd>5?'var(--gold)':'var(--win)';
+
+  document.getElementById('bs-agents').textContent = p.agent_count || 5;
+  document.getElementById('bs-trades').textContent = st.total_trades || 0;
+  document.getElementById('bs-session').textContent = getSession();
+  document.getElementById('bs-source').textContent  = dataSource;
+
+  updateConvertedDisplay();
+  updateLegend();
+}
+
+function updateLegend() {
+  if (!portfolio) return;
+  const el = document.getElementById('layer-legend'); if (!el) return;
+  const total = portfolio.total_value || 1;
+  const chips = [];
+  if ((portfolio.usd_balance || 0) > 0) {
+    chips.push(`<div class="layer-chip">
+      <div class="layer-dot" style="background:${ASSET_COLORS.USDT}"></div>
+      USDT ${(portfolio.usd_balance/total*100).toFixed(1)}%
+    </div>`);
+  }
+  (portfolio.holdings || []).forEach(h => {
+    const col = ASSET_COLORS[h.symbol] || '#9B6EFF';
+    chips.push(`<div class="layer-chip">
+      <div class="layer-dot" style="background:${col}"></div>
+      ${h.symbol} ${h.pct.toFixed(1)}%
+    </div>`);
+  });
+  el.innerHTML = chips.join('');
+}
+
+function updateAgents() {
+  if (!portfolio) return;
+  const el = document.getElementById('agent-cards'); if (!el) return;
+  const agents = portfolio.agents || [];
+  if (!agents.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:8px;text-align:center;padding:12px">No agent data yet</div>';
+    return;
+  }
+  el.innerHTML = agents.map(a => {
+    const color = AGENT_COLORS[a.name] || '#888';
+    const style = AGENT_STYLES[a.name] || '';
+    return `<div class="agent-row">
+      <div class="agent-color" style="background:${color}"></div>
+      <div class="agent-info">
+        <div class="agent-name">${a.name}</div>
+        <div class="agent-style">${style} · ${a.trades} trades</div>
+      </div>
+      <div class="agent-val">
+        <div class="agent-total">${fmtUSD(a.value)}</div>
+        <div class="agent-pnl ${a.pnl>=0?'up':'dn'}">${fmtPct(a.pnl_pct)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateTrades() {
+  const el = document.getElementById('trade-feed'); if (!el) return;
+  if (!trades.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:8px;text-align:center;padding:8px">No trades yet</div>';
+    return;
+  }
+  el.innerHTML = trades.slice(0, 60).map(t => {
+    const pnl = t.pnl || 0;
+    const side = t.side || t.action || (t.type === 'buy' ? 'BUY' : 'SELL');
+    const sym  = (t.sym_short || t.symbol || '').replace('USDT','');
+    const agShort = (t.agent || '?').replace('Mountain','Mtn').replace('Oracle','Orc').slice(0,10);
+    return `<div class="trade-row">
+      <span class="trade-side ${side}">${side}</span>
+      <span class="trade-agent">${agShort}</span>
+      <span class="trade-sym">${sym}</span>
+      <span class="trade-price">${fmtPrice(t.price)}</span>
+      <span class="trade-pnl ${pnl>=0?'up':'dn'}">${pnl?fmtUSD(pnl):''}</span>
+      <span class="trade-time">${fmtTime(t.ts||t.timestamp)}</span>
+    </div>`;
+  }).join('');
+}
+
+function updateTicker() {
+  const el = document.getElementById('ticker-inner'); if (!el) return;
+  const items = Object.entries(prices).map(([sym, data]) => {
+    const price = typeof data === 'object' ? data.price || 0 : data;
+    const chg   = typeof data === 'object' ? data.change_24h || 0 : 0;
+    const short = sym.replace('USDT','');
+    const cls   = chg >= 0 ? 'up' : 'dn';
+    return `<div class="tick-item">
+      <span class="tick-sym">${short}</span>
+      <span class="tick-price">${fmtPrice(price)}</span>
+      <span class="tick-chg ${cls}">${fmtPct(chg)}</span>
+    </div>`;
+  }).join('');
+  // Duplicate for seamless loop
+  el.innerHTML = items + items;
+}
+
+/* ── Data fetching ──────────────────────────────────── */
+async function fetchAll() {
+  try {
+    const [portRes, tradesRes, liqRes, curRes] = await Promise.allSettled([
+      fetch(VAULT+'/portfolio', {signal:AbortSignal.timeout(5000)}).then(r=>r.json()),
+      fetch(VAULT+'/trades',    {signal:AbortSignal.timeout(5000)}).then(r=>r.json()),
+      fetch(VAULT+'/liquidity', {signal:AbortSignal.timeout(5000)}).then(r=>r.json()),
+      fetch(VAULT+'/currencies',{signal:AbortSignal.timeout(8000)}).then(r=>r.json()),
+    ]);
+
+    if (portRes.status === 'fulfilled' && portRes.value?.total_value !== undefined) {
+      portfolio  = portRes.value;
+      prices     = portfolio.prices || prices;
+      dataSource = 'VAULT';
+      document.getElementById('live-ring').className = 'live-ring';
+    } else {
+      document.getElementById('live-ring').className = 'live-ring dead';
+      // Fallback to bank directly
+      await fallbackFetch();
+    }
+    if (tradesRes.status === 'fulfilled') trades = tradesRes.value?.trades || [];
+    if (liqRes.status === 'fulfilled')    liquidity = liqRes.value || {};
+    if (curRes.status === 'fulfilled' && curRes.value?.currencies) {
+      Object.entries(curRes.value.currencies).forEach(([code, d]) => {
+        currencies[code] = d.rate;
+      });
+    }
+
+    updateHeader();
+    updateStats();
+    updateAgents();
+    updateTrades();
+    updateTicker();
+
+  } catch (e) {
+    console.error('fetchAll error:', e);
+    document.getElementById('live-ring').className = 'live-ring dead';
+    await fallbackFetch();
+  }
+}
+
+async function fallbackFetch() {
+  // Try bank directly on 8802
+  try {
+    const port = await fetch('http://localhost:8802/portfolio', {signal:AbortSignal.timeout(4000)})
+      .then(r=>r.json());
+    if (port) {
+      // Wrap single portfolio as if it's creator vault format
+      portfolio = {
+        total_value:  port.total_value || port.usd_balance || 0,
+        usd_balance:  port.usd_balance || 0,
+        total_pnl:    port.total_pnl   || 0,
+        pnl_pct:      port.pnl_pct     || 0,
+        peak_value:   port.peak_value  || port.total_value || 0,
+        drawdown_pct: port.drawdown_pct || 0,
+        holdings:     port.holdings    || [],
+        agents:       [],
+        prices:       port.prices      || {},
+        stats:        {},
+        agent_count:  0,
+      };
+      prices     = portfolio.prices;
+      dataSource = 'BANK';
+      updateHeader(); updateStats(); updateTrades(); updateTicker();
+    }
+  } catch(e) {
+    dataSource = 'OFFLINE';
+  }
+
+  // Prices from Kraken fallback
+  if (!Object.keys(prices).length) {
+    try {
+      const pairs = 'XBTUSD,ETHUSD,XRPUSD,SOLUSD';
+      const d = await fetch(`https://api.kraken.com/0/public/Ticker?pair=${pairs}`,
+        {signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+      const map = {'XXBTZUSD':'BTCUSDT','XETHZUSD':'ETHUSDT','XXRPZUSD':'XRPUSDT','SOLUSD':'SOLUSDT'};
+      Object.entries(map).forEach(([k,sym]) => {
+        if (d.result?.[k]) prices[sym] = parseFloat(d.result[k].c[0]);
+      });
+      updateTicker();
+    } catch(e) {}
+  }
+}
+
+/* ── Exchange rates ─────────────────────────────────── */
+async function fetchRates() {
+  try {
+    const d = await fetch('https://api.exchangerate-api.com/v4/latest/USD',
+      {signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+    if (d?.rates) Object.assign(currencies, d.rates);
+  } catch(e) {
+    // Use fallback rates baked into CUR_LIST
+    CUR_LIST.forEach(([code,,,,rate]) => { currencies[code] = rate; });
+  }
+}
+
+/* ── Init ───────────────────────────────────────────── */
+buildCurrencyGrid();
+fetchRates();
+fetchAll();
+setInterval(fetchAll, 8000);
+setInterval(updateConvertedDisplay, 1000);
+setInterval(() => {
+  document.getElementById('bs-session').textContent = getSession();
+}, 60000);
+
+if (animId) cancelAnimationFrame(animId);
+animatePool();
+
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(animId);
+  animatePool();
+});
+</script>
+</body>
+</html>

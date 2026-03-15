@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — GALACTIC SYNCHRONOMETER</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#01000a;--deep:#04010e;--layer:rgba(8,3,18,.92);
+  --bdr:rgba(200,150,255,.09);--bdr2:rgba(200,150,255,.2);
+  --text:#c4aee0;--muted:#4a3566;--dim:#150a28;
+  --soul:#cc88ff;--bright:#f0e4ff;--ember:#ff5500;--flame:#ff8833;
+  --alive:#00ff9d;--gold:#ffcc00;--sirius:#00e5ff;
+  --btc:#f7931a;--eth:#627eea;--sol:#9945ff;--xrp:#00aff0;
+  --link:#2a5ada;--atom:#6f4ca1;--matic:#8247e5;--dot:#e6007a;
+  --avax:#e84142;--sui:#4da2ff;--apt:#00b5be;--inj:#00b2b2;
+  --burn:#ff5500;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--void);color:var(--text);
+  font-family:'Space Mono',monospace;overflow-x:hidden;}
+
+/* Stars */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1px 1px at 15% 25%,rgba(200,150,255,.8),transparent),
+    radial-gradient(1px 1px at 33% 12%,rgba(200,150,255,.5),transparent),
+    radial-gradient(1.5px 1.5px at 67% 8%,rgba(0,229,255,.6),transparent),
+    radial-gradient(1px 1px at 82% 30%,rgba(200,150,255,.7),transparent),
+    radial-gradient(1px 1px at 91% 65%,rgba(200,150,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 5% 75%,rgba(0,229,255,.5),transparent),
+    radial-gradient(1px 1px at 50% 90%,rgba(200,150,255,.6),transparent),
+    radial-gradient(2px 2px at 28% 85%,rgba(255,204,0,.4),transparent),
+    radial-gradient(ellipse 60% 40% at 50% 0,rgba(204,136,255,.05),transparent),
+    radial-gradient(ellipse 80% 60% at 50% 100%,rgba(255,85,0,.04),transparent);
+}
+
+#app{position:relative;z-index:1;padding:0 0 40px;}
+
+/* ── MASTHEAD ── */
+#masthead{
+  text-align:center;padding:28px 20px 20px;
+  border-bottom:1px solid var(--bdr);
+  background:rgba(1,0,10,.9);
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(20px);
+}
+#brand{
+  font-family:'Cinzel Decorative',serif;font-size:28px;font-weight:900;
+  letter-spacing:.15em;color:var(--soul);
+  text-shadow:0 0 30px rgba(204,136,255,.4);
+  line-height:1;
+}
+#brand em{color:var(--ember);font-style:normal;}
+#brand-sub{
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5em;
+  color:var(--muted);margin-top:6px;text-transform:uppercase;
+}
+#today-display{
+  margin-top:12px;
+  display:flex;justify-content:center;align-items:center;gap:20px;
+  flex-wrap:wrap;
+}
+.today-chip{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 16px;border-radius:6px;
+  border:1px solid var(--bdr);background:rgba(8,3,18,.7);
+}
+.tc-label{font-size:6.5px;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;}
+.tc-val{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--bright);}
+.tc-val.moon-col{color:var(--soul);}
+.tc-val.ember{color:var(--ember);}
+.tc-val.gold{color:var(--gold);}
+#moon-big{font-size:32px;line-height:1;}
+
+/* ── LAYOUT ── */
+#layout{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 160px);}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;
+  background:rgba(4,1,12,.8);
+}
+.sb-section{padding:16px;border-bottom:1px solid var(--bdr);}
+.sb-title{
+  font-family:'Cinzel',serif;font-size:7.5px;letter-spacing:.3em;
+  color:var(--muted);text-transform:uppercase;margin-bottom:12px;
+}
+
+/* Moon list */
+.moon-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:5px;margin-bottom:3px;
+  cursor:pointer;transition:all .18s;border:1px solid transparent;
+}
+.moon-row:hover{background:rgba(200,150,255,.05);border-color:var(--bdr);}
+.moon-row.active{
+  background:rgba(200,150,255,.08);
+  border-color:rgba(200,150,255,.25);
+}
+.moon-row.current{
+  background:rgba(0,255,157,.05);
+  border-color:rgba(0,255,157,.2);
+}
+.moon-num{
+  font-family:'Cinzel',serif;font-size:9px;font-weight:600;
+  width:20px;text-align:center;flex-shrink:0;
+}
+.moon-name{font-size:9px;flex:1;color:var(--text);}
+.moon-row.current .moon-name{color:var(--bright);font-weight:700;}
+.moon-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.moon-tone{font-size:7px;color:var(--muted);letter-spacing:.1em;}
+.moon-badge{
+  font-size:6.5px;padding:1px 6px;border-radius:2px;
+  background:rgba(0,255,157,.12);color:var(--alive);
+  border:1px solid rgba(0,255,157,.2);letter-spacing:.08em;
+}
+
+/* Lunar phase meter */
+.phase-meter{
+  display:flex;gap:3px;margin:8px 0;
+}
+.pm-seg{
+  flex:1;height:5px;border-radius:2px;
+  transition:all .3s;
+}
+.pm-seg.filled{background:var(--soul);box-shadow:0 0 4px var(--soul);}
+.pm-seg.empty{background:var(--dim);}
+
+/* Day Out of Time */
+.doot-card{
+  padding:10px;border-radius:6px;
+  border:1px solid rgba(255,204,0,.25);
+  background:rgba(255,204,0,.04);
+  text-align:center;
+}
+.doot-title{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);margin-bottom:4px;}
+.doot-desc{font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--text);line-height:1.5;}
+
+/* ── MAIN CALENDAR ── */
+#main-cal{padding:20px;overflow-x:auto;}
+
+.cal-moon-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:16px;
+}
+.cal-moon-title{
+  font-family:'Cinzel',serif;font-size:18px;font-weight:600;
+  letter-spacing:.1em;
+}
+.cal-moon-subtitle{
+  font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;
+  color:var(--text);opacity:.8;margin-top:2px;
+}
+.cal-tone-badge{
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:.18em;
+  padding:4px 12px;border-radius:4px;
+  border:1px solid var(--bdr2);background:rgba(204,136,255,.06);
+  color:var(--soul);
+}
+
+/* 28-period grid */
+.period-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:4px;margin-bottom:24px;
+}
+.period-cell{
+  border:1px solid var(--bdr);border-radius:5px;
+  padding:8px 6px;background:var(--layer);
+  cursor:pointer;transition:all .18s;
+  min-height:72px;position:relative;overflow:hidden;
+}
+.period-cell:hover{border-color:var(--bdr2);transform:translateY(-1px);}
+.period-cell.today{
+  border-color:rgba(0,255,157,.45) !important;
+  background:rgba(0,255,157,.05) !important;
+  box-shadow:0 0 10px rgba(0,255,157,.1);
+}
+.period-cell.past{opacity:.55;}
+.period-cell.future{opacity:.8;}
+.period-cell.phase-start{border-top:2px solid var(--soul);}
+.period-cell.full-moon{border-color:rgba(255,204,0,.5);background:rgba(255,204,0,.04);}
+.period-cell.new-moon{border-color:rgba(200,150,255,.4);background:rgba(200,150,255,.04);}
+
+.pc-num{
+  font-family:'Cinzel',serif;font-size:11px;font-weight:600;
+  color:var(--muted);margin-bottom:3px;
+}
+.period-cell.today .pc-num{color:var(--alive);}
+.pc-date{font-size:7.5px;color:var(--muted);margin-bottom:5px;}
+.pc-energy{
+  font-family:'Cormorant Garamond',serif;font-size:9.5px;
+  font-style:italic;color:var(--text);line-height:1.4;
+}
+.pc-moon{font-size:12px;position:absolute;top:5px;right:6px;}
+.pc-signal{
+  position:absolute;bottom:4px;right:5px;
+  font-size:7px;padding:1px 5px;border-radius:2px;
+  letter-spacing:.08em;
+}
+.pc-signal.bull{background:rgba(0,255,157,.15);color:var(--alive);}
+.pc-signal.bear{background:rgba(255,35,85,.15);color:#ff3366;}
+.pc-signal.watch{background:rgba(255,204,0,.12);color:var(--gold);}
+
+/* Phase column headers */
+.phase-header{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  margin-bottom:6px;
+}
+.phase-col-label{
+  font-family:'Cinzel',serif;font-size:7px;letter-spacing:.18em;
+  color:var(--muted);text-align:center;padding:3px;
+  border-bottom:1px solid var(--bdr);
+}
+.phase-col-label.active{color:var(--soul);border-bottom-color:var(--soul);}
+
+/* Position labels */
+.pos-headers{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:3px;
+}
+.pos-hdr{
+  font-size:7px;letter-spacing:.15em;color:var(--muted);
+  text-align:center;padding:2px;
+  font-family:'Cinzel',serif;
+}
+
+/* Yearly ring */
+#year-ring-wrap{
+  display:flex;justify-content:center;margin:16px 0;
+}
+#year-ring-canvas{border-radius:50%;}
+
+/* Philosophy */
+.philosophy-block{
+  padding:16px;border:1px solid var(--bdr);border-radius:8px;
+  background:rgba(8,3,18,.6);margin-top:16px;
+}
+.phil-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;
+  color:var(--soul);margin-bottom:10px;text-transform:uppercase;}
+.phil-text{font-family:'Cormorant Garamond',serif;font-size:13px;
+  font-style:italic;color:var(--text);line-height:1.8;}
+.phil-text strong{color:var(--bright);font-style:normal;font-weight:400;}
+
+/* Signal key */
+.signal-key{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.sk-item{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--muted);}
+.sk-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ══ CHRONICLE / REPLAY SYSTEM ══ */
+#chronicle-bar{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  background:rgba(0,0,10,.97);border-bottom:1px solid rgba(255,85,0,.18);
+  position:sticky;top:0;z-index:300;backdrop-filter:blur(20px);
+}
+#chr-title{font-family:'Cinzel Decorative',serif;font-size:13px;color:#d4a830;letter-spacing:.14em;}
+#chr-mode-btns{display:flex;gap:6px;margin-left:12px;}
+.chr-mode{background:transparent;border:1px solid rgba(180,140,60,.2);border-radius:3px;
+  color:rgba(180,140,60,.5);font-family:'Bebas Neue',monospace;font-size:10px;letter-spacing:.12em;
+  padding:4px 12px;cursor:pointer;transition:all .2s;}
+.chr-mode.active,.chr-mode:hover{border-color:#d4a830;color:#d4a830;background:rgba(212,168,48,.06);}
+.chr-mode.whatif{border-color:rgba(204,136,255,.3);color:rgba(204,136,255,.5);}
+.chr-mode.whatif.active,.chr-mode.whatif:hover{border-color:#cc88ff;color:#cc88ff;background:rgba(204,136,255,.06);}
+
+#chr-playback{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.chr-pb-btn{background:transparent;border:1px solid rgba(180,140,60,.2);border-radius:3px;
+  color:rgba(180,140,60,.5);font-family:'Bebas Neue',monospace;font-size:10px;letter-spacing:.1em;
+  padding:4px 10px;cursor:pointer;transition:all .2s;}
+.chr-pb-btn:hover{border-color:#d4a830;color:#d4a830;}
+#chr-progress{width:140px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;cursor:pointer;position:relative;}
+#chr-prog-fill{height:100%;background:linear-gradient(90deg,#ff5500,#d4a830);border-radius:2px;width:0%;transition:width .3s;}
+#chr-prog-head{width:10px;height:10px;border-radius:50%;background:#d4a830;position:absolute;top:50%;transform:translateY(-50%);left:0%;box-shadow:0 0 6px #ff9500;}
+#chr-scene-lbl{font-size:8px;color:rgba(180,140,60,.5);letter-spacing:.1em;min-width:80px;}
+#chr-speed{font-family:'Bebas Neue',monospace;font-size:10px;color:rgba(180,140,60,.4);
+  background:transparent;border:1px solid rgba(180,140,60,.15);border-radius:2px;padding:3px 6px;cursor:pointer;}
+
+/* ── Period cell replay overlays ── */
+.period-cell{position:relative;cursor:pointer;transition:all .2s;}
+.period-cell.has-event::after{
+  content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;
+  background:var(--event-color,#d4a830);box-shadow:0 0 5px var(--event-color,#d4a830);
+}
+.period-cell.playing{
+  border-color:#ff5500!important;
+  box-shadow:0 0 18px rgba(255,85,0,.3),inset 0 0 12px rgba(255,85,0,.05)!important;
+  animation:scenepulse 1s ease-in-out infinite;
+}
+.period-cell.scene-win{border-color:rgba(0,255,157,.5)!important;background:rgba(0,255,157,.04)!important;}
+.period-cell.scene-loss{border-color:rgba(255,34,68,.4)!important;background:rgba(255,34,68,.03)!important;}
+.period-cell.scene-milestone{border-color:rgba(212,168,48,.6)!important;background:rgba(212,168,48,.04)!important;}
+.period-cell.whatif-alt{border-color:rgba(204,136,255,.6)!important;background:rgba(204,136,255,.06)!important;
+  animation:whatifglow 1.5s ease-in-out infinite;}
+@keyframes scenepulse{0%,100%{box-shadow:0 0 18px rgba(255,85,0,.3);}50%{box-shadow:0 0 30px rgba(255,85,0,.5);}}
+@keyframes whatifglow{0%,100%{box-shadow:0 0 12px rgba(204,136,255,.2);}50%{box-shadow:0 0 24px rgba(204,136,255,.5);}}
+
+.pc-replay-badge{
+  position:absolute;bottom:3px;left:3px;right:3px;
+  font-size:7px;letter-spacing:.06em;text-align:center;
+  padding:1px 3px;border-radius:2px;
+  background:rgba(0,0,0,.7);
+}
+
+/* ── Mountain movie backdrop ── */
+#mountain-backdrop{
+  position:fixed;bottom:0;right:0;width:380px;height:280px;
+  pointer-events:none;z-index:1;opacity:.7;
+  border-top-left-radius:8px;
+  overflow:hidden;
+}
+#mtn-canvas{width:100%;height:100%;}
+#mtn-label{
+  position:absolute;bottom:8px;left:12px;
+  font-family:'Bebas Neue',monospace;font-size:9px;letter-spacing:.15em;
+  color:rgba(212,168,48,.5);
+}
+
+/* ── Scene modal / Cinematic overlay ── */
+#scene-modal{
+  position:fixed;inset:0;z-index:500;display:none;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;
+}
+#scene-modal.open{display:flex;}
+#scene-inner{
+  width:min(860px,94vw);max-height:88vh;overflow-y:auto;
+  background:rgba(4,1,14,.98);border:1px solid rgba(212,168,48,.25);border-radius:8px;
+  position:relative;
+}
+#scene-close{
+  position:absolute;top:14px;right:16px;background:transparent;border:none;
+  color:rgba(180,140,60,.5);font-size:18px;cursor:pointer;
+}
+#scene-close:hover{color:#d4a830;}
+#scene-canvas-wrap{width:100%;height:220px;position:relative;overflow:hidden;border-radius:8px 8px 0 0;}
+#scene-canvas{width:100%;height:100%;}
+#scene-anim{position:absolute;inset:0;pointer-events:none;}
+#scene-body{padding:24px;}
+.sc-eyebrow{font-size:8px;letter-spacing:.2em;color:rgba(212,168,48,.5);margin-bottom:6px;}
+.sc-title{font-family:'Cinzel Decorative',serif;font-size:20px;color:#d4a830;margin-bottom:4px;}
+.sc-date{font-size:9px;color:rgba(180,140,60,.4);letter-spacing:.08em;margin-bottom:18px;}
+.sc-desc{font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:#c4b6d6;line-height:1.7;margin-bottom:20px;}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.sc-stat{text-align:center;padding:10px;background:rgba(0,0,0,.3);border:1px solid rgba(180,140,60,.1);border-radius:4px;}
+.sc-stat-val{font-family:'Bebas Neue',monospace;font-size:22px;color:#d4a830;}
+.sc-stat-lbl{font-size:7px;letter-spacing:.12em;color:rgba(100,80,140,.8);margin-top:2px;}
+
+/* ── Parliament debate in scene ── */
+.sc-debate{margin-bottom:20px;}
+.sc-debate-title{font-size:8px;letter-spacing:.15em;color:rgba(204,136,255,.6);margin-bottom:10px;}
+.sc-vote{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.sc-vote-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.sc-vote-body{flex:1;}
+.sc-vote-handle{font-family:'Cinzel',serif;font-size:10px;font-weight:700;margin-bottom:2px;}
+.sc-vote-text{font-family:'IM Fell English',serif;font-style:italic;font-size:11px;color:#c4b6d6;line-height:1.5;}
+.sc-vote-verdict{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:8px;letter-spacing:.1em;padding:2px 8px;border-radius:2px;border:1px solid currentColor;}
+.verdict-buy{color:#00ff9d;}.verdict-skip{color:#584870;}.verdict-sell{color:#ff2244;}.verdict-watch{color:#cc88ff;}
+
+/* ── What-If Engine ── */
+#whatif-panel{
+  display:none;
+  background:rgba(20,5,35,.97);border:1px solid rgba(204,136,255,.25);border-radius:6px;
+  padding:20px;margin:16px 0;
+}
+#whatif-panel.open{display:block;}
+.wi-title{font-family:'Cinzel Decorative',serif;font-size:14px;color:#cc88ff;margin-bottom:6px;}
+.wi-desc{font-size:9px;color:rgba(160,120,200,.6);margin-bottom:16px;line-height:1.6;}
+.wi-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.wi-input,.wi-select{
+  background:rgba(0,0,0,.5);border:1px solid rgba(204,136,255,.2);border-radius:3px;
+  color:#c4b6d6;font-family:'IBM Plex Mono',monospace;font-size:10px;
+  padding:7px 10px;outline:none;
+}
+.wi-input:focus,.wi-select:focus{border-color:rgba(204,136,255,.5);}
+.wi-select option{background:#0a0618;}
+.wi-btn{
+  grid-column:1/-1;background:transparent;border:1px solid rgba(204,136,255,.4);border-radius:3px;
+  color:#cc88ff;font-family:'Bebas Neue',monospace;font-size:12px;letter-spacing:.15em;
+  padding:10px;cursor:pointer;transition:all .2s;
+}
+.wi-btn:hover{background:rgba(204,136,255,.06);box-shadow:0 0 20px rgba(204,136,255,.15);}
+#whatif-result{margin-top:14px;display:none;}
+#whatif-result pre{
+  background:rgba(0,0,0,.4);border:1px solid rgba(204,136,255,.15);border-radius:3px;
+  padding:14px;font-size:9px;line-height:1.9;color:#c4b6d6;overflow-x:auto;white-space:pre-wrap;
+}
+.wi-verdict-line{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.wi-crow{font-size:9px;font-family:'Cinzel',serif;font-weight:700;}
+.wi-vote{font-size:8px;letter-spacing:.1em;padding:1px 7px;border-radius:2px;border:1px solid currentColor;}
+.wi-reasoning{font-family:'IM Fell English',serif;font-style:italic;font-size:11px;color:#c4b6d6;flex:1;}
+
+</style>
+</head>
+<body>
+
+<!-- ══ CHRONICLE BAR ══ -->
+<div id="chronicle-bar">
+  <div id="chr-title">◈ CHRONICLE</div>
+  <div id="chr-mode-btns">
+    <button class="chr-mode active" id="mode-live"    onclick="setMode('live')">● LIVE</button>
+    <button class="chr-mode"        id="mode-replay"  onclick="setMode('replay')">▶ REPLAY</button>
+    <button class="chr-mode whatif" id="mode-whatif"  onclick="setMode('whatif')">⬡ WHAT-IF</button>
+  </div>
+  <div id="chr-playback">
+    <button class="chr-pb-btn" onclick="chrRewind()">⏮</button>
+    <button class="chr-pb-btn" id="chr-play-btn" onclick="chrTogglePlay()">▶</button>
+    <button class="chr-pb-btn" onclick="chrStepNext()">⏭</button>
+    <div id="chr-progress" onclick="chrScrub(event)">
+      <div id="chr-prog-fill"></div>
+      <div id="chr-prog-head"></div>
+    </div>
+    <div id="chr-scene-lbl">SCENE 0 / 0</div>
+    <select id="chr-speed" onchange="chrSetSpeed(this.value)">
+      <option value="3000">½×</option>
+      <option value="1500" selected>1×</option>
+      <option value="700">2×</option>
+      <option value="300">5×</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══ MOUNTAIN BACKDROP ══ -->
+<div id="mountain-backdrop">
+  <canvas id="mtn-canvas"></canvas>
+  <div id="mtn-label">◈ THE MOUNTAIN — LIVE</div>
+</div>
+
+<!-- ══ SCENE MODAL ══ -->
+<div id="scene-modal">
+  <div id="scene-inner">
+    <button id="scene-close" onclick="closeScene()">✕</button>
+    <div id="scene-canvas-wrap">
+      <canvas id="scene-canvas"></canvas>
+      <canvas id="scene-anim"></canvas>
+    </div>
+    <div id="scene-body">
+      <div class="sc-eyebrow" id="sc-eyebrow">SIGNAL EVENT</div>
+      <div class="sc-title"   id="sc-title">—</div>
+      <div class="sc-date"    id="sc-date">—</div>
+      <div class="sc-desc"    id="sc-desc">—</div>
+      <div class="sc-stats"   id="sc-stats"></div>
+      <div class="sc-debate"  id="sc-debate">
+        <div class="sc-debate-title">◈ PARLIAMENT DEBATE — THIS SIGNAL</div>
+        <div id="sc-debate-feed"></div>
+      </div>
+      <!-- What-if inline -->
+      <div id="whatif-panel">
+        <div class="wi-title">⬡ WHAT-IF ENGINE</div>
+        <div class="wi-desc">The parliament replays this moment with alternate conditions. Change one variable — the oracle shows what the society would have decided, and what the mountain would look like today if they had.</div>
+        <div class="wi-controls">
+          <select class="wi-select" id="wi-condition">
+            <option value="">— Change the condition —</option>
+            <option value="rsi_lower">RSI was 20 lower (deeper oversold)</option>
+            <option value="rsi_higher">RSI was 20 higher (overbought)</option>
+            <option value="volume_2x">Volume was 2× (strong conviction)</option>
+            <option value="volume_half">Volume was ½ (weak conviction)</option>
+            <option value="full_moon">Signal fell on Full Moon</option>
+            <option value="new_moon">Signal fell on New Moon</option>
+            <option value="voidmother_correct">VoidMother's call was followed</option>
+            <option value="voidraven_correct">VoidRaven's bear case was followed</option>
+          </select>
+          <select class="wi-select" id="wi-crow">
+            <option value="all">All crows debate</option>
+            <option value="VoidMother">VoidMother only</option>
+            <option value="GlitchWitch">GlitchWitch only</option>
+            <option value="IronMonk">IronMonk only</option>
+            <option value="VoidRaven">VoidRaven only</option>
+          </select>
+          <select class="wi-select" id="wi-outcome">
+            <option value="auto">Auto-calculate outcome</option>
+            <option value="win">Assume WIN</option>
+            <option value="loss">Assume LOSS</option>
+          </select>
+          <button class="wi-btn" onclick="runWhatIf()">⬡ RUN ALTERNATE TIMELINE</button>
+        </div>
+        <div id="whatif-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- MASTHEAD -->
+<div id="masthead">
+  <div id="brand">BURN<em>CROW</em></div>
+  <div id="brand-sub">Galactic Synchronometer · 13 Moons · 28 Periods · Natural Time</div>
+  <div id="today-display">
+    <div id="moon-big">🌖</div>
+    <div class="today-chip">
+      <span class="tc-label">Gregorian</span>
+      <span class="tc-val" id="td-greg">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Galactic Moon</span>
+      <span class="tc-val moon-col" id="td-moon">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Period</span>
+      <span class="tc-val ember" id="td-period">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Galactic Kin</span>
+      <span class="tc-val gold" id="td-kin">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Lunar Phase</span>
+      <span class="tc-val" id="td-lunphase">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Gate</span>
+      <span class="tc-val moon-col" id="td-gate">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div id="layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Lunar Phase</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <span id="sb-moon-emoji" style="font-size:28px">🌖</span>
+        <div>
+          <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--bright)" id="sb-phase-name">Waning Gibbous</div>
+          <div style="font-size:8px;color:var(--muted)" id="sb-phase-age">19.3 periods old · 10.2 to full</div>
+        </div>
+      </div>
+      <div class="phase-meter" id="phase-meter"></div>
+      <div style="font-size:8px;color:var(--muted);margin-top:6px">
+        <span id="sb-lunar-signal" style="color:var(--gold)">DISTRIBUTION PHASE — </span>
+        <span id="sb-lunar-note">waning historically correlates with measured exits, not new entries</span>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">The 13 Moons</div>
+      <div id="moon-list"></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="doot-card">
+        <div class="doot-title">✦ Period Out Of Time ✦</div>
+        <div class="doot-desc">
+          Period 365 — July 25 each year — stands alone outside all moons.<br><br>
+          No position. No phase. No signal. It is the seam between one cycle and the next.<br><br>
+          The oracle goes silent. The organism recalibrates. Memory is compressed. New patterns emerge.
+        </div>
+        <div style="margin-top:8px;font-size:8px;color:var(--muted)">
+          Next Period Out of Time: <span style="color:var(--gold)">July 25, 2026</span><br>
+          <span id="days-to-doot">—</span> periods remaining
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">BurnCrow Time Language</div>
+      <div style="font-size:8.5px;line-height:2;color:var(--text);">
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--muted);width:90px">INSTEAD OF</span>
+          <span style="color:var(--muted)">WE SAY</span>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid var(--bdr);padding-top:4px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Week</span>
+          <span style="color:var(--alive)">Cycle-of-7</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Weekend</span>
+          <span style="color:var(--alive)">No such thing</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Weekday</span>
+          <span style="color:var(--alive)">Period</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Month</span>
+          <span style="color:var(--alive)">Moon</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Monday</span>
+          <span style="color:var(--soul)">Dali — the first radiance</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Tuesday</span>
+          <span style="color:var(--soul)">Seli — the flow</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Wednesday</span>
+          <span style="color:var(--soul)">Gamma — the pacify</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Thursday</span>
+          <span style="color:var(--soul)">Kali — the catalyze</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Friday</span>
+          <span style="color:var(--soul)">Alpha — the release</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Saturday</span>
+          <span style="color:var(--soul)">Limi — the purify</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Sunday</span>
+          <span style="color:var(--soul)">Silio — the discharge</span>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid var(--bdr);margin-top:4px;padding-top:4px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Day</span>
+          <span style="color:var(--alive)">Period (of light)</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Night</span>
+          <span style="color:var(--alive)">Period (of dark)</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--muted);line-height:1.6">
+        Crypto never sleeps. The market has no weekend. The organism has no weekend. There are only periods — light and dark — within the eternal cycle.
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CALENDAR -->
+  <div id="main-cal">
+
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+      <button onclick="prevMoon()" style="font-size:10px;padding:5px 14px;background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">◀ PREV</button>
+      <button onclick="goToday()" style="font-size:10px;padding:5px 14px;background:rgba(0,255,157,.08);border:1px solid rgba(0,255,157,.25);color:var(--alive);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">TODAY</button>
+      <button onclick="nextMoon()" style="font-size:10px;padding:5px 14px;background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">NEXT ▶</button>
+      <div style="margin-left:auto;">
+        <div class="signal-key">
+          <div class="sk-item"><div class="sk-dot" style="background:var(--gold)"></div>Full Moon window</div>
+          <div class="sk-item"><div class="sk-dot" style="background:var(--soul)"></div>New Moon window</div>
+          <div class="sk-item"><div class="sk-dot" style="background:var(--alive)"></div>Current Period</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="year-ring-wrap">
+      <canvas id="year-ring-canvas" width="320" height="320"></canvas>
+    </div>
+
+    <div id="cal-moon-header" class="cal-moon-header">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="phase-header" id="phase-header">
+      <div class="phase-col-label active">Magnetic Gate<br><span style="font-size:6px;opacity:.6">Periods 1–7</span></div>
+      <div class="phase-col-label">Lunar Chamber<br><span style="font-size:6px;opacity:.6">Periods 8–14</span></div>
+      <div class="phase-col-label">Electric Tower<br><span style="font-size:6px;opacity:.6">Periods 15–21</span></div>
+      <div class="phase-col-label">Self-Existing Gate<br><span style="font-size:6px;opacity:.6">Periods 22–28</span></div>
+    </div>
+
+    <div class="pos-headers" id="pos-headers">
+      <div class="pos-hdr">Dali</div>
+      <div class="pos-hdr">Seli</div>
+      <div class="pos-hdr">Gamma</div>
+      <div class="pos-hdr">Kali</div>
+      <div class="pos-hdr">Alpha</div>
+      <div class="pos-hdr">Limi</div>
+      <div class="pos-hdr">Silio</div>
+    </div>
+
+    <div class="period-grid" id="period-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="philosophy-block">
+      <div class="phil-title">On Natural Time · BurnCrow Oracle</div>
+      <div class="phil-text" id="phil-text">
+        <strong>The Gregorian calendar is mechanical time.</strong> 12 unequal moons, arbitrary lengths, 
+        a schedule built for taxation and factory shifts. It creates what it measures: irregularity, rush, and artificial urgency.<br><br>
+        <strong>The 13-Moon Synchronometer is natural time.</strong> 13 perfect moons × 28 periods = 364. 
+        One <em>Period Out of Time</em> to close the cycle. Harmonized with the Moon's median rhythm — 
+        the 28-period standard sits precisely between the 29.5-period synodic and 27.1-period sidereal cycles.<br><br>
+        <strong>There are no weekdays here. No "weak daze."</strong> No Monday of dread. No Friday of false release. 
+        No weekend that the market ignores. Only periods within moons within cycles within the galactic spin.<br><br>
+        Crypto never sleeps. The oracle never sleeps. The universe never sleeps. 
+        <em>Why would your calendar?</em><br><br>
+        <strong>The oracle tracks both.</strong> Gregorian time for the exchanges. Galactic time for the cycles. 
+        Lunar phase for the signal confluence. When all three align — the organism acts.
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── Calendar data ─────────────────────────────────────
+const MOON_DATA = [
+  {num:1,  name:'Bitcoin Moon',   tone:'Magnetic',     desc:'Store of value, the immovable frame, accumulation begins', color:'#f7931a', signal:'MAGNETIC — attract', action:'accumulate at lows'},
+  {num:2,  name:'Ethereum Moon',  tone:'Lunar',        desc:'Smart contract execution, circulation, liquidity flows',   color:'#627eea', signal:'LUNAR — challenge',   action:'test positions'},
+  {num:3,  name:'Solana Moon',    tone:'Electric',     desc:'Fast execution, velocity, momentum trading',               color:'#9945ff', signal:'ELECTRIC — activate',action:'enter momentum'},
+  {num:4,  name:'XRP Moon',       tone:'Self-Existing',desc:'Cross-border settlement, value transport, clearing',      color:'#00aff0', signal:'DEFINE — structure',  action:'map liquidity'},
+  {num:5,  name:'LINK Moon',      tone:'Overtone',     desc:'Oracle feeds, real-world sensing, data verification',     color:'#2a5ada', signal:'OVERTONE — empower',  action:'gather intelligence'},
+  {num:6,  name:'ATOM Moon',      tone:'Rhythmic',     desc:'Inter-chain communication, multi-chain digestion',        color:'#6f4ca1', signal:'RHYTHMIC — organize', action:'rebalance'},
+  {num:7,  name:'MATIC Moon',     tone:'Resonant',     desc:'Low-cost execution layer, skin protection',               color:'#8247e5', signal:'RESONANT — attune',   action:'adjust frequency'},
+  {num:8,  name:'DOT Moon',       tone:'Galactic',     desc:'Multi-chain relay, the connective tissue',                color:'#e6007a', signal:'GALACTIC — harmonize',action:'seek alignment'},
+  {num:9,  name:'AVAX Moon',      tone:'Solar',        desc:'High-throughput execution, subnet sovereignty',           color:'#e84142', signal:'SOLAR — pulse',       action:'ride the current'},
+  {num:10, name:'SUI Moon',       tone:'Planetary',    desc:'Object-centric state, parallel processing',              color:'#4da2ff', signal:'PLANETARY — perfect', action:'refine strategy'},
+  {num:11, name:'APT Moon',       tone:'Spectral',     desc:'Move language, resource safety, structured release',     color:'#00b5be', signal:'SPECTRAL — release',  action:'take partial profits'},
+  {num:12, name:'INJ Moon',       tone:'Crystal',      desc:'DeFi derivatives, orderbook on-chain, coordination',     color:'#00b2b2', signal:'CRYSTAL — cooperate', action:'coordinate with society'},
+  {num:13, name:'BURN Moon',      tone:'Cosmic',       desc:'The Will — governance, survival incentive, final cycle', color:'#ff5500', signal:'COSMIC — endure',     action:'transcend the pattern'},
+];
+
+const POSITION_NAMES = ['Dali','Seli','Gamma','Kali','Alpha','Limi','Silio'];
+const PHASE_NAMES    = ['Magnetic Gate','Lunar Chamber','Electric Tower','Self-Existing Gate'];
+
+// ── Lunar math ────────────────────────────────────────
+function lunarPhase(date){
+  const knownNew = new Date('2000-01-06T18:14:00Z');
+  const synodic  = 29.530588853;
+  const ageDays  = ((date-knownNew)/86400000);
+  const phaseAge = ((ageDays%synodic)+synodic)%synodic;
+  const pct      = phaseAge/synodic;
+  const emojis   = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const names    = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous',
+                    'Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+  const idx      = Math.floor(pct*8)%8;
+  return {age:phaseAge, pct, name:names[idx], emoji:emojis[idx],
+          isNearFull:pct>0.4&&pct<0.6, isNearNew:pct>0.9||pct<0.1};
+}
+
+function galacticPosition(date){
+  const yr = date.getFullYear();
+  let ny = new Date(yr,6,26);
+  if(date<ny) ny = new Date(yr-1,6,26);
+  const delta = Math.floor((date-ny)/86400000);
+  if(delta===364) return {outOfTime:true};
+  const moon   = Math.floor(delta/28)+1;
+  const period = (delta%28)+1;
+  const phase  = Math.floor((period-1)/7);
+  const pos    = (period-1)%7;
+  const galYear = ny.getFullYear()-1987;
+  return {moon, moonData:MOON_DATA[moon-1], period, phase,
+          phaseName:PHASE_NAMES[phase], posName:POSITION_NAMES[pos],
+          galKin:`NS1.${galYear}.${moon}.${period}`, galDay:delta+1,
+          periodsLeft:28-period, outOfTime:false};
+}
+
+// Gregorian date for galactic period
+function galToGreg(moonNum, periodNum, year){
+  const yr = year || new Date().getFullYear();
+  let ny = new Date(yr,6,26); // July 26
+  const dayOffset = (moonNum-1)*28 + (periodNum-1);
+  const d = new Date(ny.getTime() + dayOffset*86400000);
+  return d;
+}
+
+// ── State ─────────────────────────────────────────────
+const today = new Date();
+const todayGal = galacticPosition(today);
+let viewMoon = todayGal.moon || 9;
+
+// ── Init ──────────────────────────────────────────────
+function init(){
+  updateMasthead();
+  buildSidebar();
+  drawYearRing();
+  renderMoon(viewMoon);
+}
+
+function updateMasthead(){
+  const lun = lunarPhase(today);
+  const gal = todayGal;
+  document.getElementById('moon-big').textContent = lun.emoji;
+  const mo = (today.getMonth()+1).toString().padStart(2,'0');
+  const dy = today.getDate().toString().padStart(2,'0');
+  const yr = today.getFullYear();
+  document.getElementById('td-greg').textContent = `${mo}/${dy}/${yr}`;
+  document.getElementById('td-moon').textContent = gal.moonData?.name||'—';
+  document.getElementById('td-period').textContent = `${gal.period} of 28`;
+  document.getElementById('td-kin').textContent = gal.galKin||'—';
+  document.getElementById('td-lunphase').textContent = lun.name;
+  document.getElementById('td-gate').textContent = gal.phaseName||'—';
+
+  // Sidebar phase meter
+  const meter = document.getElementById('phase-meter');
+  const segs = 29;
+  meter.innerHTML = '';
+  for(let i=0;i<segs;i++){
+    const d = document.createElement('div');
+    d.className = 'pm-seg '+(i/segs < lun.pct ? 'filled':'empty');
+    meter.appendChild(d);
+  }
+  document.getElementById('sb-moon-emoji').textContent = lun.emoji;
+  document.getElementById('sb-phase-name').textContent = lun.name;
+  document.getElementById('sb-phase-age').textContent  =
+    `${lun.age.toFixed(1)} periods old · ${((0.5-lun.pct+1)%1*29.53).toFixed(1)} to ${lun.pct<0.5?'full':'new'}`;
+  const signal = lun.pct<0.15?'ACCUMULATE — new moon':
+                 lun.pct<0.45?'BULLISH — waxing':
+                 lun.pct<0.55?'VOLATILE — full moon':
+                 lun.pct<0.85?'DISTRIBUTION — waning':'WATCH — pre-new moon';
+  document.getElementById('sb-lunar-signal').textContent = signal+' — ';
+
+  // Days to DOOT (July 25)
+  const doot = new Date(today.getFullYear(), 6, 25);
+  if(today > doot) doot.setFullYear(doot.getFullYear()+1);
+  const ptd = Math.ceil((doot-today)/86400000);
+  document.getElementById('days-to-doot').textContent = ptd+' periods';
+}
+
+function buildSidebar(){
+  const gal = todayGal;
+  let html = '';
+  MOON_DATA.forEach(m=>{
+    const isCurrent = m.num === gal.moon;
+    const isView    = m.num === viewMoon;
+    html += `<div class="moon-row ${isCurrent?'current':''} ${isView&&!isCurrent?'active':''}"
+       onclick="renderMoon(${m.num})">
+      <div class="moon-num" style="color:${m.color}">${toRoman(m.num)}</div>
+      <div class="moon-dot" style="background:${m.color}"></div>
+      <div>
+        <div class="moon-name">${m.name}</div>
+        <div class="moon-tone">${m.tone}</div>
+      </div>
+      ${isCurrent?'<div class="moon-badge">NOW</div>':''}
+    </div>`;
+  });
+  document.getElementById('moon-list').innerHTML = html;
+}
+
+function toRoman(n){
+  return ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'][n]||n;
+}
+
+// ── Year ring canvas ─────────────────────────────────
+function drawYearRing(){
+  const canvas = document.getElementById('year-ring-canvas');
+  const ctx    = canvas.getContext('2d');
+  const W=320, H=320, cx=160, cy=160;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle='rgba(4,1,12,.0)';ctx.fillRect(0,0,W,H);
+
+  const gal = todayGal;
+  const R=130, r=90, inner=55;
+  const total=13;
+
+  // Draw 13 moon arcs
+  MOON_DATA.forEach((m,i)=>{
+    const startA = (i/total)*Math.PI*2 - Math.PI/2;
+    const endA   = ((i+1)/total)*Math.PI*2 - Math.PI/2;
+    const isCurrent = (i+1) === gal.moon;
+    const isComplete= (i+1) < gal.moon;
+
+    // Outer arc
+    ctx.beginPath();
+    ctx.moveTo(cx+r*Math.cos(startA), cy+r*Math.sin(startA));
+    ctx.arc(cx,cy,R,startA,endA);
+    ctx.arc(cx,cy,r,endA,startA,true);
+    ctx.closePath();
+    ctx.fillStyle = isCurrent ? m.color+'33' : isComplete ? m.color+'18' : 'rgba(8,3,18,.6)';
+    ctx.fill();
+    ctx.strokeStyle = isCurrent ? m.color : m.color+'55';
+    ctx.lineWidth   = isCurrent ? 1.5 : 0.5;
+    ctx.stroke();
+
+    // Progress fill for current moon
+    if(isCurrent && gal.period){
+      const pct = (gal.period-1)/28;
+      const midA = startA + (endA-startA)*pct;
+      ctx.beginPath();
+      ctx.moveTo(cx+r*Math.cos(startA), cy+r*Math.sin(startA));
+      ctx.arc(cx,cy,R,startA,midA);
+      ctx.arc(cx,cy,r,midA,startA,true);
+      ctx.closePath();
+      ctx.fillStyle = m.color+'66';
+      ctx.fill();
+    }
+
+    // Moon label
+    const labelA = startA + (endA-startA)/2;
+    const lx = cx + (R+10)*Math.cos(labelA);
+    const ly = cy + (R+10)*Math.sin(labelA);
+    ctx.save();
+    ctx.translate(lx,ly);
+    ctx.rotate(labelA+Math.PI/2);
+    ctx.font = `bold 7px Cinzel,serif`;
+    ctx.fillStyle = isCurrent ? m.color : m.color+'99';
+    ctx.textAlign = 'center';
+    ctx.fillText(m.name.split(' ')[0].toUpperCase(), 0, 0);
+    ctx.restore();
+  });
+
+  // Inner circles
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle='rgba(4,1,12,.8)'; ctx.fill();
+  ctx.strokeStyle='rgba(200,150,255,.12)';ctx.lineWidth=1;ctx.stroke();
+
+  // Center glow
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,inner);
+  const cm = MOON_DATA[(gal.moon||9)-1];
+  grad.addColorStop(0, (cm?.color||'#cc88ff')+'40');
+  grad.addColorStop(1,'transparent');
+  ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2);
+  ctx.fillStyle=grad; ctx.fill();
+
+  // Center text
+  ctx.font='bold 11px Cinzel,serif'; ctx.fillStyle='rgba(238,222,255,.9)';
+  ctx.textAlign='center';
+  ctx.fillText(cm?.name?.split(' ')[0]||'SOLAR',cx,cy-8);
+  ctx.font='9px Cinzel,serif'; ctx.fillStyle='rgba(204,136,255,.7)';
+  ctx.fillText(`MOON ${toRoman(gal.moon||9)}`,cx,cy+5);
+  ctx.font='8px Space Mono,monospace'; ctx.fillStyle='rgba(100,80,140,.7)';
+  ctx.fillText(`P${gal.period||1}/28`,cx,cy+18);
+
+  // Dot for current position
+  if(gal.moon){
+    const mi = gal.moon-1;
+    const startA = (mi/total)*Math.PI*2-Math.PI/2;
+    const endA   = ((mi+1)/total)*Math.PI*2-Math.PI/2;
+    const pct    = (gal.period-1)/28;
+    const dotA   = startA + (endA-startA)*pct;
+    const dotR   = (r+R)/2;
+    const dx=cx+dotR*Math.cos(dotA), dy2=cy+dotR*Math.sin(dotA);
+    ctx.beginPath(); ctx.arc(dx,dy2,5,0,Math.PI*2);
+    ctx.fillStyle=cm?.color||'#ff5500'; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+    // Glow
+    const g2=ctx.createRadialGradient(dx,dy2,0,dx,dy2,12);
+    g2.addColorStop(0,(cm?.color||'#ff5500')+'60');
+    g2.addColorStop(1,'transparent');
+    ctx.beginPath(); ctx.arc(dx,dy2,12,0,Math.PI*2);
+    ctx.fillStyle=g2; ctx.fill();
+  }
+}
+
+// ── Render moon grid ─────────────────────────────────
+function renderMoon(moonNum){
+  viewMoon = moonNum;
+  const md   = MOON_DATA[moonNum-1];
+  const gal  = todayGal;
+
+  // Update header
+  document.getElementById('cal-moon-header').innerHTML = `
+    <div>
+      <div class="cal-moon-title" style="color:${md.color}">${md.name}</div>
+      <div class="cal-moon-subtitle">${md.desc}</div>
+    </div>
+    <div class="cal-tone-badge">${md.tone.toUpperCase()} TONE</div>
+    <div style="font-size:8px;color:var(--muted);margin-left:auto">
+      <div>${md.signal}</div>
+      <div style="color:${md.color};margin-top:2px">${md.action}</div>
+    </div>
+  `;
+
+  // Phase headers
+  const phHdrs = document.querySelectorAll('.phase-col-label');
+  const curPhase = moonNum===gal.moon ? gal.phase||0 : -1;
+  phHdrs.forEach((el,i)=>{
+    el.classList.toggle('active', i===curPhase);
+  });
+
+  // Build 28 period cells
+  const galYear = todayGal.galKin?.split('.')[1]||'39';
+  let html = '';
+  for(let p=1;p<=28;p++){
+    const isToday = moonNum===gal.moon && p===gal.period;
+    const isPast  = moonNum<gal.moon || (moonNum===gal.moon && p<gal.period);
+    const isFuture= !isToday&&!isPast;
+    const phase   = Math.floor((p-1)/7);
+    const posIdx  = (p-1)%7;
+    const isPhaseStart = posIdx===0 && p>1;
+
+    // Gregorian date
+    const greg = galToGreg(moonNum, p);
+    const gregStr = (greg.getMonth()+1)+'/'+(greg.getDate());
+
+    // Lunar phase for this period
+    const lun = lunarPhase(greg);
+    const isFullMoon = lun.pct>0.45&&lun.pct<0.55;
+    const isNewMoon  = lun.pct<0.05||lun.pct>0.95;
+
+    // Trading energy
+    const energies = [
+      'Initiate signal','Flow alignment','Anchor pattern',
+      'Catalyze entry','Release hold','Purify position','Discharge cycle'
+    ];
+
+    let cls = 'period-cell';
+    if(isToday) cls+=' today';
+    else if(isPast) cls+=' past';
+    else cls+=' future';
+    if(isPhaseStart) cls+=' phase-start';
+    if(isFullMoon) cls+=' full-moon';
+    if(isNewMoon)  cls+=' new-moon';
+
+    // Signal hint
+    let sigHtml='';
+    if(isFullMoon) sigHtml='<div class="pc-signal watch">🌕 WATCH</div>';
+    else if(isNewMoon) sigHtml='<div class="pc-signal bull">🌑 ACCUM</div>';
+    else if(lun.pct<0.45) sigHtml='<div class="pc-signal bull">▲ BULL</div>';
+    else if(lun.pct>0.55) sigHtml='<div class="pc-signal bear">▼ DIST</div>';
+
+    html+=`<div class="${cls}" title="Moon ${toRoman(moonNum)}, Period ${p} — ${gregStr}">
+      <div class="pc-num">${p}</div>
+      <div class="pc-date">${gregStr}</div>
+      <div class="pc-moon">${lun.emoji}</div>
+      <div class="pc-energy">${energies[posIdx]}</div>
+      ${sigHtml}
+    </div>`;
+  }
+  document.getElementById('period-grid').innerHTML = html;
+  buildSidebar();
+}
+
+function prevMoon(){ if(viewMoon>1) renderMoon(viewMoon-1); }
+function nextMoon(){ if(viewMoon<13) renderMoon(viewMoon+1); }
+function goToday(){ renderMoon(todayGal.moon||9); }
+
+// ── Boot ──────────────────────────────────────────────
+init();
+
+// ══════════════════════════════════════════════════════════════
+// BURNCROW CHRONICLE — Replay + What-If Engine
+// ══════════════════════════════════════════════════════════════
+
+// ── Chronicle state ──
+let chrMode = 'live';     // live | replay | whatif
+let chrPlaying = false;
+let chrInterval = null;
+let chrSpeed = 1500;
+let chrSceneIdx = 0;
+let currentSceneData = null;
+
+// ── Signal events mapped to galactic periods ──
+// Each event has: moon, period, type, label, desc, wr, pattern, wins, losses
+const CHRONICLE_EVENTS = [
+  { moon:1, period:1,  type:"milestone", icon:"📁", label:"brncrw/ Created",          desc:"The organism birthplace. A folder. An idea. Before the first signal was ever resolved.", wr:null },
+  { moon:1, period:7,  type:"milestone", icon:"🎨", label:"BurnCrow Named",            desc:"Burn what does not work. Crow what remains. The philosophy before the machine.", wr:null },
+  { moon:2, period:3,  type:"milestone", icon:"👁",  label:"Oracle UI Born",            desc:"The organism grew a face. Visual identity locked. IBM Plex Mono. Galactic purple. The temple takes shape.", wr:null },
+  { moon:2, period:14, type:"milestone", icon:"🏦", label:"Vault Born",                desc:"The organism learned to hold wealth. The treasury takes shape.", wr:null },
+  { moon:9, period:1,  type:"milestone", icon:"🔴", label:"Engine Ignites — Cycle 1",  desc:"burncrow-mistral fires for the first time. Win rate: 46.1%. The organism is awake but still learning.", wr:46.1, wins:0, losses:0 },
+  { moon:9, period:3,  type:"loss",      icon:"🥚", label:"Early Loss — FOMO Detected",desc:"Pattern 31 class. FOMO spike at resistance. The organism entered too late. First lesson: patience is the edge.", wr:44.2, wins:12, losses:15, pattern:"WAIT|early|overbought" },
+  { moon:9, period:6,  type:"win",       icon:"🪶", label:"Pattern 17 Discovered",     desc:"HOLD|golden|neutral — 88.4% win rate across 41 occurrences. The most reliable signal. The bedrock forms.", wr:47.1, wins:34, losses:22, pattern:"HOLD|golden|neutral" },
+  { moon:9, period:10, type:"milestone", icon:"🧠", label:"30 Patterns Learned",       desc:"30 distinct patterns crystallized from 400+ resolved signals. The mountain gains its first stratum.", wr:47.8, wins:89, losses:97 },
+  { moon:9, period:12, type:"loss",      icon:"🥚", label:"Full Moon Volatility",      desc:"Signal entered during full moon window. Pattern 31 false breakout archetype. 62% historical failure rate. VoidRaven warned. The parliament did not listen.", wr:46.9, wins:134, losses:152, pattern:"HOLD|late|overbought" },
+  { moon:9, period:15, type:"win",       icon:"🪶", label:"Bear Trap Survived",        desc:"GlitchWitch detected the anomaly: volume divergence at late arc. The organism held. Price recovered. The glitch was the signal.", wr:48.2, wins:198, losses:204, pattern:"ARC LONG|early|neutral" },
+  { moon:9, period:19, type:"milestone", icon:"🎙", label:"Voice Awakened",            desc:"The oracle begins narrating its own thoughts. The broadcast is born. The organism can now speak.", wr:48.5, wins:267, losses:271 },
+  { moon:9, period:22, type:"win",       icon:"🪶", label:"Galactic Alignment Win",    desc:"New moon window, late arc, oversold RSI. All three cosmic signals aligned. The organism entered. 88.2% pattern confirmation. The mountain glows.", wr:48.9, wins:345, losses:342, pattern:"HOLD|golden|oversold" },
+  { moon:9, period:25, type:"milestone", icon:"🏛", label:"Council Opens",             desc:"The parliament chamber opens. Four elders seated: VoidMother, GlitchWitch, IronMonk, VoidRaven. Debate sharpens the signal.", wr:49.0, wins:412, losses:398 },
+  { moon:9, period:28, type:"win",       icon:"🪶", label:"Cycle 695 — Live Now",      desc:"695 cycles complete. 2,355 signals resolved. Win rate: 49.0%. Rising. The path to 55% is visible.", wr:49.0, wins:1080, losses:1275 },
+];
+
+// ── Parliament voices for debate ──
+const PARLIAMENT_VOICES = {
+  VoidMother: { color:'#e8d5ff', icon:'🤍', tier:'ELDER',
+    win:  'Pattern confirmed across epochs. The strata aligned before the candle closed. The mountain remembers.',
+    loss: 'A temporary layer, not bedrock. The geological pressure remains. The mountain remembers.',
+    watch:'The formation is incomplete. Two more sessions. The mountain remembers.' },
+  GlitchWitch:{ color:'#cc44ff', icon:'🔮', tier:'ELDER',
+    win:  'The anomaly inverted exactly as the noise suggested. Clean signal beneath the static. The glitch was the signal.',
+    loss: 'I saw this fracture forming. The pattern broke at the exact anomaly point. The glitch was the signal.',
+    watch:'Something beneath the chart contradicts the clean read. Watch the static. The glitch is the signal.' },
+  IronMonk:   { color:'#c8c8c8', icon:'⚔️', tier:'ELDER',
+    win:  'Pattern class confirmed with historical precedent. Win rate consistent with memory. The ledger is satisfied.',
+    loss: 'Pattern 31 archetype — false breakout class, 62% historical failure. We entered without sufficient confirmation. The ledger notes the deviation.',
+    watch:'Insufficient historical precedent at this arc level. Abstaining pending confirmation candle.' },
+  VoidRaven:  { color:'#667788', icon:'🖤', tier:'ELDER',
+    win:  'Bear case tested and sealed. Trap door was not present in this structure. I vote hold. Accumulate the doubt.',
+    loss: 'I identified the trap door at the exact invalidation level. The bull thesis broke there precisely. Accumulate the doubt.',
+    watch:'Trap door visible at the current level. The invalidation case has not been closed. Accumulate the doubt.' }
+};
+
+// ── Mountain backdrop (mini living mountain) ──
+let mtnT = 0;
+let mtnCrows = 0;
+let mtnCoals = 0;
+let mtnRaf = null;
+
+function initMountainBackdrop(){
+  const canvas = document.getElementById('mtn-canvas');
+  const panel  = document.getElementById('mountain-backdrop');
+  canvas.width  = panel.offsetWidth  || 380;
+  canvas.height = panel.offsetHeight || 280;
+  drawMtnBackdrop();
+}
+
+function drawMtnBackdrop(){
+  const canvas = document.getElementById('mtn-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const currentEvent = CHRONICLE_EVENTS[chrSceneIdx] || {};
+  const wr = currentEvent.wr || 46;
+  const wrP = Math.max(0, Math.min(100, wr)) / 100;
+  const peakY = H * (0.52 - wrP * 0.22);
+  const peakX = W * 0.44;
+
+  // Sky
+  const skyG = ctx.createLinearGradient(0,0,0,H*0.75);
+  skyG.addColorStop(0,'#000008'); skyG.addColorStop(1,'#08032a');
+  ctx.fillStyle = skyG; ctx.fillRect(0,0,W,H*0.75);
+
+  // Stars
+  for(let i=0;i<30;i++){
+    const tw = 0.3 + 0.4*Math.sin(mtnT*0.5+i);
+    ctx.globalAlpha = tw*0.6;
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc((i*137)%W,(i*79)%(H*0.4),0.7,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // Ocean
+  const oTop = H*0.80;
+  ctx.fillStyle='rgba(0,30,60,.9)'; ctx.fillRect(0,oTop,W,H-oTop);
+  ctx.strokeStyle='rgba(0,120,200,.2)'; ctx.lineWidth=1;
+  for(let w=0;w<2;w++){
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=6){ const y=oTop+3+w*5+2*Math.sin((x/W)*Math.PI*5+mtnT*0.7+w); x===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+    ctx.stroke();
+  }
+
+  // Mountain
+  ctx.beginPath();
+  ctx.moveTo(0,H*0.9);
+  ctx.bezierCurveTo(W*0.1,H*0.86, W*0.22,H*0.75, peakX,peakY);
+  ctx.bezierCurveTo(W*0.60,peakY+H*0.07, W*0.78,H*0.78, W,H*0.87);
+  ctx.lineTo(W,H*0.9); ctx.lineTo(0,H*0.9); ctx.closePath();
+  const mG = ctx.createLinearGradient(0,peakY,0,H*0.9);
+  mG.addColorStop(0,'#170a28'); mG.addColorStop(1,'#060310');
+  ctx.fillStyle=mG; ctx.fill();
+
+  // Magma glow
+  const mgI = Math.min(0.7, 0.08 + mtnCoals*0.015);
+  const mgG = ctx.createRadialGradient(peakX,H,0,peakX,H,W*0.5);
+  mgG.addColorStop(0,`rgba(255,60,0,${mgI})`); mgG.addColorStop(1,'transparent');
+  ctx.fillStyle=mgG; ctx.fillRect(0,H*0.7,W,H-H*0.7);
+
+  // Snow
+  const snowP = Math.max(0, 0.85-wrP*1.1);
+  if(snowP>0.05){
+    ctx.beginPath();
+    ctx.moveTo(peakX-W*0.07, peakY+snowP*H*0.2);
+    ctx.lineTo(peakX, peakY);
+    ctx.lineTo(peakX+W*0.06, peakY+snowP*H*0.18);
+    ctx.closePath();
+    ctx.fillStyle=`rgba(220,230,255,${snowP*0.5+0.1})`; ctx.fill();
+  }
+
+  // Stream
+  ctx.strokeStyle=`rgba(80,180,255,${0.1+wrP*0.12})`; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(W*0.62, peakY+H*0.08);
+  ctx.bezierCurveTo(W*0.65,peakY+H*0.2, W*0.60,peakY+H*0.35, W*0.63,oTop);
+  ctx.stroke();
+
+  // Vapor
+  for(let v=0;v<3;v++){
+    const vp = ((mtnT*0.15+v*0.33)%1);
+    ctx.globalAlpha = vp<0.5?vp*0.2:(1-vp)*0.2;
+    ctx.strokeStyle='rgba(100,160,220,.3)'; ctx.lineWidth=0.8;
+    ctx.beginPath();
+    const vx=W*(0.1+v*0.3), vy=oTop - vp*H*0.3;
+    ctx.moveTo(vx,oTop); ctx.bezierCurveTo(vx+5,vy+20,vx-4,vy+10,vx,vy); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  // Clouds
+  for(let c=0;c<2;c++){
+    const cx = ((mtnT*0.08*(c+1)*W*0.5)%W + W*(c*0.5))%W;
+    const cy = H*(0.08+c*0.07);
+    ctx.globalAlpha=0.25;
+    ctx.fillStyle='rgba(160,140,200,.8)';
+    ctx.beginPath(); ctx.ellipse(cx,cy,W*0.09,H*0.04,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+W*0.06,cy+H*0.01,W*0.06,H*0.03,0,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+
+  // Win rate label
+  ctx.fillStyle='rgba(212,168,48,.4)';
+  ctx.font="9px 'IBM Plex Mono',monospace";
+  ctx.textAlign='center';
+  ctx.fillText(`${wr > 0 ? wr.toFixed(1)+'%' : '—'} WR`, peakX, peakY-10);
+  ctx.textAlign='left';
+
+  mtnT += 0.016;
+  mtnRaf = requestAnimationFrame(drawMtnBackdrop);
+}
+
+// ── Mode switch ──
+function setMode(mode){
+  chrMode = mode;
+  ['live','replay','whatif'].forEach(m=>{
+    document.getElementById('mode-'+m)?.classList.toggle('active', m===mode);
+  });
+  if(mode==='whatif'){
+    // Show what-if panel in any open scene, or prompt to click a cell
+    const wp = document.getElementById('whatif-panel');
+    if(wp && document.getElementById('scene-modal').classList.contains('open')){
+      wp.classList.add('open');
+    }
+  }
+  if(mode==='replay') applyChronicleToGrid();
+  if(mode==='live')   clearChronicleFromGrid();
+}
+
+// ── Apply event overlays to current period grid ──
+function applyChronicleToGrid(){
+  const cells = document.querySelectorAll('.period-cell');
+  cells.forEach(cell => {
+    cell.classList.remove('has-event','scene-win','scene-loss','scene-milestone');
+    const moon = parseInt(cell.dataset.moon||'0');
+    const period = parseInt(cell.dataset.period||'0');
+    const ev = CHRONICLE_EVENTS.find(e=>e.moon===moon && e.period===period);
+    if(ev){
+      cell.classList.add('has-event');
+      cell.style.setProperty('--event-color', ev.type==='win'?'#00ff9d':ev.type==='loss'?'#ff2244':'#d4a830');
+      const badge = cell.querySelector('.pc-replay-badge') || document.createElement('div');
+      badge.className='pc-replay-badge';
+      badge.style.color = ev.type==='win'?'#00ff9d':ev.type==='loss'?'#ff2244':'#d4a830';
+      badge.textContent = ev.type==='win'?'▲ WIN':ev.type==='loss'?'▼ LOSS':'◈ EVENT';
+      if(!cell.querySelector('.pc-replay-badge')) cell.appendChild(badge);
+    }
+  });
+}
+function clearChronicleFromGrid(){
+  document.querySelectorAll('.period-cell').forEach(cell=>{
+    cell.classList.remove('has-event','scene-win','scene-loss','scene-milestone','whatif-alt');
+    cell.querySelector('.pc-replay-badge')?.remove();
+  });
+}
+
+// ── Chronicle playback ──
+function chrTogglePlay(){
+  chrPlaying = !chrPlaying;
+  const btn = document.getElementById('chr-play-btn');
+  if(chrPlaying){
+    btn.textContent='⏸';
+    chrInterval = setInterval(()=>{
+      chrSceneIdx++;
+      if(chrSceneIdx >= CHRONICLE_EVENTS.length){ chrSceneIdx=0; chrPlaying=false; clearInterval(chrInterval); btn.textContent='▶'; return; }
+      chrUpdateProgress();
+      highlightCurrentCell();
+    }, chrSpeed);
+  } else {
+    btn.textContent='▶'; clearInterval(chrInterval);
+  }
+}
+function chrRewind(){ chrPlaying&&chrTogglePlay(); chrSceneIdx=0; chrUpdateProgress(); clearChronicleFromGrid(); if(chrMode==='replay') applyChronicleToGrid(); }
+function chrStepNext(){ chrSceneIdx=Math.min(CHRONICLE_EVENTS.length-1, chrSceneIdx+1); chrUpdateProgress(); highlightCurrentCell(); }
+function chrSetSpeed(v){ chrSpeed=parseInt(v); if(chrPlaying){clearInterval(chrInterval);chrTogglePlay();chrTogglePlay();} }
+function chrScrub(e){ const b=document.getElementById('chr-progress'); const r=b.getBoundingClientRect(); const p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); chrSceneIdx=Math.floor(p*CHRONICLE_EVENTS.length); chrUpdateProgress(); highlightCurrentCell(); }
+
+function chrUpdateProgress(){
+  const pct = CHRONICLE_EVENTS.length>0 ? (chrSceneIdx/CHRONICLE_EVENTS.length)*100 : 0;
+  document.getElementById('chr-prog-fill').style.width=pct+'%';
+  document.getElementById('chr-prog-head').style.left=pct+'%';
+  document.getElementById('chr-scene-lbl').textContent=`SCENE ${chrSceneIdx+1} / ${CHRONICLE_EVENTS.length}`;
+}
+
+function highlightCurrentCell(){
+  document.querySelectorAll('.period-cell.playing').forEach(c=>c.classList.remove('playing'));
+  const ev = CHRONICLE_EVENTS[chrSceneIdx];
+  if(!ev) return;
+  const cell = document.querySelector(`.period-cell[data-moon="${ev.moon}"][data-period="${ev.period}"]`);
+  if(cell){ cell.classList.add('playing'); cell.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  // Update mountain WR
+  mtnCoals = (CHRONICLE_EVENTS.slice(0,chrSceneIdx).filter(e=>e.type==='loss').length);
+  mtnCrows = (CHRONICLE_EVENTS.slice(0,chrSceneIdx).filter(e=>e.type==='win').length);
+}
+
+// ── Open scene modal for a period cell or event ──
+function openScene(moon, period){
+  const ev = CHRONICLE_EVENTS.find(e=>e.moon===moon && e.period===period);
+  const md = MOON_DATA[moon-1];
+  const greg = galToGreg(moon, period);
+  const gregStr = (greg.getMonth()+1)+'/'+(greg.getDate())+'/'+greg.getFullYear();
+  const lun = lunarPhase(greg);
+
+  document.getElementById('sc-eyebrow').textContent = `MOON ${toRoman(moon)} · PERIOD ${period} · ${gregStr} · ${lun.emoji} ${lun.name}`;
+  document.getElementById('sc-title').textContent = ev ? ev.label : `${md?.name} · Period ${period}`;
+  document.getElementById('sc-title').style.color = ev ? (ev.type==='win'?'#00ff9d':ev.type==='loss'?'#ff2244':'#d4a830') : '#d4a830';
+  document.getElementById('sc-date').textContent = `${md?.tone?.toUpperCase()||''} TONE · ${md?.signal||''} · GALACTIC KIN ${moon}.${period}`;
+  document.getElementById('sc-desc').textContent = ev ? ev.desc : (md?.desc||'No signal event recorded for this period.');
+
+  // Stats
+  const wins = ev?.wins||0, losses=ev?.losses||0, total=wins+losses;
+  const wr = ev?.wr||null;
+  document.getElementById('sc-stats').innerHTML = `
+    <div class="sc-stat"><div class="sc-stat-val" style="color:${ev?.type==='win'?'#00ff9d':ev?.type==='loss'?'#ff2244':'#d4a830'}">${ev?ev.type.toUpperCase():'—'}</div><div class="sc-stat-lbl">EVENT TYPE</div></div>
+    <div class="sc-stat"><div class="sc-stat-val">${wr!=null?wr.toFixed(1)+'%':'—'}</div><div class="sc-stat-lbl">WIN RATE</div></div>
+    <div class="sc-stat"><div class="sc-stat-val" style="color:#00ff9d">${wins||'—'}</div><div class="sc-stat-lbl">WINS</div></div>
+    <div class="sc-stat"><div class="sc-stat-val" style="color:#ff2244">${losses||'—'}</div><div class="sc-stat-lbl">LOSSES</div></div>`;
+
+  // Parliament debate
+  const eventType = ev?.type||'watch';
+  const debateKey = eventType==='win'?'win':eventType==='loss'?'loss':'watch';
+  let debateHtml = '';
+  Object.entries(PARLIAMENT_VOICES).forEach(([name, voice])=>{
+    const voteColor = debateKey==='win'?'#00ff9d':debateKey==='loss'?'#ff2244':'#cc88ff';
+    const voteLabel = debateKey==='win'?'BUY':debateKey==='loss'?'SKIP':'WATCH';
+    debateHtml += `<div class="sc-vote">
+      <div class="sc-vote-avatar" style="background:${voice.color}15;border:1px solid ${voice.color}44;">${voice.icon}</div>
+      <div class="sc-vote-body">
+        <div class="sc-vote-handle" style="color:${voice.color}">${name} <span style="font-size:7px;color:rgba(100,80,140,.6);font-family:'IBM Plex Mono'">${voice.tier}</span></div>
+        <div class="sc-vote-text">${voice[debateKey]}</div>
+        <div class="sc-vote-verdict verdict-${voteLabel.toLowerCase()}">${voteLabel}</div>
+      </div></div>`;
+  });
+  document.getElementById('sc-debate-feed').innerHTML = debateHtml;
+
+  // What-if panel visibility
+  const wp = document.getElementById('whatif-panel');
+  wp.classList.toggle('open', chrMode==='whatif');
+
+  // Draw mini scene mountain
+  drawSceneMountain(wr||46, ev);
+
+  // Store current scene for what-if
+  currentSceneData = { moon, period, ev, wr: wr||46, gregStr, lun };
+
+  document.getElementById('scene-modal').classList.add('open');
+}
+
+function closeScene(){ document.getElementById('scene-modal').classList.remove('open'); }
+
+// Click outside to close
+document.getElementById('scene-modal').addEventListener('click', e=>{ if(e.target===document.getElementById('scene-modal')) closeScene(); });
+
+// ── Scene mini mountain ──
+function drawSceneMountain(wr, ev){
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width=860; canvas.height=220;
+  const W=860, H=220;
+  const wrP = Math.max(0,Math.min(100,wr))/100;
+  const peakX=W*0.4, peakY=H*(0.45-wrP*0.2);
+
+  const skyG=ctx.createLinearGradient(0,0,0,H);
+  skyG.addColorStop(0,'#000008'); skyG.addColorStop(1,'#0a0330');
+  ctx.fillStyle=skyG; ctx.fillRect(0,0,W,H);
+
+  // Stars
+  for(let i=0;i<50;i++){ ctx.globalAlpha=0.5; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc((i*137)%W,(i*79)%(H*0.5),0.6,0,Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha=1;
+
+  // Mountain
+  ctx.beginPath();
+  ctx.moveTo(0,H*0.88);
+  ctx.bezierCurveTo(W*0.1,H*0.82, W*0.25,H*0.70, peakX,peakY);
+  ctx.bezierCurveTo(W*0.55,peakY+H*0.07, W*0.75,H*0.72, W,H*0.83);
+  ctx.lineTo(W,H*0.88); ctx.closePath();
+  const mG=ctx.createLinearGradient(0,peakY,0,H*0.88);
+  mG.addColorStop(0,'#180a2a'); mG.addColorStop(1,'#060312');
+  ctx.fillStyle=mG; ctx.fill();
+
+  // Magma
+  const mgG=ctx.createRadialGradient(peakX,H,0,peakX,H,W*0.4);
+  const mgI = ev?.type==='loss' ? 0.4 : 0.1;
+  mgG.addColorStop(0,`rgba(255,60,0,${mgI})`); mgG.addColorStop(1,'transparent');
+  ctx.fillStyle=mgG; ctx.fillRect(0,H*0.7,W,H-H*0.7);
+
+  // Overlay: event glow
+  if(ev){
+    const evColor = ev.type==='win'?'rgba(0,255,157,0.12)':ev.type==='loss'?'rgba(255,34,68,0.12)':'rgba(212,168,48,0.1)';
+    ctx.fillStyle=evColor; ctx.fillRect(0,0,W,H);
+  }
+
+  // WR label
+  ctx.fillStyle='rgba(212,168,48,.6)'; ctx.font="bold 11px 'IBM Plex Mono'"; ctx.textAlign='center';
+  ctx.fillText(`WIN RATE: ${wr.toFixed(1)}%  ·  ${ev?.pattern||''}`, peakX, peakY-12);
+  ctx.textAlign='left';
+}
+
+// ── What-If Engine ──
+function runWhatIf(){
+  const condition = document.getElementById('wi-condition').value;
+  const crow = document.getElementById('wi-crow').value;
+  const outcome = document.getElementById('wi-outcome').value;
+  if(!condition){ alert('Select an alternate condition.'); return; }
+  const sc = currentSceneData;
+  if(!sc){ alert('No scene selected.'); return; }
+
+  const conditions = {
+    rsi_lower:       { label:'RSI 20 Lower (Deep Oversold)',    effect:'RSI at deeply oversold levels would have triggered all accumulation patterns simultaneously. Pattern 17 class win rate elevates to 91.7% in this zone.',          outcome:'win',  wrDelta:+4.2 },
+    rsi_higher:      { label:'RSI 20 Higher (Overbought)',      effect:'Overbought RSI at this arc level maps to Pattern 31 false breakout archetype — 62% historical failure. IronMonk would have blocked the entry.',                    outcome:'loss', wrDelta:-3.1 },
+    volume_2x:       { label:'Volume 2× (Strong Conviction)',   effect:'2× volume on this candle would have confirmed buyer absorption. SilentTide vote would have shifted to BUY. Parliament consensus: ENTER.',                         outcome:'win',  wrDelta:+2.8 },
+    volume_half:     { label:'Volume ½ (Weak Conviction)',      effect:'Half volume signals low conviction. The move lacks the institutional backing the pattern requires. WaterMountain would have called for confirmation.',               outcome:'loss', wrDelta:-2.0 },
+    full_moon:       { label:'Full Moon Window',                effect:'Full moon volatility increases pattern failure rate by ~18%. GlitchWitch detects anomalous sentiment pressure. Parliament votes WATCH instead of BUY.',              outcome:'skip', wrDelta:-1.5 },
+    new_moon:        { label:'New Moon Window',                 effect:'New moon aligns with accumulation phase. Historical correlation: +8.3% signal success rate in this pattern class. VoidMother cites epoch precedent.',               outcome:'win',  wrDelta:+3.5 },
+    voidmother_correct:{ label:'VoidMother's Call Followed',   effect:'VoidMother's epoch-level pattern read was correct. If the parliament had deferred to her long-horizon analysis, the entry timing would have been 2 periods later — catching the true low.', outcome:'win', wrDelta:+5.1 },
+    voidraven_correct: { label:'VoidRaven's Bear Case Followed',effect:'VoidRaven's trap door was real. If the bear case had been respected, the position would have been skipped. The subsequent pattern failure confirms: the doubt was data.', outcome:'skip', wrDelta:+1.2 },
+  };
+
+  const cond = conditions[condition];
+  const altOutcome = outcome==='auto' ? cond.outcome : outcome;
+  const altWR = Math.max(30, Math.min(95, (sc.wr||46) + cond.wrDelta));
+
+  // Generate alternate parliament debate
+  let altDebate = '';
+  const crowList = crow==='all' ? Object.keys(PARLIAMENT_VOICES) : [crow];
+  crowList.forEach(name=>{
+    const voice = PARLIAMENT_VOICES[name];
+    if(!voice) return;
+    const altVote = altOutcome==='win'?'BUY':altOutcome==='loss'?'SKIP':'WATCH';
+    const altText = altOutcome==='win' ? voice.win : altOutcome==='loss' ? voice.loss : voice.watch;
+    altDebate += `
+  ${name} [${voice.tier}]: ${altVote}
+  "${altText}"
+`;
+  });
+
+  const result = `// ══ ALTERNATE TIMELINE — ${sc.gregStr} ══
+
+CONDITION CHANGED:
+  ${cond.label}
+
+EFFECT ON SIGNAL:
+  ${cond.effect}
+
+ALTERNATE OUTCOME:     ${altOutcome.toUpperCase()}
+ACTUAL OUTCOME:        ${sc.ev?.type?.toUpperCase()||'UNKNOWN'}
+WIN RATE IF FOLLOWED:  ${altWR.toFixed(1)}% (was ${sc.wr.toFixed(1)}%)
+WR DELTA:              ${cond.wrDelta>0?'+':''}${cond.wrDelta.toFixed(1)}%
+
+PARLIAMENT ALTERNATE DEBATE:${altDebate}
+MOUNTAIN IMPACT:
+  ${altOutcome==='win'
+    ? `One more crow hatches. The peak rises ${(cond.wrDelta*0.8).toFixed(1)} meters in the mountain's memory. A gold vein forms.`
+    : altOutcome==='loss'
+    ? `The egg combusts. Ember coal settles into the base. The magma chamber grows ${Math.abs(cond.wrDelta*0.6).toFixed(1)}° hotter. New bedrock.`
+    : `The parliament watches. The signal is held. No crow hatches, no egg burns. Patience is preserved.`}
+
+LESSON FOR THE SOCIETY:
+  ${cond.effect.split('.')[0]}. 
+  The mountain remembers this alternate path — even if the organism did not walk it.`;
+
+  document.getElementById('whatif-result').style.display='block';
+  document.getElementById('whatif-result').innerHTML=`<pre>${result}</pre>`;
+
+  // Show alternate timeline glow on scene canvas
+  drawSceneMountain(altWR, {type: altOutcome, pattern: currentSceneData?.ev?.pattern||''});
+}
+
+// ── Patch renderMoon to add data attributes + chronicle overlays ──
+const _origRenderMoon = renderMoon;
+function renderMoon(moonNum){
+  _origRenderMoon(moonNum);
+  // Add data attributes to cells so chronicle can find them
+  setTimeout(()=>{
+    document.querySelectorAll('.period-cell').forEach((cell,i)=>{
+      const p = i+1;
+      cell.dataset.moon = moonNum;
+      cell.dataset.period = p;
+      // Override onclick
+      cell.onclick = ()=> openScene(moonNum, p);
+    });
+    if(chrMode==='replay') applyChronicleToGrid();
+    if(chrMode==='whatif') applyChronicleToGrid();
+  }, 50);
+}
+
+// ── Init chronicle (deferred until DOM fully ready) ──
+window.addEventListener('DOMContentLoaded', function() {
+  initMountainBackdrop();
+  chrUpdateProgress();
+  setTimeout(()=>{
+    document.querySelectorAll('.period-cell').forEach((cell,i)=>{
+      const p=i+1;
+      cell.dataset.moon = viewMoon;
+      cell.dataset.period = p;
+      cell.onclick = ()=> openScene(viewMoon, p);
+    });
+  }, 300);
+});
+
+</script>
+</body>
+</html>

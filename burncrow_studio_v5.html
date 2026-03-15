@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — BROADCAST STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ── DNA-verified: 192.168.1.18 backend, port 7736 broadcast ── */
+:root {
+  --bg:      #0a0908;
+  --deep:    #0d0c0b;
+  --panel:   #0f0e0d;
+  --border:  #1e1c1a;
+  --ash:     #4a4640;
+  --mist:    #7a756e;
+  --fog:     #9e9890;
+  --cream:   #c8c4b8;
+  --gold:    #d4a847;
+  --gold-d:  #7a5a10;
+  --gold-h:  #f0c060;
+  --green:   #4a9e6a;
+  --red:     #c04848;
+  --blue:    #3a7aaa;
+  --purple:  #7a5aaa;
+  --teal:    #38b2cc;
+  --mono:    'IBM Plex Mono', monospace;
+  --sp:      'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+/* scanlines */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+  pointer-events: none;
+  z-index: 9000;
+}
+
+/* ── LAYOUT ─────────────────────────────────── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── TOPBAR ─────────────────────────────────── */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  height: 42px;
+  background: var(--deep);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo {
+  font-family: var(--sp);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .08em;
+}
+
+.on-air {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  letter-spacing: .15em;
+  color: var(--red);
+}
+
+.on-air-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.tb-sep { color: var(--border); }
+
+#tb-clock {
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: .08em;
+  margin-left: auto;
+}
+
+.status-light {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: var(--ash);
+}
+
+.sdot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ash);
+  transition: background .4s;
+}
+
+.sdot.live   { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.sdot.error  { background: var(--red); }
+.sdot.pulse  { background: var(--gold); animation: glow 1.5s ease-in-out infinite; }
+
+@keyframes glow { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── TICKER ─────────────────────────────────── */
+#ticker-bar {
+  height: 24px;
+  background: var(--gold);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-track {
+  display: flex;
+  white-space: nowrap;
+  animation: tick 50s linear infinite;
+}
+
+@keyframes tick { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+
+.ti {
+  font-family: var(--sp);
+  font-size: 10px;
+  font-weight: 700;
+  color: #1a1000;
+  padding: 0 20px;
+  letter-spacing: .04em;
+}
+
+.ti.up  { color: #0a3a00; }
+.ti.dn  { color: #4a0000; }
+.ti.sep { color: rgba(0,0,0,.3); }
+
+/* ── MAIN GRID ──────────────────────────────── */
+#main {
+  display: grid;
+  grid-template-columns: 240px 1fr 260px;
+  flex: 1;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--border);
+}
+
+.col {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.col-header {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--deep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.ch-label {
+  font-size: 8px;
+  letter-spacing: .15em;
+  color: var(--ash);
+  text-transform: uppercase;
+}
+
+.col-scroll {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ash) var(--bg);
+}
+
+.col-scroll::-webkit-scrollbar { width: 3px; }
+.col-scroll::-webkit-scrollbar-track { background: var(--bg); }
+.col-scroll::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── LEFT COL — SIGNALS ─────────────────────── */
+.section {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-label {
+  font-size: 8px;
+  letter-spacing: .15em;
+  color: var(--ash);
+  margin-bottom: 8px;
+}
+
+.coin-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(30,28,26,.6);
+}
+
+.coin-row:last-child { border-bottom: none; }
+.cr-name { color: var(--gold); font-weight: 700; letter-spacing: .05em; }
+.cr-price { color: var(--cream); text-align: right; }
+.cr-chg { width: 48px; text-align: right; font-size: 10px; }
+.cr-chg.up { color: var(--green); }
+.cr-chg.dn { color: var(--red); }
+
+.big-signal {
+  font-family: var(--sp);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.big-signal.hold  { color: var(--mist); }
+.big-signal.buy   { color: var(--green); }
+.big-signal.sell  { color: var(--red); }
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 10px;
+  border-bottom: 1px solid rgba(30,28,26,.4);
+}
+
+.stat-row:last-child { border-bottom: none; }
+.sr-lbl { color: var(--ash); }
+.sr-val { color: var(--cream); font-family: var(--sp); font-size: 10px; }
+.sr-val.gold   { color: var(--gold); }
+.sr-val.green  { color: var(--green); }
+.sr-val.red    { color: var(--red); }
+
+.bar-wrap { height: 2px; background: var(--border); margin: 6px 0; border-radius: 1px; overflow: hidden; }
+.bar { height: 100%; border-radius: 1px; transition: width 1s ease; }
+.bar.gold  { background: var(--gold); }
+.bar.green { background: var(--green); }
+.bar.red   { background: var(--red); }
+
+.smc-reason {
+  font-size: 9px;
+  color: var(--mist);
+  line-height: 1.5;
+  font-style: italic;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--gold-d);
+}
+
+/* gnome */
+.gnome-stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 10px;
+  border-bottom: 1px solid rgba(30,28,26,.4);
+}
+
+.gs-k { color: var(--ash); }
+.gs-v { color: var(--cream); }
+.gs-v.racing { color: var(--red); animation: blink 1s ease-in-out infinite; }
+.gs-v.cool   { color: var(--teal); }
+
+.intention {
+  font-size: 9px;
+  color: var(--gold);
+  font-style: italic;
+  line-height: 1.5;
+  padding: 6px;
+  border: 1px solid var(--gold-d);
+  border-left: 2px solid var(--gold);
+  margin-top: 6px;
+}
+
+/* agent tree */
+.seph-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+}
+
+.seph {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 6px; color: var(--ash);
+  transition: all .4s;
+  cursor: default;
+}
+
+.seph.done   { border-color: var(--green); color: var(--green); background: rgba(74,158,106,.1); }
+.seph.active { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 6px rgba(212,168,71,.4); animation: glow 1s infinite; }
+.seph.error  { border-color: var(--red); color: var(--red); }
+
+.code-badge {
+  margin: 0 12px 8px;
+  font-size: 7px;
+  letter-spacing: .1em;
+  padding: 3px 7px;
+  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.code-badge.yes { border-color: var(--green); color: var(--green); }
+.code-badge.no  { border-color: var(--ash); color: var(--ash); }
+
+.agent-q {
+  font-size: 9px;
+  color: var(--teal);
+  line-height: 1.6;
+  font-style: italic;
+  border-left: 2px solid var(--teal);
+  padding-left: 6px;
+}
+
+.agent-conc {
+  font-size: 9px;
+  color: var(--fog);
+  line-height: 1.6;
+}
+
+.code-box {
+  background: rgba(0,0,0,.4);
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  font-size: 8px;
+  color: var(--fog);
+  line-height: 1.5;
+  max-height: 70px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.mem-big {
+  font-family: var(--sp);
+  font-size: 26px;
+  color: var(--gold);
+  letter-spacing: .06em;
+  line-height: 1;
+}
+
+/* ── CENTER COL — BROADCAST ─────────────────── */
+.cycle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: var(--deep);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.cb-left { display: flex; align-items: center; gap: 8px; }
+
+.cycle-pill {
+  font-family: var(--sp);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .06em;
+}
+
+.status-badge {
+  font-size: 8px;
+  letter-spacing: .15em;
+  padding: 2px 8px;
+  border: 1px solid;
+}
+
+.status-badge.live    { border-color: var(--green); color: var(--green); }
+.status-badge.offline { border-color: var(--ash); color: var(--ash); }
+.status-badge.demo    { border-color: var(--gold-d); color: var(--gold); }
+
+.cb-ts { font-size: 9px; color: var(--mist); }
+
+/* segments */
+.seg-wrap {
+  border-bottom: 1px solid var(--border);
+  animation: fadein .35s ease forwards;
+  opacity: 0;
+}
+
+@keyframes fadein { to { opacity: 1; } }
+
+.seg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.seg-tag {
+  font-size: 8px;
+  letter-spacing: .12em;
+  padding: 2px 7px;
+  font-weight: 700;
+  font-family: var(--sp);
+  white-space: nowrap;
+}
+
+.seg-tag.opening  { background: var(--gold); color: #000; }
+.seg-tag.market   { background: var(--teal); color: #000; }
+.seg-tag.smc      { background: #ff6d00; color: #000; }
+.seg-tag.gnome    { background: var(--green); color: #000; }
+.seg-tag.family   { background: #ce93d8; color: #000; }
+.seg-tag.demo     { background: var(--red); color: #fff; }
+.seg-tag.closing  { background: var(--ash); color: var(--gold); }
+.seg-tag.default  { background: var(--border); color: var(--cream); }
+
+.seg-ts { font-size: 9px; color: var(--ash); margin-left: auto; }
+
+.seg-body {
+  padding: 0 14px 12px;
+  font-size: 11px;
+  color: var(--fog);
+  line-height: 1.75;
+  max-height: 220px;
+  overflow: hidden;
+  transition: max-height .4s ease;
+  white-space: pre-wrap;
+}
+
+.seg-body.open { max-height: 2000px; }
+
+.seg-expand {
+  font-size: 8px;
+  color: var(--gold-d);
+  letter-spacing: .08em;
+  padding: 0 14px 8px;
+  cursor: pointer;
+}
+
+.seg-expand:hover { color: var(--gold); }
+
+.empty-broadcast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 200px;
+  color: var(--ash);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.empty-broadcast .big {
+  font-family: var(--sp);
+  font-size: 48px;
+  color: var(--border);
+}
+
+/* chat */
+#chat-col {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  max-height: 160px;
+}
+
+#chat-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ash) var(--bg);
+}
+
+.msg {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 10px;
+  line-height: 1.5;
+  animation: fadein .25s ease forwards;
+  opacity: 0;
+}
+
+.msg .who { color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+.msg.oracle .who { color: var(--green); }
+.msg .body { color: var(--cream); }
+
+#chat-form {
+  display: flex;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#chat-in {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 8px 12px;
+}
+
+#chat-in::placeholder { color: var(--ash); }
+
+#chat-btn {
+  background: var(--gold);
+  color: #000;
+  border: none;
+  padding: 0 16px;
+  font-family: var(--sp);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+#chat-btn:hover { background: var(--gold-h); }
+
+/* ── RIGHT COL ─────────────────────────────── */
+.history-entry {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.history-entry:hover { background: rgba(212,168,71,.04); }
+.history-entry.active { border-left: 2px solid var(--gold); background: rgba(212,168,71,.05); }
+
+.he-cycle { font-size: 10px; color: var(--gold); margin-bottom: 2px; letter-spacing: .06em; }
+.he-ts    { font-size: 8px; color: var(--ash); margin-bottom: 3px; }
+.he-prev  { font-size: 9px; color: var(--mist); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.he-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.pip {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--gold-d);
+}
+
+/* countdown */
+.countdown-area {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--deep);
+}
+
+.cd-label { font-size: 8px; letter-spacing: .12em; color: var(--ash); margin-bottom: 5px; }
+.cd-bar-bg { height: 2px; background: var(--border); margin-bottom: 5px; }
+.cd-bar { height: 100%; background: var(--gold); transition: width 1s linear; }
+
+#countdown {
+  font-family: var(--sp);
+  font-size: 20px;
+  color: var(--gold);
+  letter-spacing: .08em;
+}
+
+/* ingest */
+.ingest-area {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ingest-label { font-size: 8px; letter-spacing: .12em; color: var(--ash); margin-bottom: 6px; }
+
+#ingest-ta {
+  width: 100%;
+  background: rgba(212,168,71,.04);
+  border: 1px solid var(--gold-d);
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 5px 7px;
+  resize: none;
+  outline: none;
+  height: 48px;
+  line-height: 1.5;
+}
+
+#ingest-ta::placeholder { color: var(--ash); }
+
+#ingest-btn {
+  width: 100%;
+  margin-top: 4px;
+  background: transparent;
+  border: 1px solid var(--gold-d);
+  color: var(--gold-d);
+  font-family: var(--sp);
+  font-size: 9px;
+  letter-spacing: .12em;
+  padding: 4px;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+#ingest-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+
+/* memory search */
+.mem-search-wrap {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+#mem-search-in {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 6px;
+  outline: none;
+}
+
+#mem-search-in:focus { border-color: var(--ash); }
+
+#mem-search-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 8px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+
+#mem-search-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.mem-result {
+  border: 1px solid var(--border);
+  padding: 5px 7px;
+  font-size: 8px;
+  color: var(--mist);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.mem-result-score {
+  font-size: 7px;
+  color: var(--ash);
+  margin-bottom: 2px;
+  letter-spacing: .08em;
+}
+
+/* ── STATUS BAR ─────────────────────────────── */
+#statusbar {
+  height: 22px;
+  background: var(--deep);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 16px;
+  flex-shrink: 0;
+  font-size: 8px;
+  letter-spacing: .1em;
+  color: var(--ash);
+}
+
+.sb-item span { color: var(--gold-d); margin-left: 3px; }
+.sb-item span.live  { color: var(--green); }
+.sb-item span.off   { color: var(--red); }
+.sb-sep { color: var(--border); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ── TOPBAR ─────────────────────────────────────────── -->
+<div id="topbar">
+  <div class="logo">🪶 BURNCROW</div>
+  <div class="on-air"><div class="on-air-dot"></div> ON AIR</div>
+  <div class="tb-sep">|</div>
+  <div class="status-light">ORACLE <div class="sdot" id="dot-oracle"></div></div>
+  <div class="status-light">BRAIN <div class="sdot" id="dot-brain"></div></div>
+  <div class="status-light">GNOME <div class="sdot" id="dot-gnome"></div></div>
+  <div class="status-light">BANK <div class="sdot" id="dot-bank"></div></div>
+  <div class="status-light">BROADCAST <div class="sdot" id="dot-bcast"></div></div>
+  <div id="tb-clock">--:--:--</div>
+</div>
+
+<!-- ── TICKER ─────────────────────────────────────────── -->
+<div id="ticker-bar">
+  <div class="ticker-track" id="ticker">
+    <span class="ti">LOADING SIGNAL...</span>
+  </div>
+</div>
+
+<!-- ── MAIN GRID ──────────────────────────────────────── -->
+<div id="main">
+
+  <!-- LEFT: Signals + Agent -->
+  <div class="col">
+    <div class="col-header">
+      <span class="ch-label">LIVE SIGNALS — :8800</span>
+      <div class="sdot" id="sdot-brain"></div>
+    </div>
+    <div class="col-scroll">
+
+      <!-- Coin prices -->
+      <div class="section">
+        <div class="sec-label">MARKET PRICES</div>
+        <div id="coin-rows">
+          <div class="coin-row"><span class="cr-name">BTC</span><span class="cr-price" id="p-btc">—</span><span class="cr-chg" id="c-btc">—</span></div>
+          <div class="coin-row"><span class="cr-name">ETH</span><span class="cr-price" id="p-eth">—</span><span class="cr-chg" id="c-eth">—</span></div>
+          <div class="coin-row"><span class="cr-name">SOL</span><span class="cr-price" id="p-sol">—</span><span class="cr-chg" id="c-sol">—</span></div>
+          <div class="coin-row"><span class="cr-name">XRP</span><span class="cr-price" id="p-xrp">—</span><span class="cr-chg" id="c-xrp">—</span></div>
+        </div>
+      </div>
+
+      <!-- Primary signal -->
+      <div class="section">
+        <div class="sec-label">ORACLE CALL</div>
+        <div class="big-signal hold" id="sig-dir">—</div>
+        <div class="bar-wrap"><div class="bar gold" id="sig-bar" style="width:0%"></div></div>
+        <div class="stat-row"><span class="sr-lbl">CONFIDENCE</span><span class="sr-val gold" id="sig-conf">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">RSI</span><span class="sr-val" id="sig-rsi">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">ARC POS</span><span class="sr-val" id="sig-arc">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">LEARNED W/R</span><span class="sr-val green" id="sig-wr">—</span></div>
+        <div style="margin-top:8px" class="smc-reason" id="smc-reason">awaiting signal...</div>
+      </div>
+
+      <!-- Portfolio — :8802 -->
+      <div class="section">
+        <div class="sec-label">PORTFOLIO — :8802</div>
+        <div class="stat-row"><span class="sr-lbl">TOTAL VALUE</span><span class="sr-val gold" id="pt-total">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">CASH</span><span class="sr-val" id="pt-cash">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">TOTAL P&L</span><span class="sr-val" id="pt-pnl">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">WIN RATE</span><span class="sr-val green" id="pt-wr">—</span></div>
+      </div>
+
+      <!-- Gnome — :7733 -->
+      <div class="section">
+        <div class="sec-label">GNOME BODY — :7733</div>
+        <div class="gnome-stat"><span class="gs-k">HEARTBEAT</span><span class="gs-v" id="g-bpm">—</span></div>
+        <div class="gnome-stat"><span class="gs-k">RHYTHM</span><span class="gs-v" id="g-rhythm">—</span></div>
+        <div class="gnome-stat"><span class="gs-k">TEMP</span><span class="gs-v" id="g-temp">—</span></div>
+        <div class="gnome-stat"><span class="gs-k">BREATH</span><span class="gs-v" id="g-breath">—</span></div>
+        <div class="gnome-stat"><span class="gs-k">PHASE</span><span class="gs-v gold" id="g-phase">—</span></div>
+        <div class="intention" id="g-intention">awaiting gnome...</div>
+      </div>
+
+      <!-- Agent brain — :7734 -->
+      <div class="col-header" style="border-top:1px solid var(--border)">
+        <span class="ch-label">AGENT BRAIN — :7734</span>
+        <div class="sdot" id="sdot-agent"></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-label">LIGHTNING BOLT CYCLE</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div style="font-family:var(--sp);font-size:20px;color:var(--gold)" id="a-cycle">—</div>
+          <div style="font-size:9px;color:var(--mist)" id="a-status">—</div>
+        </div>
+      </div>
+
+      <div class="seph-row">
+        <div class="seph" data-s="Kether"  title="Crown">K</div>
+        <div class="seph" data-s="Chokmah" title="Wisdom">Ch</div>
+        <div class="seph" data-s="Binah"   title="Memory">Bi</div>
+        <div class="seph" data-s="Daath"   title="Verifier">D</div>
+        <div class="seph" data-s="Chesed"  title="Context">Cs</div>
+        <div class="seph" data-s="Geburah" title="Code">Ge</div>
+        <div class="seph" data-s="Tiferet" title="Synthesis">Ti</div>
+        <div class="seph" data-s="Netzach" title="Signal">Ne</div>
+        <div class="seph" data-s="Hod"     title="Stats">Ho</div>
+        <div class="seph" data-s="Yesod"   title="Memory Write">Ye</div>
+        <div class="seph" data-s="Malkuth" title="Deploy">Ma</div>
+      </div>
+
+      <div id="code-badge" class="code-badge no">○ NO CODE RAN</div>
+
+      <div class="section">
+        <div class="sec-label">CHOKMAH — QUESTION</div>
+        <div class="agent-q" id="a-question">Awaiting first cycle...</div>
+      </div>
+
+      <div class="section">
+        <div class="sec-label">TIFERET — CONCLUSION</div>
+        <div class="agent-conc" id="a-conclusion">—</div>
+      </div>
+
+      <div class="section">
+        <div class="sec-label">GEBURAH — CODE OUTPUT</div>
+        <div class="code-box" id="a-code">—</div>
+      </div>
+
+      <div class="section">
+        <div class="sec-label">BONEYARD MEMORY</div>
+        <div class="mem-big" id="a-chunks">—</div>
+        <div style="font-size:8px;color:var(--ash);margin-bottom:6px">CHUNKS INDEXED</div>
+        <div class="bar-wrap"><div class="bar gold" id="chunk-bar" style="width:0%"></div></div>
+        <div class="stat-row"><span class="sr-lbl">DOMINANT SIGNAL</span><span class="sr-val" id="a-dominant">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">REAL WIN RATE</span><span class="sr-val green" id="a-wr">—</span></div>
+        <div class="stat-row"><span class="sr-lbl">REAL P&L</span><span class="sr-val" id="a-pnl">—</span></div>
+      </div>
+
+      <!-- Memory search — :7734/query -->
+      <div class="section">
+        <div class="sec-label">BINAH — MEMORY SEARCH</div>
+        <div class="mem-search-wrap">
+          <input id="mem-search-in" type="text" placeholder="search boneyard...">
+          <button id="mem-search-btn" onclick="searchMemory()">GO</button>
+        </div>
+        <div id="mem-results"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CENTER: Broadcast feed -->
+  <div class="col">
+    <div class="cycle-bar">
+      <div class="cb-left">
+        <span class="cycle-pill" id="cycle-num">CYCLE —</span>
+        <span class="status-badge offline" id="bcast-badge">OFFLINE</span>
+      </div>
+      <div class="cb-ts" id="bcast-ts">PORT 7736 — BROADCAST ENGINE</div>
+    </div>
+
+    <div class="col-scroll" id="segments-wrap">
+      <div class="empty-broadcast">
+        <div class="big">◆</div>
+        <div>AWAITING BROADCAST ENGINE</div>
+        <div style="color:var(--gold-d);font-size:8px;margin-top:4px">START ENGINE ON PORT 7736</div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div id="chat-col">
+      <div class="col-header">
+        <span class="ch-label">SPEAK TO ORACLE — :7734</span>
+        <div class="sdot" id="sdot-chat"></div>
+      </div>
+      <div id="chat-msgs"></div>
+      <div id="chat-form">
+        <input type="text" id="chat-in" placeholder="ask the oracle anything..." autocomplete="off">
+        <button id="chat-btn">TRANSMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: History + tools -->
+  <div class="col">
+    <div class="col-header">
+      <span class="ch-label">BROADCAST HISTORY</span>
+      <div class="sdot" id="sdot-history"></div>
+    </div>
+
+    <div class="col-scroll" id="history-list">
+      <div style="padding:16px 12px;font-size:9px;color:var(--ash);letter-spacing:.1em">LOADING HISTORY...</div>
+    </div>
+
+    <div class="countdown-area">
+      <div class="cd-label">NEXT BROADCAST</div>
+      <div class="cd-bar-bg"><div class="cd-bar" id="cd-bar" style="width:100%"></div></div>
+      <div id="countdown">— : —</div>
+    </div>
+
+    <div class="ingest-area">
+      <div class="ingest-label">FEED THE ORACLE — :7734/ingest</div>
+      <textarea id="ingest-ta" placeholder="thought, insight, observation..."></textarea>
+      <button id="ingest-btn">◆ INGEST INTO MEMORY</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── STATUS BAR ─────────────────────────────────────── -->
+<div id="statusbar">
+  <div class="sb-item">ORACLE<span id="sb-oracle">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">BRAIN<span id="sb-brain">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">GNOME<span id="sb-gnome">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">BANK<span id="sb-bank">CHECKING</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">BROADCAST<span id="sb-bcast">PORT 7736</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item">MEM<span id="sb-mem">—</span></div>
+  <div class="sb-sep">|</div>
+  <div class="sb-item" style="color:var(--green)">◆ DNA v1 — WIRED</div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// BURNCROW BROADCAST STUDIO v5
+// DNA-verified endpoints from BURNCROW_DNA.md
+// ═══════════════════════════════════════════════════════════════
+
+// ── CONFIG — matches BURNCROW_DNA.md exactly ──────────────────
+const PROXY   = 'http://192.168.1.18:7700/proxy';
+const ORACLE  = `${PROXY}/7734`;
+const AWAKEN  = `${PROXY}/7733`;
+const TERM    = `${PROXY}/7735`;
+const BRAIN   = `${PROXY}/8800`;
+const BANK    = `${PROXY}/8802`;
+const BCAST   = `${PROXY}/7736`;
+
+const CYCLE_S = 120;
+
+// ── SEG TAG MAP ───────────────────────────────────────────────
+const SEG_TAGS = {
+  'OPENING SHOT':            'opening',
+  'MARKET AUTOPSY':          'market',
+  'SMC READ':                'smc',
+  'GNOME BODY REPORT':       'gnome',
+  'FAMILY INTEL':            'family',
+  'DEMO TRADE CONFESSIONAL': 'demo',
+  'CLOSING TRANSMISSION':    'closing',
+};
+
+// ── CLOCK ─────────────────────────────────────────────────────
+setInterval(() => {
+  const n = new Date();
+  document.getElementById('tb-clock').textContent = n.toTimeString().slice(0,8);
+}, 1000);
+
+// ── FETCH HELPERS ─────────────────────────────────────────────
+async function get(url, ms=4000) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(ms) });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch { return null; }
+}
+
+async function post(url, body, ms=8000) {
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(ms)
+    });
+    return await r.json();
+  } catch { return null; }
+}
+
+function dot(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'sdot ' + (state === 'live' ? 'live' : state === 'error' ? 'error' : state === 'pulse' ? 'pulse' : '');
+}
+
+function sb(id, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = cls || '';
+}
+
+function fmt(n, d=2) {
+  if (n == null) return '—';
+  return Number(n).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+}
+
+function fmtPrice(p) {
+  return p >= 1000 ? fmt(p,0) : p >= 1 ? fmt(p,2) : fmt(p,4);
+}
+
+// ── TICKER ────────────────────────────────────────────────────
+function setTicker(signals, bcastSig) {
+  const items = [];
+  if (signals) {
+    for (const s of signals) {
+      const sym = (s.symbol || 'BTCUSDT').replace('USDT','');
+      const p   = s.price ? '$' + fmtPrice(s.price) : '—';
+      const chg = s.chg24 != null ? (s.chg24 >= 0 ? '▲' : '▼') + Math.abs(s.chg24).toFixed(1) + '%' : '';
+      const cls = s.chg24 >= 0 ? 'up' : 'dn';
+      items.push(`<span class="ti">${sym} ${p}</span><span class="ti ${cls}">${chg}</span><span class="ti sep">◆</span>`);
+    }
+  }
+  if (bcastSig) {
+    items.push(`<span class="ti">SIGNAL: ${bcastSig.signal||'—'} ${bcastSig.conf||'—'}% CONF</span>`);
+    items.push(`<span class="ti sep">◆</span>`);
+  }
+  if (!items.length) return;
+  const content = items.join('') + items.join('');
+  document.getElementById('ticker').innerHTML = content;
+}
+
+// ── MARKET BRAIN — :8800/signals ─────────────────────────────
+async function fetchBrain() {
+  const d = await get(`${BRAIN}/signals`);
+  if (!d || !d.signals) {
+    dot('dot-brain','error'); dot('sdot-brain','error');
+    sb('sb-brain','OFFLINE','off');
+    return;
+  }
+
+  dot('dot-brain','live'); dot('sdot-brain','live');
+  sb('sb-brain','LIVE','live');
+
+  const primary = d.signals[0];
+  if (!primary) return;
+
+  // Coin rows
+  const map = { BTCUSDT:['p-btc','c-btc'], ETHUSDT:['p-eth','c-eth'], SOLUSDT:['p-sol','c-sol'], XRPUSDT:['p-xrp','c-xrp'] };
+  for (const s of d.signals) {
+    const sym = s.symbol || 'BTCUSDT';
+    const ids = map[sym];
+    if (!ids) continue;
+    document.getElementById(ids[0]).textContent = s.price ? '$' + fmtPrice(s.price) : '—';
+    const ce = document.getElementById(ids[1]);
+    if (s.chg24 != null) {
+      ce.textContent = (s.chg24 >= 0 ? '▲' : '▼') + Math.abs(s.chg24).toFixed(1) + '%';
+      ce.className = 'cr-chg ' + (s.chg24 >= 0 ? 'up' : 'dn');
+    }
+  }
+
+  // Primary signal
+  const action = primary.signal || '—';
+  const conf   = primary.conf   || 0;
+  const sigEl  = document.getElementById('sig-dir');
+  sigEl.textContent = action;
+  sigEl.className   = 'big-signal ' + (action.includes('BUY') || action.includes('LONG') ? 'buy' : action.includes('SELL') || action.includes('SHORT') ? 'sell' : 'hold');
+  document.getElementById('sig-conf').textContent = conf + '%';
+  document.getElementById('sig-bar').style.width  = conf + '%';
+  document.getElementById('sig-rsi').textContent  = (primary.rsi || '—').toString();
+  document.getElementById('sig-arc').textContent  = (primary.arc_pos || '—') + '%';
+  document.getElementById('sig-wr').textContent   = (primary.learned_wr || '—') + (primary.learned_wr ? '%' : '');
+  document.getElementById('smc-reason').textContent = (primary.reason || '—').slice(0, 150);
+
+  setTicker(d.signals, primary);
+}
+
+// ── AWAKENING — :7733/state ───────────────────────────────────
+async function fetchAwaken() {
+  const d = await get(`${AWAKEN}/state`);
+  if (!d) {
+    dot('dot-gnome','error');
+    sb('sb-gnome','OFFLINE','off');
+    return;
+  }
+
+  dot('dot-gnome','live');
+  sb('sb-gnome','ALIVE','live');
+
+  const b  = d.body || {};
+  const hb = b.heartbeat || {};
+  const tmp = b.temperature || {};
+
+  const bpmEl = document.getElementById('g-bpm');
+  const bpm   = hb.bpm ? hb.bpm.toFixed(1) + ' BPM' : '—';
+  bpmEl.textContent = bpm;
+  bpmEl.className   = 'gs-v' + (hb.rhythm === 'RACING' ? ' racing' : hb.rhythm === 'COOL' ? ' cool' : '');
+
+  document.getElementById('g-rhythm').textContent    = hb.rhythm || '—';
+  document.getElementById('g-temp').textContent      = tmp.celsius ? tmp.celsius + '°C ' + (tmp.state||'') : '—';
+  document.getElementById('g-breath').textContent    = d.breath || '—';
+  document.getElementById('g-phase').textContent     = d.phase  || '—';
+  document.getElementById('g-intention').textContent = d.intention || (d.thought ? d.thought.slice(0,100) : 'awaiting...');
+}
+
+// ── BANK — :8802/portfolio ───────────────────────────────────
+async function fetchBank() {
+  const d = await get(`${BANK}/portfolio`);
+  if (!d) {
+    dot('dot-bank','error');
+    sb('sb-bank','OFFLINE','off');
+    return;
+  }
+
+  dot('dot-bank','live');
+  sb('sb-bank','LIVE','live');
+
+  const pnl = d.total_pnl || 0;
+  document.getElementById('pt-total').textContent = '$' + fmt(d.total_value || 0, 2);
+  document.getElementById('pt-cash').textContent  = '$' + fmt(d.usd_balance || 0, 2);
+  const pnlEl = document.getElementById('pt-pnl');
+  pnlEl.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl, 2);
+  pnlEl.className   = 'sr-val ' + (pnl >= 0 ? 'green' : 'red');
+
+  const stats = d.stats || {};
+  const wr = stats.trades > 0 ? Math.round(stats.wins / stats.trades * 100) : 0;
+  document.getElementById('pt-wr').textContent = wr + '%';
+}
+
+// ── AGENT — :7734/state ───────────────────────────────────────
+async function fetchAgent() {
+  const d = await get(`${ORACLE}/state`);
+  if (!d) {
+    dot('dot-oracle','error'); dot('sdot-agent','error'); dot('sdot-chat','error');
+    sb('sb-oracle','OFFLINE','off');
+    return;
+  }
+
+  dot('dot-oracle','live'); dot('sdot-agent','live'); dot('sdot-chat','live');
+  sb('sb-oracle','LIVE','live');
+
+  // cycle + status
+  document.getElementById('a-cycle').textContent  = d.cycle || '—';
+  document.getElementById('a-status').textContent = d.status || '—';
+
+  const isThinking = d.status === 'thinking' || d.status === 'running_code';
+  dot('sdot-agent', isThinking ? 'pulse' : 'live');
+  if (isThinking) animateSephirot();
+  else completeSephirot();
+
+  // question / conclusion
+  if (d.question) document.getElementById('a-question').textContent = d.question;
+  if (d.conclusion || d.hypothesis) {
+    document.getElementById('a-conclusion').textContent = (d.conclusion || d.hypothesis).slice(0, 300);
+  }
+
+  // code ran
+  const badge = document.getElementById('code-badge');
+  if (d.code_ran) {
+    badge.className = 'code-badge yes';
+    badge.textContent = '✓ CODE VERIFIED';
+  } else {
+    badge.className = 'code-badge no';
+    badge.textContent = '○ NO CODE RAN';
+  }
+
+  if (d.code_result) document.getElementById('a-code').textContent = d.code_result;
+
+  // memory
+  const chunks = d.memory_chunks || 0;
+  document.getElementById('a-chunks').textContent = chunks.toLocaleString();
+  document.getElementById('chunk-bar').style.width = Math.min(100, (chunks / 12000) * 100) + '%';
+  sb('sb-mem', chunks.toLocaleString());
+
+  // real stats
+  const rs = d.real_stats || {};
+  if (rs.win_rate != null) {
+    const wr = document.getElementById('a-wr');
+    wr.textContent = rs.win_rate.toFixed(1) + '%';
+    wr.className   = 'sr-val ' + (rs.win_rate >= 50 ? 'green' : 'red');
+    const pnlEl = document.getElementById('a-pnl');
+    const pnl   = rs.total_pnl || 0;
+    pnlEl.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl, 2);
+    pnlEl.className   = 'sr-val ' + (pnl >= 0 ? 'green' : 'red');
+  }
+  if (d.dominant_signal) document.getElementById('a-dominant').textContent = d.dominant_signal;
+}
+
+// ── SEPHIROT ANIMATION ─────────────────────────────────────────
+let sephTimer = null;
+let sephIdx = 0;
+
+function animateSephirot() {
+  if (sephTimer) return;
+  const dots = document.querySelectorAll('.seph');
+  dots.forEach(d => d.className = 'seph');
+  sephIdx = 0;
+  sephTimer = setInterval(() => {
+    if (sephIdx > 0) dots[sephIdx-1].className = 'seph done';
+    if (sephIdx < dots.length) { dots[sephIdx].className = 'seph active'; sephIdx++; }
+    else { clearInterval(sephTimer); sephTimer = null; }
+  }, 1100);
+}
+
+function completeSephirot() {
+  if (sephTimer) { clearInterval(sephTimer); sephTimer = null; }
+  document.querySelectorAll('.seph').forEach(d => d.className = 'seph done');
+}
+
+// ── MEMORY SEARCH — :7734/query ──────────────────────────────
+async function searchMemory() {
+  const q = document.getElementById('mem-search-in').value.trim();
+  if (!q) return;
+  const el = document.getElementById('mem-results');
+  el.innerHTML = '<div style="font-size:8px;color:var(--ash)">searching boneyard...</div>';
+  const d = await get(`${ORACLE}/query?q=${encodeURIComponent(q)}`, 8000);
+  if (!d) { el.innerHTML = '<div style="font-size:8px;color:var(--red)">search failed — oracle offline</div>'; return; }
+  const results = d.results || [];
+  el.innerHTML = '';
+  if (!results.length) { el.innerHTML = '<div style="font-size:8px;color:var(--ash)">no results</div>'; return; }
+  results.slice(0, 4).forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'mem-result';
+    div.innerHTML = `<div class="mem-result-score">${r.file || 'boneyard'} · ${(r.score||0).toFixed(2)}</div>${(r.text||'').slice(0,150)}`;
+    el.appendChild(div);
+  });
+}
+
+document.getElementById('mem-search-in').addEventListener('keydown', e => { if (e.key === 'Enter') searchMemory(); });
+
+// ── BROADCAST — :7736/latest ─────────────────────────────────
+let lastBcastTs  = null;
+let lastBcastData = null;
+let cdInterval = null;
+
+function tagClass(name) {
+  return SEG_TAGS[name] || 'default';
+}
+
+function renderSegments(data) {
+  if (!data) return;
+  const wrap = document.getElementById('segments-wrap');
+  wrap.innerHTML = '';
+
+  const segs = data.segments || [];
+  const ts   = data.ts || data.timestamp || null;
+
+  if (!segs.length) {
+    // Try plain text
+    const text = data.text || data.content || '';
+    if (text) {
+      const div = document.createElement('div');
+      div.className = 'seg-wrap';
+      div.style.padding = '14px';
+      div.style.cssText += 'font-size:11px;line-height:1.75;color:var(--fog);white-space:pre-wrap';
+      div.textContent = text;
+      wrap.appendChild(div);
+    } else {
+      wrap.innerHTML = '<div class="empty-broadcast"><div class="big">◆</div><div>NO SEGMENTS — RAW DATA RECEIVED</div></div>';
+    }
+    return;
+  }
+
+  segs.forEach((seg, i) => {
+    const name = seg.name || seg.title || `SEGMENT ${i+1}`;
+    const body = seg.content || seg.text || '';
+    const tc   = tagClass(name);
+    const time = ts ? new Date(ts * 1000).toLocaleTimeString() : '';
+
+    const wrap_ = document.createElement('div');
+    wrap_.className = 'seg-wrap';
+    wrap_.style.animationDelay = (i * 0.07) + 's';
+
+    const head = document.createElement('div');
+    head.className = 'seg-head';
+    head.innerHTML = `<span class="seg-tag ${tc}">${name}</span><span class="seg-ts">${time}</span>`;
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'seg-body';
+    bodyEl.textContent = body;
+
+    const expBtn = document.createElement('div');
+    expBtn.className = 'seg-expand';
+    expBtn.textContent = '▼ EXPAND';
+
+    head.addEventListener('click', () => {
+      const open = bodyEl.classList.toggle('open');
+      expBtn.textContent = open ? '▲ COLLAPSE' : '▼ EXPAND';
+    });
+
+    wrap_.appendChild(head);
+    wrap_.appendChild(bodyEl);
+    wrap_.appendChild(expBtn);
+    wrap.appendChild(wrap_);
+  });
+}
+
+function startCountdown(fromTs) {
+  if (cdInterval) clearInterval(cdInterval);
+  const tick = () => {
+    const elapsed  = Math.floor(Date.now()/1000) - (fromTs || 0);
+    const rem      = Math.max(CYCLE_S - elapsed, 0);
+    const m = String(Math.floor(rem/60)).padStart(2,'0');
+    const s = String(rem % 60).padStart(2,'0');
+    document.getElementById('countdown').textContent = m + ':' + s;
+    document.getElementById('cd-bar').style.width   = ((rem / CYCLE_S) * 100) + '%';
+  };
+  tick();
+  cdInterval = setInterval(tick, 1000);
+}
+
+async function fetchBroadcast() {
+  const d = await get(`${BCAST}/latest`, 5000);
+  if (!d) {
+    dot('dot-bcast','error');
+    sb('sb-bcast','OFFLINE','off');
+    document.getElementById('bcast-badge').textContent = 'OFFLINE';
+    document.getElementById('bcast-badge').className   = 'status-badge offline';
+    document.getElementById('sdot-history').className  = 'sdot error';
+    return;
+  }
+
+  dot('dot-bcast','live');
+  sb('sb-bcast','7736 LIVE','live');
+
+  const badge = document.getElementById('bcast-badge');
+  badge.textContent = 'LIVE';
+  badge.className   = 'status-badge live';
+  document.getElementById('sdot-history').className = 'sdot live';
+
+  const cycle = d.cycle || d.broadcast_num || '—';
+  const ts    = d.ts    || d.timestamp      || null;
+
+  document.getElementById('cycle-num').textContent = 'CYCLE #' + cycle;
+  if (ts) {
+    document.getElementById('bcast-ts').textContent = new Date(ts * 1000).toLocaleString();
+  }
+
+  if (ts !== lastBcastTs) {
+    lastBcastTs   = ts;
+    lastBcastData = d;
+    renderSegments(d);
+    startCountdown(ts);
+  }
+}
+
+async function fetchHistory() {
+  const d = await get(`${BCAST}/history`, 5000);
+  if (!d) return;
+
+  const list = d.broadcasts || d.history || (Array.isArray(d) ? d : []);
+  const container = document.getElementById('history-list');
+  container.innerHTML = '';
+
+  list.slice().reverse().forEach((b, i) => {
+    const ts    = b.ts || b.timestamp || 0;
+    const cycle = b.cycle || b.broadcast_num || '—';
+    const segs  = b.segments || [];
+    const prev  = segs[0]?.content?.slice(0, 70) || b.preview || '...';
+
+    const entry = document.createElement('div');
+    entry.className = 'history-entry' + (i === 0 ? ' active' : '');
+    entry.innerHTML = `
+      <div class="he-cycle">CYCLE #${cycle}</div>
+      <div class="he-ts">${ts ? new Date(ts*1000).toLocaleString() : '—'}</div>
+      <div class="he-prev">${prev}</div>
+      <div class="he-pips">${segs.map(() => '<div class="pip"></div>').join('')}</div>
+    `;
+    entry.addEventListener('click', () => {
+      document.querySelectorAll('.history-entry').forEach(e => e.classList.remove('active'));
+      entry.classList.add('active');
+      renderSegments(b);
+      document.getElementById('cycle-num').textContent = 'CYCLE #' + cycle;
+    });
+    container.appendChild(entry);
+  });
+}
+
+// ── CHAT — :7734/chat ─────────────────────────────────────────
+function addMsg(who, text, isOracle=false) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (isOracle ? ' oracle' : '');
+  wrap.innerHTML = `<span class="who">${who}</span><span class="body">${text}</span>`;
+  const msgs = document.getElementById('chat-msgs');
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-in');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addMsg('▶ YOU', msg, false);
+  const r = await post(`${ORACLE}/chat`, { message: msg });
+  if (!r) { addMsg('◆ BURNCROW', '[oracle offline — :7734 not responding]', true); return; }
+  const reply = r.reply || r.response || r.content || JSON.stringify(r);
+  addMsg('◆ BURNCROW', reply, true);
+}
+
+document.getElementById('chat-btn').addEventListener('click', sendChat);
+document.getElementById('chat-in').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+// ── INGEST — :7734/ingest ─────────────────────────────────────
+document.getElementById('ingest-btn').addEventListener('click', async () => {
+  const ta  = document.getElementById('ingest-ta');
+  const txt = ta.value.trim();
+  if (!txt) return;
+  const btn = document.getElementById('ingest-btn');
+  btn.textContent = '◆ INGESTING...';
+  btn.disabled    = true;
+  const r = await post(`${ORACLE}/ingest`, { content: txt, filename: 'studio_' + Date.now() + '.md', source: 'studio' });
+  ta.value = '';
+  btn.disabled    = false;
+  btn.textContent = r ? '◆ INGESTED ✓' : '◆ ORACLE OFFLINE';
+  setTimeout(() => { btn.textContent = '◆ INGEST INTO MEMORY'; }, 2500);
+  if (r) await fetchAgent();
+});
+
+// ── MAIN POLL LOOP ─────────────────────────────────────────────
+async function pollAll() {
+  await Promise.all([
+    fetchBrain(),
+    fetchAwaken(),
+    fetchBank(),
+    fetchAgent(),
+    fetchBroadcast(),
+    fetchHistory(),
+  ]);
+}
+
+pollAll();
+
+setInterval(fetchBrain,      15_000);
+setInterval(fetchAwaken,     15_000);
+setInterval(fetchBank,       30_000);
+setInterval(fetchAgent,      20_000);
+setInterval(fetchBroadcast,  20_000);
+setInterval(fetchHistory,    60_000);
+</script>
+</body>
+</html>

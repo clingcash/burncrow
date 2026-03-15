@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪶 BURNCROW — ORACLE MIND</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;700&family=Barlow+Condensed:wght@600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#08060a;--card:#13101a;--b:#2a2232;--ash:#5a4e6a;--mist:#8a7a9a;
+  --cream:#e0d8f0;--gold:#f0b840;--green:#38c068;--red:#e04848;
+  --teal:#28d0e8;--purple:#a060ff;--orange:#e07828;
+  --mono:'IBM Plex Mono',monospace;--bc:'Barlow Condensed',sans-serif;--ui:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--cream);font-family:var(--ui);font-size:13px;min-height:100vh;}
+.header{padding:20px 24px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:14px;}
+.header-logo{font-family:var(--bc);font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header-sub{font-size:10px;color:var(--ash);letter-spacing:.15em;font-family:var(--mono);}
+.header-status{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.status-text{font-size:10px;color:var(--green);font-family:var(--mono);}
+.scan-btn{padding:7px 18px;font-family:var(--bc);font-size:13px;font-weight:700;border:1px solid rgba(240,184,64,.4);color:var(--gold);background:rgba(240,184,64,.06);border-radius:6px;cursor:pointer;letter-spacing:.08em;transition:all .2s;}
+.scan-btn:hover{background:rgba(240,184,64,.12);}
+.container{padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:700px){.container{grid-template-columns:1fr;}}
+.panel{background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden;}
+.panel-header{padding:10px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;}
+.panel-ico{font-size:16px;}
+.panel-title{font-family:var(--bc);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--cream);flex:1;}
+.panel-badge{font-size:8px;font-family:var(--mono);padding:2px 7px;border-radius:3px;border:1px solid;}
+.panel-body{padding:12px 14px;}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(42,34,50,.5);}
+.row:last-child{border-bottom:none;}
+.row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.dot-gold{background:var(--gold);}
+.dot-ash{background:var(--ash);}
+.dot-teal{background:var(--teal);}
+.dot-pulse{animation:blink 2s infinite;}
+.row-label{flex:1;font-size:11px;color:var(--mist);}
+.row-val{font-size:10px;font-family:var(--mono);color:var(--ash);text-align:right;}
+.row-val.ok{color:var(--green);}
+.row-val.err{color:var(--red);}
+.row-val.warn{color:var(--gold);}
+.row-val.info{color:var(--teal);}
+.section-lbl{font-size:8px;font-weight:700;color:var(--ash);letter-spacing:.12em;text-transform:uppercase;padding:6px 0 4px;margin-top:4px;}
+.code-block{background:#000;border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:9px;color:var(--green);line-height:1.7;margin-top:6px;overflow-x:auto;white-space:pre;}
+.log-wrap{max-height:220px;overflow-y:auto;margin-top:6px;}
+.log-line{font-family:var(--mono);font-size:9px;line-height:1.7;padding:1px 0;}
+.log-ok{color:var(--green);}
+.log-err{color:var(--red);}
+.log-warn{color:var(--gold);}
+.log-info{color:var(--teal);}
+.log-sys{color:var(--ash);}
+.full-width{grid-column:1/-1;}
+.progress-bar{height:4px;background:rgba(42,34,50,.5);border-radius:2px;margin:4px 0;overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.chip{display:inline-block;font-size:8px;font-family:var(--mono);padding:2px 7px;border-radius:3px;border:1px solid;margin:2px;cursor:default;}
+.chip-green{color:var(--green);border-color:rgba(56,192,104,.3);background:rgba(56,192,104,.06);}
+.chip-red{color:var(--red);border-color:rgba(224,72,72,.3);background:rgba(224,72,72,.06);}
+.chip-gold{color:var(--gold);border-color:rgba(240,184,64,.3);background:rgba(240,184,64,.06);}
+.chip-ash{color:var(--ash);border-color:var(--b);background:rgba(255,255,255,.02);}
+.chip-teal{color:var(--teal);border-color:rgba(40,208,232,.3);background:rgba(40,208,232,.06);}
+.chip-purple{color:var(--purple);border-color:rgba(160,96,255,.3);background:rgba(160,96,255,.06);}
+
+.mind-tab{padding:10px 18px;font-family:var(--bc);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--ash);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none;}
+.mind-tab:hover{color:var(--cream);}
+.mind-tab.active{color:var(--cream);border-bottom-color:var(--ac,var(--gold));}
+.view{display:none;}.view.active{display:block;}
+.set-section{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;}
+.set-title{font-size:9px;font-weight:700;color:var(--ash);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;}
+.set-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(42,34,50,.5);}
+.set-row:last-child{border-bottom:none;}
+.set-label{flex:1;font-size:12px;color:var(--mist);}
+.set-desc{font-size:10px;color:var(--ash);margin-top:2px;}
+.set-input{background:var(--card);border:1px solid var(--b);color:var(--cream);padding:6px 10px;border-radius:6px;font-size:11px;font-family:var(--mono);outline:none;transition:border-color .2s;}
+.set-input:focus{border-color:var(--gold);}
+.set-select{background:var(--card);border:1px solid var(--b);color:var(--cream);padding:5px 8px;border-radius:6px;font-size:11px;font-family:var(--ui);outline:none;}
+.set-save-btn{width:100%;margin-top:12px;padding:10px;font-family:var(--bc);font-size:14px;font-weight:700;border:1px solid rgba(240,184,64,.4);color:var(--gold);background:rgba(240,184,64,.06);border-radius:8px;cursor:pointer;letter-spacing:.08em;transition:all .2s;}
+.set-save-btn:hover{background:rgba(240,184,64,.12);}
+.set-status{font-size:10px;color:var(--ash);text-align:center;margin-top:6px;height:14px;}
+.deploy-row{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:8px;margin-bottom:7px;}
+.deploy-ico{font-size:20px;flex-shrink:0;}
+.deploy-label{flex:1;}
+.deploy-name{font-size:12px;color:var(--cream);font-weight:600;margin-bottom:2px;}
+.deploy-desc{font-size:10px;color:var(--ash);}
+.copy-btn{font-size:9px;font-family:var(--mono);padding:4px 10px;border:1px solid;border-radius:4px;cursor:pointer;background:transparent;white-space:nowrap;transition:all .15s;}
+.copy-btn.teal{color:var(--teal);border-color:rgba(40,208,232,.4);}
+.copy-btn.gold{color:var(--gold);border-color:rgba(240,184,64,.4);}
+.copy-btn.green{color:var(--green);border-color:rgba(56,192,104,.4);}
+.copy-btn.purple{color:var(--purple);border-color:rgba(160,96,255,.4);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">🪶 BURNCROW</div>
+    <div class="header-sub">ORACLE MIND — SYSTEM DIAGNOSTIC</div>
+  </div>
+  <div class="header-status">
+    <div class="live-dot" id="hdr-dot"></div>
+    <div class="status-text" id="hdr-status">INITIALIZING...</div>
+    <button class="scan-btn" onclick="runFullScan()">↺ FULL SCAN</button>
+  </div>
+</div>
+
+<div style="display:flex;border-bottom:1px solid var(--b);background:rgba(0,0,0,.3);padding:0 24px;">
+  <div class="mind-tab active" id="tab-scan"   onclick="showView('scan',this)"   style="--ac:var(--gold)">📡 SCAN</div>
+  <div class="mind-tab"        id="tab-set"    onclick="showView('set',this)"    style="--ac:var(--purple)">⚙ SETTINGS</div>
+  <div class="mind-tab"        id="tab-deploy" onclick="showView('deploy',this)" style="--ac:var(--teal)">🚀 DEPLOY</div>
+</div>
+
+<div class="view active" id="view-scan"><div class="container">
+
+  <!-- SERVICES -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">📡</div>
+      <div class="panel-title">ORACLE SERVICES</div>
+      <span class="panel-badge" id="svc-badge" style="color:var(--ash);border-color:var(--b);">SCANNING</span>
+    </div>
+    <div class="panel-body" id="svc-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Scanning services...</div></div>
+    </div>
+  </div>
+
+  <!-- AI ENGINE -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">🧠</div>
+      <div class="panel-title">AI ENGINE</div>
+      <span class="panel-badge" id="ai-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="ai-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Detecting engine...</div></div>
+    </div>
+  </div>
+
+  <!-- MARKET DATA -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">💹</div>
+      <div class="panel-title">MARKET DATA FEEDS</div>
+      <span class="panel-badge" id="mkt-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="mkt-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Testing feeds...</div></div>
+    </div>
+  </div>
+
+  <!-- CORS / NETWORK -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">⚡</div>
+      <div class="panel-title">CORS / PROXY HEALTH</div>
+      <span class="panel-badge" id="cors-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="cors-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Testing proxy...</div></div>
+    </div>
+  </div>
+
+  <!-- ECOSYSTEM LINKS -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">⛓️</div>
+      <div class="panel-title">ECOSYSTEM LINKS</div>
+      <span class="panel-badge" id="eco-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="eco-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Pinging ecosystem...</div></div>
+    </div>
+  </div>
+
+  <!-- LOCAL FILES -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">📁</div>
+      <div class="panel-title">LOCAL TOOL FILES</div>
+      <span class="panel-badge" id="files-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="files-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Checking static files...</div></div>
+    </div>
+  </div>
+
+  <!-- LIVE LOG full width -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">◈</div>
+      <div class="panel-title">ORACLE MIND — LIVE LOG</div>
+      <span id="log-count" style="font-size:9px;color:var(--ash);font-family:var(--mono);">0 events</span>
+    </div>
+    <div class="panel-body">
+      <div class="log-wrap" id="live-log"></div>
+    </div>
+  </div>
+
+</div>
+</div></div><!-- /view-scan -->
+
+<!-- ══ SETTINGS VIEW ══ -->
+<div class="view" id="view-set" style="padding:18px 24px;">
+
+  <!-- AI ENGINE -->
+  <div class="set-section">
+    <div class="set-title">◈ AI ENGINE</div>
+    <div class="set-row">
+      <div class="set-label">Intelligence source<div class="set-desc">Powers all oracle reads, chat, reflect sessions</div></div>
+      <select id="s-ai-engine" class="set-select" onchange="onEngineChange(this.value)">
+        <option value="local">Local — Ollama (free, sovereign)</option>
+        <option value="anthropic">Claude API (Anthropic)</option>
+      </select>
+    </div>
+    <!-- OLLAMA SUB-PANEL -->
+    <div id="s-ollama-panel">
+      <div class="set-row">
+        <div class="set-label">Ollama host<div class="set-desc">Usually http://localhost:11434</div></div>
+        <input id="s-ollama-host" class="set-input" value="http://localhost:11434" style="width:200px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Model<div class="set-desc">llama3 · mistral · phi3 · llama2</div></div>
+        <input id="s-ollama-model" class="set-input" value="llama3" style="width:120px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Status<div class="set-desc">Live connection test</div></div>
+        <span id="s-ollama-status" style="font-size:10px;color:var(--ash);font-family:var(--mono);flex:1;text-align:right;">—</span>
+        <button class="copy-btn teal" onclick="testOllamaConn()">TEST</button>
+      </div>
+    </div>
+    <!-- ANTHROPIC SUB-PANEL -->
+    <div id="s-anth-panel" style="display:none;">
+      <div class="set-row">
+        <div class="set-label">API Key<div class="set-desc">sk-ant-… stored locally only</div></div>
+        <input id="s-anth-key" class="set-input" type="password" placeholder="sk-ant-api03-..." style="width:220px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Proxy :7739<div class="set-desc">burncrow_anthropic_proxy.py</div></div>
+        <span id="s-proxy-status" style="font-size:10px;color:var(--ash);font-family:var(--mono);flex:1;text-align:right;">—</span>
+        <button class="copy-btn purple" onclick="checkProxyConn()">CHECK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORACLE SERVICES -->
+  <div class="set-section">
+    <div class="set-title">◈ ORACLE HOST</div>
+    <div class="set-row">
+      <div class="set-label">Oracle host IP<div class="set-desc">Your home server LAN address</div></div>
+      <input id="s-host" class="set-input" value="" style="width:160px" placeholder="192.168.1.18">
+    </div>
+    <div class="set-row">
+      <div class="set-label">Proxy port<div class="set-desc">Main BurnCrow proxy (default 7700)</div></div>
+      <input id="s-proxy-port" class="set-input" value="7700" style="width:80px">
+    </div>
+  </div>
+
+  <!-- SCAN INTERVALS -->
+  <div class="set-section">
+    <div class="set-title">◈ SCAN INTERVALS</div>
+    <div class="set-row">
+      <div class="set-label">Signal refresh<div class="set-desc">Oracle signal polling rate</div></div>
+      <select id="s-signal-int" class="set-select">
+        <option value="15">15s</option>
+        <option value="30" selected>30s</option>
+        <option value="60">60s</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="set-label">News refresh<div class="set-desc">Fear &amp; Greed + headlines</div></div>
+      <select id="s-news-int" class="set-select">
+        <option value="60">60s</option>
+        <option value="90" selected>90s</option>
+        <option value="180">3m</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="set-label">Auto-scan mind on load</div>
+      <select id="s-autoscan" class="set-select">
+        <option value="1" selected>Yes</option>
+        <option value="0">No</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MOONPAY -->
+  <div class="set-section">
+    <div class="set-title">◈ MOONPAY ONRAMP</div>
+    <div class="set-row">
+      <div class="set-label">Publishable key<div class="set-desc">pk_live_… — enables buy widget</div></div>
+      <input id="s-moonpay-key" class="set-input" type="password" placeholder="pk_live_..." style="width:200px">
+    </div>
+  </div>
+
+  <button class="set-save-btn" onclick="saveAllSettings()">◆ SAVE ALL SETTINGS</button>
+  <div class="set-status" id="set-status-msg"></div>
+</div>
+
+<!-- ══ DEPLOY VIEW ══ -->
+<div class="view" id="view-deploy" style="padding:18px 24px;">
+
+  <div class="set-section">
+    <div class="set-title">◈ DEPLOY ALL FILES TO SERVER</div>
+    <div style="font-size:11px;color:var(--mist);line-height:1.7;margin-bottom:12px;">Copy these commands into WSL one by one. Each deploys a file to ~/oracle/static/ so the proxy serves it at :7700/static/filename.html</div>
+    <div class="deploy-row">
+      <div class="deploy-ico">📱</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_mobile_v4.html</div><div class="deploy-desc">Main oracle app — all 23 tabs</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_mobile_v4.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🧠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_oracle_mind.html</div><div class="deploy-desc">This diagnostic page</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_oracle_mind.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🔥</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_vip.html</div><div class="deploy-desc">VIP launch list page</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_vip.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🛡️</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_sovereign.html</div><div class="deploy-desc">Household watchdog dashboard</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_sovereign.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">⚛️</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_quantum_minimesh.html</div><div class="deploy-desc">Node mesh + resource monitor</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_quantum_minimesh.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🏠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_homeserver.html</div><div class="deploy-desc">Home server setup guide</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_homeserver.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">📰</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_research.html</div><div class="deploy-desc">Research hub + AI deep dive</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_research.html')">COPY CMD</button>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <div class="set-title">◈ DEPLOY SERVICES</div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🧠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_anthropic_proxy.py</div><div class="deploy-desc">Anthropic proxy on :7739 — fixes AI CORS</div></div>
+      <button class="copy-btn purple" onclick="copyWSLDeploy('cp ~/Downloads/burncrow_anthropic_proxy.py ~/oracle/ && nohup python3 ~/oracle/burncrow_anthropic_proxy.py >> ~/oracle/logs/anthropic_proxy.log 2>&1 &')">DEPLOY + START</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🐕</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_watchdog.py</div><div class="deploy-desc">Auto-deploys new files from Downloads</div></div>
+      <button class="copy-btn teal" onclick="copyWSLDeploy('cp ~/Downloads/burncrow_watchdog.py ~/oracle/ && nohup python3 ~/oracle/burncrow_watchdog.py >> ~/oracle/logs/watchdog.log 2>&1 &')">DEPLOY + START</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🦙</div>
+      <div class="deploy-label"><div class="deploy-name">Ollama — install + pull models</div><div class="deploy-desc">Free local AI — no API key needed</div></div>
+      <button class="copy-btn green" onclick="copyWSLDeploy('curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3')">INSTALL</button>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <div class="set-title">◈ OPEN PAGES</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a href="/static/burncrow_mobile_v4.html" target="_blank" style="display:block;padding:10px;background:rgba(240,184,64,.06);border:1px solid rgba(240,184,64,.3);border-radius:8px;color:var(--gold);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">📱 ORACLE APP</a>
+      <a href="/static/burncrow_vip.html" target="_blank" style="display:block;padding:10px;background:rgba(224,72,72,.06);border:1px solid rgba(224,72,72,.3);border-radius:8px;color:var(--red);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">🔥 VIP LIST</a>
+      <a href="/static/burncrow_sovereign.html" target="_blank" style="display:block;padding:10px;background:rgba(160,96,255,.06);border:1px solid rgba(160,96,255,.3);border-radius:8px;color:var(--purple);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">🛡️ SOVEREIGN</a>
+      <a href="/static/burncrow_research.html" target="_blank" style="display:block;padding:10px;background:rgba(40,208,232,.06);border:1px solid rgba(40,208,232,.3);border-radius:8px;color:var(--teal);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">📰 RESEARCH</a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const _host = (window.location.hostname && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '192.168.1.18';
+const PROXY = `http://${_host}:7700/proxy`;
+let _logCount = 0;
+
+function log(msg, type='sys') {
+  const el = document.getElementById('live-log');
+  if(!el) return;
+  _logCount++;
+  document.getElementById('log-count').textContent = _logCount + ' events';
+  const d = document.createElement('div');
+  d.className = 'log-line log-' + type;
+  const ts = new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  d.textContent = `[${ts}] ${msg}`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function probe(url, method='GET', timeout=4000) {
+  try {
+    const r = await fetch(url, { method, signal: AbortSignal.timeout(timeout), cache:'no-store' });
+    return { ok: r.ok, status: r.status, data: null };
+  } catch(e) {
+    return { ok: false, status: 0, error: e.message };
+  }
+}
+
+async function probeJSON(url, timeout=4000) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(timeout), cache:'no-store' });
+    if(!r.ok) return { ok: false, status: r.status };
+    const d = await r.json();
+    return { ok: true, status: r.status, data: d };
+  } catch(e) {
+    return { ok: false, status: 0, error: e.message };
+  }
+}
+
+function renderRows(panelId, rows) {
+  const el = document.getElementById(panelId);
+  if(!el) return;
+  el.innerHTML = rows.map(r => `
+    <div class="row">
+      <div class="row-dot dot-${r.color}${r.pulse?' dot-pulse':''}"></div>
+      <div class="row-label">${r.label}</div>
+      <div class="row-val ${r.valClass||''}">${r.val||''}</div>
+    </div>
+  `).join('');
+}
+
+function setBadge(id, text, color) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text;
+  el.style.color = `var(--${color})`;
+  el.style.borderColor = `rgba(${color==='green'?'56,192,104':color==='red'?'224,72,72':color==='gold'?'240,184,64':'90,78,106'},.4)`;
+  el.style.background = `rgba(${color==='green'?'56,192,104':color==='red'?'224,72,72':color==='gold'?'240,184,64':'90,78,106'},.06)`;
+}
+
+
+// ── VIEW SWITCHER ──────────────────────────────────────────────────────────
+function showView(name, el) {
+  document.querySelectorAll('.mind-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const view = document.getElementById('view-' + name);
+  if(view) view.classList.add('active');
+  if(el)   el.classList.add('active');
+  if(name === 'set') loadSettingsUI();
+}
+
+// ── SETTINGS PERSISTENCE ──────────────────────────────────────────────────
+function loadSettingsUI() {
+  try {
+    const ai = JSON.parse(localStorage.getItem('bc_ai_settings') || '{}');
+    const eng = ai.engine || 'local';
+    const sel = document.getElementById('s-ai-engine');
+    if(sel) sel.value = eng;
+    const oh = document.getElementById('s-ollama-host');
+    if(oh && ai.ollamaHost) oh.value = ai.ollamaHost;
+    const om = document.getElementById('s-ollama-model');
+    if(om && ai.ollamaModel) om.value = ai.ollamaModel;
+    onEngineChange(eng);
+    const ak = document.getElementById('s-anth-key');
+    const storedKey = localStorage.getItem('bc_anthropic_key') || '';
+    if(ak && storedKey) ak.value = storedKey;
+    const mk = document.getElementById('s-moonpay-key');
+    const mpKey = localStorage.getItem('bc_moonpay_key') || '';
+    if(mk && mpKey) mk.value = mpKey;
+    // host
+    const sh = document.getElementById('s-host');
+    if(sh) sh.value = _host;
+  } catch(e) {}
+}
+
+function onEngineChange(engine) {
+  const op = document.getElementById('s-ollama-panel');
+  const ap = document.getElementById('s-anth-panel');
+  if(op) op.style.display = engine === 'local' ? 'block' : 'none';
+  if(ap) ap.style.display = engine === 'anthropic' ? 'block' : 'none';
+}
+
+function saveAllSettings() {
+  const engine = (document.getElementById('s-ai-engine') || {}).value || 'local';
+  const ollamaHost  = (document.getElementById('s-ollama-host')  || {}).value || 'http://localhost:11434';
+  const ollamaModel = (document.getElementById('s-ollama-model') || {}).value || 'llama3';
+  const anthKey     = ((document.getElementById('s-anth-key')    || {}).value || '').trim();
+  const mpKey       = ((document.getElementById('s-moonpay-key') || {}).value || '').trim();
+
+  try {
+    localStorage.setItem('bc_ai_settings', JSON.stringify({ engine, ollamaHost, ollamaModel }));
+    if(anthKey)  localStorage.setItem('bc_anthropic_key', anthKey);
+    if(mpKey)    localStorage.setItem('bc_moonpay_key',   mpKey);
+  } catch(e) {}
+
+  // Push anthropic key to proxy if running
+  if(anthKey && anthKey.startsWith('sk-ant-')) {
+    fetch('http://' + _host + ':7739/set-key', {
+      method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'key=' + encodeURIComponent(anthKey), signal: AbortSignal.timeout(3000)
+    }).then(r => { if(r.ok) log('Anthropic key pushed to :7739 proxy ✓','ok'); })
+      .catch(() => log('Proxy :7739 not running — key saved to browser only','warn'));
+  }
+
+  const st = document.getElementById('set-status-msg');
+  if(st) { st.textContent = '✓ All settings saved'; st.style.color = 'var(--green)'; setTimeout(()=>{ st.textContent=''; },3000); }
+  log('Settings saved — engine: ' + engine, 'ok');
+}
+
+async function testOllamaConn() {
+  const host  = (document.getElementById('s-ollama-host')  || {}).value || 'http://localhost:11434';
+  const model = (document.getElementById('s-ollama-model') || {}).value || 'llama3';
+  const st = document.getElementById('s-ollama-status');
+  if(st) st.textContent = 'testing...';
+  try {
+    const r = await fetch(host + '/api/tags', { signal: AbortSignal.timeout(4000) });
+    if(r.ok) {
+      const d = await r.json();
+      const models = (d.models||[]).map(m => m.name.split(':')[0]);
+      const has = models.some(m => m.includes(model));
+      if(st) { st.textContent = has ? '✓ ' + model + ' ready' : '⚠ online, ' + model + ' not pulled'; st.style.color = has ? 'var(--green)' : 'var(--gold)'; }
+    } else throw new Error('HTTP ' + r.status);
+  } catch(e) {
+    if(st) { st.textContent = '✗ offline — run: ollama serve'; st.style.color = 'var(--red)'; }
+  }
+}
+
+async function checkProxyConn() {
+  const st = document.getElementById('s-proxy-status');
+  if(st) st.textContent = 'checking...';
+  try {
+    const r = await fetch('http://' + _host + ':7739/health', { signal: AbortSignal.timeout(3000) });
+    if(r.ok) {
+      const d = await r.json();
+      if(st) { st.textContent = d.key_loaded ? '✓ online, key loaded' : '⚠ online, NO KEY'; st.style.color = d.key_loaded ? 'var(--green)' : 'var(--gold)'; }
+    } else throw new Error('HTTP ' + r.status);
+  } catch(e) {
+    if(st) { st.textContent = '✗ offline — start proxy in WSL'; st.style.color = 'var(--red)'; }
+  }
+}
+
+function cpCmd(filename) {
+  const cmd = 'cp ~/Downloads/' + filename + ' ~/oracle/static/';
+  navigator.clipboard?.writeText(cmd).then(() => alert('✓ Copied!\n\n' + cmd)).catch(() => prompt('Copy this WSL command:', cmd));
+}
+
+function copyWSLDeploy(cmd) {
+  navigator.clipboard?.writeText(cmd).then(() => alert('✓ Copied!\n\n' + cmd)).catch(() => prompt('Copy:', cmd));
+}
+
+
+// ── SCAN 1: ORACLE SERVICES ────────────────────────────────────────────────
+async function scanServices() {
+  log('Scanning oracle services...', 'info');
+  const services = [
+    { name:'Proxy :7700',    port:7700, path:'/health' },
+    { name:'Oracle :7734',   port:7734, path:'/health' },
+    { name:'Brain :8800',    port:8800, path:'/health' },
+    { name:'Broadcast :7736',port:7736, path:'/health' },
+    { name:'News :7737',     port:7737, path:'/health' },
+    { name:'Trader :7738',   port:7738, path:'/health' },
+    { name:'Gnome :7720',    port:7720, path:'/health' },
+    { name:'Body :7733',     port:7733, path:'/health' },
+    { name:'Deploy :7800',   port:7800, path:'/health' },
+    { name:'AI Proxy :7739', port:7739, path:'/health' },
+    { name:'Ollama :11434',  port:11434,path:'/api/tags' },
+  ];
+  const rows = [];
+  let alive = 0;
+  for(const s of services) {
+    const url = s.port === 11434
+      ? `http://${_host}:${s.port}${s.path}`
+      : `${PROXY}/${s.port}${s.path}`;
+    const r = await probeJSON(url, 3000);
+    const ok = r.ok;
+    if(ok) alive++;
+    log(`${s.name}: ${ok ? 'ALIVE' : 'DEAD'} (${r.status||r.error||0})`, ok?'ok':'err');
+    let val = ok ? 'ALIVE' : (r.status ? 'HTTP '+r.status : 'OFFLINE');
+    // Special: Ollama show models
+    if(ok && s.port===11434 && r.data?.models) {
+      val = r.data.models.map(m=>m.name.split(':')[0]).join(', ') || 'no models';
+    }
+    rows.push({ color: ok?'green':'red', label: s.name, val, valClass: ok?'ok':'err' });
+  }
+  renderRows('svc-body', rows);
+  const pct = Math.round(alive/services.length*100);
+  setBadge('svc-badge', `${alive}/${services.length} ALIVE`, alive===services.length?'green':alive>5?'gold':'red');
+  log(`Services: ${alive}/${services.length} alive`, alive>7?'ok':'warn');
+}
+
+// ── SCAN 2: AI ENGINE ──────────────────────────────────────────────────────
+async function scanAIEngine() {
+  log('Probing AI engines...', 'info');
+  const rows = [];
+
+  // Check Ollama
+  const ollamaR = await probeJSON(`http://${_host}:11434/api/tags`, 4000);
+  const ollamaOk = ollamaR.ok;
+  const models = ollamaOk ? (ollamaR.data?.models||[]).map(m=>m.name) : [];
+  rows.push({ color: ollamaOk?'green':'red', label:'Ollama server :11434', val: ollamaOk?'ONLINE':'OFFLINE', valClass:ollamaOk?'ok':'err' });
+  if(ollamaOk) {
+    rows.push({ color:'teal', label:'  Models installed', val: models.length ? models.join(', ') : 'none pulled', valClass:'info' });
+    ['llama3','mistral','llama2','phi3'].forEach(m=>{
+      const has = models.some(x=>x.includes(m));
+      if(has) rows.push({ color:'green', label:`  ✓ ${m}`, val:'ready', valClass:'ok' });
+    });
+  }
+
+  // Check Anthropic proxy
+  const proxyR = await probeJSON(`http://${_host}:7739/health`, 3000);
+  const proxyOk = proxyR.ok;
+  rows.push({ color: proxyOk?'green':'ash', label:'Anthropic proxy :7739', val: proxyOk?'ONLINE':'OFFLINE', valClass:proxyOk?'ok':'err' });
+  if(proxyOk && proxyR.data) {
+    const keyOk = proxyR.data.key_loaded;
+    rows.push({ color:keyOk?'green':'gold', label:'  API key loaded', val:keyOk?'YES':'NOT SET', valClass:keyOk?'ok':'warn' });
+    rows.push({ color:'teal', label:'  Model', val: proxyR.data.model||'?', valClass:'info' });
+  }
+
+  // localStorage settings
+  let aiSetting = 'local';
+  try { aiSetting = JSON.parse(localStorage.getItem('bc_ai_settings')||'{}').engine||'local'; } catch(e){}
+  const anthropicKeySet = !!localStorage.getItem('bc_anthropic_key');
+  rows.push({ color:'gold', label:'Current engine (settings)', val: aiSetting.toUpperCase(), valClass:'warn' });
+  rows.push({ color: anthropicKeySet?'green':'ash', label:'Anthropic key in browser', val: anthropicKeySet?'SET':'NOT SET', valClass:anthropicKeySet?'ok':'err' });
+
+  renderRows('ai-body', rows);
+  const aiOk = (aiSetting==='local' && ollamaOk) || (aiSetting==='anthropic' && (proxyOk || anthropicKeySet));
+  setBadge('ai-badge', aiOk?'READY':'NEEDS SETUP', aiOk?'green':'gold');
+  log(`AI engine (${aiSetting}): ${aiOk?'ready':'needs setup'}`, aiOk?'ok':'warn');
+}
+
+// ── SCAN 3: MARKET DATA ────────────────────────────────────────────────────
+async function scanMarketData() {
+  log('Testing market data feeds...', 'info');
+  const feeds = [
+    { name:'Oracle signals',   url:`${PROXY}/8800/signals` },
+    { name:'Oracle F&G',       url:`${PROXY}/7737/all` },
+    { name:'Oracle broadcast', url:`${PROXY}/7736/latest` },
+    { name:'CoinGecko BTC',    url:'https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1' },
+    { name:'Bybit (proxied)',  url:`http://${_host}:7700/chart/bybit/BTCUSDT/60` },
+  ];
+  const rows = [];
+  let ok_count = 0;
+  for(const f of feeds) {
+    const r = await probeJSON(f.url, 5000);
+    const ok = r.ok;
+    if(ok) ok_count++;
+    let val = ok ? 'LIVE' : (r.status ? 'HTTP '+r.status : 'BLOCKED');
+    // Show actual data if available
+    if(ok && f.name.includes('CoinGecko') && Array.isArray(r.data)) {
+      const last = r.data[r.data.length-1];
+      if(last) val = '$'+last[4].toLocaleString('en',{maximumFractionDigits:0});
+    }
+    if(ok && f.name.includes('signals') && r.data?.signals) {
+      const btc = r.data.signals.find(s=>s.symbol==='BTCUSDT');
+      if(btc) val = btc.signal + ' ' + (btc.conf||0) + '%';
+    }
+    rows.push({ color:ok?'green':'red', label:f.name, val, valClass:ok?'ok':'err' });
+    log(`${f.name}: ${val}`, ok?'ok':'warn');
+  }
+  renderRows('mkt-body', rows);
+  setBadge('mkt-badge', `${ok_count}/${feeds.length} LIVE`, ok_count>=3?'green':ok_count>=1?'gold':'red');
+}
+
+// ── SCAN 4: CORS / PROXY ──────────────────────────────────────────────────
+async function scanCORS() {
+  log('Testing CORS + proxy routing...', 'info');
+  const tests = [
+    { name:'Proxy CORS headers', url:`${PROXY}/7737/health` },
+    { name:'Anthropic route :7739', url:`http://${_host}:7739/health` },
+    { name:'Anthropic /anthropic/v1', url:`http://${_host}:7700/anthropic/v1/messages`, method:'OPTIONS' },
+  ];
+  const rows = [];
+  for(const t of tests) {
+    const r = await probe(t.url, t.method||'GET', 4000);
+    const ok = r.ok || r.status === 204 || r.status === 200 || r.status === 405;
+    // 405 on OPTIONS means the server responded — CORS preflight replied
+    const display = r.status === 405 ? 'RESPONDS (405)' : r.ok ? 'OK' : (r.status ? 'HTTP '+r.status : 'BLOCKED');
+    const color = r.ok||r.status===204 ? 'green' : r.status===405 ? 'gold' : 'red';
+    rows.push({ color, label: t.name, val: display, valClass: r.ok?'ok':r.status===405?'warn':'err' });
+    log(`CORS: ${t.name} → ${display}`, r.ok?'ok':'warn');
+  }
+  // CORS error count from intercepted errors
+  const errCount = (window._corsErrors||[]).length;
+  rows.push({ color: errCount===0?'green':'gold', label:'Intercepted CORS errors', val: errCount + ' errors', valClass: errCount===0?'ok':'warn' });
+  renderRows('cors-body', rows);
+  const allOk = rows.filter(r=>r.color==='green').length;
+  setBadge('cors-badge', `${allOk}/${rows.length} OK`, allOk>=3?'green':'gold');
+}
+
+// ── SCAN 5: ECOSYSTEM ─────────────────────────────────────────────────────
+async function scanEcosystem() {
+  log('Pinging ecosystem domains...', 'info');
+  const sites = [
+    { name:'renergychain.com',   url:'https://renergychain.com' },
+    { name:'renergychain.org',   url:'https://renergychain.org' },
+    { name:'clingcatch.com',     url:'https://clingcatch.com' },
+    { name:'bounderoo.com',      url:'https://bounderoo.com' },
+    { name:'recrd.com',          url:'https://recrd.com' },
+    { name:'azumacoin.io',       url:'https://azumacoin.io' },
+    { name:'moonpay.com',        url:'https://www.moonpay.com' },
+  ];
+  const rows = [];
+  let live = 0;
+  for(const s of sites) {
+    const r = await probe(s.url, 'HEAD', 6000);
+    // CORS means it responded — the domain exists
+    const ok = r.ok || r.status > 0;
+    if(ok) live++;
+    const val = r.ok ? 'LIVE' : r.status ? 'HTTP '+r.status : 'UNREACHABLE';
+    const color = r.ok ? 'green' : r.status ? 'gold' : 'red';
+    rows.push({ color, label: s.name, val, valClass: r.ok?'ok':'warn' });
+    log(`Ecosystem: ${s.name} → ${val}`, r.ok?'ok':'warn');
+  }
+  renderRows('eco-body', rows);
+  setBadge('eco-badge', `${live}/${sites.length} REACHABLE`, live>=5?'green':live>=3?'gold':'red');
+}
+
+// ── SCAN 6: LOCAL FILES ───────────────────────────────────────────────────
+async function scanFiles() {
+  log('Checking local static files...', 'info');
+  const files = [
+    'burncrow_mobile_v4.html',
+    'burncrow_vip.html',
+    'burncrow_sovereign.html',
+    'burncrow_quantum_minimesh.html',
+    'burncrow_homeserver.html',
+    'burncrow_research.html',
+    'burncrow_oracle_mind.html',
+    'burncrow_watchdog.py',
+    'burncrow_anthropic_proxy.py',
+  ];
+  const base = `http://${_host}:7700/static/`;
+  const rows = [];
+  let found = 0;
+  for(const f of files) {
+    const r = await probe(base + f, 'HEAD', 3000);
+    const ok = r.ok;
+    if(ok) found++;
+    rows.push({ color: ok?'green':'red', label: f, val: ok?'FOUND':'MISSING', valClass: ok?'ok':'err' });
+    log(`File: ${f} → ${ok?'FOUND':'MISSING'}`, ok?'ok':'warn');
+  }
+  renderRows('files-body', rows);
+  setBadge('files-badge', `${found}/${files.length}`, found===files.length?'green':found>5?'gold':'red');
+}
+
+// ── FULL SCAN ─────────────────────────────────────────────────────────────
+async function runFullScan() {
+  document.getElementById('live-log').innerHTML = '';
+  _logCount = 0;
+  document.getElementById('hdr-status').textContent = 'SCANNING...';
+  document.getElementById('hdr-dot').style.background = 'var(--gold)';
+  log('═══ BURNCROW ORACLE MIND — FULL SCAN INITIATED ═══', 'info');
+  log(`Host: ${_host}`, 'sys');
+  log(`Time: ${new Date().toLocaleString()}`, 'sys');
+
+  await Promise.all([
+    scanServices(),
+    scanAIEngine(),
+    scanMarketData(),
+    scanCORS(),
+    scanEcosystem(),
+    scanFiles(),
+  ]);
+
+  log('═══ SCAN COMPLETE ═══', 'ok');
+  document.getElementById('hdr-status').textContent = 'SCAN COMPLETE';
+  document.getElementById('hdr-dot').style.background = 'var(--green)';
+  document.getElementById('hdr-dot').style.animation = 'none';
+}
+
+// Auto-scan on load
+window.addEventListener('load', function() { setTimeout(runFullScan, 300); });
+</script>
+</body>
+</html>

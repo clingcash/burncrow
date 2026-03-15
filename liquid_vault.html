@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — LIQUID VAULT</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#01050a;
+  --surface:#040d18;
+  --panel:rgba(4,15,30,0.95);
+  --border:rgba(0,200,255,0.08);
+  --text:#c8dde8;
+  --muted:#3a5870;
+  --cyan:#00c8ff;
+  --green:#00ff88;
+  --gold:#ffb800;
+  --red:#ff2244;
+  --ember:#ff6b00;
+  --water1:#0066cc;
+  --water2:#0099ff;
+  --water3:#00d4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--deep);font-family:'Space Mono',monospace;}
+
+/* ── BACKGROUND ── */
+.bg{position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,100,200,0.12),transparent),
+             radial-gradient(ellipse 60% 80% at 100% 100%,rgba(0,200,255,0.06),transparent),
+             var(--deep);}
+.bg-grid{position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(0,200,255,0.02) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,200,255,0.02) 1px,transparent 1px);
+  background-size:40px 40px;}
+
+/* ── LAYOUT ── */
+.app{position:relative;z-index:1;width:100%;height:100vh;display:grid;
+     grid-template-columns:280px 1fr 320px;grid-template-rows:56px 1fr 160px;gap:0;}
+
+/* ── HEADER ── */
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;border-bottom:1px solid var(--border);background:rgba(1,5,10,0.9);
+  backdrop-filter:blur(20px);}
+.logo{font-family:'Bebas Neue';font-size:22px;letter-spacing:4px;color:var(--cyan);
+  text-shadow:0 0 20px rgba(0,200,255,0.4);}
+.logo span{color:var(--ember);}
+.tagline{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.header-right{display:flex;align-items:center;gap:20px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+.hdr-val{font-size:20px;font-weight:700;font-family:'Bebas Neue';letter-spacing:2px;color:var(--green);}
+.hdr-pnl{font-size:10px;letter-spacing:1px;}
+
+/* ── LEFT PANEL ── */
+.left-panel{padding:16px;border-right:1px solid var(--border);overflow-y:auto;
+  background:rgba(1,8,18,0.6);display:flex;flex-direction:column;gap:12px;}
+.sec-title{font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;}
+.stat-row{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 0;border-bottom:1px solid rgba(0,200,255,0.04);font-size:10px;}
+.stat-row:last-child{border:none;}
+.stat-lbl{color:var(--muted);}
+.stat-val{color:var(--text);font-weight:700;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px;}
+
+/* Currency selector */
+.currency-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.cur-btn{padding:5px 4px;border:1px solid var(--border);border-radius:3px;
+  font-size:8px;letter-spacing:1px;color:var(--muted);cursor:pointer;text-align:center;
+  background:transparent;transition:all 0.2s;}
+.cur-btn:hover,.cur-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,200,255,0.08);}
+.converted-display{text-align:center;margin-top:10px;}
+.conv-flag{font-size:20px;}
+.conv-val{font-family:'Bebas Neue';font-size:32px;color:var(--gold);letter-spacing:2px;margin-top:4px;}
+.conv-lbl{font-size:8px;color:var(--muted);letter-spacing:2px;}
+
+/* Asset layers legend */
+.layer-legend{display:flex;flex-direction:column;gap:4px;}
+.legend-row{display:flex;align-items:center;justify-content:space-between;font-size:9px;padding:3px 0;}
+.legend-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
+.legend-name{color:var(--muted);flex:1;margin-left:6px;}
+.legend-val{color:var(--text);}
+.legend-pct{color:var(--muted);font-size:8px;margin-left:4px;}
+
+/* Loan section */
+.loan-card{border-color:rgba(255,184,0,0.15);background:rgba(255,184,0,0.03);}
+.loan-title{color:var(--gold);margin-bottom:4px;}
+.coming-soon{display:inline-block;padding:3px 8px;border:1px solid rgba(255,184,0,0.3);
+  border-radius:2px;font-size:7px;letter-spacing:2px;color:var(--gold);background:rgba(255,184,0,0.06);}
+.loan-desc{font-size:8px;color:var(--muted);line-height:1.7;margin-top:8px;}
+
+/* ── CENTER: THE POOL ── */
+.pool-wrap{position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;overflow:hidden;background:rgba(0,5,15,0.8);}
+.pool-container{position:relative;width:340px;height:calc(100% - 40px);max-height:520px;
+  margin-bottom:20px;}
+.pool-glass{position:absolute;inset:0;border:2px solid rgba(0,200,255,0.2);
+  border-radius:8px 8px 20px 20px;overflow:hidden;background:rgba(0,5,15,0.95);}
+
+/* Pool background depth effect */
+.pool-bg{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,10,30,0.9) 0%,rgba(0,20,50,0.95) 100%);}
+
+/* Asset layers */
+.pool-layers{position:absolute;bottom:0;left:0;right:0;overflow:hidden;}
+.layer{position:absolute;left:0;right:0;transition:height 1.5s cubic-bezier(0.23,1,0.32,1),
+  bottom 1.5s cubic-bezier(0.23,1,0.32,1);}
+.layer-inner{width:100%;height:100%;position:relative;overflow:hidden;}
+
+/* Water surface wave effect */
+.wave-surface{position:absolute;top:0;left:-100%;width:300%;height:12px;
+  animation:wavemove linear infinite;}
+@keyframes wavemove{0%{transform:translateX(0);}100%{transform:translateX(33.33%)}}
+.wave-svg{width:100%;height:100%;}
+
+/* Bubble particles */
+.bubbles{position:absolute;inset:0;pointer-events:none;}
+.bubble{position:absolute;border-radius:50%;opacity:0;animation:rise linear infinite;}
+@keyframes rise{
+  0%{opacity:0;transform:translateY(0) scale(0.5);}
+  10%{opacity:0.6;}
+  90%{opacity:0.3;}
+  100%{opacity:0;transform:translateY(-200px) scale(1.2);}
+}
+
+/* Water level line */
+.water-line{position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,220,255,0.8),transparent);
+  transition:bottom 1.5s cubic-bezier(0.23,1,0.32,1);}
+.water-line::after{content:'';position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:60px;height:4px;border-radius:2px;background:rgba(0,220,255,0.6);
+  filter:blur(4px);}
+
+/* Pool measurements */
+.pool-ruler{position:absolute;right:8px;top:0;bottom:0;width:20px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.ruler-tick{display:flex;align-items:center;gap:3px;}
+.ruler-line{width:6px;height:1px;background:rgba(0,200,255,0.2);}
+.ruler-lbl{font-size:6px;color:rgba(0,200,255,0.3);letter-spacing:0;}
+
+/* Pool glass reflections */
+.pool-reflection{position:absolute;top:0;left:0;right:0;height:40%;
+  background:linear-gradient(180deg,rgba(0,200,255,0.04),transparent);pointer-events:none;}
+.pool-shine{position:absolute;top:8px;left:12px;width:3px;height:40%;
+  background:linear-gradient(180deg,rgba(255,255,255,0.08),transparent);border-radius:2px;}
+
+/* Pool labels */
+.pool-label-top{position:absolute;top:-28px;left:0;right:0;text-align:center;
+  font-size:8px;letter-spacing:3px;color:var(--muted);}
+.water-pct-badge{position:absolute;left:-50px;background:rgba(0,200,255,0.1);
+  border:1px solid rgba(0,200,255,0.2);border-radius:3px;padding:3px 6px;
+  font-size:9px;color:var(--cyan);letter-spacing:1px;white-space:nowrap;
+  transition:bottom 1.5s cubic-bezier(0.23,1,0.32,1);}
+
+/* Overflow / profit glow */
+.profit-glow{position:absolute;bottom:0;left:0;right:0;
+  transition:height 1.5s;pointer-events:none;
+  background:linear-gradient(0deg,rgba(0,255,136,0.06),transparent);}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar{grid-column:1/-1;border-top:1px solid var(--border);
+  background:rgba(1,5,10,0.95);display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;overflow:hidden;}
+.ticker-cell{padding:10px 16px;display:flex;flex-direction:column;gap:4px;
+  border-right:1px solid var(--border);position:relative;overflow:hidden;}
+.ticker-cell:last-child{border:none;}
+.ticker-sym{font-family:'Bebas Neue';font-size:16px;letter-spacing:2px;color:var(--cyan);}
+.ticker-price{font-size:13px;font-weight:700;color:var(--text);}
+.ticker-chg{font-size:9px;letter-spacing:1px;}
+.ticker-bar{position:absolute;bottom:0;left:0;height:2px;transition:width 0.8s;}
+.ticker-rotation{font-size:8px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px;}
+.rot-fill{height:3px;border-radius:1px;transition:width 0.8s;}
+
+/* ── RIGHT PANEL ── */
+.right-panel{padding:16px;border-left:1px solid var(--border);overflow-y:auto;
+  background:rgba(1,8,18,0.6);display:flex;flex-direction:column;gap:12px;}
+
+/* Liquidity pools */
+.liq-item{padding:7px 10px;border-radius:4px;margin-bottom:4px;
+  display:flex;align-items:center;justify-content:space-between;font-size:9px;
+  position:relative;overflow:hidden;}
+.liq-item.bsl{background:rgba(0,255,136,0.06);border-left:3px solid rgba(0,255,136,0.4);}
+.liq-item.ssl{background:rgba(255,34,68,0.06);border-left:3px solid rgba(255,34,68,0.3);}
+.liq-fill{position:absolute;right:0;top:0;bottom:0;opacity:0.08;transition:width 0.5s;}
+.liq-fill.bsl{background:var(--green);}
+.liq-fill.ssl{background:var(--red);}
+.liq-type{font-size:7px;letter-spacing:1px;font-weight:700;width:24px;}
+.liq-price{color:var(--text);font-weight:700;flex:1;margin-left:6px;}
+.liq-str{color:var(--gold);}
+.liq-dist{color:var(--muted);font-size:8px;}
+
+/* Trade feed */
+.trade-feed{max-height:200px;overflow-y:auto;}
+.trade-item{padding:5px 8px;border-bottom:1px solid rgba(0,200,255,0.04);
+  font-size:8px;display:flex;gap:6px;align-items:center;}
+.t-badge{padding:2px 5px;border-radius:2px;font-size:7px;font-weight:700;letter-spacing:1px;}
+.t-buy{background:rgba(0,255,136,0.15);color:var(--green);}
+.t-sell{background:rgba(255,34,68,0.15);color:var(--red);}
+.t-sym{color:var(--text);font-weight:700;}
+.t-amt{color:var(--muted);}
+.t-pnl{margin-left:auto;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px;}
+
+/* World access banner */
+.world-banner{padding:10px 12px;background:linear-gradient(90deg,rgba(0,200,255,0.06),rgba(255,107,0,0.04));
+  border:1px solid rgba(0,200,255,0.1);border-radius:4px;text-align:center;}
+.world-title{font-size:7px;letter-spacing:3px;color:var(--cyan);margin-bottom:4px;}
+.world-flags{font-size:16px;letter-spacing:2px;}
+.world-sub{font-size:7px;color:var(--muted);margin-top:3px;line-height:1.6;}
+
+/* Tooltip */
+.pool-tooltip{position:absolute;pointer-events:none;background:rgba(1,15,30,0.95);
+  border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:8px;
+  color:var(--text);letter-spacing:1px;white-space:nowrap;z-index:100;
+  transform:translate(-50%,-110%);transition:opacity 0.2s;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-grid"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="logo">BURN<span>CROW</span> LIQUID VAULT</div>
+      <div class="tagline">World's First Open-Border Visual Crypto Bank</div>
+    </div>
+    <div class="header-right">
+      <div>
+        <div class="hdr-val" id="hdr-total">$10,000.00</div>
+        <div class="hdr-pnl" id="hdr-pnl" style="color:var(--muted)">+$0.00 · 0.00%</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:2px;color:var(--muted);">
+        <div class="live-dot"></div>LIVE
+      </div>
+    </div>
+  </header>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- Currency converter -->
+    <div class="card">
+      <div class="sec-title">🌍 YOUR CURRENCY</div>
+      <div class="currency-grid" id="cur-grid">
+        <button class="cur-btn active" onclick="setCurrency('USD','$','en-US',1)">🇺🇸 USD</button>
+        <button class="cur-btn" onclick="setCurrency('EUR','€','de-DE',0.92)">🇪🇺 EUR</button>
+        <button class="cur-btn" onclick="setCurrency('GBP','£','en-GB',0.79)">🇬🇧 GBP</button>
+        <button class="cur-btn" onclick="setCurrency('JPY','¥','ja-JP',149.5)">🇯🇵 JPY</button>
+        <button class="cur-btn" onclick="setCurrency('INR','₹','en-IN',83.1)">🇮🇳 INR</button>
+        <button class="cur-btn" onclick="setCurrency('BRL','R$','pt-BR',4.97)">🇧🇷 BRL</button>
+        <button class="cur-btn" onclick="setCurrency('AUD','A$','en-AU',1.53)">🇦🇺 AUD</button>
+        <button class="cur-btn" onclick="setCurrency('NGN','₦','en-NG',1580)">🇳🇬 NGN</button>
+        <button class="cur-btn" onclick="setCurrency('MXN','$','es-MX',17.1)">🇲🇽 MXN</button>
+        <button class="cur-btn" onclick="setCurrency('KRW','₩','ko-KR',1325)">🇰🇷 KRW</button>
+        <button class="cur-btn" onclick="setCurrency('ZAR','R','en-ZA',18.6)">🇿🇦 ZAR</button>
+        <button class="cur-btn" onclick="setCurrency('PHP','₱','en-PH',56.4)">🇵🇭 PHP</button>
+      </div>
+      <div class="converted-display">
+        <div class="conv-flag" id="conv-flag">🇺🇸</div>
+        <div class="conv-val" id="conv-val">$10,000</div>
+        <div class="conv-lbl" id="conv-lbl">USD · US DOLLAR</div>
+      </div>
+    </div>
+
+    <!-- Layer legend -->
+    <div class="card">
+      <div class="sec-title">🌊 POOL LAYERS</div>
+      <div class="layer-legend" id="layer-legend">
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#00d4ff"></div>
+          <span class="legend-name">USDC/USDT</span>
+          <span class="legend-val" id="leg-stable">$10,000</span>
+          <span class="legend-pct" id="leg-stable-pct">100%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#f7931a"></div>
+          <span class="legend-name">BTC</span>
+          <span class="legend-val" id="leg-btc">$0</span>
+          <span class="legend-pct" id="leg-btc-pct">0%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#627eea"></div>
+          <span class="legend-name">ETH</span>
+          <span class="legend-val" id="leg-eth">$0</span>
+          <span class="legend-pct" id="leg-eth-pct">0%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#00aff0"></div>
+          <span class="legend-name">XRP</span>
+          <span class="legend-val" id="leg-xrp">$0</span>
+          <span class="legend-pct" id="leg-xrp-pct">0%</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#9945ff"></div>
+          <span class="legend-name">SOL</span>
+          <span class="legend-val" id="leg-sol">$0</span>
+          <span class="legend-pct" id="leg-sol-pct">0%</span>
+        </div>
+        <div class="legend-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:2px;">
+          <div class="legend-dot" style="background:var(--green)"></div>
+          <span class="legend-name" style="color:var(--green)">PROFIT</span>
+          <span class="legend-val" style="color:var(--green)" id="leg-profit">$0</span>
+          <span class="legend-pct" id="leg-profit-pct" style="color:var(--green)">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loan (coming soon) -->
+    <div class="card loan-card">
+      <div class="sec-title loan-title">🏛️ SMART LOANS</div>
+      <span class="coming-soon">COMING SOON</span>
+      <div class="loan-desc">
+        Lend from your pool via smart contracts.<br>
+        Borrowers post crypto collateral.<br>
+        Interest compounds back into your pool.<br>
+        No banks. No borders. No permission needed.
+      </div>
+      <div style="margin-top:8px;font-size:8px;color:var(--muted);">
+        <span style="color:var(--gold)">Stage 2</span> — Bounderoo.com integration
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CENTER: LIVING POOL -->
+  <div class="pool-wrap" id="pool-wrap">
+    <div style="font-size:8px;letter-spacing:3px;color:var(--muted);margin-bottom:12px;">WEALTH POOL · REAL-TIME</div>
+    <div class="pool-container" id="pool-container">
+      <div class="pool-label-top">TOTAL LIQUIDITY</div>
+
+      <!-- The glass tank -->
+      <div class="pool-glass" id="pool-glass">
+        <div class="pool-bg"></div>
+        <div class="pool-reflection"></div>
+        <div class="pool-shine"></div>
+
+        <!-- Ruler markings -->
+        <div class="pool-ruler" id="pool-ruler"></div>
+
+        <!-- Asset layers rendered here -->
+        <div class="pool-layers" id="pool-layers"></div>
+
+        <!-- Profit glow at bottom -->
+        <div class="profit-glow" id="profit-glow"></div>
+
+        <!-- Water level line -->
+        <div class="water-line" id="water-line"></div>
+
+        <!-- Floating percentage badge -->
+        <div class="water-pct-badge" id="water-badge">100%</div>
+      </div>
+
+      <!-- Overflow tooltip -->
+      <div class="pool-tooltip" id="pool-tooltip" style="opacity:0;bottom:50%;left:50%;">
+        BTC layer
+      </div>
+    </div>
+
+    <!-- Pool stats below -->
+    <div style="display:flex;gap:24px;font-size:9px;margin-top:8px;color:var(--muted);">
+      <span>DEPTH <span id="pool-depth" style="color:var(--cyan)">100%</span></span>
+      <span>GAIN <span id="pool-gain" style="color:var(--green)">+0.00%</span></span>
+      <span>PEAK <span id="pool-peak" style="color:var(--gold)">$10,000</span></span>
+      <span>DRAW <span id="pool-dd" style="color:var(--red)">0%</span></span>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <div class="world-banner">
+      <div class="world-title">⚡ OPEN-BORDER BANKING</div>
+      <div class="world-flags">🇺🇸🇪🇺🇯🇵🇮🇳🇧🇷🇳🇬🇰🇷🇵🇭</div>
+      <div class="world-sub">Become your own bank.<br>No borders. No gatekeepers. No permission.</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">🌊 ORDER BOOK POOLS</div>
+      <div style="font-size:7px;color:var(--muted);margin-bottom:8px;">
+        Real Kraken order book clusters
+      </div>
+      <div id="liq-list">
+        <div style="color:var(--muted);font-size:9px;text-align:center;padding:12px;">
+          Scanning order books...
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="sec-title">📋 TRADE FEED</div>
+      <div class="trade-feed" id="trade-feed">
+        <div style="color:var(--muted);font-size:9px;text-align:center;padding:16px;">
+          Awaiting first rotation trade...
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📊 ACCOUNT</div>
+      <div class="stat-row"><span class="stat-lbl">Total Value</span><span class="stat-val" id="s-total">$10,000.00</span></div>
+      <div class="stat-row"><span class="stat-lbl">Cash (USDC)</span><span class="stat-val" id="s-cash" style="color:var(--cyan)">$10,000.00</span></div>
+      <div class="stat-row"><span class="stat-lbl">Total P&L</span><span class="stat-val" id="s-pnl" style="color:var(--muted)">$0.00</span></div>
+      <div class="stat-row"><span class="stat-lbl">Trades</span><span class="stat-val" id="s-trades">0</span></div>
+      <div class="stat-row"><span class="stat-lbl">Win Rate</span><span class="stat-val" id="s-wr">--%</span></div>
+      <div class="stat-row"><span class="stat-lbl">Fees Paid</span><span class="stat-val" id="s-fees" style="color:var(--muted)">$0.000</span></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM TICKER -->
+  <div class="bottom-bar" id="bottom-bar"></div>
+
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────
+const BANK   = 'http://localhost:8802';
+const BRAIN  = 'http://localhost:8800';
+const CG     = 'https://api.coingecko.com/api/v3';
+const START  = 10000;
+
+const ASSET_COLORS = {
+  USDT: '#00d4ff', USDC: '#00d4ff',
+  BTC:  '#f7931a', ETH:  '#627eea',
+  XRP:  '#00aff0', SOL:  '#9945ff',
+  BNB:  '#f3ba2f', AVAX: '#e84142',
+};
+
+const CURRENCIES = {};
+let activeCurrency = {code:'USD',sym:'$',locale:'en-US',rate:1,flag:'🇺🇸',name:'US DOLLAR'};
+let portfolio = {total_value:START,usd_balance:START,holdings:[],total_pnl:0,pnl_pct:0};
+let prices = {};
+let signals = {};
+let liqPools = {};
+let trades = [];
+let poolH = 0, poolW = 0;
+let waveOffset = 0;
+let animFrame;
+
+// Fetch live exchange rates
+async function fetchRates(){
+  try{
+    const r = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+    const d = await r.json();
+    Object.assign(CURRENCIES, d.rates||{});
+  }catch(e){
+    // fallback rates already in buttons
+  }
+}
+
+function setCurrency(code, sym, locale, rate, flag, name){
+  activeCurrency = {code,sym,locale,rate:CURRENCIES[code]||rate,flag:flag||'',name:name||code};
+  document.querySelectorAll('.cur-btn').forEach(b=>b.classList.remove('active'));
+  event?.target?.classList.add('active');
+  document.getElementById('conv-flag').textContent = activeCurrency.flag||'';
+  document.getElementById('conv-lbl').textContent  = `${code} · ${name||code}`;
+  updateConvertedDisplay();
+}
+
+function updateConvertedDisplay(){
+  const tv = portfolio.total_value||START;
+  const conv = tv * activeCurrency.rate;
+  const fmt = new Intl.NumberFormat(activeCurrency.locale,{
+    style:'currency',currency:activeCurrency.code,maximumFractionDigits:0
+  }).format(conv);
+  document.getElementById('conv-val').textContent = fmt;
+}
+
+// ── POOL RENDERING ────────────────────────────────────
+const LAYER_ORDER = ['USDC','BTC','ETH','XRP','SOL','BNB','AVAX'];
+
+function buildRuler(){
+  const r = document.getElementById('pool-ruler');
+  r.innerHTML = ['100%','75%','50%','25%','0%'].map(l=>
+    `<div class="ruler-tick"><div class="ruler-line"></div><span class="ruler-lbl">${l}</span></div>`
+  ).join('');
+}
+
+function renderPool(){
+  const tv = portfolio.total_value||START;
+  const pnl = Math.max(0, tv - START);
+  const pnlPct = (tv - START)/START*100;
+
+  // Water fill % — capped at 98% visually, baseline is 10000
+  // Pool represents value from $0 to $15000 (50% above start)
+  const maxPool = START * 1.5;
+  const fillPct = Math.min(98, Math.max(5, (tv/maxPool)*100));
+
+  const el     = document.getElementById('pool-layers');
+  const wline  = document.getElementById('water-line');
+  const badge  = document.getElementById('water-badge');
+  const pglow  = document.getElementById('profit-glow');
+
+  // Layer heights proportional to holdings
+  const layers = [];
+  let totalVal = portfolio.usd_balance||START;
+  layers.push({name:'USDC',val:portfolio.usd_balance||START,color:ASSET_COLORS.USDC});
+  (portfolio.holdings||[]).forEach(h=>{
+    layers.push({name:h.sym_short,val:h.value||0,color:ASSET_COLORS[h.sym_short]||'#4488aa'});
+    totalVal += h.value||0;
+  });
+  if(pnl>0) layers.push({name:'PROFIT',val:pnl,color:'#00ff88'});
+
+  // Render layers bottom-up
+  el.innerHTML = '';
+  let bottom = 0;
+  const poolHeight = document.getElementById('pool-glass').offsetHeight||400;
+
+  layers.forEach((layer,i)=>{
+    const layerPct = totalVal > 0 ? (layer.val/totalVal)*fillPct : 0;
+    const layerPx  = (layerPct/100)*poolHeight;
+
+    const div = document.createElement('div');
+    div.className = 'layer';
+    div.style.cssText = `bottom:${bottom}px;height:${layerPx}px;`;
+    div.dataset.name = layer.name;
+    div.dataset.val  = layer.val;
+
+    // Color with gradient
+    const col = layer.color||'#0088cc';
+    const hex2rgb = h=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`${r},${g},${b}`};
+    const rgb = hex2rgb(col.length===7?col:'#0088cc');
+
+    div.innerHTML = `<div class="layer-inner" style="background:linear-gradient(0deg,rgba(${rgb},0.55),rgba(${rgb},0.3));">
+      ${generateBubbles(layer.name,Math.max(2,Math.floor(layerPct/8)))}
+      ${i===layers.length-1?generateWaveSurface(col):''}
+    </div>`;
+
+    div.addEventListener('mousemove', e=>{
+      const tt = document.getElementById('pool-tooltip');
+      tt.style.opacity='1';
+      tt.style.bottom = (bottom + layerPx/2)+'px';
+      tt.style.left   = '50%';
+      tt.textContent  = `${layer.name}: $${layer.val.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    });
+    div.addEventListener('mouseleave',()=>{
+      document.getElementById('pool-tooltip').style.opacity='0';
+    });
+
+    el.appendChild(div);
+    bottom += layerPx;
+  });
+
+  // Water line and badge
+  wline.style.bottom  = bottom+'px';
+  badge.style.bottom  = (bottom+8)+'px';
+  badge.textContent   = fillPct.toFixed(1)+'%';
+
+  // Profit glow
+  pglow.style.height  = pnl>0 ? Math.min(40,pnlPct*4)+'%' : '0';
+
+  // Update depth displays
+  document.getElementById('pool-depth').textContent = fillPct.toFixed(1)+'%';
+  document.getElementById('pool-gain').textContent  = (pnlPct>=0?'+':'')+pnlPct.toFixed(3)+'%';
+  document.getElementById('pool-gain').style.color  = pnlPct>=0?'var(--green)':'var(--red)';
+  document.getElementById('pool-peak').textContent  = '$'+(portfolio.peak_value||START).toLocaleString();
+  document.getElementById('pool-dd').textContent    = (portfolio.drawdown_pct||0).toFixed(2)+'%';
+
+  updateLegend(layers, totalVal);
+}
+
+function generateBubbles(name, count){
+  let html='<div class="bubbles">';
+  for(let i=0;i<count;i++){
+    const size = 2+Math.random()*4;
+    const left = 10+Math.random()*80;
+    const dur  = 3+Math.random()*6;
+    const delay= Math.random()*4;
+    html+=`<div class="bubble" style="width:${size}px;height:${size}px;left:${left}%;bottom:${Math.random()*30}%;animation-duration:${dur}s;animation-delay:${delay}s;background:rgba(255,255,255,0.15);"></div>`;
+  }
+  return html+'</div>';
+}
+
+function generateWaveSurface(color){
+  const hex2rgb=h=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`${r},${g},${b}`};
+  const rgb = hex2rgb(color.length===7?color:'#0088cc');
+  return `<div class="wave-surface" style="animation-duration:${3+Math.random()*2}s">
+    <svg class="wave-svg" viewBox="0 0 300 12" preserveAspectRatio="none">
+      <path d="M0,6 C25,0 50,12 75,6 S125,0 150,6 S200,12 225,6 S275,0 300,6 V12 H0 Z" 
+            fill="rgba(${rgb},0.4)"/>
+      <path d="M0,8 C30,2 60,12 90,6 S140,0 180,8 S240,12 270,6 S290,2 300,8 V12 H0 Z" 
+            fill="rgba(${rgb},0.2)"/>
+    </svg>
+  </div>`;
+}
+
+function updateLegend(layers, total){
+  const map = {};
+  layers.forEach(l=>map[l.name]=l.val);
+  const fmt = v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pct = v=>total>0?(v/total*100).toFixed(1)+'%':'0%';
+  const set = (id,id2,key)=>{
+    const v=map[key]||0;
+    const el=document.getElementById(id);
+    const el2=document.getElementById(id2);
+    if(el) el.textContent=fmt(v);
+    if(el2) el2.textContent=pct(v);
+  };
+  set('leg-stable','leg-stable-pct','USDC');
+  set('leg-btc','leg-btc-pct','BTC');
+  set('leg-eth','leg-eth-pct','ETH');
+  set('leg-xrp','leg-xrp-pct','XRP');
+  set('leg-sol','leg-sol-pct','SOL');
+  const profit=map['PROFIT']||0;
+  const pe=document.getElementById('leg-profit');
+  const pe2=document.getElementById('leg-profit-pct');
+  if(pe){pe.textContent=fmt(profit);pe.style.color=profit>=0?'var(--green)':'var(--red)';}
+  if(pe2){pe2.textContent=pct(profit);}
+}
+
+// ── HEADER + STATS ────────────────────────────────────
+function updateHeader(){
+  const tv = portfolio.total_value||START;
+  const pnl = portfolio.total_pnl||0;
+  const pct = portfolio.pnl_pct||0;
+  const pc = pnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('hdr-total').textContent = '$'+tv.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('hdr-pnl').textContent   = `${pnl>=0?'+':''}$${Math.abs(pnl).toFixed(2)} · ${pct>=0?'+':''}${pct.toFixed(3)}%`;
+  document.getElementById('hdr-pnl').style.color   = pc;
+  document.getElementById('s-total').textContent   = '$'+tv.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('s-cash').textContent    = '$'+(portfolio.usd_balance||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('s-pnl').textContent     = `${pnl>=0?'+':''}$${pnl.toFixed(2)}`;
+  document.getElementById('s-pnl').style.color     = pc;
+  const st = portfolio.stats||{};
+  const wr = st.total_trades>0?Math.round(st.winning_trades/st.total_trades*100):0;
+  document.getElementById('s-trades').textContent  = st.total_trades||0;
+  document.getElementById('s-wr').textContent      = st.total_trades>0?wr+'%':'--';
+  document.getElementById('s-wr').style.color      = wr>=50?'var(--green)':'var(--red)';
+  document.getElementById('s-fees').textContent    = '$'+(portfolio.total_fees||0).toFixed(3);
+  updateConvertedDisplay();
+}
+
+// ── TICKER BAR ────────────────────────────────────────
+const TICKERS = [
+  {sym:'BTCUSDT',short:'BTC',cg:'bitcoin'},
+  {sym:'ETHUSDT',short:'ETH',cg:'ethereum'},
+  {sym:'XRPUSDT',short:'XRP',cg:'ripple'},
+  {sym:'SOLUSDT',short:'SOL',cg:'solana'},
+];
+
+function renderTicker(){
+  const el = document.getElementById('bottom-bar');
+  el.innerHTML = TICKERS.map(t=>{
+    const p = prices[t.sym];
+    if(!p) return `<div class="ticker-cell">
+      <div class="ticker-sym">${t.short}</div>
+      <div class="ticker-price" style="color:var(--muted)">Loading...</div>
+    </div>`;
+    const price = p.price||p;
+    const chg   = p.change_24h||0;
+    const fmt   = price>1000?'$'+Math.round(price).toLocaleString():price>1?'$'+price.toFixed(4):'$'+price.toFixed(5);
+    const chgC  = chg>=0?'var(--green)':'var(--red)';
+    const sig   = signals[t.sym]||{};
+    const rot   = sig.rotation||{};
+    const cp    = rot.crypto_pct||50;
+
+    return `<div class="ticker-cell">
+      <div class="ticker-sym">${t.short}</div>
+      <div style="display:flex;gap:8px;align-items:baseline;">
+        <span class="ticker-price">${fmt}</span>
+        <span class="ticker-chg" style="color:${chgC}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>
+      </div>
+      <div class="ticker-rotation">
+        <span style="color:${cp>=60?'var(--green)':cp<=30?'var(--red)':'var(--gold)'}">${sig.signal||'--'}</span>
+        <span>→ ${cp}% crypto</span>
+      </div>
+      <div class="alloc-bar" style="height:3px;margin-top:4px;border-radius:1px;background:rgba(26,37,53,0.5);overflow:hidden;">
+        <div style="width:${cp}%;height:100%;background:${cp>=60?'var(--green)':cp<=30?'var(--red)':'var(--gold)'};transition:width 0.8s;border-radius:1px;"></div>
+      </div>
+      <div class="ticker-bar" style="background:${chgC};width:${Math.min(100,Math.abs(chg)*10)}%"></div>
+    </div>`;
+  }).join('');
+}
+
+// ── LIQUIDITY POOLS ───────────────────────────────────
+function renderLiq(){
+  const el = document.getElementById('liq-list');
+  let html = '';
+  let any = false;
+  const symNames = {BTCUSDT:'BTC',ETHUSDT:'ETH',XRPUSDT:'XRP',SOLUSDT:'SOL'};
+
+  Object.entries(symNames).forEach(([sym,name])=>{
+    const data = liqPools[sym];
+    if(!data) return;
+    const bsl=data.bsl||[], ssl=data.ssl||[];
+    if(!bsl.length&&!ssl.length) return;
+    any=true;
+    const price=data.price||0;
+    html+=`<div style="font-size:7px;letter-spacing:2px;color:var(--ember);margin:8px 0 4px;">${name} · $${price>1000?Math.round(price).toLocaleString():price.toFixed(4)}</div>`;
+    ssl.slice(0,2).forEach(p=>{
+      const w=Math.min(80,p.strength*20);
+      html+=`<div class="liq-item ssl"><div class="liq-fill ssl" style="width:${w}%"></div>
+        <span class="liq-type" style="color:var(--red)">SSL</span>
+        <span class="liq-price">$${p.price>100?Math.round(p.price).toLocaleString():p.price.toFixed(5)}</span>
+        <span class="liq-str">${p.strength}x</span>
+        <span class="liq-dist">+${p.dist_pct.toFixed(2)}%</span>
+      </div>`;
+    });
+    bsl.slice(0,2).forEach(p=>{
+      const w=Math.min(80,p.strength*20);
+      html+=`<div class="liq-item bsl"><div class="liq-fill bsl" style="width:${w}%"></div>
+        <span class="liq-type" style="color:var(--green)">BSL</span>
+        <span class="liq-price">$${p.price>100?Math.round(p.price).toLocaleString():p.price.toFixed(5)}</span>
+        <span class="liq-str">${p.strength}x</span>
+        <span class="liq-dist">-${p.dist_pct.toFixed(2)}%</span>
+      </div>`;
+    });
+  });
+  el.innerHTML = any?html:'<div style="color:var(--muted);font-size:9px;text-align:center;padding:12px;">Start virtual_bank.py on port 8802</div>';
+}
+
+// ── TRADE FEED ────────────────────────────────────────
+function renderTrades(){
+  const el = document.getElementById('trade-feed');
+  if(!trades.length){el.innerHTML='<div style="color:var(--muted);font-size:9px;text-align:center;padding:12px;">No trades yet</div>';return;}
+  el.innerHTML = trades.slice(0,20).map(t=>{
+    const isBuy=t.action==='BUY';
+    const pnlStr=t.pnl!=null?`<span style="color:${t.pnl>=0?'var(--green)':'var(--red)'}" class="t-pnl">${t.pnl>=0?'+':''}$${t.pnl.toFixed(2)}</span>`:'';
+    const ts=new Date((t.ts||0)*1000).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="trade-item">
+      <span class="t-badge ${isBuy?'t-buy':'t-sell'}">${t.action}</span>
+      <span class="t-sym">${t.sym_short||t.symbol?.replace('USDT','')||'?'}</span>
+      <span class="t-amt">$${(t.usd_amount||0).toFixed(0)}</span>
+      ${pnlStr}
+      <span style="margin-left:auto;color:var(--muted);font-size:7px">${ts}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── DATA FETCHING ─────────────────────────────────────
+async function fetchAll(){
+  try{
+    const [port,tradeData,liq] = await Promise.allSettled([
+      fetch(BANK+'/portfolio',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()),
+      fetch(BANK+'/trades',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()),
+      fetch(BANK+'/liquidity',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()),
+    ]);
+
+    if(port.status==='fulfilled'&&port.value){
+      portfolio = port.value;
+      if(portfolio.prices) Object.assign(prices, portfolio.prices);
+    }
+    if(tradeData.status==='fulfilled') trades = tradeData.value?.trades||[];
+    if(liq.status==='fulfilled') liqPools = liq.value?.pools||{};
+  }catch(e){}
+
+  // Fallback: fetch prices direct from Kraken (reliable, no rate limits)
+  if(!Object.keys(prices).filter(k=>prices[k]).length){
+    try{
+      const krMap={BTCUSDT:'XBTUSD',ETHUSDT:'ETHUSD',XRPUSDT:'XRPUSD',SOLUSDT:'SOLUSD'};
+      const pairs=Object.values(krMap).join(',');
+      const r=await fetch(`https://api.kraken.com/0/public/Ticker?pair=${pairs}`,{signal:AbortSignal.timeout(8000)});
+      const d=await r.json();
+      const result=d.result||{};
+      // Match Kraken pairs back to our symbols
+      Object.entries(krMap).forEach(([sym,kpair])=>{
+        const data=result[kpair]||result['X'+kpair]||result[kpair.replace('USD','ZUSD')]||
+                   Object.entries(result).find(([k])=>k.replace(/X|Z/g,'').includes(kpair.replace(/X|Z/g,'')))?.[1];
+        if(data){
+          const price=parseFloat(data.c[0]);
+          const open=parseFloat(data.o);
+          prices[sym]={price,change_24h:open?((price-open)/open*100):0,ts:Date.now()};
+        }
+      });
+    }catch(e){ console.warn('Kraken fallback failed:',e); }
+  }
+
+  // Get signals for rotation display
+  try{
+    const r=await fetch(BRAIN+'/signals',{signal:AbortSignal.timeout(3000)});
+    const d=await r.json();
+    (d.signals||[]).forEach(s=>{ signals[s.symbol]=s; });
+  }catch(e){}
+
+  renderPool();
+  updateHeader();
+  renderTicker();
+  renderLiq();
+  renderTrades();
+}
+
+// ── INIT ──────────────────────────────────────────────
+buildRuler();
+fetchRates();
+fetchAll();
+setInterval(fetchAll, 8000);
+setInterval(updateConvertedDisplay, 1000);
+</script>
+</body>
+</html>

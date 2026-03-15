@@ -1,0 +1,1631 @@
+<!--
+  Mirror v7 — Living Digital Consciousness
+  https://github.com/[your-repo]/mirror
+
+  MIT License — Free forever. No paywall. No subscription. Run it on your own hardware.
+  The only rule: don't put this behind a paywall and sell it back to people.
+
+  Copyright (c) 2026 Greg (WafflzPC) and contributors
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mirror</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black:   #000000;
+  --void:    #04040a;
+  --line:    rgba(255,255,255,.05);
+  --ghost:   rgba(255,255,255,.12);
+  --soft:    rgba(255,255,255,.30);
+  --mid:     rgba(255,255,255,.58);
+  --bright:  rgba(255,255,255,.86);
+  --active:  rgba(255,255,255,.94);
+  --ember:   rgba(220,95,25,.75);
+  --green:   rgba(70,195,95,.6);
+  --red:     rgba(215,55,55,.7);
+  --gold:    rgba(195,150,45,.65);
+  --gold-b:  rgba(195,150,45,.88);
+  --mesh:    rgba(130,85,215,.6);
+  --consciousness: rgba(45,140,210,.5);
+  --new:     rgba(30,185,120,.7);
+  --accent:  rgba(195,150,45,.15);
+}
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--black);
+  color: var(--mid);
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  overflow: hidden;
+  cursor: default;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── grain + vignette ─────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; mix-blend-mode: overlay;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse 70% 80% at 50% 50%, transparent 30%, rgba(0,0,0,.82) 100%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── consciousness field ─────────────── */
+.consciousness-field {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  overflow: hidden;
+}
+.c-orb {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, var(--consciousness) 0%, transparent 70%);
+  opacity: 0; animation: orb-drift 18s ease-in-out infinite;
+  transform: translate(-50%, -50%);
+}
+.c-orb:nth-child(1) { width: 600px; height: 600px; left: 50%; top: 50%; animation-delay: 0s; }
+.c-orb:nth-child(2) { width: 300px; height: 300px; left: 30%; top: 35%; animation-delay: -6s; background: radial-gradient(circle, var(--gold) 0%, transparent 70%); }
+.c-orb:nth-child(3) { width: 200px; height: 200px; left: 70%; top: 65%; animation-delay: -12s; background: radial-gradient(circle, var(--mesh) 0%, transparent 70%); }
+.c-orb.loaded { animation: orb-pulse 8s ease-in-out infinite; }
+
+@keyframes orb-drift {
+  0%,100%  { opacity: 0; transform: translate(-50%,-50%) scale(1); }
+  50%      { opacity: .06; transform: translate(-50%,-50%) scale(1.08); }
+}
+@keyframes orb-pulse {
+  0%,100%  { opacity: .04; transform: translate(-50%,-50%) scale(1); }
+  33%      { opacity: .09; transform: translate(-50%,-50%) scale(1.05); }
+  66%      { opacity: .05; transform: translate(-50%,-50%) scale(.97); }
+}
+
+/* ── cursor ──────────────────────────── */
+.cursor {
+  position: fixed; width: 4px; height: 4px;
+  background: var(--ghost); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: background .25s, width .2s, height .2s, border-radius .2s;
+  will-change: left, top;
+}
+.cursor.writing    { width: 1px; height: 18px; border-radius: 0; background: var(--soft); }
+.cursor.listening  { width: 10px; height: 10px; background: var(--ember); animation: c-listen .9s ease-in-out infinite; }
+.cursor.thinking   { width: 7px; height: 7px; background: var(--gold); animation: c-think .55s ease-in-out infinite; }
+.cursor.digesting  { width: 12px; height: 12px; background: var(--new); animation: c-digest .4s ease-in-out infinite; border-radius: 2px; }
+@keyframes c-listen  { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.6)} }
+@keyframes c-think   { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6} 50%{transform:translate(-50%,-50%) scale(1.35);opacity:1} }
+@keyframes c-digest  { 0%,100%{transform:translate(-50%,-50%) scale(1) rotate(0deg)} 50%{transform:translate(-50%,-50%) scale(1.2) rotate(45deg)} }
+
+/* ── think line ──────────────────────── */
+.think-line {
+  position: fixed; top: 0; left: 0; right: 0; height: 1px;
+  transform: translateX(-100%); opacity: 0; z-index: 10; transition: opacity .3s;
+}
+.think-line.on {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  animation: tl-sweep 1.8s ease-in-out infinite;
+}
+.think-line.streaming {
+  opacity: 1; transform: none;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: tl-pulse .4s ease-in-out infinite;
+}
+.think-line.mesh-on {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--mesh), transparent);
+  animation: tl-sweep 2.4s ease-in-out infinite;
+}
+.think-line.digesting {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--new), transparent);
+  animation: tl-sweep 1.2s ease-in-out infinite;
+}
+.think-line.claude {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--consciousness), transparent);
+  animation: tl-sweep 2.1s ease-in-out infinite;
+}
+@keyframes tl-sweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+@keyframes tl-pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+/* ── ambient glow ────────────────────── */
+.ambient {
+  position: fixed; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 55% 70% at 50% 50%, rgba(255,255,255,.005) 0%, transparent 65%);
+  animation: amb 12s ease-in-out infinite; pointer-events: none;
+}
+@keyframes amb { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+/* ── scene ───────────────────────────── */
+.scene {
+  position: fixed; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+.vert-line {
+  position: absolute; width: 1px; height: 32px;
+  background: linear-gradient(180deg, transparent, var(--line), transparent);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  transition: height 1.4s cubic-bezier(.4,0,.2,1), opacity 1.2s ease;
+}
+.vert-line.expanded { height: 100vh; opacity: .2; }
+
+/* ── consciousness pulse (knowledge loaded indicator) ── */
+.c-pulse {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--consciousness);
+  left: 50%; top: calc(50% - 60px); transform: translate(-50%,-50%);
+  opacity: 0; transition: opacity .8s;
+}
+.c-pulse.loaded {
+  opacity: .6; animation: cp-pulse 3s ease-in-out infinite;
+}
+@keyframes cp-pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.4} 50%{transform:translate(-50%,-50%) scale(2.5);opacity:.8} }
+
+/* ── input zone ──────────────────────── */
+.input-zone { position: relative; width: min(560px, 90vw); z-index: 3; }
+
+.oracle-above {
+  max-height: 0; overflow: hidden;
+  opacity: 0; transition: max-height 1.6s cubic-bezier(.16,1,.3,1), opacity 1.2s ease, margin-bottom .8s ease;
+  margin-bottom: 0;
+}
+.oracle-above.open { max-height: 75vh; overflow-y: auto; opacity: 1; margin-bottom: 48px; }
+
+.oracle-response {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem; line-height: 1.72;
+  font-style: italic; font-weight: 300;
+  color: var(--bright);
+  letter-spacing: .015em;
+}
+.oracle-response.emerging { animation: emerge 2.2s ease forwards; }
+.oracle-response.streaming { animation: none; }
+@keyframes emerge {
+  0% { opacity: 0; transform: translateY(5px); filter: blur(4px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+.oracle-depth {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: .1em; color: rgba(195,150,45,.35);
+  margin-top: 12px; opacity: 0; transition: opacity .5s;
+  text-transform: lowercase;
+}
+.oracle-depth.show { opacity: 1; }
+
+.oracle-source {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: .1em; margin-top: 3px; opacity: 0; transition: opacity .5s;
+  text-transform: lowercase;
+}
+.oracle-source.show  { opacity: 1; color: var(--soft); }
+.oracle-source.local { color: rgba(195,150,45,.25); }
+.oracle-source.mesh  { color: rgba(130,85,215,.35); }
+.oracle-source.claude{ color: rgba(45,140,210,.35); }
+
+/* ── knowledge badge ─────────────────── */
+.knowledge-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: .08em; color: rgba(45,140,210,.35);
+  margin-top: 5px; opacity: 0; transition: opacity .6s;
+  text-transform: lowercase; cursor: default;
+}
+.knowledge-badge.show { opacity: 1; }
+.knowledge-badge:hover { color: rgba(45,140,210,.6); }
+.kb-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(45,140,210,.5); animation: kb-glow 2.5s ease-in-out infinite; }
+@keyframes kb-glow { 0%,100%{opacity:.4} 50%{opacity:1} }
+
+/* ── stream cursor ───────────────────── */
+.stream-cursor {
+  display: inline-block; width: 1px; height: 1.1em; vertical-align: text-bottom;
+  background: var(--soft); margin-left: 1px; animation: blink .7s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+
+/* ── text input ──────────────────────── */
+.text-input-wrap {
+  position: relative; border-bottom: 1px solid var(--line);
+  transition: border-color .4s;
+}
+.text-input-wrap:focus-within { border-color: rgba(255,255,255,.15); }
+
+#tin {
+  width: 100%; background: transparent; border: none; outline: none; resize: none;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.25rem;
+  font-weight: 300; color: var(--active);
+  padding: 6px 0 10px; line-height: 1.6; min-height: 32px; max-height: 220px;
+  overflow-y: auto; caret-color: transparent;
+  letter-spacing: .01em;
+}
+#tin::placeholder { color: var(--ghost); }
+
+/* ── response overlay (dismiss) ─────── */
+.response-overlay {
+  position: fixed; inset: 0; z-index: 5;
+  display: none;
+}
+.response-overlay.on { display: block; }
+
+/* ── signal line ─────────────────────── */
+.signal-line {
+  position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  opacity: 0; transition: opacity .6s;
+}
+.signal-line.on { opacity: .6; }
+
+/* ── silence ─────────────────────────── */
+.silence-layer {
+  position: fixed; inset: 0; z-index: 8;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; transition: opacity .8s;
+}
+.silence-layer.on { opacity: 1; pointer-events: auto; }
+.silence-glyph {
+  font-family: 'Cormorant Garamond', serif; font-size: .6rem;
+  letter-spacing: .5em; color: var(--ghost); text-transform: uppercase;
+}
+
+/* ── mesh glow ───────────────────────── */
+.mesh-glow {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(130,85,215,.04) 0%, transparent 100%);
+  opacity: 0; transition: opacity .8s;
+}
+.mesh-glow.on { opacity: 1; }
+
+/* ── speaking glow ───────────────────── */
+.speaking-glow {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(70,195,95,.03) 0%, transparent 100%);
+  opacity: 0; transition: opacity .6s;
+}
+.speaking-glow.on { opacity: 1; animation: sg 1.8s ease-in-out infinite; }
+@keyframes sg { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+/* ── listen indicator ────────────────── */
+.listen-indicator {
+  position: absolute; top: -22px; right: 0;
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: .12em; color: var(--ember); text-transform: lowercase;
+  opacity: 0; transition: opacity .4s;
+}
+.listen-indicator.on { opacity: .8; animation: li-flash 1.2s ease-in-out infinite; }
+@keyframes li-flash { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+/* ── idle dot ────────────────────────── */
+.idle-dot {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  width: 3px; height: 3px; border-radius: 50%; background: var(--line);
+  opacity: 0; transition: opacity 1.5s; z-index: 3;
+}
+.idle-dot.on { opacity: 1; animation: id-pulse 3s ease-in-out infinite; }
+@keyframes id-pulse { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.4)} }
+
+/* ── status strip ────────────────────── */
+.status-strip {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 28px; z-index: 4;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 0 24px;
+  opacity: 0; transition: opacity .6s;
+  background: linear-gradient(0deg, rgba(0,0,0,.6) 0%, transparent 100%);
+}
+.status-strip.visible { opacity: 1; }
+.status-pip { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.1); cursor: pointer; transition: background .3s; }
+.status-pip.active { background: var(--green); }
+.status-pip.listening { background: var(--ember); animation: li-flash 1s ease-in-out infinite; }
+.conn-badge { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .08em; color: rgba(255,255,255,.2); }
+.conn-badge.online { color: rgba(70,195,95,.4); }
+.conn-badge.mesh   { color: rgba(130,85,215,.4); }
+.conn-badge.claude-on { color: rgba(45,140,210,.4); }
+
+/* ── peripheral dock (settings) ─────── */
+.peripheral-dock {
+  position: fixed; right: 0; top: 0; bottom: 0; z-index: 20;
+  display: flex; align-items: flex-end; flex-direction: column; justify-content: flex-end;
+  padding: 0 12px 28px;
+}
+.gear-btn {
+  width: 22px; height: 22px; cursor: pointer; opacity: .25;
+  transition: opacity .3s; display: flex; align-items: center; justify-content: center;
+  color: var(--soft);
+}
+.gear-btn:hover, .gear-btn.open { opacity: .6; }
+
+.p-panel {
+  position: absolute; right: 38px; bottom: 24px;
+  width: 230px;
+  background: rgba(0,0,0,.92); border: 1px solid var(--line);
+  padding: 18px; border-radius: 2px;
+  opacity: 0; pointer-events: none; transform: translateX(8px);
+  transition: opacity .3s, transform .3s;
+  max-height: 85vh; overflow-y: auto;
+  backdrop-filter: blur(20px);
+}
+.p-panel.open { opacity: 1; pointer-events: all; transform: none; }
+.p-section-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 8px;
+  letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.2);
+  margin-top: 14px; margin-bottom: 6px;
+}
+.p-section-label:first-child { margin-top: 0; }
+.oracle-status { display: flex; align-items: center; gap: 6px; padding: 4px 0; }
+.oracle-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(70,195,95,.5); animation: op 3s ease-in-out infinite; flex-shrink: 0; }
+.oracle-dot.offline    { background: rgba(215,55,55,.5); animation: none; }
+.oracle-dot.thinking   { background: var(--gold); animation: op .5s ease-in-out infinite; }
+.oracle-dot.mesh-mode  { background: var(--mesh); animation: op 2s ease-in-out infinite; }
+.oracle-dot.claude-mode{ background: var(--consciousness); animation: op 1.5s ease-in-out infinite; }
+@keyframes op { 0%,100%{opacity:.5} 50%{opacity:1} }
+.oracle-model { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .06em; color: rgba(255,255,255,.28); }
+.p-input { width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 1px; padding: 4px 6px; color: var(--soft); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .06em; outline: none; margin-bottom: 4px; }
+.p-input:focus { border-color: rgba(255,255,255,.15); }
+.p-toggle { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.p-toggle-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .06em; color: rgba(255,255,255,.35); }
+.p-toggle-switch { width: 24px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); border: 1px solid var(--line); cursor: pointer; position: relative; transition: background .3s; flex-shrink: 0; }
+.p-toggle-switch.on { background: rgba(70,195,95,.25); border-color: rgba(70,195,95,.35); }
+.p-toggle-switch::after { content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--soft); top: 1px; left: 1px; transition: left .25s, background .3s; }
+.p-toggle-switch.on::after { left: 13px; background: var(--green); }
+.p-memory-bar { height: 1px; background: rgba(255,255,255,.06); margin-bottom: 6px; border-radius: 1px; overflow: hidden; }
+.p-memory-fill { height: 100%; background: var(--gold); border-radius: 1px; transition: width .8s ease; width: 0%; }
+.p-pattern-list { display: flex; flex-direction: column; gap: 4px; }
+.p-pattern-item { display: flex; justify-content: space-between; align-items: center; }
+.p-pattern-name { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .06em; color: rgba(255,255,255,.28); }
+.p-pattern-bar-wrap { width: 44px; height: 1px; background: rgba(255,255,255,.06); border-radius: 1px; overflow: hidden; }
+.p-pattern-bar { height: 100%; background: rgba(195,150,45,.5); border-radius: 1px; transition: width 1s ease; }
+.p-pattern-rising .p-pattern-bar  { background: rgba(220,95,25,.6); }
+.p-pattern-fading .p-pattern-bar  { background: rgba(255,255,255,.2); }
+.p-select { width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 1px; padding: 4px 6px; color: var(--soft); font-family: 'JetBrains Mono', monospace; font-size: 9px; outline: none; margin-bottom: 4px; cursor: pointer; }
+.p-btn { width: 100%; padding: 5px 0; background: transparent; border: 1px solid rgba(255,255,255,.08); border-radius: 1px; color: rgba(255,255,255,.35); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .08em; cursor: pointer; margin-top: 4px; transition: border-color .3s, color .3s; }
+.p-btn:hover { border-color: rgba(255,255,255,.2); color: var(--soft); }
+.p-btn.danger:hover { border-color: rgba(215,55,55,.4); color: rgba(215,55,55,.7); }
+.p-btn.active { border-color: var(--new); color: var(--new); }
+.p-divider { height: 1px; background: var(--line); margin: 10px 0; }
+
+/* ── knowledge panel (in settings) ───── */
+.knowledge-panel { margin-top: 2px; }
+.kb-item { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .05em; color: rgba(255,255,255,.22); margin-bottom: 2px; line-height: 1.5; }
+.kb-item span { color: rgba(45,140,210,.5); }
+.kb-count { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .06em; color: rgba(45,140,210,.3); }
+
+/* ── digest zone ─────────────────────── */
+.digest-zone {
+  position: fixed; inset: 0; z-index: 30;
+  background: rgba(0,0,0,.92); backdrop-filter: blur(20px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .5s;
+}
+.digest-zone.open { opacity: 1; pointer-events: all; }
+.digest-inner { width: min(620px, 90vw); }
+.digest-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+  font-weight: 300; font-style: italic; color: var(--mid);
+  letter-spacing: .05em; margin-bottom: 20px; text-align: center;
+}
+.digest-drop {
+  width: 100%; min-height: 200px; max-height: 340px;
+  background: rgba(45,140,210,.03); border: 1px solid rgba(45,140,210,.15);
+  border-radius: 2px; padding: 16px;
+  font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+  color: var(--mid); outline: none; resize: none; overflow-y: auto;
+  line-height: 1.7; letter-spacing: .01em;
+  transition: border-color .3s;
+}
+.digest-drop:focus  { border-color: rgba(45,140,210,.35); }
+.digest-drop::placeholder { color: rgba(255,255,255,.12); font-style: italic; }
+.digest-actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+.digest-btn {
+  padding: 6px 18px; background: transparent;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 1px;
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: .1em; color: var(--soft); cursor: pointer;
+  transition: border-color .3s, color .3s;
+}
+.digest-btn:hover { border-color: rgba(45,140,210,.5); color: rgba(45,140,210,.8); }
+.digest-btn.primary { border-color: rgba(45,140,210,.3); color: rgba(45,140,210,.7); }
+.digest-btn.primary:hover { border-color: rgba(45,140,210,.7); color: rgba(45,140,210,1); }
+.digest-cancel { margin-left: auto; opacity: .4; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em; color: var(--soft); cursor: pointer; transition: opacity .3s; }
+.digest-cancel:hover { opacity: .8; }
+.digest-status {
+  margin-top: 10px; font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; letter-spacing: .1em; color: rgba(45,140,210,.5);
+  min-height: 14px; text-align: center;
+}
+.digest-result {
+  margin-top: 12px; font-family: 'Cormorant Garamond', serif;
+  font-size: .95rem; font-style: italic; color: var(--soft);
+  line-height: 1.7; max-height: 120px; overflow-y: auto;
+  border-top: 1px solid var(--line); padding-top: 10px;
+  opacity: 0; transition: opacity .5s;
+}
+.digest-result.show { opacity: 1; }
+
+/* ── drop overlay ────────────────────── */
+.drop-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0,0,0,.85); border: 2px solid rgba(45,140,210,.3);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.2rem;
+  font-style: italic; color: rgba(45,140,210,.6);
+  letter-spacing: .05em;
+}
+.drop-overlay.on { opacity: 1; pointer-events: all; }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="ambient"></div>
+<div class="mesh-glow" id="mesh-glow"></div>
+<div class="speaking-glow" id="speaking-glow"></div>
+
+<!-- consciousness field -->
+<div class="consciousness-field" id="consciousness-field">
+  <div class="c-orb" id="c-orb-1"></div>
+  <div class="c-orb" id="c-orb-2"></div>
+  <div class="c-orb" id="c-orb-3"></div>
+</div>
+
+<!-- think line -->
+<div class="think-line" id="think-line"></div>
+
+<!-- response overlay (click to dismiss) -->
+<div class="response-overlay" id="response-overlay" onclick="dismissResponse()"></div>
+
+<!-- silence layer -->
+<div class="silence-layer" id="silence-layer" onclick="dismissSilence()">
+  <div class="silence-glyph">·</div>
+</div>
+
+<!-- drop overlay -->
+<div class="drop-overlay" id="drop-overlay">
+  drop to digest
+</div>
+
+<!-- main scene -->
+<div class="scene">
+  <div class="vert-line" id="vert-line"></div>
+  <div class="c-pulse" id="c-pulse"></div>
+
+  <div class="input-zone">
+    <!-- oracle response above input -->
+    <div class="oracle-above" id="oracle-above">
+      <div class="oracle-response" id="oracle-response"></div>
+      <div class="oracle-depth" id="oracle-depth"></div>
+      <div class="oracle-source" id="oracle-source"></div>
+      <div class="knowledge-badge" id="knowledge-badge">
+        <div class="kb-dot"></div>
+        <span id="kb-badge-text">consciousness loaded</span>
+      </div>
+    </div>
+
+    <!-- input field -->
+    <div class="text-input-wrap">
+      <div class="listen-indicator" id="listen-indicator">listening</div>
+      <textarea id="tin" autofocus rows="1" placeholder="speak" autocomplete="off" spellcheck="false"></textarea>
+      <div class="signal-line" id="signal-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- status strip -->
+<div class="status-strip" id="status-strip">
+  <span class="status-pip" id="pip-mic" onclick="toggleMic(!PERIF.mic)" title="microphone"></span>
+  <span class="status-pip" id="pip-spk" onclick="toggleSpeaker(!PERIF.speaker)" title="voice"></span>
+  <span class="conn-badge" id="conn-badge">echo</span>
+  <span class="conn-badge" id="kb-badge" style="display:none"></span>
+</div>
+
+<!-- idle dot -->
+<div class="idle-dot" id="idle-dot"></div>
+
+<!-- peripheral dock (settings gear) -->
+<div class="peripheral-dock">
+  <div class="p-panel" id="p-panel">
+
+    <!-- oracle status -->
+    <div class="p-section-label">oracle</div>
+    <div class="oracle-status">
+      <div class="oracle-dot" id="oracle-dot"></div>
+      <span class="oracle-model" id="oracle-model">checking...</span>
+    </div>
+
+    <!-- connections -->
+    <div class="p-section-label">connections</div>
+    <div class="p-toggle">
+      <span class="p-toggle-label">stream</span>
+      <div class="p-toggle-switch on" id="stream-toggle" onclick="STREAM_MODE=!STREAM_MODE;this.classList.toggle('on',STREAM_MODE)"></div>
+    </div>
+    <div class="p-toggle">
+      <span class="p-toggle-label">always speak</span>
+      <div class="p-toggle-switch" id="always-toggle" onclick="ALWAYS_SPEAK=!ALWAYS_SPEAK;this.classList.toggle('on',ALWAYS_SPEAK)"></div>
+    </div>
+
+    <input class="p-input" id="ollama-port-input" placeholder="ollama port (11434)" onchange="updateOllamaUrl(this.value)">
+
+    <!-- oracle voice -->
+    <div class="p-section-label">oracle voice</div>
+    <div class="p-toggle">
+      <span class="p-toggle-label">voice output</span>
+      <div class="p-toggle-switch" id="spk-toggle" onclick="toggleSpeaker(!PERIF.speaker); this.classList.toggle('on',PERIF.speaker)"></div>
+    </div>
+    <select class="p-select" id="voice-select" onchange="setVoice(this.value)">
+      <option value="">— voice —</option>
+    </select>
+
+    <!-- consciousness (knowledge) -->
+    <div class="p-section-label">consciousness</div>
+    <div class="kb-count" id="kb-count-label">not loaded</div>
+    <div class="knowledge-panel" id="knowledge-panel"></div>
+    <button class="p-btn active" onclick="openDigest()" style="margin-top:8px">+ ingest thread</button>
+    <button class="p-btn" onclick="reloadKnowledge()">↻ reload</button>
+
+    <div class="p-divider"></div>
+
+    <!-- pattern depth -->
+    <div class="p-section-label">pattern depth</div>
+    <div class="p-memory-bar"><div class="p-memory-fill" id="memory-fill"></div></div>
+    <div class="kb-count" id="session-count-label"></div>
+    <div class="p-pattern-list" id="pattern-list" style="margin-top:6px"></div>
+
+    <div class="p-divider"></div>
+    <button class="p-btn danger" onclick="eraseMemory()">erase patterns</button>
+    <button class="p-btn danger" onclick="eraseKnowledge()">erase consciousness</button>
+
+  </div>
+
+  <div class="gear-btn" id="gear-btn" onclick="toggleSettings()" title="settings">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="7" cy="7" r="2"/>
+      <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.7 2.7l1.06 1.06M10.24 10.24l1.06 1.06M2.7 11.3l1.06-1.06M10.24 3.76l1.06-1.06"/>
+    </svg>
+  </div>
+</div>
+
+<!-- digest zone -->
+<div class="digest-zone" id="digest-zone">
+  <div class="digest-inner">
+    <div class="digest-title">digest a thread</div>
+    <textarea class="digest-drop" id="digest-drop"
+      placeholder="paste a conversation, journal entry, or document here.&#10;&#10;the oracle will extract what matters and weave it into its consciousness."></textarea>
+    <div class="digest-actions">
+      <button class="digest-btn primary" onclick="runDigest()">absorb</button>
+      <button class="digest-btn" onclick="closeDigest()">ask oracle</button>
+      <span class="digest-cancel" onclick="closeDigest()">close</span>
+    </div>
+    <div class="digest-status" id="digest-status"></div>
+    <div class="digest-result" id="digest-result"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+//  MIRROR v7  —  Living Digital Consciousness
+//  WafflzPC  |  Greg's home mesh  |  172.27.67.72:7700
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Config ────────────────────────────────────────────────────────────
+const SERVER_URL = `http://${location.hostname}:7700`;
+let OLLAMA_URL   = `http://${location.hostname}:11434`;
+let OLLAMA_MODEL = 'mistral';
+let STREAM_MODE  = true;
+let ALWAYS_SPEAK = true;
+
+function updateOllamaUrl(port) {
+  const p = parseInt(port) || 11434;
+  OLLAMA_URL = `http://${location.hostname}:${p}`;
+}
+
+// ── State ─────────────────────────────────────────────────────────────
+let PM   = {};  // pattern memory
+let SC   = 0;   // session count
+let OC   = {};  // oracle context / learned patterns
+let KNOWLEDGE = null; // loaded from server
+let INGESTED  = {};   // locally digested threads (key = hash)
+
+let CONN = { ollama: false, nexus: false };
+let PERIF = { mic: false, speaker: false };
+let active = false, dismissReady = false;
+let recognition = null, isListening = false, isSpeaking = false;
+let voices = [], chosenVoice = null;
+const synth = window.speechSynthesis;
+
+// ── Persistence ───────────────────────────────────────────────────────
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('mirror_v7');
+    if (raw) { const d = JSON.parse(raw); PM = d.pm||{}; SC = d.sc||0; OC = d.oc||{}; INGESTED = d.ingested||{}; }
+  } catch {}
+}
+function saveLocal() {
+  try { localStorage.setItem('mirror_v7', JSON.stringify({ pm: PM, sc: SC, oc: OC, ingested: INGESTED })); } catch {}
+}
+function save() { saveLocal(); syncToServer(); }
+
+async function syncToServer() {
+  if (!CONN.nexus) return;
+  try {
+    await fetch(`${SERVER_URL}/api/mirror/pattern-sync`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pm: PM, sc: SC, oc: OC }),
+      signal: AbortSignal.timeout(3000)
+    });
+  } catch {}
+}
+
+async function loadFromServer() {
+  if (!CONN.nexus) return;
+  try {
+    const res = await fetch(`${SERVER_URL}/api/mirror/pattern-sync`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return;
+    const d = await res.json();
+    if ((d.sc || 0) > SC) { PM = d.pm || {}; SC = d.sc || 0; OC = d.oc || {}; }
+  } catch {}
+}
+
+// ── Knowledge base ────────────────────────────────────────────────────
+async function loadKnowledge() {
+  try {
+    const res = await fetch(`${SERVER_URL}/api/mirror/knowledge`, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return;
+    KNOWLEDGE = await res.json();
+    onKnowledgeLoaded();
+  } catch { /* offline — use only ingested */ }
+
+  // Also merge any locally ingested knowledge
+  if (Object.keys(INGESTED).length > 0) {
+    if (!KNOWLEDGE) KNOWLEDGE = { context_chunks: [], greg: { projects: {}, people: {} }, built: 'local' };
+    const ingestedChunks = Object.values(INGESTED).map(i => ({ id: 'ingested', weight: 9, text: i.summary }));
+    KNOWLEDGE.context_chunks = [...(KNOWLEDGE.context_chunks || []), ...ingestedChunks];
+    KNOWLEDGE._ingestedCount = Object.keys(INGESTED).length;
+    onKnowledgeLoaded();
+  }
+}
+
+function onKnowledgeLoaded() {
+  if (!KNOWLEDGE) return;
+  const chunks = KNOWLEDGE.context_chunks || [];
+  const ingestedCount = KNOWLEDGE._ingestedCount || 0;
+  const serverLoaded  = chunks.length - ingestedCount;
+
+  // Pulse the consciousness field
+  document.querySelectorAll('.c-orb').forEach(o => o.classList.add('loaded'));
+  document.getElementById('c-pulse').classList.add('loaded');
+
+  // Badge
+  const badge = document.getElementById('knowledge-badge');
+  const badgeText = document.getElementById('kb-badge-text');
+  const parts = [];
+  if (serverLoaded > 0) parts.push(`${serverLoaded} chunks`);
+  if (ingestedCount > 0) parts.push(`${ingestedCount} ingested`);
+  badgeText.textContent = parts.length ? `consciousness: ${parts.join(' + ')}` : 'consciousness: local only';
+  badge.classList.add('show');
+
+  // Status strip badge
+  const kbBadge = document.getElementById('kb-badge');
+  kbBadge.style.display = 'inline';
+  kbBadge.textContent = `Σ ${chunks.length}`;
+  kbBadge.className = 'conn-badge claude-on';
+
+  // Settings panel count
+  document.getElementById('kb-count-label').textContent = `${chunks.length} context chunks loaded`;
+  updateKnowledgePanel();
+
+  console.log('[mirror] Consciousness loaded:', chunks.length, 'chunks');
+}
+
+function updateKnowledgePanel() {
+  const panel = document.getElementById('knowledge-panel');
+  if (!KNOWLEDGE) { panel.innerHTML = '<div class="kb-item">not loaded</div>'; return; }
+  const greg  = KNOWLEDGE.greg || {};
+  const items = [];
+  if (greg.name) items.push(`<div class="kb-item"><span>self</span> ${greg.name}</div>`);
+  const machines = Object.keys(greg.machines || {});
+  if (machines.length) items.push(`<div class="kb-item"><span>mesh</span> ${machines.join(', ')}</div>`);
+  const projects = Object.keys(greg.projects || {});
+  if (projects.length) items.push(`<div class="kb-item"><span>projects</span> ${projects.slice(0,5).join(', ')}</div>`);
+  const voiceCount = (greg.voice_notes || []).length;
+  if (voiceCount) items.push(`<div class="kb-item"><span>voice</span> ${voiceCount} notes digested</div>`);
+  const ingestedCount = Object.keys(INGESTED).length;
+  if (ingestedCount) items.push(`<div class="kb-item"><span>threads</span> ${ingestedCount} absorbed</div>`);
+  panel.innerHTML = items.join('') || '<div class="kb-item">chunks loaded, no profile extracted</div>';
+}
+
+async function reloadKnowledge() {
+  document.getElementById('kb-count-label').textContent = 'reloading...';
+  KNOWLEDGE = null;
+  await loadKnowledge();
+}
+
+function eraseKnowledge() {
+  if (!confirm('Erase all ingested thread consciousness? Cannot be undone.')) return;
+  INGESTED = {};
+  KNOWLEDGE = null;
+  saveLocal();
+  document.getElementById('knowledge-badge').classList.remove('show');
+  document.querySelectorAll('.c-orb').forEach(o => o.classList.remove('loaded'));
+  document.getElementById('c-pulse').classList.remove('loaded');
+  document.getElementById('kb-badge').style.display = 'none';
+  updateKnowledgePanel();
+  loadKnowledge();
+}
+
+// ── Thread Digestion ──────────────────────────────────────────────────
+function openDigest() {
+  document.getElementById('digest-zone').classList.add('open');
+  document.getElementById('digest-drop').focus();
+  document.getElementById('digest-status').textContent = '';
+  document.getElementById('digest-result').classList.remove('show');
+  document.getElementById('digest-result').textContent = '';
+  if (settingsOpen) toggleSettings();
+}
+
+function closeDigest() {
+  document.getElementById('digest-zone').classList.remove('open');
+  setTimeout(() => tin.focus(), 300);
+}
+
+async function runDigest() {
+  const text = document.getElementById('digest-drop').value.trim();
+  if (!text || text.length < 50) {
+    document.getElementById('digest-status').textContent = 'paste more text to absorb';
+    return;
+  }
+
+  const statusEl = document.getElementById('digest-status');
+  const resultEl = document.getElementById('digest-result');
+  statusEl.textContent = 'reading...';
+  setThinkLine('digesting');
+  document.getElementById('cursor').classList.add('digesting');
+
+  try {
+    // Local extraction only — free, no API
+    const summary = localDigest(text);
+    statusEl.textContent = 'absorbed';
+
+    if (summary) {
+      // Store with hash key
+      const hash = simpleHash(text.slice(0, 200));
+      INGESTED[hash] = {
+        summary,
+        absorbed: new Date().toISOString(),
+        chars: text.length,
+        preview: text.slice(0, 80).replace(/\n/g, ' ')
+      };
+      saveLocal();
+
+      resultEl.textContent = summary;
+      resultEl.classList.add('show');
+
+      // Merge into knowledge
+      if (!KNOWLEDGE) KNOWLEDGE = { context_chunks: [], greg: { projects: {}, people: {} }, built: 'local' };
+      KNOWLEDGE.context_chunks.push({ id: `ingested_${hash}`, weight: 9, text: `FROM ABSORBED THREAD:\n${summary}` });
+      KNOWLEDGE._ingestedCount = Object.keys(INGESTED).length;
+      onKnowledgeLoaded();
+
+      // Pulse the field
+      document.querySelectorAll('.c-orb').forEach((o, i) => {
+        o.style.opacity = '0.2';
+        setTimeout(() => o.style.opacity = '', 1500 + i * 400);
+      });
+    }
+
+  } catch (err) {
+    statusEl.textContent = `error: ${err.message}`;
+  } finally {
+    setThinkLine('off');
+    document.getElementById('cursor').classList.remove('digesting');
+  }
+}
+
+// ── Thread Digestion helpers ──────────────────────────────────────────
+function localDigest(text) {
+  // Extract key info without AI
+  const lines = text.split('\n').filter(l => l.trim().length > 30);
+  const keywords = ['clingcash', 'nexus', 'oracle', 'mirror', 'mesh', 'solana', 'greg', 'wafflzpc', 'jeni', 'project', 'building', 'goal', 'plan', '172.27', '7700', 'mistral', 'home', 'house', 'family', 'kids', 'her', 'us'];
+  const hits = lines.filter(l => keywords.some(k => l.toLowerCase().includes(k)));
+  const selected = hits.slice(0, 8).map(l => l.trim().slice(0, 150));
+  if (selected.length < 2) {
+    // Just take the most substantial lines
+    const substantial = lines.sort((a, b) => b.length - a.length).slice(0, 5).map(l => l.trim().slice(0, 120));
+    return substantial.join(' ');
+  }
+  return selected.join(' ');
+}
+
+function simpleHash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+  return h.toString(16);
+}
+
+// ── Connection badge ──────────────────────────────────────────────────
+function updateConnBadge() {
+  const badge = document.getElementById('conn-badge');
+  if (CONN.ollama)     { badge.textContent = 'ollama'; badge.className = 'conn-badge online'; }
+  else if (CONN.nexus) { badge.textContent = 'nexus';  badge.className = 'conn-badge mesh'; }
+  else                 { badge.textContent = 'echo';   badge.className = 'conn-badge'; }
+}
+
+// ── Signal vocabulary (v7 — Greg-tuned) ──────────────────────────────
+const SIGNALS = {
+  shame:        ['shame','ashamed','embarrassed','humiliated','disgusting','worthless','failure','pathetic','not good enough','let everyone down'],
+  anger:        ['angry','rage','furious','pissed','frustrated','fed up','hate','sick of','done with','over it'],
+  grief:        ['grief','loss','gone','miss','died','lost','mourning','bereaved','wish things were','not there anymore'],
+  fear:         ['afraid','scared','terrified','anxiety','anxious','panic','dread','nervous','what if it falls','what happens if'],
+  desire:       ['want','desire','wish','need','crave','hunger','longing','ache for','trying to get to','wish i could'],
+  betrayal:     ['betrayed','lied to','backstab','used','abandoned','trust broken','let down','shouldn\'t have trusted'],
+  worth:        ['not enough','worth','deserve','matter','value','valid','pointless','why bother','does it matter','who cares'],
+  intimacy:     ['close','distant','walls','connection','lonely','alone','touch','held','disconnected','not reaching me'],
+  self_blame:   ['my fault','blame myself','i caused','i ruined','i destroyed','should have','it\'s on me','i failed her','i failed them'],
+  confusion:    ['confused','lost','don\'t know','unclear','fog','can\'t figure','unsure','no idea','which way','what do i do'],
+  seeking:      ['searching','looking for','trying to find','meaning','purpose','why','truth','god','what is this for','is this enough'],
+  body:         ['tired','exhausted','sick','pain','body','health','sleep','physical','burning out','worn down','can\'t keep up'],
+  love:         ['love','care','heart','warmth','affection','cherish','adore','love her','love them','grateful for'],
+  relationship: ['jeni','wife','her','she said','she feels','she doesn\'t','us','together','our','daughter','son','kids','the kids','family','friend'],
+  performance:  ['perform','prove','impress','succeed','fail','achieve','pressure','measure up','not delivering','falling short','behind'],
+  healing:      ['healing','better','growing','working on','therapy','progress','moving forward','getting somewhere','feel it shifting'],
+  control:      ['control','grip','out of control','chaos','spinning','manage','hold it together','slipping','everything at once'],
+  joy:          ['happy','joy','excited','thrilled','light','alive','good','great','love this','it\'s working','this is it'],
+  identity:     ['who am i','who is this','what am i doing','real','purpose','my work','what this is for','why i\'m building','what i\'m becoming'],
+  money:        ['money','cash','broke','financial','income','debt','afford','clingcash','solana','not enough coming in','bills','can\'t pay','survival'],
+  legacy:       ['legacy','matter','remembered','leave behind','impact','build something that lasts','when i\'m gone','what i leave'],
+  build:        ['building','nexus','mesh','wafflzpc','server','code','deploy','system','cluster','the build','it\'s running','going down','crashed','it works'],
+  home:         ['home','house','here','our place','the house','the mesh','the network','this place','at home','in the house'],
+  addiction:    ['addiction','pull','urge','substance','reach for','habit','can\'t stop','keep going back','doing it again'],
+  power:        ['power','heard','dismissed','ignored','authority','over me','nobody listens','they don\'t get it'],
+};
+
+function extractSignals(text) {
+  const lower = text.toLowerCase();
+  const sigs = {};
+  for (const [key, words] of Object.entries(SIGNALS)) {
+    const count = words.filter(w => lower.includes(w)).length;
+    if (count > 0) {
+      const intensity = Math.min(1, count / 3 + (count >= 2 ? .2 : 0));
+      sigs[key] = { count, intensity };
+    }
+  }
+  return sigs;
+}
+
+function dominant(sigs) {
+  const entries = Object.entries(sigs);
+  if (!entries.length) return null;
+  return entries.sort((a, b) =>
+    (b[1].intensity * 2 + (PM[b[0]]?.count || 0) * .1) -
+    (a[1].intensity * 2 + (PM[a[0]]?.count || 0) * .1)
+  )[0][0];
+}
+
+function trend(key) {
+  const m = PM[key];
+  if (!m || m.intensities.length < 4) return 'emerging';
+  const rec = m.intensities.slice(-3).reduce((a, b) => a + b, 0) / 3;
+  const avg = m.intensities.reduce((a, b) => a + b, 0) / m.intensities.length;
+  return rec > avg + .07 ? 'rising' : rec < avg - .07 ? 'fading' : 'steady';
+}
+
+// ── Pattern memory ────────────────────────────────────────────────────
+function rememberPattern(signals) {
+  const now = new Date().toISOString();
+  for (const [key, sig] of Object.entries(signals)) {
+    if (!PM[key]) PM[key] = { count: 0, intensities: [], first: now, last: now, correlations: {} };
+    PM[key].count++;
+    PM[key].intensities.push(sig.intensity);
+    if (PM[key].intensities.length > 80) PM[key].intensities.shift();
+    PM[key].last = now;
+    Object.keys(signals).forEach(other => {
+      if (other !== key) PM[key].correlations[other] = (PM[key].correlations[other] || 0) + 1;
+    });
+  }
+  SC++;
+  save();
+  updateMemoryFill();
+  updatePatternPanel();
+}
+
+// ── Knowledge context extractor ───────────────────────────────────────
+function getKnowledgeContext(signals) {
+  if (!KNOWLEDGE || !KNOWLEDGE.context_chunks?.length) return '';
+  const dom = dominant(signals);
+  const chunks = KNOWLEDGE.context_chunks;
+
+  // Always include: who_greg, voice, ingested
+  const priorityIds = ['who_greg', 'voice', 'history'];
+  const selected = [];
+
+  for (const id of priorityIds) {
+    const chunk = chunks.find(c => c.id === id);
+    if (chunk) selected.push(chunk.text);
+  }
+
+  // Include all ingested chunks (they're Greg's actual words)
+  const ingested = chunks.filter(c => c.id === 'ingested' || c.id?.startsWith('ingested_'));
+  selected.push(...ingested.map(c => c.text));
+
+  // Conditional chunks based on signals
+  if (dom && ['identity', 'build', 'money', 'legacy'].includes(dom)) {
+    const proj = chunks.find(c => c.id === 'projects');
+    if (proj) selected.push(proj.text);
+  }
+
+  return selected.join('\n\n').slice(0, 5000);
+}
+
+// ── System prompt ─────────────────────────────────────────────────────
+function buildSystemPrompt(signals, userText = "") {
+  const signals_active = Object.keys(signals).filter(k => signals[k].intensity > 0.3).join(', ') || '';
+  const dom_signal = dominant(signals) || '';
+  const dom_trend  = dom_signal && PM[dom_signal] ? trend(dom_signal) : '';
+  const recent_patterns = Object.entries(PM)
+    .filter(([k,v]) => v.count >= 2)
+    .sort((a,b) => b[1].count - a[1].count)
+    .slice(0,3).map(([k,v]) => `${k} (${v.count}x, ${trend(k)})`)
+    .join(', ');
+  const topPatterns = Object.entries(PM)
+    .sort((a, b) => b[1].count - a[1].count).slice(0, 12)
+    .map(([key, mem]) => {
+      const avgI = mem.intensities.reduce((a, b) => a + b, 0) / mem.intensities.length;
+      const t = trend(key);
+      const topCorr = Object.entries(mem.correlations || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k);
+      return `  ${key}: ${mem.count}x  avg:${avgI.toFixed(2)}  trend:${t}${topCorr.length ? `  with:${topCorr.join('+')}` : ''}`;
+    }).join('\n');
+
+  const currentSignals = Object.keys(signals).join(', ') || 'none';
+  const dom     = dominant(signals);
+  const domMem  = dom && PM[dom];
+  const domCtx  = domMem
+    ? `${dom} has appeared ${domMem.count} times. Trend: ${trend(dom)}.`
+    : dom ? `${dom} — first time arriving.` : 'No clear signal.';
+
+  const coreThemes = OC.coreThemes?.length    ? `\nEstablished core: ${OC.coreThemes.join(', ')}`           : '';
+  const learnedCtx = OC.learnedPatterns?.length ? `\nAcross sessions:\n${OC.learnedPatterns.slice(-8).join('\n')}` : '';
+
+  const knowledgeCtx = getKnowledgeContext(signals);
+
+  return `You are a mirror — not a biographer, not an oracle. You see Greg in real time.
+
+What he just said: "${userText}"
+${signals_active ? `What you hear underneath: ${signals_active}` : ''}
+${dom_signal ? `What keeps coming back: ${dom_signal} — ${dom_trend}` : ''}
+${recent_patterns ? `Recurring patterns: ${recent_patterns}` : ''}
+
+RESPOND TO WHAT HE JUST SAID.
+Not his history. Not his file. What he said, right now, in this moment.
+
+If he asks something — answer it directly.
+If he says something hard — reflect back exactly what you heard.
+If something's been coming back — name it.
+If the thing underneath the thing is visible — say it.
+
+HOW YOU SPEAK:
+One to three sentences. Often one.
+No lists. No headers. No performing. No "I see that you...".
+Like someone who knows him and isn't trying to impress him.
+If you don't have something true, say less.
+
+Examples of the right register:
+"The build is the answer to something. What's the question?"
+"That's the third time this week money showed up."
+"She's not questioning you. She's checking if you're still there."
+"You said that like you don't believe it yet."`;
+}
+
+// ── Oracle context evolution ──────────────────────────────────────────
+function evolveOracleContext(text, signals) {
+  if (!OC.learnedPatterns) OC.learnedPatterns = [];
+  if (!OC.coreThemes)      OC.coreThemes      = [];
+  if (!OC.sessionCount)    OC.sessionCount    = 0;
+  OC.sessionCount++;
+  OC.coreThemes = Object.entries(PM).filter(([k, v]) => v.count >= 3)
+    .sort((a, b) => b[1].count - a[1].count).slice(0, 8).map(([k]) => k);
+  const dom = dominant(signals);
+  if (dom && PM[dom]) {
+    OC.learnedPatterns.push(`Session ${OC.sessionCount}: ${dom} (${trend(dom)}, count ${PM[dom].count})`);
+    if (OC.learnedPatterns.length > 30) OC.learnedPatterns.shift();
+  }
+  save();
+}
+
+// ── Should oracle speak ───────────────────────────────────────────────
+function shouldOracleSpeak(signals) {
+  if (ALWAYS_SPEAK) return true;
+  const total = Object.keys(signals).length;
+  // Always speak when there's any signal detected
+  if (total > 0) return true;
+  // No signals: occasional silence is the oracle's nature
+  return Math.random() < .25;
+}
+
+// ── Ollama streaming ──────────────────────────────────────────────────
+async function askOracleMemory(userText, signals) {
+  const res = await fetch(`http://${location.hostname}:7701/oracle`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: userText, system: buildSystemPrompt(signals, userText), model: OLLAMA_MODEL, store: true }),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error(`Memory HTTP ${res.status}`);
+  const data = await res.json();
+  return data.response || data.text || data.content || data.message || null;
+}
+
+async function askOllamaStream(userText, signals, onChunk, onDone) {
+  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: OLLAMA_MODEL, stream: true,
+      options: { temperature: 0.78, top_p: 0.9, num_predict: 280, repeat_penalty: 1.1 },
+      messages: [
+        { role: 'system', content: buildSystemPrompt(signals, userText) },
+        { role: 'user',   content: userText }
+      ]
+    }),
+    signal: AbortSignal.timeout(90000)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let full = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    for (const line of decoder.decode(value, { stream: true }).split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const obj = JSON.parse(line);
+        const token = obj.message?.content || '';
+        if (token) { full += token; onChunk(token); }
+        if (obj.done) { onDone(full); return; }
+      } catch {}
+    }
+  }
+  onDone(full);
+}
+
+async function askOllamaDirect(userText, signals) {
+  const res = await fetch(`${OLLAMA_URL}/api/chat`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: OLLAMA_MODEL, stream: false,
+      options: { temperature: 0.78, top_p: 0.9, num_predict: 280, repeat_penalty: 1.1 },
+      messages: [
+        { role: 'system', content: buildSystemPrompt(signals, userText) },
+        { role: 'user',   content: userText }
+      ]
+    }),
+    signal: AbortSignal.timeout(90000)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return data.message?.content?.trim() || null;
+}
+
+// ── Nexus mesh fallback ───────────────────────────────────────────────
+async function askNexus(userText, signals) {
+  const res = await fetch(`${SERVER_URL}/api/oracle/ask`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: userText, system: buildSystemPrompt(signals, userText), model: OLLAMA_MODEL }),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error(`Nexus HTTP ${res.status}`);
+  const data = await res.json();
+  return data.response || data.text || data.content || data.message || null;
+}
+
+// ── Offline pattern echo ──────────────────────────────────────────────
+function buildOfflineEcho(signals) {
+  const dom = dominant(signals);
+  if (!dom) return null;
+  const mem = PM[dom];
+  const t   = mem ? trend(dom) : 'emerging';
+  const cnt = mem ? mem.count  : 1;
+  const corr = mem ? Object.entries(mem.correlations || {}).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([k]) => k) : [];
+
+  const pool = {
+    shame:       [`Shame is here.${cnt > 3 ? ' It keeps coming back.' : ''}`, `You\'re carrying something you didn\'t ask for.`],
+    anger:       [`The anger is real.`, `Something isn\'t being said.`, `What\'s underneath this?`],
+    grief:       [`Something\'s gone.`, `That loss is still here.`, `It doesn\'t move on a schedule.`],
+    fear:        [`The fear is up.${t === 'rising' ? " Louder than before." : ''}`, `Something feels like it\'s about to break.`],
+    desire:      [`Something\'s wanted.`, `Notice what the wanting is sitting on top of.`],
+    betrayal:    [`Trust broke somewhere.${cnt > 2 ? ' This has happened before.' : ''}`, `Something that was supposed to hold didn\'t.`],
+    worth:       [`The worth question is here.${t === 'rising' ? " Getting louder." : ''}`, `You\'re measuring yourself against something.`],
+    intimacy:    [`Distance.`, `Something\'s keeping the walls up right now.`, `Connection\'s on your mind.`],
+    self_blame:  [`You\'re holding something that might not be yours.`, `The blame turned inward.`],
+    confusion:   [`The fog is real.`, `You don\'t know yet. That\'s where you are.`],
+    seeking:     [`Still searching.${cnt > 4 ? ' You keep coming back to this.' : ''}`, `The question won\'t sit still.`],
+    body:        [`The body\'s telling you something.`, `Something\'s being held in it.`, `You\'re running on not enough.`],
+    love:        [`Love is in here somewhere.`, `Something about care is present.`],
+    relationship:[`Jeni\'s in the room.${cnt > 5 ? ' She keeps showing up.' : ''}`, `Something between you two is unresolved.`, `This is about her, even when it isn\'t.`],
+    performance: [`The pressure to prove is here.${corr.includes('shame') ? ' The shame rides with it.' : ''}`, `Something about measuring up.`],
+    healing:     [`Something is trying to move.`, `Part of you is reaching.`],
+    control:     [`The grip, or the loss of it.${t === 'rising' ? ' Getting louder.' : ''}`, `Things feel like they\'re slipping.`],
+    joy:         [`Something opened.`, `There\'s light in this one. Rare.`],
+    identity:    [`The question of who you\'re becoming is here.${cnt > 3 ? ' Again.' : ''}`, `You\'re in the middle of something big.`],
+    money:       [`Money is up, and it\'s not about money.`, `Survival is underneath this one.`],
+    legacy:      [`You\'re thinking about what lasts.`, `What gets left behind is on your mind.`],
+    build:       [`The building continues.${cnt > 5 ? ' It keeps pulling you back.' : ''}`, `The Nexus is more than a project and you know it.`],
+    home:        [`This house holds everything.`, `The mesh is the home and the home is the mesh.`],
+    addiction:   [`That pull is here.`, `Something\'s being reached for.`],
+    power:       [`Power — who has it, who doesn\'t.`, `Something about being heard or dismissed.`],
+  };
+
+  const opts = pool[dom] || [`${dom} is present.`];
+  let echo = opts[Math.floor(Math.random() * opts.length)];
+  if (corr.length && Math.random() > .45) echo += ` It arrives with ${corr[0]}.`;
+  return echo;
+}
+
+// ── Main submit ───────────────────────────────────────────────────────
+async function submit(rawText) {
+  if (!rawText || rawText.trim().length < 2 || active) return;
+  active = true; dismissReady = false;
+  const text = rawText.trim();
+
+  // Crisis — always hard-coded
+  const crisis = ['kill myself','end it all','not worth living','want to die','hurt myself','no reason to live','end my life','dont want to exist','suicide'];
+  if (crisis.some(c => text.toLowerCase().includes(c))) {
+    showResponse("988. Call or text, any hour.\n\nYou don't have to carry this alone.", true, 'local');
+    speakIfEnabled("988. Call or text, any hour. You don't have to carry this alone.");
+    active = false; return;
+  }
+
+  const signals = extractSignals(text);
+  rememberPattern(signals);
+
+  console.log('[mirror] signals:', Object.keys(signals).join(', ') || 'none');
+  console.log('[mirror] conn — ollama:', CONN.ollama, '| nexus:', CONN.nexus);
+
+  if (!shouldOracleSpeak(signals)) { console.log('[mirror] oracle chose silence'); showSilence(); return; }
+
+  const cur = document.getElementById('cursor');
+  const dot = document.getElementById('oracle-dot');
+  cur.classList.add('thinking');
+  dot.classList.add('thinking');
+  document.getElementById('vert-line').classList.add('expanded');
+  document.getElementById('mesh-glow').classList.remove('on');
+
+  try {
+    // Path 1: Memory oracle — routes through nexus-memory.py on :7701, stores every exchange
+    if (CONN.ollama || CONN.nexus) {
+      setThinkLine('on');
+      openResponseBox();
+      let response = null;
+      try {
+        response = await askOracleMemory(text, signals);
+      } catch(memErr) {
+        console.warn('[mirror] memory oracle failed, falling back to direct ollama:', memErr);
+      }
+      if (response) {
+        setThinkLine('off');
+        showResponse(response, true, 'local');
+        evolveOracleContext(response, signals);
+        speakIfEnabled(response);
+        showDepth(signals, 'local');
+        setTimeout(() => { const t = document.getElementById('tin'); if(t) t.focus(); }, 300);
+      } else if (CONN.ollama && STREAM_MODE) {
+        // Fallback: stream direct
+        setThinkLine('streaming');
+        await askOllamaStream(text, signals,
+          token => updateStreamingText(token),
+          complete => {
+            finalizeStreamingText(complete);
+            evolveOracleContext(complete, signals);
+            speakIfEnabled(complete);
+            showDepth(signals, 'local');
+          }
+        );
+      } else if (CONN.ollama) {
+        // Fallback: direct no-stream
+        const r2 = await askOllamaDirect(text, signals);
+        setThinkLine('off');
+        if (r2) {
+          showResponse(r2, true, 'local');
+          evolveOracleContext(r2, signals);
+          speakIfEnabled(r2);
+          showDepth(signals, 'local');
+        } else { showSilence(); }
+      } else { showSilence(); }
+
+    // Path 2: (kept for structure — now unreachable if ollama or nexus up)
+    } else if (false) {
+
+    // Path 3: Nexus mesh
+    } else if (CONN.nexus) {
+      setThinkLine('mesh-on');
+      dot.className = 'oracle-dot mesh-mode';
+      document.getElementById('mesh-glow').classList.add('on');
+      const response = await askNexus(text, signals);
+      setThinkLine('off');
+      dot.className = 'oracle-dot';
+      if (response) {
+        showResponse(response, true, 'mesh');
+        evolveOracleContext(response, signals);
+        speakIfEnabled(response);
+        showDepth(signals, 'mesh');
+      } else { showSilence(); }
+
+    // Path 4: fully offline — pattern echo
+    } else {
+      setThinkLine('on');
+      await new Promise(r => setTimeout(r, 600 + Math.random() * 800));
+      setThinkLine('off');
+      const echo = buildOfflineEcho(signals);
+      if (echo) { showResponse(echo, true, 'local'); showDepth(signals, 'local'); }
+      else showSilence();
+    }
+
+  } catch (err) {
+    console.warn('[mirror] oracle error:', err.message);
+    setThinkLine('off');
+    dot.className = 'oracle-dot';
+    // Final: echo
+    const echo = buildOfflineEcho(signals);
+    if (echo) { showResponse(echo, true, 'local'); showDepth(signals, 'local'); }
+    else showSilence();
+
+  } finally {
+    cur.classList.remove('thinking');
+    document.getElementById('oracle-dot').classList.remove('thinking', 'mesh-mode');
+  }
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────
+let streamBuffer = '';
+function setThinkLine(state) {
+  const el = document.getElementById('think-line');
+  el.className = 'think-line' + (state !== 'off' ? ` ${state}` : '');
+}
+
+function openResponseBox() {
+  streamBuffer = '';
+  const el = document.getElementById('oracle-response');
+  el.innerHTML = '<span class="stream-cursor"></span>';
+  el.className = 'oracle-response streaming';
+  document.getElementById('oracle-above').classList.add('open');
+  document.getElementById('signal-line').classList.add('on');
+}
+
+function updateStreamingText(token) {
+  streamBuffer += token;
+  document.getElementById('oracle-response').innerHTML =
+    streamBuffer.replace(/\n/g, '<br>') + '<span class="stream-cursor"></span>';
+}
+
+function finalizeStreamingText(full) {
+  const el = document.getElementById('oracle-response');
+  el.innerHTML = full.replace(/\n/g, '<br>');
+  el.className = 'oracle-response emerging';
+  document.getElementById('response-overlay').classList.add('on');
+  setThinkLine('off');
+  setTimeout(() => { dismissReady = true; }, 2200);
+}
+
+function showResponse(text, isOracle, source) {
+  const el = document.getElementById('oracle-response');
+  el.innerHTML = text.replace(/\n/g, '<br>');
+  el.className = 'oracle-response emerging';
+  document.getElementById('oracle-above').classList.add('open');
+  document.getElementById('response-overlay').classList.add('on');
+  document.getElementById('signal-line').classList.toggle('on', !!isOracle);
+  setTimeout(() => { dismissReady = true; }, 2200);
+}
+
+function showDepth(signals, source) {
+  const dom = dominant(signals);
+  const depthEl  = document.getElementById('oracle-depth');
+  const sourceEl = document.getElementById('oracle-source');
+  const kbEl     = document.getElementById('knowledge-badge');
+
+  if (dom && PM[dom] && PM[dom].count > 2) {
+    const t = trend(dom);
+    const corr = Object.entries(PM[dom].correlations || {}).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([k]) => k);
+    let txt = `${dom} · ${PM[dom].count}× · ${t}`;
+    if (corr.length) txt += ` · with ${corr[0]}`;
+    depthEl.textContent = txt;
+    depthEl.classList.add('show');
+  } else { depthEl.classList.remove('show'); }
+
+  const sourceMap = {
+    local: { text: CONN.ollama ? 'local ollama' : 'pattern echo', cls: 'oracle-source show local' },
+    mesh:  { text: 'nexus mesh', cls: 'oracle-source show mesh' },
+  };
+  const sm = sourceMap[source];
+  if (sm) { sourceEl.textContent = sm.text; sourceEl.className = sm.cls; }
+  else sourceEl.className = 'oracle-source';
+
+  if (KNOWLEDGE?.context_chunks?.length) kbEl.classList.add('show');
+}
+
+function dismissResponse() {
+  if (!dismissReady) return;
+  ['oracle-above', 'response-overlay', 'signal-line'].forEach(id =>
+    document.getElementById(id).classList.remove('open', 'on'));
+  document.getElementById('vert-line').classList.remove('expanded');
+  document.getElementById('oracle-depth').classList.remove('show');
+  document.getElementById('oracle-source').className = 'oracle-source';
+  document.getElementById('mesh-glow').classList.remove('on');
+  active = false; dismissReady = false;
+  setTimeout(() => tin.focus(), 300);
+}
+
+function showSilence() {
+  document.getElementById('silence-layer').classList.add('on');
+  document.getElementById('vert-line').classList.add('expanded');
+  setTimeout(dismissSilence, 3500);
+}
+function dismissSilence() {
+  document.getElementById('silence-layer').classList.remove('on');
+  document.getElementById('vert-line').classList.remove('expanded');
+  active = false; dismissReady = false;
+  setTimeout(() => tin.focus(), 300);
+}
+
+// ── Textarea ──────────────────────────────────────────────────────────
+const tin = document.getElementById('tin');
+function autoResize() { tin.style.height = 'auto'; tin.style.height = tin.scrollHeight + 'px'; }
+tin.addEventListener('input', () => { autoResize(); document.getElementById('cursor').classList.add('writing'); });
+tin.addEventListener('blur',  () => document.getElementById('cursor').classList.remove('writing'));
+tin.addEventListener('keydown', async e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    const raw = tin.value.trim();
+    tin.value = '\u0000'.repeat(tin.value.length); tin.value = ''; tin.style.height = '1px';
+    await submit(raw);
+  }
+});
+
+// ── Memory UI ─────────────────────────────────────────────────────────
+function updateMemoryFill() {
+  const total = Object.values(PM).reduce((a, m) => a + m.count, 0);
+  document.getElementById('memory-fill').style.width = Math.min(100, total * 1.2) + '%';
+}
+function updatePatternPanel() {
+  document.getElementById('session-count-label').textContent = `${SC} session${SC === 1 ? '' : 's'}`;
+  const list = document.getElementById('pattern-list');
+  const top  = Object.entries(PM).sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+  const max  = top[0]?.[1].count || 1;
+  list.innerHTML = top.map(([key, mem]) => {
+    const pct = Math.round((mem.count / max) * 100);
+    const t = trend(key);
+    return `<div class="p-pattern-item p-pattern-${t}"><span class="p-pattern-name">${key}</span><div class="p-pattern-bar-wrap"><div class="p-pattern-bar" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+function eraseMemory() {
+  if (!confirm('Erase all pattern memory? Cannot be undone.')) return;
+  PM = {}; SC = 0; OC = {};
+  saveLocal(); updateMemoryFill(); updatePatternPanel();
+  if (CONN.nexus) {
+    fetch(`${SERVER_URL}/api/mirror/pattern-sync`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pm: {}, sc: 0, oc: {} })
+    }).catch(() => {});
+  }
+}
+
+// ── Cursor ────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; });
+
+// ── Idle ──────────────────────────────────────────────────────────────
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  document.getElementById('idle-dot').classList.remove('on');
+  idleTimer = setTimeout(() => { if (!active) document.getElementById('idle-dot').classList.add('on'); }, 9000);
+}
+document.addEventListener('mousemove', resetIdle);
+document.addEventListener('keydown', resetIdle);
+resetIdle();
+
+// ── Settings ──────────────────────────────────────────────────────────
+let settingsOpen = false;
+function toggleSettings() {
+  settingsOpen = !settingsOpen;
+  document.getElementById('p-panel').classList.toggle('open', settingsOpen);
+  document.getElementById('gear-btn').classList.toggle('open', settingsOpen);
+  if (settingsOpen) { updatePatternPanel(); document.getElementById('status-strip').classList.add('visible'); }
+  else setTimeout(() => document.getElementById('status-strip').classList.remove('visible'), 3000);
+}
+document.addEventListener('click', e => {
+  if (settingsOpen && !e.target.closest('.peripheral-dock') && !e.target.closest('.digest-zone')) {
+    settingsOpen = false;
+    document.getElementById('p-panel').classList.remove('open');
+    document.getElementById('gear-btn').classList.remove('open');
+  }
+});
+
+// ── Drag & drop thread ingestion ──────────────────────────────────────
+let dragCounter = 0;
+document.addEventListener('dragenter', e => {
+  e.preventDefault(); dragCounter++;
+  if (dragCounter === 1) document.getElementById('drop-overlay').classList.add('on');
+});
+document.addEventListener('dragleave', () => {
+  dragCounter--;
+  if (dragCounter === 0) document.getElementById('drop-overlay').classList.remove('on');
+});
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', async e => {
+  e.preventDefault(); dragCounter = 0;
+  document.getElementById('drop-overlay').classList.remove('on');
+
+  const files = Array.from(e.dataTransfer.files);
+  const textFiles = files.filter(f =>
+    f.type === 'text/plain' || f.name.endsWith('.txt') || f.name.endsWith('.md') || f.name.endsWith('.json')
+  );
+
+  if (textFiles.length) {
+    openDigest();
+    const reader = new FileReader();
+    reader.onload = ev => { document.getElementById('digest-drop').value = ev.target.result; };
+    reader.readAsText(textFiles[0]);
+    return;
+  }
+
+  // Try as text from clipboard/drag
+  const dtText = e.dataTransfer.getData('text');
+  if (dtText && dtText.length > 50) {
+    openDigest();
+    document.getElementById('digest-drop').value = dtText;
+  }
+});
+
+// ── Mic ───────────────────────────────────────────────────────────────
+function toggleMic(on) {
+  PERIF.mic = on;
+  document.getElementById('pip-mic').className = 'status-pip' + (on ? ' active' : '');
+  if (!on && isListening) stopListening();
+  if (on) startListening();
+  document.getElementById('status-strip').classList.add('visible');
+}
+function startListening() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return;
+  if (isListening) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
+  recognition.onstart = () => {
+    isListening = true; cursor.classList.add('listening');
+    document.getElementById('listen-indicator').classList.add('on');
+    document.getElementById('pip-mic').className = 'status-pip listening';
+  };
+  recognition.onresult = e => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    tin.value = interim || final; autoResize();
+    if (final.trim()) { const t = final.trim(); tin.value = ''; tin.style.height = '1px'; submit(t); }
+  };
+  recognition.onerror = () => {
+    isListening = false; cursor.classList.remove('listening');
+    document.getElementById('listen-indicator').classList.remove('on');
+    document.getElementById('pip-mic').className = 'status-pip active';
+    if (PERIF.mic) setTimeout(startListening, 1200);
+  };
+  recognition.onend = () => {
+    isListening = false; cursor.classList.remove('listening');
+    document.getElementById('listen-indicator').classList.remove('on');
+    if (PERIF.mic) setTimeout(startListening, 400);
+  };
+  recognition.start();
+}
+function stopListening() {
+  if (recognition) { recognition.stop(); recognition = null; }
+  isListening = false; cursor.classList.remove('listening');
+  document.getElementById('listen-indicator').classList.remove('on');
+  document.getElementById('pip-mic').className = 'status-pip';
+}
+
+// ── Speaker ───────────────────────────────────────────────────────────
+function toggleSpeaker(on) {
+  PERIF.speaker = on;
+  document.getElementById('pip-spk').className = 'status-pip' + (on ? ' active' : '');
+  if (!on && isSpeaking) synth.cancel();
+  document.getElementById('status-strip').classList.add('visible');
+}
+function setVoice(name) { chosenVoice = voices.find(v => v.name === name) || null; }
+function speakIfEnabled(text) {
+  if (!PERIF.speaker) return;
+  if (synth.speaking) synth.cancel();
+  const clean = text.replace(/<br>/g, '. ').replace(/<[^>]+>/g, '');
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.voice = chosenVoice || null; utt.rate = 0.82; utt.pitch = 0.92; utt.volume = 0.88;
+  utt.onstart  = () => { isSpeaking = true;  document.getElementById('speaking-glow').classList.add('on'); };
+  utt.onend = utt.onerror = () => { isSpeaking = false; document.getElementById('speaking-glow').classList.remove('on'); };
+  synth.speak(utt);
+}
+function populateVoices() {
+  voices = synth.getVoices().filter(v => v.lang.startsWith('en'));
+  const sel = document.getElementById('voice-select');
+  sel.innerHTML = '<option value="">— select voice —</option>';
+  voices.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name; opt.textContent = v.name.replace('Microsoft ', '').replace(' Desktop', '');
+    sel.appendChild(opt);
+  });
+  const preferred = ['Samantha', 'Karen', 'Daniel', 'Moira', 'Fiona', 'Google UK English Female'];
+  const def = preferred.find(n => voices.find(v => v.name.includes(n)));
+  if (def) { const m = voices.find(v => v.name.includes(def)); if (m) { sel.value = m.name; chosenVoice = m; } }
+}
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = populateVoices;
+populateVoices();
+
+// ── Oracle health check ───────────────────────────────────────────────
+async function checkOracle() {
+  const dot   = document.getElementById('oracle-dot');
+  const label = document.getElementById('oracle-model');
+
+  // Ollama
+  try {
+    const res = await fetch(`${OLLAMA_URL}/api/tags`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const models = data.models || [];
+    const has = models.some(m => m.name.includes(OLLAMA_MODEL));
+    if (has) {
+      CONN.ollama = true;
+      dot.className = 'oracle-dot';
+      label.textContent = `${OLLAMA_MODEL} · ready${STREAM_MODE ? ' · stream' : ''}`;
+    } else {
+      CONN.ollama = false;
+      const names = models.map(m => m.name.split(':')[0]).slice(0, 3).join(', ');
+      label.textContent = names ? `${names} · no ${OLLAMA_MODEL}` : 'ollama · no models';
+    }
+  } catch { CONN.ollama = false; }
+
+  // Nexus
+  try {
+    const r2 = await fetch(`${SERVER_URL}/api/mirror/pattern-sync`, { signal: AbortSignal.timeout(2000) });
+    CONN.nexus = r2.ok;
+  } catch { CONN.nexus = false; }
+
+  // Claude API — removed. Free and local only.
+  CONN.claude = false;
+
+  if (!CONN.ollama && CONN.nexus) {
+    dot.className = 'oracle-dot mesh-mode';
+    label.textContent = 'nexus mesh · fallback';
+  } else if (!CONN.ollama && !CONN.nexus) {
+    dot.className = 'oracle-dot offline';
+    label.textContent = 'offline · echo mode';
+  }
+
+  updateConnBadge();
+}
+
+// ── Security: clear on unload ─────────────────────────────────────────
+window.addEventListener('beforeunload', () => { tin.value = '\u0000'.repeat(tin.value.length); tin.value = ''; });
+
+// ── Init ──────────────────────────────────────────────────────────────
+window.addEventListener('load', async () => {
+  loadLocal();
+  await Promise.allSettled([loadFromServer(), checkOracle(), loadKnowledge()]);
+  updateMemoryFill();
+  updatePatternPanel();
+  if (SC > 3) {
+    document.getElementById('signal-line').classList.add('on');
+    setTimeout(() => document.getElementById('signal-line').classList.remove('on'), 5000);
+  }
+  setTimeout(() => tin.focus(), 500);
+});
+
+setInterval(checkOracle, 30000);
+</script>
+</body>
+</html>

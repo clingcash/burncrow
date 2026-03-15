@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — FILE INGESTOR</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #080706;
+  --panel:   #0d0c0b;
+  --border:  #1a1816;
+  --border2: #252220;
+  --ash:     #3a3632;
+  --mist:    #6a6560;
+  --fog:     #908880;
+  --cream:   #c4c0b4;
+  --gold:    #d4a847;
+  --green:   #4a9e6a;
+  --red:     #b84040;
+  --blue:    #3a7aaa;
+  --purple:  #7a5aaa;
+  --teal:    #2a9aaa;
+  --amber:   #c8782a;
+  --mono:    'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 12px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+#header {
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#logo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .08em;
+}
+
+#subtitle {
+  font-size: 9px;
+  color: var(--mist);
+  letter-spacing: .12em;
+}
+
+#system-pulse {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ash);
+}
+.pulse-dot.live { background: var(--green); box-shadow: 0 0 5px var(--green); animation: blink 2s ease-in-out infinite; }
+.pulse-dot.dead { background: var(--red); }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.sys-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8px;
+  color: var(--mist);
+  letter-spacing: .08em;
+}
+
+/* ── MAIN GRID ── */
+#main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 1px;
+  background: var(--border);
+  height: calc(100vh - 47px);
+}
+
+.pane {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pane-header {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.pane-title {
+  font-size: 8px;
+  letter-spacing: .15em;
+  color: var(--ash);
+  text-transform: uppercase;
+}
+
+.pane-badge {
+  font-size: 7px;
+  letter-spacing: .1em;
+  padding: 1px 5px;
+  border: 1px solid var(--border2);
+  color: var(--mist);
+  margin-left: auto;
+}
+.pane-badge.active { border-color: var(--teal); color: var(--teal); }
+.pane-badge.error  { border-color: var(--red); color: var(--red); }
+.pane-badge.done   { border-color: var(--green); color: var(--green); }
+
+/* ── DROP ZONE ── */
+#drop-zone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--border2);
+  margin: 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+#drop-zone.drag-over {
+  border-color: var(--gold);
+  background: rgba(212,168,71,.04);
+}
+
+#drop-zone.loaded {
+  border-color: var(--green);
+  background: rgba(74,158,106,.03);
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.drop-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  opacity: .4;
+}
+
+.drop-text {
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: .1em;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.drop-sub {
+  font-size: 8px;
+  color: var(--ash);
+  letter-spacing: .08em;
+  margin-top: 8px;
+}
+
+#file-input { display: none; }
+
+#file-meta {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 9px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.file-meta-name { color: var(--gold); font-weight: 500; }
+.file-meta-size { color: var(--mist); }
+.file-meta-type { color: var(--teal); letter-spacing: .08em; }
+
+#file-content-preview {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  font-size: 9px;
+  line-height: 1.7;
+  color: var(--fog);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+#file-content-preview::-webkit-scrollbar { width: 3px; }
+#file-content-preview::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── PASTE AREA ── */
+#paste-area {
+  flex: 1;
+  background: var(--bg);
+  border: none;
+  color: var(--fog);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.7;
+  padding: 14px;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+#paste-area::placeholder { color: var(--ash); }
+#paste-area::-webkit-scrollbar { width: 3px; }
+#paste-area::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── ACTION BAR ── */
+#action-bar {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+  background: var(--bg);
+  grid-column: 1 / -1;
+}
+
+.btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--mist);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: all .15s;
+  text-transform: uppercase;
+}
+.btn:hover { border-color: var(--ash); color: var(--cream); }
+.btn.primary { border-color: var(--gold); color: var(--gold); }
+.btn.primary:hover { background: rgba(212,168,71,.08); }
+.btn.danger  { border-color: var(--red); color: var(--red); }
+.btn.success { border-color: var(--green); color: var(--green); }
+.btn:disabled { opacity: .3; cursor: not-allowed; }
+
+#ingest-mode {
+  display: flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+.mode-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .08em;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.mode-btn.active { border-color: var(--teal); color: var(--teal); background: rgba(42,154,170,.06); }
+
+#status-bar {
+  margin-left: auto;
+  font-size: 8px;
+  color: var(--mist);
+  letter-spacing: .06em;
+}
+
+/* ── OUTPUT PANE ── */
+#output-pane {
+  grid-column: 1 / -1;
+  height: 300px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+#output-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  border-right: 1px solid var(--border);
+  color: var(--ash);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .1em;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: color .15s;
+  text-transform: uppercase;
+}
+.tab-btn:hover { color: var(--mist); }
+.tab-btn.active { color: var(--gold); border-bottom: 1px solid var(--gold); }
+
+.tab-content {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  font-size: 9px;
+  line-height: 1.7;
+}
+.tab-content.active { display: block; }
+.tab-content::-webkit-scrollbar { width: 3px; }
+.tab-content::-webkit-scrollbar-thumb { background: var(--ash); }
+
+/* ── DIGEST OUTPUT STYLES ── */
+.digest-section {
+  margin-bottom: 14px;
+}
+.digest-label {
+  font-size: 7px;
+  letter-spacing: .15em;
+  color: var(--ash);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.digest-item {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.digest-icon { flex-shrink: 0; width: 14px; }
+.digest-icon.ok     { color: var(--green); }
+.digest-icon.warn   { color: var(--amber); }
+.digest-icon.error  { color: var(--red); }
+.digest-icon.info   { color: var(--blue); }
+.digest-icon.fix    { color: var(--teal); }
+
+.code-block {
+  background: rgba(0,0,0,.5);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  margin: 4px 0;
+  font-size: 8px;
+  color: var(--teal);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.deploy-cmd {
+  background: rgba(74,158,106,.06);
+  border: 1px solid rgba(74,158,106,.3);
+  padding: 8px 12px;
+  margin: 6px 0;
+  font-size: 9px;
+  color: var(--green);
+  cursor: pointer;
+  transition: background .15s;
+  position: relative;
+}
+.deploy-cmd:hover { background: rgba(74,158,106,.12); }
+.deploy-cmd::after {
+  content: 'CLICK TO COPY';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 7px;
+  color: var(--ash);
+  letter-spacing: .1em;
+}
+
+/* ── TERMINAL LOG ── */
+#terminal-log {
+  color: var(--fog);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.log-line { display: flex; gap: 8px; margin-bottom: 2px; }
+.log-ts    { color: var(--ash); flex-shrink: 0; }
+.log-ok    { color: var(--green); }
+.log-err   { color: var(--red); }
+.log-info  { color: var(--teal); }
+.log-warn  { color: var(--amber); }
+
+/* ── MEMORY RESULTS ── */
+.mem-chunk {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  margin-bottom: 6px;
+}
+.mem-chunk-score {
+  font-size: 7px;
+  color: var(--ash);
+  margin-bottom: 3px;
+  letter-spacing: .08em;
+}
+.mem-chunk-text {
+  font-size: 8px;
+  color: var(--mist);
+  line-height: 1.55;
+}
+
+/* ── PROGRESS ── */
+#progress-bar-wrap {
+  display: none;
+  height: 2px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+#progress-bar-wrap.active { display: block; }
+#progress-bar {
+  height: 2px;
+  background: var(--gold);
+  width: 0%;
+  transition: width .3s;
+}
+.progress-shimmer {
+  position: absolute;
+  top: 0; left: -100%; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(212,168,71,.4), transparent);
+  animation: shimmer 1.5s linear infinite;
+}
+@keyframes shimmer { to { left: 100%; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="logo">🪶 BURNCROW INGESTOR</div>
+  <div id="subtitle">FILE DROP ZONE — DEVOUR · DIGEST · DEPLOY</div>
+  <div id="system-pulse">
+    <div class="sys-item"><div class="pulse-dot" id="dot-agent"></div>AGENT :7734</div>
+    <div class="sys-item"><div class="pulse-dot" id="dot-brain"></div>BRAIN :8800</div>
+    <div class="sys-item"><div class="pulse-dot" id="dot-bank"></div>BANK :8802</div>
+    <div class="sys-item"><div class="pulse-dot" id="dot-terminal"></div>TERMINAL :7735</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar-wrap">
+  <div id="progress-bar"></div>
+  <div class="progress-shimmer"></div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- DROP ZONE -->
+  <div class="pane">
+    <div class="pane-header">
+      <div class="pane-title">DROP ZONE — FILE INPUT</div>
+      <span id="drop-badge" class="pane-badge">WAITING</span>
+    </div>
+    <div id="drop-zone" onclick="document.getElementById('file-input').click()"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)"
+         ondrop="handleDrop(event)">
+      <div class="drop-icon">⬇</div>
+      <div class="drop-text">DROP ANY FILE HERE<br>or click to browse</div>
+      <div class="drop-sub">.py · .html · .js · .sh · .md · .json · .txt</div>
+      <input type="file" id="file-input" onchange="handleFileSelect(event)" accept=".py,.html,.js,.sh,.md,.json,.txt,.yaml,.yml">
+    </div>
+  </div>
+
+  <!-- PASTE ZONE -->
+  <div class="pane">
+    <div class="pane-header">
+      <div class="pane-title">PASTE ZONE — RAW INPUT</div>
+      <span id="paste-badge" class="pane-badge">EMPTY</span>
+    </div>
+    <textarea id="paste-area" placeholder="Paste any code or file content here...&#10;&#10;BurnCrow will:&#10;  · Detect file type&#10;  · Fix broken endpoints&#10;  · Correct import errors&#10;  · Strip dead code&#10;  · Generate deploy command&#10;  · Search boneyard memory for context"></textarea>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div id="action-bar">
+    <button class="btn primary" onclick="ingest()" id="ingest-btn">⚡ DEVOUR</button>
+    <button class="btn" onclick="clearAll()">CLEAR</button>
+    <button class="btn" onclick="searchMemory()" id="search-btn">🔍 SEARCH MEMORY</button>
+    <button class="btn success" onclick="sendToTerminal()" id="terminal-btn" disabled>→ SEND TO TERMINAL</button>
+
+    <div id="ingest-mode">
+      <button class="mode-btn active" onclick="setMode('analyze', this)">ANALYZE</button>
+      <button class="mode-btn" onclick="setMode('fix', this)">FIX ENDPOINTS</button>
+      <button class="mode-btn" onclick="setMode('deploy', this)">DEPLOY</button>
+      <button class="mode-btn" onclick="setMode('digest', this)">FULL DIGEST</button>
+    </div>
+
+    <div id="status-bar">READY</div>
+  </div>
+
+  <!-- OUTPUT PANE -->
+  <div id="output-pane">
+    <div id="output-tabs">
+      <button class="tab-btn active" onclick="switchTab('digest')">🧬 DIGEST</button>
+      <button class="tab-btn" onclick="switchTab('fixed')">🔧 FIXED CODE</button>
+      <button class="tab-btn" onclick="switchTab('deploy')">🚀 DEPLOY</button>
+      <button class="tab-btn" onclick="switchTab('memory')">🧠 MEMORY MATCH</button>
+      <button class="tab-btn" onclick="switchTab('terminal')">💀 TERMINAL LOG</button>
+    </div>
+    <div class="tab-content active" id="tab-digest">
+      <div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center;letter-spacing:.1em">
+        DROP A FILE OR PASTE CODE — BURNCROW WILL DEVOUR IT
+      </div>
+    </div>
+    <div class="tab-content" id="tab-fixed">
+      <div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center">awaiting ingest...</div>
+    </div>
+    <div class="tab-content" id="tab-deploy">
+      <div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center">awaiting ingest...</div>
+    </div>
+    <div class="tab-content" id="tab-memory">
+      <div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center">awaiting search...</div>
+    </div>
+    <div class="tab-content" id="tab-terminal" id="terminal-log">
+      <div id="terminal-log"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// BURNCROW FILE INGESTOR
+// ══════════════════════════════════════════════════════
+
+const BACKEND  = 'http://192.168.1.18';
+const AGENT    = `${BACKEND}:7734`;
+const TERMINAL = `${BACKEND}:7735`;
+const BRAIN    = `${BACKEND}:8800`;
+const BANK     = `${BACKEND}:8802`;
+
+// Known-good endpoints from DNA
+const KNOWN_ENDPOINTS = {
+  bad: [
+    'http://localhost:8800/',
+    'http://localhost:8802/',
+    'localhost:8800/portfolio',
+    'localhost:8802/signals',
+    ':8800/health/','BRAIN/health/',
+  ],
+  good: {
+    'http://localhost:8800/signals':   'signals list — {signals:[{symbol,signal,conf,price,rsi}]}',
+    'http://localhost:8800/health':    'brain health — {status,symbols,ai_connected}',
+    'http://localhost:8800/candles':   'candles — ?sym=BTCUSDT&tf=15m',
+    'http://localhost:8802/portfolio': 'portfolio — {usd_balance,total_value,total_pnl,holdings,trades}',
+    'http://localhost:7733/state':     'awakening state — {phase,breath,thought,signals}',
+    'http://localhost:7734/state':     'agent state — {cycle,status,question,conclusion,code_ran,memory_chunks}',
+    'http://localhost:7734/query':     'memory search — ?q=your+query',
+    'http://localhost:7735/execute':   'POST {code,filename,save:bool}',
+  }
+};
+
+// Known broken patterns from DNA
+const KNOWN_ERRORS = [
+  { pattern: /from burncrow_tree import/,      label: 'TreeCycle import — must be in ~/oracle/', fix: null },
+  { pattern: /CODE_MODEL/,                      label: 'CODE_MODEL constant needed', fix: 'CODE_MODEL = "qwen2.5:7b"' },
+  { pattern: /ollama_ask.*code/i,               label: 'Use code_ask() not ollama_ask() for code generation', fix: null },
+  { pattern: /nohup.*burncrow/,                 label: 'Use systemd, not nohup for burncrow services', fix: 'sudo systemctl restart burncrow-<service>' },
+  { pattern: /python3 ~/,                        label: 'Use ~/oracle/venv/bin/python3 not system python3', fix: '~/oracle/venv/bin/python3' },
+  { pattern: /localhost:8800['"]\s/,             label: 'Root :8800 returns 404 — use /signals or /health', fix: 'http://localhost:8800/signals' },
+  { pattern: /localhost:8802['"]\s/,             label: 'Root :8802 returns 404 — use /portfolio', fix: 'http://localhost:8802/portfolio' },
+  { pattern: /datetime\.utcnow/,                label: 'DeprecationWarning: use datetime.now(datetime.UTC)', fix: 'datetime.now(datetime.UTC)' },
+  { pattern: /requests\.get\(.*timeout\s*\)/,   label: 'Good: timeout specified ✓', fix: null },
+];
+
+let fileContent = '';
+let fileName = '';
+let fileType = '';
+let mode = 'analyze';
+let lastFixed = '';
+
+const $ = id => document.getElementById(id);
+
+// ── DRAG & DROP ──
+function handleDragOver(e) {
+  e.preventDefault();
+  $('drop-zone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+  $('drop-zone').classList.remove('drag-over');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  $('drop-zone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) readFile(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) readFile(file);
+}
+
+function readFile(file) {
+  fileName = file.name;
+  fileType = detectType(file.name);
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    fileContent = e.target.result;
+    showFilePreview();
+  };
+  reader.readAsText(file);
+}
+
+function detectType(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const map = { py:'python', html:'html', js:'javascript', sh:'shell', md:'markdown', json:'json', yaml:'yaml', yml:'yaml', txt:'text' };
+  return map[ext] || 'unknown';
+}
+
+function showFilePreview() {
+  const zone = $('drop-zone');
+  zone.classList.add('loaded');
+  zone.innerHTML = `
+    <div id="file-meta">
+      <span class="file-meta-name">${fileName}</span>
+      <span class="file-meta-size">${(fileContent.length/1024).toFixed(1)}kb</span>
+      <span class="file-meta-type">${fileType.toUpperCase()}</span>
+      <button class="btn" onclick="clearFile()" style="margin-left:auto;padding:2px 8px;font-size:8px">✕ CLEAR</button>
+    </div>
+    <div id="file-content-preview">${escHtml(fileContent.slice(0, 3000))}${fileContent.length > 3000 ? '\n\n... [truncated]' : ''}</div>
+  `;
+  $('drop-badge').textContent = 'LOADED';
+  $('drop-badge').className = 'pane-badge done';
+  setStatus(`Loaded: ${fileName} (${fileType})`);
+}
+
+function getContent() {
+  return fileContent || $('paste-area').value;
+}
+
+function clearFile() {
+  fileContent = ''; fileName = ''; fileType = '';
+  const zone = $('drop-zone');
+  zone.classList.remove('loaded');
+  zone.innerHTML = `
+    <div class="drop-icon">⬇</div>
+    <div class="drop-text">DROP ANY FILE HERE<br>or click to browse</div>
+    <div class="drop-sub">.py · .html · .js · .sh · .md · .json · .txt</div>
+    <input type="file" id="file-input" onchange="handleFileSelect(event)" accept=".py,.html,.js,.sh,.md,.json,.txt,.yaml,.yml">
+  `;
+  zone.onclick = () => document.getElementById('file-input').click();
+  $('drop-badge').textContent = 'WAITING';
+  $('drop-badge').className = 'pane-badge';
+}
+
+function clearAll() {
+  clearFile();
+  $('paste-area').value = '';
+  $('paste-badge').textContent = 'EMPTY';
+  $('paste-badge').className = 'pane-badge';
+  $('tab-digest').innerHTML = '<div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center;letter-spacing:.1em">DROP A FILE OR PASTE CODE — BURNCROW WILL DEVOUR IT</div>';
+  $('tab-fixed').innerHTML = '<div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center">awaiting ingest...</div>';
+  $('tab-deploy').innerHTML = '<div style="color:var(--ash);font-size:9px;padding:20px 0;text-align:center">awaiting ingest...</div>';
+  lastFixed = '';
+  $('terminal-btn').disabled = true;
+  setStatus('CLEARED');
+}
+
+$('paste-area').addEventListener('input', () => {
+  const v = $('paste-area').value;
+  $('paste-badge').textContent = v ? `${v.length} chars` : 'EMPTY';
+  $('paste-badge').className = 'pane-badge ' + (v ? 'active' : '');
+});
+
+// ── MODES ──
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  $('tab-'+name).classList.add('active');
+}
+
+// ── INGEST — THE DEVOUR FUNCTION ──
+async function ingest() {
+  const content = getContent();
+  if (!content.trim()) {
+    setStatus('ERROR: nothing to ingest');
+    return;
+  }
+
+  setStatus('DEVOURING...');
+  showProgress(true);
+  $('ingest-btn').disabled = true;
+
+  const detectedType = fileType || detectTypeFromContent(content);
+  const fName = fileName || `paste_${Date.now()}.${detectedType === 'python' ? 'py' : detectedType === 'html' ? 'html' : 'txt'}`;
+
+  try {
+    // Phase 1: Local analysis (instant)
+    setProgress(20);
+    const localAnalysis = analyzeLocally(content, detectedType);
+    renderDigest(localAnalysis, fName, detectedType);
+    switchTabTo('digest');
+    setStatus('LOCAL ANALYSIS COMPLETE — QUERYING AGENT MEMORY...');
+
+    // Phase 2: Ask agent to analyze via API
+    setProgress(40);
+    const agentAnalysis = await queryAgent(content, fName, detectedType);
+    setProgress(70);
+
+    // Phase 3: Generate fixed version
+    const fixed = generateFixed(content, localAnalysis);
+    lastFixed = fixed;
+    renderFixed(fixed, detectedType);
+    setProgress(85);
+
+    // Phase 4: Generate deploy command
+    renderDeploy(fName, detectedType, localAnalysis, fixed);
+    setProgress(95);
+
+    // Phase 5: Memory search
+    await searchMemoryForFile(content);
+    setProgress(100);
+
+    $('terminal-btn').disabled = (detectedType !== 'python');
+    setStatus(`DIGESTED: ${localAnalysis.errors.length} errors found, ${localAnalysis.fixes.length} fixes applied`);
+    logTerminal('info', `Devoured: ${fName} (${detectedType}) — ${content.length} bytes`);
+
+  } catch(e) {
+    setStatus('ERROR: ' + e.message);
+    logTerminal('err', 'Ingest failed: ' + e.message);
+  }
+
+  showProgress(false);
+  $('ingest-btn').disabled = false;
+}
+
+function detectTypeFromContent(c) {
+  if (c.includes('<!DOCTYPE html') || c.includes('<html')) return 'html';
+  if (c.startsWith('#!/usr/bin/env python') || c.includes('import os') || c.includes('def ')) return 'python';
+  if (c.startsWith('#!/bin/bash') || c.includes('systemctl')) return 'shell';
+  return 'text';
+}
+
+// ── LOCAL ANALYSIS ──
+function analyzeLocally(content, type) {
+  const errors = [];
+  const warnings = [];
+  const fixes = [];
+  const nutrients = [];
+  const waste = [];
+
+  const lines = content.split('\n');
+
+  // Check for known broken patterns
+  KNOWN_ERRORS.forEach(({ pattern, label, fix }) => {
+    if (pattern.test(content)) {
+      if (label.includes('✓')) {
+        nutrients.push(label);
+      } else {
+        errors.push({ label, fix });
+        if (fix) fixes.push(fix);
+      }
+    }
+  });
+
+  // Check endpoints in HTML/JS
+  if (type === 'html' || type === 'javascript') {
+    // Look for bare root URLs
+    const rootUrls = content.match(/['"](http:\/\/[^'"]+:\d+)['"]/g) || [];
+    rootUrls.forEach(url => {
+      const clean = url.replace(/['"]/g, '');
+      const bad = [':8800"', ':8800\'', ':8802"', ':8802\''].some(b => url.includes(b));
+      if (bad) {
+        errors.push({ label: `Root URL ${clean} will 404 — needs a path`, fix: `${clean}/signals or ${clean}/portfolio` });
+      }
+    });
+  }
+
+  // Check Python imports
+  if (type === 'python') {
+    if (content.includes('import requests') || content.includes('from requests')) {
+      nutrients.push('requests library used — good');
+    }
+    if (content.includes('timeout=')) {
+      nutrients.push('request timeouts specified — good');
+    } else if (content.includes('requests.get(') || content.includes('requests.post(')) {
+      warnings.push('No timeout on requests.get/post — can hang forever');
+    }
+    if (content.includes('chromadb')) {
+      nutrients.push('ChromaDB integration present');
+    }
+    if (content.includes('col.query(') && !content.includes('min(')) {
+      warnings.push('col.query() without min() guard — will crash on empty collection');
+    }
+  }
+
+  // Detect what service this belongs to
+  let belongsTo = null;
+  if (content.includes('7734') || content.includes('burncrow_agent')) belongsTo = 'burncrow-agent';
+  else if (content.includes('7733') || content.includes('burncrow_awakening')) belongsTo = 'burncrow-awakening';
+  else if (content.includes('7735') || content.includes('burncrow_terminal')) belongsTo = 'burncrow-terminal';
+  else if (content.includes('8800') || content.includes('market_brain')) belongsTo = 'market_brain';
+  else if (content.includes('8802') || content.includes('virtual_bank')) belongsTo = 'virtual_bank';
+  else if (content.includes('7700') || content.includes('oracle_proxy')) belongsTo = 'oracle_proxy';
+
+  // Estimate tokens wasted vs used
+  const totalLines = lines.length;
+  const blankLines = lines.filter(l => !l.trim()).length;
+  const commentLines = lines.filter(l => l.trim().startsWith('#') || l.trim().startsWith('//')).length;
+  const codeLines = totalLines - blankLines;
+
+  return { errors, warnings, fixes, nutrients, waste, belongsTo, totalLines, blankLines, commentLines, codeLines, type };
+}
+
+// ── RENDER DIGEST ──
+function renderDigest(analysis, fname, type) {
+  const { errors, warnings, nutrients, waste, belongsTo, totalLines, codeLines } = analysis;
+
+  let html = '';
+
+  // File identity
+  html += `<div class="digest-section">
+    <div class="digest-label">📄 IDENTITY</div>
+    <div class="digest-item"><div class="digest-icon info">◆</div><div>${fname} — ${type.toUpperCase()} — ${totalLines} lines (${codeLines} code)</div></div>
+    ${belongsTo ? `<div class="digest-item"><div class="digest-icon info">◆</div><div>Belongs to: <span style="color:var(--gold)">${belongsTo}</span></div></div>` : ''}
+  </div>`;
+
+  // Errors (the waste)
+  if (errors.length > 0) {
+    html += `<div class="digest-section"><div class="digest-label">💀 WASTE — ${errors.length} ERROR${errors.length > 1 ? 'S' : ''} FOUND</div>`;
+    errors.forEach(e => {
+      html += `<div class="digest-item">
+        <div class="digest-icon error">✗</div>
+        <div>${e.label}${e.fix ? `<div class="code-block">${escHtml(e.fix)}</div>` : ''}</div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Warnings
+  if (warnings.length > 0) {
+    html += `<div class="digest-section"><div class="digest-label">⚠ WARNINGS — ${warnings.length}</div>`;
+    warnings.forEach(w => {
+      html += `<div class="digest-item"><div class="digest-icon warn">!</div><div>${w}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Nutrients (what's good)
+  if (nutrients.length > 0) {
+    html += `<div class="digest-section"><div class="digest-label">🧬 NUTRIENTS — WHAT'S GOOD</div>`;
+    nutrients.forEach(n => {
+      html += `<div class="digest-item"><div class="digest-icon ok">✓</div><div>${n}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Endpoint reference
+  html += `<div class="digest-section">
+    <div class="digest-label">🔌 CONFIRMED WORKING ENDPOINTS</div>
+    ${Object.entries(KNOWN_ENDPOINTS.good).map(([url, desc]) =>
+      `<div class="digest-item"><div class="digest-icon fix">→</div><div><span style="color:var(--teal)">${url}</span><br><span style="color:var(--ash)">${desc}</span></div></div>`
+    ).join('')}
+  </div>`;
+
+  $('tab-digest').innerHTML = html;
+}
+
+// ── GENERATE FIXED VERSION ──
+function generateFixed(content, analysis) {
+  let fixed = content;
+
+  // Fix root URLs
+  fixed = fixed.replace(/(['"])(http:\/\/localhost:8800)(['"])/g, '$1$2/signals$3');
+  fixed = fixed.replace(/(['"])(http:\/\/localhost:8802)(['"])/g, '$1$2/portfolio$3');
+
+  // Fix datetime deprecation
+  fixed = fixed.replace(/datetime\.utcnow\(\)/g, 'datetime.now(datetime.UTC)');
+
+  // Fix unguarded col.query
+  fixed = fixed.replace(
+    /n_results\s*=\s*(\d+)/g,
+    (match, n) => `n_results=min(${n}, col.count() if col.count() > 0 else 1)`
+  );
+
+  return fixed;
+}
+
+function renderFixed(fixed, type) {
+  const changed = fixed !== getContent();
+  $('tab-fixed').innerHTML = changed
+    ? `<div style="color:var(--green);font-size:8px;margin-bottom:8px;letter-spacing:.1em">✓ ${fixed.split('\n').length} lines — fixes applied</div><pre style="font-size:8px;color:var(--fog);white-space:pre-wrap;word-break:break-all">${escHtml(fixed)}</pre>`
+    : `<div style="color:var(--green);font-size:8px;padding:20px 0;text-align:center">✓ No fixes needed — code looks clean</div>`;
+}
+
+// ── RENDER DEPLOY ──
+function renderDeploy(fname, type, analysis, fixed) {
+  const { belongsTo } = analysis;
+  let html = '<div class="digest-section"><div class="digest-label">🚀 DEPLOYMENT COMMANDS</div>';
+
+  if (type === 'python') {
+    const copyPath = `~/oracle/${fname}`;
+    html += deployCmd(`# 1. Copy to oracle directory\ncp ~/Downloads/${fname} ~/oracle/`, 'Copy file');
+    html += deployCmd(`# 2. Verify syntax\n~/oracle/venv/bin/python3 -m py_compile ~/oracle/${fname} && echo "OK"`, 'Syntax check');
+
+    if (belongsTo) {
+      html += deployCmd(`# 3. Restart service\nsudo systemctl restart ${belongsTo}\nsleep 5\nsudo systemctl status ${belongsTo} --no-pager | grep Active`, 'Restart service');
+    } else {
+      html += deployCmd(`# 3. Test run\ncd ~/oracle && ~/oracle/venv/bin/python3 ${fname} 2>&1 | head -30`, 'Test run');
+    }
+
+    html += deployCmd(`# 4. Health check\ncurl -s http://localhost:7734/state | python3 -m json.tool | grep -E "cycle|status|code_ran"`, 'Verify agent');
+
+  } else if (type === 'html') {
+    html += deployCmd(`# Copy to static folder (immediately served)\ncp ~/Downloads/${fname} ~/oracle/static/\n# Access at: http://192.168.1.18:7700/${fname}`, 'Deploy HTML');
+  } else if (type === 'shell') {
+    html += deployCmd(`# Copy and make executable\ncp ~/Downloads/${fname} ~/oracle/\nchmod +x ~/oracle/${fname}`, 'Deploy shell script');
+  }
+
+  // Universal health check
+  html += deployCmd(`# Full system health check\necho "=== PORTS ===" && ss -tlnp | grep -E "7733|7734|7735|8800|8802" | awk '{print $4}' | sort\necho "=== AGENT ===" && curl -s http://localhost:7734/state | python3 -m json.tool | grep -E "cycle|status|code_ran|memory_chunks"`, 'System health');
+
+  html += '</div>';
+  $('tab-deploy').innerHTML = html;
+}
+
+function deployCmd(cmd, label) {
+  return `<div class="deploy-cmd" onclick="copyToClipboard('${escAttr(cmd)}', this)" title="${label}">${escHtml(cmd)}</div>`;
+}
+
+// ── QUERY AGENT MEMORY ──
+async function queryAgent(content, fname, type) {
+  // Build a smart query from the file's key terms
+  const query = extractKeyTerms(content, type);
+  if (!query) return null;
+
+  try {
+    const r = await fetch(`${AGENT}/query?q=${encodeURIComponent(query)}`, {
+      signal: AbortSignal.timeout(8000)
+    });
+    if (r.ok) return await r.json();
+  } catch(e) {}
+  return null;
+}
+
+function extractKeyTerms(content, type) {
+  // Pull meaningful terms from the file
+  const patterns = [
+    /def\s+(\w+)\s*\(/g,          // function names
+    /class\s+(\w+)/g,              // class names
+    /import\s+(\w+)/g,             // imports
+    /localhost:\d+\/(\w+)/g,       // endpoint names
+  ];
+  const terms = new Set();
+  patterns.forEach(p => {
+    let m;
+    while ((m = p.exec(content)) !== null) {
+      if (m[1].length > 3 && !['self','def','class','import','from'].includes(m[1])) {
+        terms.add(m[1]);
+      }
+    }
+  });
+  return Array.from(terms).slice(0, 5).join(' ');
+}
+
+async function searchMemoryForFile(content) {
+  const terms = extractKeyTerms(content, 'any');
+  if (!terms) return;
+
+  try {
+    const r = await fetch(`${AGENT}/query?q=${encodeURIComponent(terms)}`, {
+      signal: AbortSignal.timeout(6000)
+    });
+    if (r.ok) {
+      const d = await r.json();
+      renderMemoryResults(d.results || [], terms);
+    }
+  } catch(e) {
+    $('tab-memory').innerHTML = `<div style="color:var(--ash);font-size:9px;text-align:center;padding:20px 0">Agent offline — memory search unavailable</div>`;
+  }
+}
+
+async function searchMemory() {
+  const content = getContent();
+  if (!content.trim()) { setStatus('Nothing to search'); return; }
+  setStatus('SEARCHING BONEYARD...');
+  await searchMemoryForFile(content);
+  switchTabTo('memory');
+  setStatus('MEMORY SEARCH COMPLETE');
+}
+
+function renderMemoryResults(results, query) {
+  if (!results.length) {
+    $('tab-memory').innerHTML = `<div style="color:var(--ash);font-size:9px;text-align:center;padding:20px 0">No boneyard matches for: "${query}"</div>`;
+    return;
+  }
+
+  let html = `<div style="font-size:8px;color:var(--mist);margin-bottom:10px;letter-spacing:.08em">Query: "${query}" — ${results.length} matches</div>`;
+  results.slice(0, 6).forEach(r => {
+    html += `<div class="mem-chunk">
+      <div class="mem-chunk-score">${r.file || 'boneyard'} · relevance ${((r.score||0)*100).toFixed(0)}%</div>
+      <div class="mem-chunk-text">${escHtml((r.text||'').slice(0, 200))}</div>
+    </div>`;
+  });
+  $('tab-memory').innerHTML = html;
+}
+
+// ── SEND TO TERMINAL ──
+async function sendToTerminal() {
+  const code = lastFixed || getContent();
+  if (!code.trim()) return;
+
+  setStatus('SENDING TO BURNCROW TERMINAL...');
+  logTerminal('info', 'Sending to :7735/execute (sandbox mode)...');
+
+  try {
+    const r = await fetch(`${TERMINAL}/execute`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        code,
+        filename: fileName || `ingestor_${Date.now()}.py`,
+        save: false
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+
+    if (r.ok) {
+      const d = await r.json();
+      const output = d.output || d.result || JSON.stringify(d);
+      logTerminal('ok', 'Terminal executed:');
+      logTerminal('info', output);
+      switchTabTo('terminal');
+      setStatus('TERMINAL EXECUTION COMPLETE');
+    } else {
+      logTerminal('err', `Terminal returned ${r.status}`);
+    }
+  } catch(e) {
+    logTerminal('err', 'Terminal unreachable: ' + e.message);
+    setStatus('TERMINAL OFFLINE');
+  }
+}
+
+// ── SYSTEM PULSE ──
+async function checkSystemPulse() {
+  const checks = [
+    { id: 'dot-agent',    url: `http://192.168.1.18:7734/health` },
+    { id: 'dot-brain',    url: `http://192.168.1.18:8800/health` },
+    { id: 'dot-bank',     url: `http://192.168.1.18:8802/portfolio` },
+    { id: 'dot-terminal', url: `http://192.168.1.18:7735/health` },
+  ];
+
+  for (const { id, url } of checks) {
+    try {
+      const r = await fetch(url, {signal: AbortSignal.timeout(3000)});
+      $(id).className = r.ok ? 'pulse-dot live' : 'pulse-dot dead';
+    } catch(e) {
+      $(id).className = 'pulse-dot dead';
+    }
+  }
+}
+
+// ── PROGRESS ──
+function showProgress(on) {
+  $('progress-bar-wrap').className = on ? 'active' : '';
+  if (!on) $('progress-bar').style.width = '0%';
+}
+function setProgress(pct) {
+  $('progress-bar').style.width = pct + '%';
+}
+
+// ── UTILS ──
+function setStatus(msg) {
+  $('status-bar').textContent = msg;
+}
+
+function switchTabTo(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    const names = ['digest','fixed','deploy','memory','terminal'];
+    b.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  $('tab-' + name).classList.add('active');
+}
+
+function logTerminal(type, msg) {
+  const log = $('terminal-log');
+  const ts = new Date().toLocaleTimeString('en', {hour12:false});
+  const cls = {ok:'log-ok',err:'log-err',info:'log-info',warn:'log-warn'}[type]||'';
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-ts">${ts}</span><span class="${cls}">${escHtml(msg)}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escAttr(s) {
+  return String(s).replace(/'/g,"\\'").replace(/\n/g,'\\n');
+}
+
+function copyToClipboard(text, el) {
+  const actual = text.replace(/\\n/g, '\n').replace(/\\'/g, "'");
+  navigator.clipboard.writeText(actual).then(() => {
+    const orig = el.style.background;
+    el.style.background = 'rgba(74,158,106,.2)';
+    setTimeout(() => el.style.background = orig, 600);
+  });
+}
+
+// ── BOOT ──
+checkSystemPulse();
+setInterval(checkSystemPulse, 15000);
+
+logTerminal('info', 'BurnCrow Ingestor ready — drop a file or paste code');
+logTerminal('info', `Agent: ${AGENT} | Terminal: ${TERMINAL}`);
+</script>
+</body>
+</html>

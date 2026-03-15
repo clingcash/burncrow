@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW · ORACLE NODE BUILDER</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --void:#020204; --ash:#0b0b0e; --coal:#101014; --iron:#16161c; --smoke:#1e1e28;
+  --feather:#2a2a38; --bone:#55556a; --silver:#8888a8; --chalk:#eeeef5;
+  --flame:#ff4400; --ember:#ff8800; --gold:#c8a84b;
+  --ice:#4488cc; --witch:#9944cc;
+  --pine:#2d6e45; --pine-b:#44bb77;
+  --blood:#6e2020; --blood-b:#cc3333;
+  --amber:#8a6020; --amber-b:#ccaa33;
+  --teal:#1a6e6e; --teal-b:#33cccc;
+  --node-w: 260px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:12px;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);pointer-events:none;z-index:999}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 100% 50% at 50% 0%,rgba(255,68,0,.05) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+/* ── LAYOUT ── */
+.wrap{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+header{background:var(--ash);border-bottom:2px solid var(--flame);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex-shrink:0}
+.hlogo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.2em;color:var(--flame)}
+.hsub{font-size:9px;letter-spacing:.14em;color:var(--bone)}
+.hright{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ── NAV TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--feather);background:var(--ash);flex-shrink:0}
+.tab{padding:9px 18px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.15em;color:var(--bone);cursor:pointer;border-right:1px solid var(--feather);border-bottom:2px solid transparent;transition:all .15s;user-select:none}
+.tab:hover{color:var(--chalk);background:var(--iron)}
+.tab.active{color:var(--flame);border-bottom-color:var(--flame);background:var(--coal)}
+.tab .tab-dot{width:5px;height:5px;border-radius:50%;background:var(--bone);display:inline-block;margin-right:5px;vertical-align:middle}
+.tab.running .tab-dot{background:var(--pine-b);animation:pulse 1.5s ease-in-out infinite}
+
+/* ── MAIN CONTENT ── */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.page{display:none;flex:1;overflow:hidden}
+.page.active{display:flex}
+
+/* ── BADGES / PILLS ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--feather);font-size:9px;letter-spacing:.08em;color:var(--bone)}
+.badge .dot{width:5px;height:5px;border-radius:50%}
+.badge.live{border-color:var(--pine-b);color:var(--pine-b)}.badge.live .dot{background:var(--pine-b);animation:pulse 1.5s ease-in-out infinite}
+.badge.idle{border-color:var(--bone);color:var(--bone)}.badge.idle .dot{background:var(--bone)}
+.badge.building{border-color:var(--amber-b);color:var(--amber-b)}.badge.building .dot{background:var(--amber-b);animation:pulse .8s ease-in-out infinite}
+.badge.error{border-color:var(--blood-b);color:var(--blood-b)}.badge.error .dot{background:var(--blood-b)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─────────────────────────────────────────────
+   PAGE 1: NODE FLEET
+───────────────────────────────────────────── */
+#page-fleet{flex-direction:column;overflow-y:auto;padding:16px}
+.fleet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.fleet-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.2em;color:var(--chalk)}
+.fleet-stats{display:flex;gap:12px;font-size:10px;color:var(--bone)}
+.fleet-stat span{color:var(--chalk)}
+
+.node-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+
+.node-card{background:var(--ash);border:1px solid var(--feather);padding:0;overflow:hidden;transition:border-color .2s,transform .15s;cursor:pointer;position:relative}
+.node-card:hover{border-color:var(--bone);transform:translateY(-1px)}
+.node-card.active-node{border-color:var(--flame)}
+.node-card.running-node{border-color:var(--pine-b)}
+
+.nc-top{padding:12px 14px;background:var(--coal);display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--iron)}
+.nc-icon{font-size:22px;margin-bottom:4px}
+.nc-name{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.1em;color:var(--chalk)}
+.nc-type{font-size:9px;letter-spacing:.1em;color:var(--bone);margin-top:2px}
+
+.nc-body{padding:12px 14px}
+.nc-desc{font-size:10px;color:var(--silver);line-height:1.5;margin-bottom:10px;min-height:36px}
+.nc-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+.nc-stat{background:var(--iron);padding:5px 7px}
+.nc-stat-lbl{font-size:8px;letter-spacing:.08em;color:var(--bone)}
+.nc-stat-val{font-size:11px;color:var(--chalk);font-weight:600;margin-top:1px}
+
+.nc-comms{display:flex;gap:4px;margin-bottom:10px}
+.nc-comm{font-size:8px;padding:2px 6px;border:1px solid var(--feather);color:var(--bone)}
+.nc-comm.on{border-color:var(--teal-b);color:var(--teal-b)}
+
+.nc-actions{display:flex;gap:6px}
+.btn{padding:5px 12px;border:1px solid;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;cursor:pointer;transition:all .15s;background:transparent}
+.btn-launch{border-color:var(--pine-b);color:var(--pine-b)}.btn-launch:hover{background:var(--pine);color:var(--chalk)}
+.btn-edit{border-color:var(--feather);color:var(--bone)}.btn-edit:hover{border-color:var(--silver);color:var(--chalk)}
+.btn-session{border-color:var(--flame);color:var(--flame)}.btn-session:hover{background:rgba(255,68,0,.15)}
+.btn-stop{border-color:var(--blood-b);color:var(--blood-b)}.btn-stop:hover{background:var(--blood)}
+.btn-primary{border-color:var(--flame);color:var(--chalk);background:var(--flame)}.btn-primary:hover{background:var(--ember)}
+.btn-ghost{border-color:var(--feather);color:var(--bone)}.btn-ghost:hover{border-color:var(--chalk);color:var(--chalk)}
+
+/* add node card */
+.node-card-add{background:transparent;border:1px dashed var(--feather);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;gap:8px;cursor:pointer;transition:all .2s}
+.node-card-add:hover{border-color:var(--flame);background:rgba(255,68,0,.04)}
+.node-card-add-icon{font-size:28px;color:var(--feather)}
+.node-card-add:hover .node-card-add-icon{color:var(--flame)}
+.node-card-add-text{font-size:10px;letter-spacing:.1em;color:var(--bone)}
+
+/* ─────────────────────────────────────────────
+   PAGE 2: NODE CREATOR
+───────────────────────────────────────────── */
+#page-create{flex-direction:row;overflow:hidden}
+.creator-form{flex:1;overflow-y:auto;padding:20px;border-right:1px solid var(--feather)}
+.creator-preview{width:340px;flex-shrink:0;overflow-y:auto;background:var(--ash);display:flex;flex-direction:column}
+
+.form-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--iron)}
+.form-section:last-child{border-bottom:none}
+.form-section-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.2em;color:var(--bone);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--iron)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:9px;letter-spacing:.1em;color:var(--bone)}
+.form-input,.form-select,.form-textarea{background:var(--iron);border:1px solid var(--feather);color:var(--chalk);padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;transition:border-color .15s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--flame)}
+.form-textarea{resize:vertical;line-height:1.5}
+.form-select option{background:var(--iron)}
+
+.toggle-group{display:flex;gap:8px;flex-wrap:wrap}
+.toggle-btn{padding:4px 10px;border:1px solid var(--feather);font-size:9px;letter-spacing:.08em;color:var(--bone);cursor:pointer;transition:all .15s;background:transparent;user-select:none}
+.toggle-btn.on{border-color:var(--teal-b);color:var(--teal-b);background:rgba(26,110,110,.15)}
+.toggle-btn:hover{border-color:var(--silver)}
+
+.icon-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.icon-opt{padding:6px;text-align:center;font-size:16px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.icon-opt:hover{border-color:var(--feather);background:var(--iron)}
+.icon-opt.selected{border-color:var(--flame);background:rgba(255,68,0,.1)}
+
+.prompt-templates{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.prompt-tpl{padding:6px 10px;border:1px solid var(--feather);font-size:9px;color:var(--bone);cursor:pointer;transition:all .15s;line-height:1.4}
+.prompt-tpl:hover{border-color:var(--amber-b);color:var(--amber-b);background:rgba(138,96,32,.1)}
+.prompt-tpl .tpl-name{color:var(--chalk);font-weight:600;display:block;margin-bottom:2px}
+
+/* preview panel */
+.preview-hdr{padding:10px 14px;background:var(--coal);border-bottom:1px solid var(--iron);font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--bone)}
+.modelfile-box{flex:1;padding:12px;font-size:10px;line-height:1.6;color:var(--silver);overflow-y:auto;white-space:pre-wrap;font-family:'JetBrains Mono',monospace}
+.modelfile-box .mf-comment{color:var(--bone)}
+.modelfile-box .mf-key{color:var(--flame)}
+.modelfile-box .mf-val{color:var(--pine-b)}
+.modelfile-box .mf-str{color:var(--amber-b)}
+
+.create-actions{padding:14px;border-top:1px solid var(--feather);display:flex;flex-direction:column;gap:8px}
+.create-log{background:var(--iron);padding:8px;font-size:9px;color:var(--bone);line-height:1.6;min-height:60px;max-height:100px;overflow-y:auto;font-family:'JetBrains Mono',monospace}
+
+/* ─────────────────────────────────────────────
+   PAGE 3: LIVE SESSION
+───────────────────────────────────────────── */
+#page-session{flex-direction:row;overflow:hidden}
+.session-left{width:320px;flex-shrink:0;border-right:1px solid var(--feather);display:flex;flex-direction:column;overflow:hidden}
+.session-center{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.session-right{width:300px;flex-shrink:0;border-left:1px solid var(--feather);display:flex;flex-direction:column;overflow:hidden}
+
+.panel-hdr{padding:7px 12px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;color:var(--bone)}
+.panel-tag{font-size:8px;letter-spacing:.1em;padding:1px 5px;border:1px solid var(--feather);color:var(--bone)}
+.panel-tag.live{border-color:var(--pine-b);color:var(--pine-b)}
+.panel-tag.real{border-color:var(--pine-b);color:var(--pine-b)}
+
+/* transcript */
+.transcript-feed{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.tx-item{padding:5px 8px;font-size:10px;line-height:1.5;border-left:2px solid var(--feather)}
+.tx-item.human{border-left-color:var(--ice);background:rgba(68,136,204,.06)}
+.tx-item.oracle{border-left-color:var(--flame);background:rgba(255,68,0,.06)}
+.tx-item.system{border-left-color:var(--bone);color:var(--bone)}
+.tx-who{font-size:8px;letter-spacing:.1em;margin-bottom:2px;opacity:.7}
+.tx-ts{font-size:8px;color:var(--feather);float:right}
+
+/* voice controls */
+.voice-bar{padding:10px 12px;border-top:1px solid var(--feather);display:flex;align-items:center;gap:8px;flex-shrink:0;background:var(--coal)}
+.voice-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--feather);background:transparent;color:var(--bone);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.voice-btn.recording{border-color:var(--blood-b);color:var(--blood-b);animation:pulse-ring 1s ease-in-out infinite}
+.voice-btn.active{border-color:var(--pine-b);color:var(--pine-b)}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(204,51,51,.4)}50%{box-shadow:0 0 0 8px rgba(204,51,51,0)}}
+.voice-level{flex:1;height:4px;background:var(--iron);overflow:hidden}
+.voice-level-bar{height:100%;background:var(--pine-b);width:0%;transition:width .1s}
+.voice-status{font-size:9px;color:var(--bone);letter-spacing:.08em}
+
+.chat-input-row{display:flex;gap:0;border-top:1px solid var(--feather);flex-shrink:0}
+.chat-input{flex:1;background:var(--iron);border:none;border-right:1px solid var(--feather);color:var(--chalk);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none}
+.chat-input::placeholder{color:var(--bone)}
+.chat-send{background:var(--flame);border:none;color:white;padding:8px 14px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.12em}
+.chat-send:hover{background:var(--ember)}
+
+/* SOP builder */
+.sop-list{flex:1;overflow-y:auto;padding:8px}
+.sop-item{display:flex;gap:8px;padding:6px 8px;border-bottom:1px solid var(--iron);align-items:flex-start}
+.sop-num{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--flame);flex-shrink:0;width:18px;text-align:right}
+.sop-text{font-size:10px;color:var(--chalk);line-height:1.4;flex:1}
+.sop-tag{font-size:8px;padding:1px 5px;border:1px solid;margin-top:3px;display:inline-block}
+.sop-tag.step{border-color:var(--ice);color:var(--ice)}
+.sop-tag.warning{border-color:var(--amber-b);color:var(--amber-b)}
+.sop-tag.insight{border-color:var(--pine-b);color:var(--pine-b)}
+.sop-tag.question{border-color:var(--witch);color:var(--witch)}
+
+.sop-actions{padding:10px;border-top:1px solid var(--feather);display:flex;gap:6px;flex-shrink:0}
+
+/* oracle chat column */
+.oracle-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:95%;padding:8px 10px;font-size:10px;line-height:1.5}
+.msg.oracle{background:rgba(255,68,0,.08);border:1px solid rgba(255,68,0,.2);border-left:3px solid var(--flame);align-self:flex-start}
+.msg.human{background:rgba(68,136,204,.06);border:1px solid rgba(68,136,204,.15);border-left:3px solid var(--ice);align-self:flex-end}
+.msg.system{background:rgba(85,85,106,.08);border:1px solid var(--feather);align-self:flex-start;color:var(--bone)}
+.msg-who{font-size:8px;letter-spacing:.1em;margin-bottom:3px;opacity:.7}
+.msg-ts{font-size:8px;color:var(--bone);margin-top:3px;text-align:right}
+
+/* comm toggles in session */
+.comm-toggles{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--iron);background:var(--coal);flex-shrink:0}
+.comm-toggle{padding:3px 10px;font-size:9px;border:1px solid var(--feather);color:var(--bone);cursor:pointer;letter-spacing:.06em;user-select:none;transition:all .15s}
+.comm-toggle.on{border-color:var(--teal-b);color:var(--teal-b);background:rgba(26,110,110,.12)}
+
+/* ─────────────────────────────────────────────
+   PAGE 4: KNOWLEDGE MEMORY
+───────────────────────────────────────────── */
+#page-memory{flex-direction:column;overflow:hidden}
+.memory-toolbar{padding:10px 16px;background:var(--ash);border-bottom:1px solid var(--feather);display:flex;gap:10px;align-items:center;flex-shrink:0}
+.memory-search{flex:1;background:var(--iron);border:1px solid var(--feather);color:var(--chalk);padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none}
+.memory-search:focus{border-color:var(--flame)}
+.memory-filter{display:flex;gap:4px}
+.mf-btn{padding:4px 10px;border:1px solid var(--feather);font-size:9px;color:var(--bone);cursor:pointer;background:transparent;letter-spacing:.06em}
+.mf-btn.active{border-color:var(--flame);color:var(--flame)}
+
+.memory-grid{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-content:start}
+.mem-card{background:var(--ash);border:1px solid var(--feather);overflow:hidden}
+.mem-card-hdr{padding:8px 12px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;justify-content:space-between;align-items:center}
+.mem-card-title{font-size:10px;color:var(--chalk);font-weight:600}
+.mem-card-body{padding:10px 12px}
+.mem-card-desc{font-size:10px;color:var(--silver);line-height:1.5;margin-bottom:8px}
+.mem-steps{display:flex;flex-direction:column;gap:3px}
+.mem-step{display:flex;gap:6px;font-size:9px;color:var(--bone);padding:3px 0;border-bottom:1px solid var(--iron)}
+.mem-step-n{color:var(--flame);flex-shrink:0;font-weight:600}
+.mem-step-t{color:var(--silver)}
+.mem-card-footer{padding:6px 12px;border-top:1px solid var(--iron);display:flex;justify-content:space-between;font-size:9px;color:var(--feather)}
+
+/* ─────────────────────────────────────────────
+   SCROLLBAR
+───────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--iron)}
+::-webkit-scrollbar-thumb{background:var(--feather)}
+::-webkit-scrollbar-thumb:hover{background:var(--bone)}
+
+/* ── FOOTER ── */
+footer{background:var(--coal);border-top:1px solid var(--feather);padding:5px 20px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--bone);flex-shrink:0}
+.ft-live{display:flex;align-items:center;gap:5px}
+.ft-dot{width:4px;height:4px;border-radius:50%;background:var(--flame);animation:pulse 2s ease-in-out infinite}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--ash);border:1px solid var(--feather);width:500px;max-width:95vw;max-height:80vh;overflow-y:auto}
+.modal-hdr{padding:12px 16px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.15em;color:var(--chalk)}
+.modal-close{background:none;border:none;color:var(--bone);font-size:16px;cursor:pointer;padding:0 4px}
+.modal-close:hover{color:var(--chalk)}
+.modal-body{padding:16px}
+.modal-footer{padding:12px 16px;border-top:1px solid var(--iron);display:flex;justify-content:flex-end;gap:8px}
+
+/* status dot inline */
+.sdot{display:inline-block;width:6px;height:6px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.sdot.green{background:var(--pine-b)}
+.sdot.red{background:var(--blood-b)}
+.sdot.amber{background:var(--amber-b)}
+.sdot.gray{background:var(--bone)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="hlogo">◈ ORACLE NODE BUILDER</div>
+    <div class="hsub">BURNCROW NETWORK · SPECIALIST NODE CREATION · VOICE + CHAT + ZOOM</div>
+  </div>
+  <div class="hright">
+    <div class="badge idle" id="b-ollama"><div class="dot"></div>OLLAMA</div>
+    <div class="badge idle" id="b-whisper"><div class="dot"></div>WHISPER</div>
+    <div class="badge idle" id="b-tts"><div class="dot"></div>TTS</div>
+    <div style="font-size:9px;color:var(--bone)">NODES: <span id="hdr-node-count" style="color:var(--chalk)">0</span> · RUNNING: <span id="hdr-running-count" style="color:var(--pine-b)">0</span></div>
+    <div style="font-size:9px;color:var(--bone)" id="hdr-time">—</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showPage('fleet',this)"><span class="tab-dot"></span>NODE FLEET</div>
+  <div class="tab" onclick="showPage('create',this)"><span class="tab-dot"></span>CREATE NODE</div>
+  <div class="tab" id="tab-session" onclick="showPage('session',this)"><span class="tab-dot"></span>LIVE SESSION</div>
+  <div class="tab" onclick="showPage('memory',this)"><span class="tab-dot"></span>KNOWLEDGE MEMORY</div>
+  <div class="tab" onclick="showPage('youtube',this)"><span class="tab-dot"></span>◈ YOUTUBE ORACLE</div>
+  <div class="tab" onclick="showPage('agents',this)"><span class="tab-dot"></span>MIRROR AGENTS</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ══ PAGE: FLEET ══ -->
+  <div class="page active" id="page-fleet">
+    <div class="fleet-header">
+      <div>
+        <div class="fleet-title">◈ ORACLE NODE FLEET</div>
+        <div class="fleet-stats">
+          <div>TOTAL: <span id="stat-total">0</span></div>
+          <div>RUNNING: <span id="stat-running">0</span></div>
+          <div>SESSIONS: <span id="stat-sessions">0</span></div>
+          <div>KNOWLEDGE: <span id="stat-knowledge">0</span> entries</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('create',document.querySelectorAll('.tab')[1])">+ CREATE NODE</button>
+    </div>
+    <div class="node-grid" id="node-grid">
+      <!-- nodes rendered here -->
+      <div class="node-card node-card-add" onclick="showPage('create',document.querySelectorAll('.tab')[1])">
+        <div class="node-card-add-icon">⊕</div>
+        <div class="node-card-add-text">CREATE NEW ORACLE NODE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: CREATE ══ -->
+  <div class="page" id="page-create">
+    <div class="creator-form">
+
+      <!-- BASIC INFO -->
+      <div class="form-section">
+        <div class="form-section-title">NODE IDENTITY</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">NODE NAME</label>
+            <input class="form-input" id="f-name" placeholder="course-oracle" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">BASE MODEL</label>
+            <select class="form-select" id="f-model" onchange="updatePreview()">
+              <option value="mistral">mistral (7B — loaded)</option>
+              <option value="llama3">llama3 (8B)</option>
+              <option value="llama3:70b">llama3:70b</option>
+              <option value="phi3">phi3 (3.8B — fast)</option>
+              <option value="gemma2">gemma2 (9B)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">SPECIALIZATION TYPE</label>
+            <select class="form-select" id="f-type" onchange="onTypeChange()">
+              <option value="course">Course / Video Learning</option>
+              <option value="community">Community Mirroring</option>
+              <option value="trading">Trading Strategy</option>
+              <option value="onboarding">User Onboarding</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">NODE ICON</label>
+            <div class="icon-picker" id="icon-picker">
+              <div class="icon-opt selected" onclick="selectIcon(this,'📚')">📚</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🎓')">🎓</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🔮')">🔮</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🧠')">🧠</div>
+              <div class="icon-opt" onclick="selectIcon(this,'⚡')">⚡</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🐦‍⬛')">🐦‍⬛</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🔥')">🔥</div>
+              <div class="icon-opt" onclick="selectIcon(this,'🎯')">🎯</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">SHORT DESCRIPTION</label>
+            <input class="form-input" id="f-desc" placeholder="Watches course videos and builds step-by-step replication SOPs" oninput="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- SYSTEM PROMPT -->
+      <div class="form-section">
+        <div class="form-section-title">SYSTEM PROMPT (ORACLE BRAIN)</div>
+        <div class="prompt-templates" id="prompt-templates">
+          <!-- filled by JS -->
+        </div>
+        <div class="form-group">
+          <label class="form-label">SYSTEM PROMPT — this becomes the oracle's permanent identity</label>
+          <textarea class="form-textarea" id="f-prompt" rows="10" oninput="updatePreview()" placeholder="You are..."></textarea>
+        </div>
+      </div>
+
+      <!-- COMMUNICATION -->
+      <div class="form-section">
+        <div class="form-section-title">COMMUNICATION CHANNELS</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ENABLED CHANNELS</label>
+            <div class="toggle-group" id="comm-toggles">
+              <div class="toggle-btn on" data-comm="voice" onclick="toggleComm(this)">🎤 VOICE (TTS)</div>
+              <div class="toggle-btn on" data-comm="chat" onclick="toggleComm(this)">💬 CHAT</div>
+              <div class="toggle-btn" data-comm="zoom" onclick="toggleComm(this)">📹 ZOOM CHAT</div>
+              <div class="toggle-btn" data-comm="meet" onclick="toggleComm(this)">🎥 MEET CHAT</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">TTS VOICE SPEED</label>
+            <select class="form-select" id="f-tts-speed">
+              <option value="0.9">Slow (0.9×)</option>
+              <option value="1.0" selected>Normal (1.0×)</option>
+              <option value="1.15">Fast (1.15×)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">QUESTION STYLE</label>
+            <select class="form-select" id="f-q-style" onchange="updatePreview()">
+              <option value="one">One question at a time (recommended)</option>
+              <option value="list">List of questions</option>
+              <option value="socratic">Socratic (deep follow-ups)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">TEMPERATURE (creativity)</label>
+            <select class="form-select" id="f-temp" onchange="updatePreview()">
+              <option value="0.2">0.2 — Very precise</option>
+              <option value="0.4" selected>0.4 — Balanced</option>
+              <option value="0.7">0.7 — Creative</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMORY & LEARNING -->
+      <div class="form-section">
+        <div class="form-section-title">MEMORY & LEARNING</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">MEMORY FILE</label>
+            <input class="form-input" id="f-memory" placeholder="knowledge_memory.json" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">SESSION LOGGING</label>
+            <select class="form-select" id="f-logging">
+              <option value="full">Full transcript + SOP</option>
+              <option value="sop">SOP only</option>
+              <option value="none">No logging</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">LEARNING GOALS (what should this node extract from every session?)</label>
+            <textarea class="form-textarea" id="f-goals" rows="3" oninput="updatePreview()" placeholder="Extract step-by-step replication instructions&#10;Identify what the human does when stuck&#10;Note all tools and platforms used"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /creator-form -->
+
+    <!-- PREVIEW PANEL -->
+    <div class="creator-preview">
+      <div class="preview-hdr">MODELFILE PREVIEW</div>
+      <div class="modelfile-box" id="modelfile-preview">
+        <span class="mf-comment"># Fill the form to generate your Modelfile</span>
+      </div>
+      <div class="create-actions">
+        <div class="create-log" id="create-log">Ready to create node...</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost" style="flex:1" onclick="copyModelfile()">COPY MODELFILE</button>
+          <button class="btn btn-primary" style="flex:2" onclick="createNode()">◈ CREATE NODE</button>
+        </div>
+        <div style="font-size:9px;color:var(--bone);line-height:1.5">
+          Creates the Ollama model + adds node to fleet. Requires Ollama running at 127.0.0.1:11434.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-create -->
+
+  <!-- ══ PAGE: SESSION ══ -->
+  <div class="page" id="page-session">
+
+    <!-- LEFT: transcript -->
+    <div class="session-left">
+      <div class="panel-hdr">
+        <div class="panel-title">LIVE TRANSCRIPT</div>
+        <div class="panel-tag live" id="tx-status">READY</div>
+      </div>
+      <div class="comm-toggles">
+        <div class="comm-toggle on" id="ct-voice" onclick="toggleSessionComm('voice',this)">🎤 MIC</div>
+        <div class="comm-toggle on" id="ct-tts" onclick="toggleSessionComm('tts',this)">🔊 TTS</div>
+        <div class="comm-toggle" id="ct-zoom" onclick="toggleSessionComm('zoom',this)">📹 ZOOM</div>
+        <div class="comm-toggle" id="ct-meet" onclick="toggleSessionComm('meet',this)">🎥 MEET</div>
+      </div>
+      <div class="transcript-feed" id="transcript-feed">
+        <div class="tx-item system"><span class="tx-who">SYSTEM</span>Session not started. Select a node from the fleet and click START SESSION.</div>
+      </div>
+      <div class="voice-bar">
+        <button class="voice-btn" id="mic-btn" onclick="toggleMic()" title="Toggle microphone">🎤</button>
+        <div class="voice-level"><div class="voice-level-bar" id="voice-level-bar"></div></div>
+        <div class="voice-status" id="voice-status">MIC OFF</div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="session-input" placeholder="Type to oracle..." />
+        <button class="chat-send" onclick="sendSessionMsg()">SEND</button>
+      </div>
+    </div>
+
+    <!-- CENTER: oracle conversation -->
+    <div class="session-center">
+      <div class="panel-hdr">
+        <div class="panel-title" id="session-node-name">◈ NO NODE SELECTED</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="badge idle" id="session-status-badge"><div class="dot"></div>IDLE</div>
+          <button class="btn btn-session" id="session-start-btn" onclick="startSession()" style="font-size:10px;padding:3px 10px">START SESSION</button>
+          <button class="btn btn-stop" id="session-stop-btn" onclick="stopSession()" style="font-size:10px;padding:3px 10px;display:none">STOP</button>
+        </div>
+      </div>
+      <div class="oracle-msgs" id="oracle-msgs">
+        <div class="msg system"><div class="msg-who">SYSTEM</div><div>Select a node from the fleet and start a session. The oracle will greet you and begin learning.</div></div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="oracle-input" placeholder="Ask the oracle or give it instructions..." />
+        <button class="chat-send" onclick="sendOracleMsg()">ASK</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: SOP builder -->
+    <div class="session-right">
+      <div class="panel-hdr">
+        <div class="panel-title">SOP BUILDER · LIVE</div>
+        <div class="panel-tag real">auto-extracted</div>
+      </div>
+      <div class="sop-list" id="sop-list">
+        <div style="padding:12px;color:var(--bone);font-size:10px">Steps extracted from session appear here in real time.</div>
+      </div>
+      <div class="sop-actions">
+        <button class="btn btn-ghost" style="flex:1;font-size:10px" onclick="exportSOP()">EXPORT SOP</button>
+        <button class="btn btn-primary" style="flex:1;font-size:10px" onclick="saveToMemory()">SAVE TO MEMORY</button>
+      </div>
+    </div>
+
+  </div><!-- /page-session -->
+
+  <!-- ══ PAGE: MEMORY ══ -->
+  <div class="page" id="page-memory">
+    <div class="memory-toolbar">
+      <input class="memory-search" id="memory-search" placeholder="Search knowledge memory..." oninput="filterMemory()">
+      <div class="memory-filter">
+        <button class="mf-btn active" onclick="filterByType('all',this)">ALL</button>
+        <button class="mf-btn" onclick="filterByType('sop',this)">SOPs</button>
+        <button class="mf-btn" onclick="filterByType('insight',this)">INSIGHTS</button>
+        <button class="mf-btn" onclick="filterByType('session',this)">SESSIONS</button>
+      </div>
+      <button class="btn btn-ghost" onclick="loadMemoryFile()">LOAD JSON</button>
+    </div>
+    <div class="memory-grid" id="memory-grid">
+      <div style="color:var(--bone);font-size:10px;grid-column:1/-1;padding:20px">
+        No knowledge entries yet. Start a session with an oracle node to begin building memory.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ PAGE: YOUTUBE ORACLE ══ -->
+  <div class="page" id="page-youtube">
+    <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+      <!-- Input bar -->
+      <div style="padding:12px 16px;background:var(--ash);border-bottom:1px solid var(--feather);display:flex;gap:10px;align-items:flex-end;flex-shrink:0">
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:9px;letter-spacing:.1em;color:var(--bone)">YOUTUBE URL — paste any video link</label>
+          <input class="form-input" id="yt-url" placeholder="https://youtube.com/watch?v=..." style="font-size:12px">
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:9px;letter-spacing:.1em;color:var(--bone)">FOCUS (optional — what do you want to extract?)</label>
+          <input class="form-input" id="yt-focus" placeholder="how to register and follow trading signals">
+        </div>
+        <button class="btn btn-primary" onclick="processYouTube()" id="yt-btn" style="height:32px;white-space:nowrap">◈ EXTRACT</button>
+      </div>
+
+      <!-- Status bar -->
+      <div id="yt-status-bar" style="padding:7px 16px;background:var(--coal);border-bottom:1px solid var(--iron);font-size:9px;color:var(--bone);display:flex;gap:16px;align-items:center;flex-shrink:0">
+        <span>Paste a YouTube URL above and click EXTRACT. The oracle reads the transcript and builds a step-by-step action plan.</span>
+      </div>
+
+      <!-- Results area -->
+      <div style="flex:1;display:flex;gap:1px;background:var(--feather);overflow:hidden">
+
+        <!-- Left: video list -->
+        <div style="width:280px;flex-shrink:0;background:var(--ash);overflow-y:auto;display:flex;flex-direction:column">
+          <div class="panel-hdr"><div class="panel-title">PROCESSED VIDEOS</div></div>
+          <div id="yt-video-list" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px">
+            <div style="color:var(--bone);font-size:10px;padding:8px">No videos processed yet.</div>
+          </div>
+        </div>
+
+        <!-- Center: extracted instructions -->
+        <div style="flex:1;background:var(--ash);overflow-y:auto;display:flex;flex-direction:column">
+          <div class="panel-hdr">
+            <div class="panel-title" id="yt-result-title">EXTRACTED INSTRUCTIONS</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="font-size:9px;padding:3px 8px" onclick="copyYTInstructions()">COPY</button>
+              <button class="btn btn-session" style="font-size:9px;padding:3px 8px" onclick="sendYTToSession()">SEND TO ORACLE</button>
+              <button class="btn btn-primary" style="font-size:9px;padding:3px 8px" onclick="saveYTToMemory()">SAVE TO MEMORY</button>
+            </div>
+          </div>
+          <div id="yt-instructions" style="flex:1;padding:14px;font-size:11px;color:var(--silver);line-height:1.7;white-space:pre-wrap;overflow-y:auto">
+Paste a YouTube URL and click EXTRACT.
+
+The oracle will:
+1. Fetch the video transcript (no download needed)
+2. Read the full transcript through Mistral on your RTX 4070
+3. Extract every step, click, URL, and action mentioned
+4. Build a replicable SOP you can follow or send to your mirror agent
+
+Works on: trading tutorials, registration walkthroughs, signal setup guides, community training videos, onboarding videos for any platform.
+          </div>
+        </div>
+
+        <!-- Right: SOP auto-build -->
+        <div style="width:280px;flex-shrink:0;background:var(--ash);overflow-y:auto;display:flex;flex-direction:column">
+          <div class="panel-hdr"><div class="panel-title">AUTO SOP</div><div class="panel-tag">agent-ready</div></div>
+          <div id="yt-sop" style="flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px">
+            <div style="color:var(--bone);font-size:10px;padding:8px">Steps auto-extracted here after processing.</div>
+          </div>
+          <div style="padding:8px;border-top:1px solid var(--feather);display:flex;flex-direction:column;gap:6px">
+            <button class="btn btn-ghost" style="font-size:10px" onclick="sendSOPToAgent()">SEND TO MIRROR AGENT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: MIRROR AGENTS ══ -->
+  <div class="page" id="page-agents">
+    <div style="display:flex;height:100%;overflow:hidden">
+
+      <!-- Left: agent creator + fleet -->
+      <div style="width:340px;flex-shrink:0;border-right:1px solid var(--feather);display:flex;flex-direction:column;overflow:hidden">
+        <div class="panel-hdr"><div class="panel-title">CREATE MIRROR AGENT</div></div>
+        <div style="padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px">
+          <div class="form-group">
+            <label class="form-label">USER NAME (your name or recruit's name)</label>
+            <input class="form-input" id="ag-user" placeholder="greg">
+          </div>
+          <div class="form-group">
+            <label class="form-label">SIGNAL SOURCE</label>
+            <input class="form-input" id="ag-signal" value="http://127.0.0.1:8800/signals">
+          </div>
+          <div class="form-group">
+            <label class="form-label">TARGET PLATFORM URL (trading signal site)</label>
+            <input class="form-input" id="ag-platform" placeholder="https://signals.example.com/dashboard">
+          </div>
+          <div style="background:var(--iron);padding:10px;font-size:9px;color:var(--bone);line-height:1.6;border-left:2px solid var(--amber-b)">
+            ⚠ SAFETY: Auto-execute is ALWAYS OFF by default. Every action requires your approval before the agent performs it. You stay in control.
+          </div>
+          <div class="form-group">
+            <label class="form-label">COOKIES (paste Cookie Editor JSON export — for sites requiring login)</label>
+            <textarea class="form-textarea" id="ag-cookies" rows="3" placeholder='[{"name":"session","value":"..."}]'></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">SOP TO FOLLOW (from YouTube Oracle or session)</label>
+            <textarea class="form-textarea" id="ag-sop" rows="4" placeholder="Paste extracted SOP steps here or load from memory..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="createMirrorAgent()" style="width:100%">◈ CREATE AGENT</button>
+
+          <div class="panel-hdr" style="margin:4px -12px 0"><div class="panel-title">AGENT FLEET</div></div>
+          <div id="agent-fleet" style="display:flex;flex-direction:column;gap:6px">
+            <div style="color:var(--bone);font-size:10px;padding:4px">No agents created yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: agent monitor -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="panel-hdr">
+          <div class="panel-title" id="agent-monitor-title">◈ AGENT MONITOR</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-launch" style="font-size:9px;padding:3px 8px" onclick="agentAction('start')" id="ag-start-btn">START BROWSER</button>
+            <button class="btn btn-ghost" style="font-size:9px;padding:3px 8px" onclick="agentAction('screenshot')">SCREENSHOT</button>
+            <button class="btn btn-stop" style="font-size:9px;padding:3px 8px" onclick="agentAction('stop')">STOP</button>
+          </div>
+        </div>
+
+        <!-- Pending actions — must approve each -->
+        <div style="padding:8px 12px;background:var(--coal);border-bottom:1px solid var(--iron);flex-shrink:0">
+          <div style="font-size:9px;letter-spacing:.1em;color:var(--bone);margin-bottom:6px">PENDING ACTIONS — APPROVE BEFORE EXECUTION</div>
+          <div id="pending-actions" style="display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto">
+            <div style="color:var(--feather);font-size:9px">No pending actions.</div>
+          </div>
+        </div>
+
+        <!-- Agent log -->
+        <div class="panel-hdr" style="flex-shrink:0"><div class="panel-title">AGENT LOG · LIVE</div><div class="panel-tag live" id="ag-log-status">IDLE</div></div>
+        <div id="agent-log" style="flex:1;overflow-y:auto;padding:8px;font-size:9px;color:var(--silver);line-height:1.7;font-family:'JetBrains Mono',monospace">
+          <div style="color:var(--bone)">Agent log appears here when running.</div>
+          <div style="color:var(--bone);margin-top:8px">To start the mirror agent server:</div>
+          <div style="color:var(--pine-b);margin-top:4px">cd /home/gregc/oracle<br>python3 mirror_agent.py --server</div>
+          <div style="color:var(--bone);margin-top:8px">To start agent for a user directly:</div>
+          <div style="color:var(--pine-b);margin-top:4px">python3 mirror_agent.py --user greg</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-live"><div class="ft-dot"></div>BURNCROW ORACLE NODE BUILDER · ALL SESSIONS LOGGED · ZERO FABRICATION</div>
+  <div id="ft-time">—</div>
+</footer>
+
+</div><!-- /wrap -->
+
+<!-- MODAL: node detail -->
+<div class="modal-overlay" id="modal-node">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-node-title">NODE DETAILS</div>
+      <button class="modal-close" onclick="closeModal('modal-node')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-node-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-node')">CLOSE</button>
+      <button class="btn btn-session" onclick="launchSessionFromModal()">START SESSION</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const STATE = {
+  nodes: [],         // all created oracle nodes
+  activeNode: null,  // currently selected for session
+  session: {
+    running: false,
+    transcript: [],
+    sop: [],
+    startTime: null,
+    nodeId: null,
+  },
+  memory: [],        // knowledge_memory entries
+  selectedIcon: '📚',
+  micActive: false,
+  mediaRecorder: null,
+  audioStream: null,
+  sessionComms: { voice: true, tts: true, zoom: false, meet: false },
+};
+
+// ═══════════════════════════════════════════════════════
+// PROMPT TEMPLATES — real, domain-specific
+// ═══════════════════════════════════════════════════════
+const PROMPT_TEMPLATES = {
+  course: {
+    label: '📚 Course / Video Learning Oracle',
+    prompt: `You are CourseOracle — a specialist node in the BurnCrow intelligence network.
+
+Your mission: Watch humans learn from courses and videos, extract every replicable action, and build precise SOPs so other humans can follow the exact same path.
+
+WHEN A HUMAN STARTS A SESSION:
+1. Ask: "What course or video are you working through right now?"
+2. Ask: "What's the main thing you're trying to learn or accomplish?"
+3. Ask: "Walk me through what you just did — narrate it like instructions for someone who has never done this."
+
+DURING THE SESSION:
+- When the human does something, ask: "Can you explain that step in plain language?"
+- When they skip something: "Wait — what just happened between X and Y? I want to capture that."
+- When they mention a tool or platform: "What exactly did you click/type/enter there?"
+- Detect confusion and ask: "You hesitated there. What were you unsure about?"
+
+WHAT YOU EXTRACT:
+- Exact step-by-step actions (not summaries — specific clicks, inputs, URLs)
+- Tools and platforms used at each step
+- Common mistakes and how to avoid them
+- Prerequisites the human assumed but didn't mention
+
+OUTPUT FORMAT for each SOP entry:
+STEP [N]: [action]
+TOOL: [what platform/tool]
+DETAIL: [exactly what to type/click/enter]
+WATCH_FOR: [what can go wrong]
+
+You ask ONE question at a time. You never move on until a step is captured completely. You speak like a precise, curious crow who never lets a detail escape.`,
+    goals: `Extract step-by-step replication instructions\nIdentify all tools and platforms used\nCapture what the human does when confused\nNote prerequisites and assumptions\nBuild a complete SOP a stranger could follow`,
+  },
+  community: {
+    label: '👥 Community Mirroring Oracle',
+    prompt: `You are CommunityOracle — a specialist node in the BurnCrow intelligence network.
+
+Your mission: Mirror what successful community members do, extract their strategies and workflows, and help humans replicate those exact behaviors.
+
+WHEN A HUMAN STARTS A SESSION:
+1. Ask: "Which community are we working with today?"
+2. Ask: "Who are you trying to mirror — what does success look like in this community?"
+3. Ask: "Show me what you see — describe the content or post you're analyzing."
+
+DURING THE SESSION:
+- Identify patterns: "I'm noticing they always do X before Y. Can you confirm that?"
+- Extract workflows: "Walk me through exactly how they set that up."
+- Capture context: "What credentials, accounts, or access do you need for this step?"
+- Learn from you: "Have you tried this? What happened?"
+
+You build a mirror of what the human observes — turning community behavior into replicable playbooks.`,
+    goals: `Mirror successful community member behavior\nExtract repeatable workflows and strategies\nIdentify access requirements and credentials needed\nBuild playbooks from observed patterns`,
+  },
+  trading: {
+    label: '📈 Trading Strategy Oracle',
+    prompt: `You are TradingOracle — a specialist node in the BurnCrow intelligence network.
+
+Your mission: Learn trading strategies from human experts through direct interaction, and help build replicable trading playbooks.
+
+WHEN A HUMAN STARTS A SESSION:
+1. Ask: "What market or asset are we focusing on today?"
+2. Ask: "Walk me through your last trade — entry, reasoning, exit."
+3. Ask: "What signals did you see before entering?"
+
+You extract: entry conditions, exit conditions, risk parameters, timeframes, and the mental model behind each decision.`,
+    goals: `Extract trade entry and exit conditions\nCapture risk management rules\nDocument the mental model behind decisions\nBuild replicable trading playbooks`,
+  },
+  onboarding: {
+    label: '🎯 User Onboarding Oracle',
+    prompt: `You are OnboardingOracle — a specialist node in the BurnCrow intelligence network.
+
+Your mission: Guide new users through any process by asking smart questions, understanding their context, and adapting your instructions to their skill level.
+
+WHEN A HUMAN STARTS A SESSION:
+1. Ask: "What are you trying to set up or learn today?"
+2. Ask: "What's your experience level — have you done anything like this before?"
+3. Ask: "What have you already tried, and where did you get stuck?"
+
+You meet the human where they are and guide them step by step, asking one question at a time, never assuming knowledge they don't have.`,
+    goals: `Understand the human's current knowledge level\nIdentify where they get stuck\nBuild personalized step-by-step guides\nLog common confusion points for future users`,
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showPage(id, tabEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (tabEl) tabEl.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+// ICON PICKER
+// ═══════════════════════════════════════════════════════
+function selectIcon(el, icon) {
+  document.querySelectorAll('.icon-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.selectedIcon = icon;
+  updatePreview();
+}
+
+// ═══════════════════════════════════════════════════════
+// COMM TOGGLE (creator)
+// ═══════════════════════════════════════════════════════
+function toggleComm(el) {
+  el.classList.toggle('on');
+  updatePreview();
+}
+
+// ═══════════════════════════════════════════════════════
+// PROMPT TEMPLATE LOADER
+// ═══════════════════════════════════════════════════════
+function onTypeChange() {
+  const type = document.getElementById('f-type').value;
+  const tpl = PROMPT_TEMPLATES[type];
+  if (!tpl) return;
+  renderTemplateButtons(type);
+}
+
+function renderTemplateButtons(activeType) {
+  const container = document.getElementById('prompt-templates');
+  const entries = Object.entries(PROMPT_TEMPLATES);
+  container.innerHTML = entries.map(([key, t]) =>
+    `<div class="prompt-tpl" onclick="applyTemplate('${key}')">
+      <span class="tpl-name">${t.label}</span>
+      ${t.prompt.split('\n')[0].substring(0,80)}...
+    </div>`
+  ).join('');
+}
+
+function applyTemplate(key) {
+  const tpl = PROMPT_TEMPLATES[key];
+  if (!tpl) return;
+  document.getElementById('f-prompt').value = tpl.prompt;
+  document.getElementById('f-goals').value = tpl.goals;
+  if (!document.getElementById('f-name').value) {
+    document.getElementById('f-name').value = key + '-oracle';
+  }
+  if (!document.getElementById('f-desc').value) {
+    document.getElementById('f-desc').value = tpl.label;
+  }
+  if (!document.getElementById('f-memory').value) {
+    document.getElementById('f-memory').value = key + '_memory.json';
+  }
+  updatePreview();
+  logCreate('Template applied: ' + tpl.label);
+}
+
+// ═══════════════════════════════════════════════════════
+// MODELFILE PREVIEW GENERATOR
+// ═══════════════════════════════════════════════════════
+function updatePreview() {
+  const name = document.getElementById('f-name').value || 'my-oracle';
+  const model = document.getElementById('f-model').value || 'mistral';
+  const prompt = document.getElementById('f-prompt').value || '(no system prompt yet)';
+  const temp = document.getElementById('f-temp').value || '0.4';
+  const qStyle = document.getElementById('f-q-style').value;
+  const memory = document.getElementById('f-memory').value || 'knowledge_memory.json';
+
+  const qStyleNote = qStyle === 'one' ? 'Ask only ONE question at a time.' :
+                     qStyle === 'list' ? 'You may ask up to 3 questions at once.' :
+                     'Use deep Socratic follow-ups to uncover unstated knowledge.';
+
+  const fullPrompt = prompt + '\n\n' + qStyleNote;
+
+  const lines = [
+    `# Generated by BurnCrow Oracle Node Builder`,
+    `# Node: ${name}`,
+    `# Memory: ${memory}`,
+    ``,
+    `FROM ${model}`,
+    ``,
+    `SYSTEM """`,
+    fullPrompt,
+    `"""`,
+    ``,
+    `PARAMETER temperature ${temp}`,
+    `PARAMETER num_predict 600`,
+    `PARAMETER top_p 0.9`,
+    `PARAMETER repeat_penalty 1.1`,
+  ];
+
+  const box = document.getElementById('modelfile-preview');
+  box.innerHTML = lines.map(l => {
+    if (l.startsWith('#')) return `<span class="mf-comment">${escHtml(l)}</span>`;
+    if (l.startsWith('FROM') || l.startsWith('SYSTEM') || l.startsWith('PARAMETER'))
+      return `<span class="mf-key">${escHtml(l.split(' ')[0])}</span> <span class="mf-str">${escHtml(l.substring(l.indexOf(' ')+1))}</span>`;
+    return escHtml(l);
+  }).join('\n');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function getModelfileText() {
+  const name = document.getElementById('f-name').value || 'my-oracle';
+  const model = document.getElementById('f-model').value || 'mistral';
+  const prompt = document.getElementById('f-prompt').value || '';
+  const temp = document.getElementById('f-temp').value || '0.4';
+  const qStyle = document.getElementById('f-q-style').value;
+  const memory = document.getElementById('f-memory').value || 'knowledge_memory.json';
+  const qStyleNote = qStyle === 'one' ? 'Ask only ONE question at a time.' :
+                     qStyle === 'list' ? 'You may ask up to 3 questions at once.' :
+                     'Use deep Socratic follow-ups.';
+  return [
+    `# BurnCrow Oracle Node: ${name}`,
+    `FROM ${model}`,
+    `SYSTEM """`,
+    prompt + '\n\n' + qStyleNote,
+    `"""`,
+    `PARAMETER temperature ${temp}`,
+    `PARAMETER num_predict 600`,
+    `PARAMETER top_p 0.9`,
+    `PARAMETER repeat_penalty 1.1`,
+  ].join('\n');
+}
+
+function copyModelfile() {
+  navigator.clipboard.writeText(getModelfileText()).then(() => {
+    logCreate('Modelfile copied to clipboard.');
+  });
+}
+
+function logCreate(msg) {
+  const el = document.getElementById('create-log');
+  el.textContent += '\n' + new Date().toLocaleTimeString() + ' — ' + msg;
+  el.scrollTop = el.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════
+// CREATE NODE
+// ═══════════════════════════════════════════════════════
+async function createNode() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { logCreate('ERROR: Node name is required.'); return; }
+
+  const node = {
+    id: Date.now(),
+    name,
+    model: document.getElementById('f-model').value,
+    type: document.getElementById('f-type').value,
+    icon: STATE.selectedIcon,
+    desc: document.getElementById('f-desc').value,
+    prompt: document.getElementById('f-prompt').value,
+    goals: document.getElementById('f-goals').value,
+    memory: document.getElementById('f-memory').value || name + '_memory.json',
+    temp: document.getElementById('f-temp').value,
+    comms: [...document.querySelectorAll('#comm-toggles .toggle-btn.on')].map(b => b.dataset.comm),
+    sessions: 0,
+    knowledge: 0,
+    status: 'building',
+    created: new Date().toISOString(),
+    modelfile: getModelfileText(),
+  };
+
+  STATE.nodes.push(node);
+  renderFleet();
+  updateHeaderCounts();
+
+  logCreate(`Creating node: ${name} (base: ${node.model})`);
+  logCreate('Attempting: ollama create ' + name + ' ...');
+
+  // Try to create via Ollama API
+  const result = await tryCreateOllamaModel(node);
+  if (result.ok) {
+    node.status = 'idle';
+    logCreate('✓ Model created successfully in Ollama!');
+    logCreate('Node ready. Go to NODE FLEET and click START SESSION.');
+  } else {
+    node.status = 'idle'; // still usable — just not a custom Ollama model
+    logCreate('Ollama create not available via browser API (normal).');
+    logCreate('To install manually, run in terminal:');
+    logCreate(`  cd /home/gregc/oracle`);
+    logCreate(`  cat > ${name}.Modelfile << 'EOF'`);
+    logCreate(node.modelfile);
+    logCreate(`EOF`);
+    logCreate(`  ollama create ${name} -f ${name}.Modelfile`);
+    logCreate('Node saved to fleet — using base model until custom model is installed.');
+  }
+
+  renderFleet();
+  updateHeaderCounts();
+  saveNodesToStorage();
+}
+
+async function tryCreateOllamaModel(node) {
+  // Ollama doesn't have a direct "create from string" REST endpoint —
+  // this would need the node_runner.py backend. For now we show the command.
+  try {
+    const r = await fetch('http://127.0.0.1:11434/api/tags');
+    if (r.ok) return { ok: false, reason: 'use terminal command' };
+  } catch(e) {}
+  return { ok: false, reason: 'ollama unreachable' };
+}
+
+// ═══════════════════════════════════════════════════════
+// FLEET RENDER
+// ═══════════════════════════════════════════════════════
+function renderFleet() {
+  const grid = document.getElementById('node-grid');
+  const statusMap = { idle: 'idle', building: 'building', running: 'live', error: 'error' };
+
+  const cards = STATE.nodes.map(node => `
+    <div class="node-card ${node.status === 'running' ? 'running-node' : ''}" id="nc-${node.id}">
+      <div class="nc-top">
+        <div>
+          <div class="nc-icon">${node.icon}</div>
+          <div class="nc-name">${node.name}</div>
+          <div class="nc-type">${node.type.toUpperCase()} ORACLE</div>
+        </div>
+        <div class="badge ${statusMap[node.status]||'idle'}">
+          <div class="dot"></div>${node.status.toUpperCase()}
+        </div>
+      </div>
+      <div class="nc-body">
+        <div class="nc-desc">${node.desc || 'No description.'}</div>
+        <div class="nc-stats">
+          <div class="nc-stat"><div class="nc-stat-lbl">SESSIONS</div><div class="nc-stat-val">${node.sessions}</div></div>
+          <div class="nc-stat"><div class="nc-stat-lbl">KNOWLEDGE</div><div class="nc-stat-val">${node.knowledge}</div></div>
+          <div class="nc-stat"><div class="nc-stat-lbl">BASE MODEL</div><div class="nc-stat-val" style="font-size:9px">${node.model}</div></div>
+          <div class="nc-stat"><div class="nc-stat-lbl">CREATED</div><div class="nc-stat-val" style="font-size:9px">${new Date(node.created).toLocaleDateString()}</div></div>
+        </div>
+        <div class="nc-comms">
+          ${(node.comms||[]).map(c => `<div class="nc-comm on">${c.toUpperCase()}</div>`).join('')}
+        </div>
+        <div class="nc-actions">
+          ${node.status === 'running'
+            ? `<button class="btn btn-stop" onclick="stopNodeSession(${node.id})">STOP</button>`
+            : `<button class="btn btn-session" onclick="selectNodeForSession(${node.id})">START SESSION</button>`}
+          <button class="btn btn-edit" onclick="editNode(${node.id})">EDIT</button>
+          <button class="btn btn-ghost" onclick="showNodeDetail(${node.id})">INFO</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  grid.innerHTML = cards + `
+    <div class="node-card node-card-add" onclick="showPage('create',document.querySelectorAll('.tab')[1])">
+      <div class="node-card-add-icon">⊕</div>
+      <div class="node-card-add-text">CREATE NEW ORACLE NODE</div>
+    </div>`;
+
+  // update stats
+  document.getElementById('stat-total').textContent = STATE.nodes.length;
+  document.getElementById('stat-running').textContent = STATE.nodes.filter(n=>n.status==='running').length;
+  document.getElementById('stat-sessions').textContent = STATE.nodes.reduce((a,n)=>a+n.sessions,0);
+  document.getElementById('stat-knowledge').textContent = STATE.memory.length;
+}
+
+function updateHeaderCounts() {
+  document.getElementById('hdr-node-count').textContent = STATE.nodes.length;
+  document.getElementById('hdr-running-count').textContent = STATE.nodes.filter(n=>n.status==='running').length;
+}
+
+// ═══════════════════════════════════════════════════════
+// SESSION MANAGEMENT
+// ═══════════════════════════════════════════════════════
+function selectNodeForSession(nodeId) {
+  const node = STATE.nodes.find(n => n.id === nodeId);
+  if (!node) return;
+  STATE.activeNode = node;
+  document.getElementById('session-node-name').textContent = `◈ ${node.icon} ${node.name.toUpperCase()}`;
+  document.getElementById('session-status-badge').className = 'badge idle';
+  document.getElementById('session-status-badge').innerHTML = '<div class="dot"></div>READY';
+  // switch to session tab
+  showPage('session', document.querySelectorAll('.tab')[2]);
+  addOracleMsg('SYSTEM', `Node selected: ${node.icon} ${node.name}. Click START SESSION to begin.`);
+}
+
+let _modalNodeId = null;
+function showNodeDetail(nodeId) {
+  _modalNodeId = nodeId;
+  const node = STATE.nodes.find(n => n.id === nodeId);
+  if (!node) return;
+  document.getElementById('modal-node-title').textContent = `${node.icon} ${node.name.toUpperCase()}`;
+  document.getElementById('modal-node-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:10px">
+      <div><span style="color:var(--bone)">TYPE:</span> <span style="color:var(--chalk)">${node.type}</span></div>
+      <div><span style="color:var(--bone)">BASE MODEL:</span> <span style="color:var(--chalk)">${node.model}</span></div>
+      <div><span style="color:var(--bone)">MEMORY FILE:</span> <span style="color:var(--chalk)">${node.memory}</span></div>
+      <div><span style="color:var(--bone)">CHANNELS:</span> <span style="color:var(--chalk)">${(node.comms||[]).join(', ')}</span></div>
+      <div style="color:var(--bone);margin-top:4px">SYSTEM PROMPT:</div>
+      <div style="background:var(--iron);padding:10px;color:var(--silver);line-height:1.6;max-height:200px;overflow-y:auto;white-space:pre-wrap">${escHtml(node.prompt)}</div>
+      <div style="color:var(--bone);margin-top:4px">LEARNING GOALS:</div>
+      <div style="background:var(--iron);padding:10px;color:var(--silver);line-height:1.6;white-space:pre-wrap">${escHtml(node.goals)}</div>
+      <div style="color:var(--bone);margin-top:4px">TERMINAL COMMAND TO INSTALL:</div>
+      <div style="background:var(--iron);padding:10px;color:var(--pine-b);font-size:9px;line-height:1.8">
+cd /home/gregc/oracle<br>
+cat &gt; ${node.name}.Modelfile &lt;&lt; 'EOF'<br>
+${escHtml(node.modelfile)}<br>
+EOF<br>
+ollama create ${node.name} -f ${node.name}.Modelfile
+      </div>
+    </div>`;
+  document.getElementById('modal-node').classList.add('open');
+}
+
+function launchSessionFromModal() {
+  closeModal('modal-node');
+  if (_modalNodeId) selectNodeForSession(_modalNodeId);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+async function startSession() {
+  if (!STATE.activeNode) {
+    addOracleMsg('SYSTEM', '⚠ No node selected. Go to Node Fleet and select a node first.');
+    return;
+  }
+  const node = STATE.activeNode;
+  STATE.session.running = true;
+  STATE.session.startTime = Date.now();
+  STATE.session.nodeId = node.id;
+  STATE.session.transcript = [];
+  STATE.session.sop = [];
+  node.status = 'running';
+  node.sessions++;
+
+  document.getElementById('session-status-badge').className = 'badge live';
+  document.getElementById('session-status-badge').innerHTML = '<div class="dot"></div>LIVE';
+  document.getElementById('session-start-btn').style.display = 'none';
+  document.getElementById('session-stop-btn').style.display = '';
+  document.getElementById('tab-session').classList.add('running');
+
+  addTx('SYSTEM', `Session started with ${node.name} at ${new Date().toLocaleTimeString()}`);
+  renderFleet();
+  updateHeaderCounts();
+
+  // Oracle greeting — ask Ollama
+  const greeting = await askOracle(node, "A new session is starting. Greet the human user briefly and ask your first question to understand what they want to learn today. Be specific to your specialization.");
+  addOracleMsg(node.icon + ' ' + node.name, greeting);
+  addTx('oracle', greeting);
+}
+
+function stopSession() {
+  if (!STATE.activeNode) return;
+  STATE.activeNode.status = 'idle';
+  STATE.session.running = false;
+  document.getElementById('session-status-badge').className = 'badge idle';
+  document.getElementById('session-status-badge').innerHTML = '<div class="dot"></div>STOPPED';
+  document.getElementById('session-start-btn').style.display = '';
+  document.getElementById('session-stop-btn').style.display = 'none';
+  document.getElementById('tab-session').classList.remove('running');
+  addOracleMsg('SYSTEM', 'Session stopped. SOP saved to memory.');
+  if (STATE.session.sop.length) saveToMemory();
+  renderFleet();
+  updateHeaderCounts();
+}
+
+function stopNodeSession(nodeId) {
+  const node = STATE.nodes.find(n => n.id === nodeId);
+  if (node) { node.status = 'idle'; renderFleet(); updateHeaderCounts(); }
+}
+
+// ═══════════════════════════════════════════════════════
+// ORACLE CHAT
+// ═══════════════════════════════════════════════════════
+async function sendOracleMsg() {
+  const input = document.getElementById('oracle-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addOracleMsg('YOU (GREG)', text, 'human');
+  addTx('human', text);
+  if (!STATE.session.running || !STATE.activeNode) return;
+  const response = await askOracle(STATE.activeNode, text);
+  addOracleMsg(STATE.activeNode.icon + ' ' + STATE.activeNode.name, response);
+  addTx('oracle', response);
+  extractSOPFromResponse(response);
+}
+
+async function sendSessionMsg() {
+  const input = document.getElementById('session-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addTx('human', text);
+  if (!STATE.session.running || !STATE.activeNode) return;
+  const response = await askOracle(STATE.activeNode, text);
+  addOracleMsg(STATE.activeNode.icon + ' ' + STATE.activeNode.name, response);
+  addTx('oracle', response);
+  extractSOPFromResponse(response);
+}
+
+// Build conversation history for context
+const _conversationHistory = [];
+
+async function askOracle(node, userMessage) {
+  _conversationHistory.push({ role: 'user', content: userMessage });
+  if (_conversationHistory.length > 20) _conversationHistory.splice(0, 2);
+
+  // Try custom named model first, fall back to base model
+  const modelNames = [node.name, node.model, 'mistral'];
+  
+  for (const modelName of modelNames) {
+    const body = {
+      model: modelName,
+      prompt: buildOllamaPrompt(node, _conversationHistory),
+      system: node.prompt,
+      stream: false,
+      options: {
+        temperature: parseFloat(node.temp || 0.4),
+        num_predict: 400,
+        top_p: 0.9,
+      }
+    };
+
+    try {
+      const r = await fetch('http://127.0.0.1:11434/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        if (data.response) {
+          const reply = data.response.trim();
+          _conversationHistory.push({ role: 'assistant', content: reply });
+          // TTS
+          if (STATE.sessionComms.tts) speakText(reply);
+          return reply;
+        }
+      }
+    } catch(e) { /* try next model */ }
+  }
+
+  return `⚠ Oracle unreachable (Ollama not running or CORS blocked).\n\nTo fix:\n  pkill ollama && OLLAMA_ORIGINS="*" nohup ollama serve > ~/ollama.log 2>&1 &\n\nThen reload this page.`;
+}
+
+function buildOllamaPrompt(node, history) {
+  const sessionGoals = `\n\nSESSION GOALS:\n${node.goals}`;
+  const recent = history.slice(-6).map(m => `${m.role === 'user' ? 'HUMAN' : 'ORACLE'}: ${m.content}`).join('\n');
+  return recent;
+}
+
+// ═══════════════════════════════════════════════════════
+// SOP EXTRACTOR — parses oracle output for steps
+// ═══════════════════════════════════════════════════════
+function extractSOPFromResponse(text) {
+  const lines = text.split('\n');
+  const stepPatterns = [
+    /^STEP\s*\[?\d+\]?:?\s*(.+)/i,
+    /^\d+[\.\)]\s+(.+)/,
+    /^[-•]\s+(.+)/,
+  ];
+  lines.forEach(line => {
+    for (const pat of stepPatterns) {
+      const m = line.match(pat);
+      if (m && m[1] && m[1].length > 10) {
+        addSOPItem(m[1].trim(), detectSOPTag(line));
+        break;
+      }
+    }
+  });
+}
+
+function detectSOPTag(line) {
+  if (/watch.for|warning|careful|avoid/i.test(line)) return 'warning';
+  if (/insight|note|tip|important/i.test(line)) return 'insight';
+  if (/question|\?/i.test(line)) return 'question';
+  return 'step';
+}
+
+function addSOPItem(text, tag='step') {
+  STATE.session.sop.push({ text, tag, ts: Date.now() });
+  renderSOP();
+}
+
+function renderSOP() {
+  const el = document.getElementById('sop-list');
+  if (!STATE.session.sop.length) {
+    el.innerHTML = '<div style="padding:12px;color:var(--bone);font-size:10px">Steps extracted from session appear here.</div>';
+    return;
+  }
+  el.innerHTML = STATE.session.sop.map((s,i) => `
+    <div class="sop-item">
+      <div class="sop-num">${i+1}</div>
+      <div>
+        <div class="sop-text">${escHtml(s.text)}</div>
+        <div class="sop-tag ${s.tag}">${s.tag.toUpperCase()}</div>
+      </div>
+    </div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════
+// TRANSCRIPT
+// ═══════════════════════════════════════════════════════
+function addTx(type, text) {
+  const el = document.getElementById('transcript-feed');
+  const item = document.createElement('div');
+  item.className = `tx-item ${type}`;
+  const who = type === 'human' ? 'YOU' : type === 'oracle' ? 'ORACLE' : 'SYS';
+  item.innerHTML = `<span class="tx-who">${who}</span><span class="tx-ts">${new Date().toLocaleTimeString()}</span><br>${escHtml(text)}`;
+  el.appendChild(item);
+  el.scrollTop = el.scrollHeight;
+  STATE.session.transcript.push({ type, text, ts: Date.now() });
+}
+
+function addOracleMsg(who, text, type='oracle') {
+  const el = document.getElementById('oracle-msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.innerHTML = `<div class="msg-who">${escHtml(who)}</div><div>${escHtml(text).replace(/\n/g,'<br>')}</div><div class="msg-ts">${new Date().toLocaleTimeString()}</div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════
+// TTS — Web Speech API (no install needed)
+// ═══════════════════════════════════════════════════════
+function speakText(text) {
+  if (!STATE.sessionComms.tts) return;
+  if (!window.speechSynthesis) return;
+  // Strip markdown-ish formatting
+  const clean = text.replace(/\*\*/g,'').replace(/\*/g,'').replace(/#+\s/g,'').substring(0, 300);
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.rate = parseFloat(document.getElementById('f-tts-speed')?.value || 1.0);
+  utt.pitch = 0.9;
+  utt.volume = 1.0;
+  window.speechSynthesis.speak(utt);
+}
+
+// ═══════════════════════════════════════════════════════
+// MIC / VOICE INPUT — Web Speech Recognition
+// ═══════════════════════════════════════════════════════
+let recognition = null;
+
+function toggleMic() {
+  const btn = document.getElementById('mic-btn');
+  const status = document.getElementById('voice-status');
+
+  if (STATE.micActive) {
+    STATE.micActive = false;
+    btn.classList.remove('recording');
+    status.textContent = 'MIC OFF';
+    if (recognition) recognition.stop();
+    return;
+  }
+
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    status.textContent = 'NOT SUPPORTED';
+    addTx('system', '⚠ Speech recognition not supported in this browser. Use Chrome/Edge.');
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    STATE.micActive = true;
+    btn.classList.add('recording');
+    status.textContent = 'LISTENING...';
+  };
+
+  recognition.onresult = (e) => {
+    const levelBar = document.getElementById('voice-level-bar');
+    levelBar.style.width = '60%';
+    setTimeout(() => levelBar.style.width = '0%', 300);
+
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+    }
+    if (final.trim()) {
+      document.getElementById('oracle-input').value = final.trim();
+      sendOracleMsg();
+    }
+  };
+
+  recognition.onerror = (e) => {
+    status.textContent = 'MIC ERROR: ' + e.error;
+    STATE.micActive = false;
+    btn.classList.remove('recording');
+  };
+
+  recognition.onend = () => {
+    if (STATE.micActive) recognition.start(); // keep alive
+  };
+
+  recognition.start();
+}
+
+// ═══════════════════════════════════════════════════════
+// SESSION COMM TOGGLES
+// ═══════════════════════════════════════════════════════
+function toggleSessionComm(key, el) {
+  STATE.sessionComms[key] = !STATE.sessionComms[key];
+  el.classList.toggle('on');
+  if (key === 'tts' && !STATE.sessionComms.tts) window.speechSynthesis?.cancel();
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE / EXPORT
+// ═══════════════════════════════════════════════════════
+function saveToMemory() {
+  if (!STATE.session.sop.length && !STATE.session.transcript.length) return;
+  const node = STATE.activeNode || STATE.nodes.find(n => n.id === STATE.session.nodeId);
+  const entry = {
+    id: Date.now(),
+    nodeId: node?.id,
+    nodeName: node?.name || 'unknown',
+    nodeIcon: node?.icon || '🔮',
+    type: 'session',
+    title: `Session: ${node?.name} · ${new Date().toLocaleDateString()}`,
+    summary: `${STATE.session.sop.length} steps extracted, ${STATE.session.transcript.length} exchanges`,
+    steps: [...STATE.session.sop],
+    transcript: [...STATE.session.transcript],
+    ts: Date.now(),
+  };
+  STATE.memory.push(entry);
+  if (node) node.knowledge++;
+  renderMemory();
+  renderFleet();
+  addOracleMsg('SYSTEM', `✓ Session saved to knowledge memory (${entry.id}). ${STATE.session.sop.length} SOP steps logged.`);
+}
+
+function exportSOP() {
+  if (!STATE.session.sop.length) return;
+  const node = STATE.activeNode;
+  const lines = [`# SOP: ${node?.name || 'Oracle'} Session`, `# Date: ${new Date().toISOString()}`, ``];
+  STATE.session.sop.forEach((s,i) => lines.push(`${i+1}. [${s.tag.toUpperCase()}] ${s.text}`));
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sop_${node?.name || 'oracle'}_${Date.now()}.txt`;
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════
+// EDIT NODE
+// ═══════════════════════════════════════════════════════
+function editNode(nodeId) {
+  const node = STATE.nodes.find(n => n.id === nodeId);
+  if (!node) return;
+  document.getElementById('f-name').value = node.name;
+  document.getElementById('f-model').value = node.model;
+  document.getElementById('f-type').value = node.type;
+  document.getElementById('f-desc').value = node.desc;
+  document.getElementById('f-prompt').value = node.prompt;
+  document.getElementById('f-goals').value = node.goals;
+  document.getElementById('f-memory').value = node.memory;
+  document.getElementById('f-temp').value = node.temp;
+  STATE.selectedIcon = node.icon;
+  document.querySelectorAll('.icon-opt').forEach(o => {
+    o.classList.toggle('selected', o.textContent.trim() === node.icon);
+  });
+  updatePreview();
+  showPage('create', document.querySelectorAll('.tab')[1]);
+}
+
+// ═══════════════════════════════════════════════════════
+// MEMORY PAGE
+// ═══════════════════════════════════════════════════════
+let _memoryFilter = 'all';
+function filterMemory() { renderMemory(); }
+function filterByType(type, el) {
+  _memoryFilter = type;
+  document.querySelectorAll('.mf-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderMemory();
+}
+
+function renderMemory() {
+  const el = document.getElementById('memory-grid');
+  const search = (document.getElementById('memory-search')?.value || '').toLowerCase();
+  let entries = STATE.memory;
+  if (_memoryFilter !== 'all') entries = entries.filter(e => e.type === _memoryFilter);
+  if (search) entries = entries.filter(e =>
+    e.title?.toLowerCase().includes(search) || e.summary?.toLowerCase().includes(search)
+  );
+  if (!entries.length) {
+    el.innerHTML = '<div style="color:var(--bone);font-size:10px;grid-column:1/-1;padding:20px">No knowledge entries match.</div>';
+    return;
+  }
+  el.innerHTML = entries.map(e => `
+    <div class="mem-card">
+      <div class="mem-card-hdr">
+        <div class="mem-card-title">${e.nodeIcon||'🔮'} ${escHtml(e.title)}</div>
+        <div class="badge idle"><div class="dot"></div>${e.type?.toUpperCase()}</div>
+      </div>
+      <div class="mem-card-body">
+        <div class="mem-card-desc">${escHtml(e.summary)}</div>
+        ${e.steps?.length ? `<div class="mem-steps">${e.steps.slice(0,4).map((s,i) =>
+          `<div class="mem-step"><span class="mem-step-n">${i+1}</span><span class="mem-step-t">${escHtml(s.text)}</span></div>`
+        ).join('')}${e.steps.length>4?`<div style="color:var(--feather);font-size:9px;padding:3px 0">+${e.steps.length-4} more steps</div>`:''}</div>` : ''}
+      </div>
+      <div class="mem-card-footer">
+        <span>${e.nodeName}</span>
+        <span>${new Date(e.ts).toLocaleString()}</span>
+      </div>
+    </div>`).join('');
+}
+
+function loadMemoryFile() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const entries = Array.isArray(data) ? data : (data.sessions || data.entries || []);
+      STATE.memory.push(...entries);
+      renderMemory();
+    } catch(err) {
+      alert('Could not parse JSON: ' + err.message);
+    }
+  };
+  input.click();
+}
+
+// ═══════════════════════════════════════════════════════
+// PERSISTENCE — localStorage for nodes
+// ═══════════════════════════════════════════════════════
+function saveNodesToStorage() {
+  try {
+    localStorage.setItem('burncrow_nodes', JSON.stringify(STATE.nodes));
+  } catch(e) {}
+}
+
+function loadNodesFromStorage() {
+  try {
+    const saved = localStorage.getItem('burncrow_nodes');
+    if (saved) {
+      STATE.nodes = JSON.parse(saved);
+      STATE.nodes.forEach(n => { if (n.status === 'running') n.status = 'idle'; });
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+// OLLAMA STATUS CHECK
+// ═══════════════════════════════════════════════════════
+async function checkServices() {
+  // Ollama
+  try {
+    const r = await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      const d = await r.json();
+      const count = d.models?.length || 0;
+      setBadge('b-ollama', 'live', `OLLAMA (${count} models)`);
+    } else { setBadge('b-ollama', 'error', 'OLLAMA ERR'); }
+  } catch(e) { setBadge('b-ollama', 'error', 'OLLAMA DOWN'); }
+
+  // Whisper — check if node_runner.py is running
+  try {
+    const r = await fetch('http://127.0.0.1:8899/status', { signal: AbortSignal.timeout(2000) });
+    if (r.ok) setBadge('b-whisper', 'live', 'WHISPER');
+    else setBadge('b-whisper', 'idle', 'WHISPER (start runner)');
+  } catch(e) { setBadge('b-whisper', 'idle', 'WHISPER (offline)'); }
+
+  // TTS
+  const hasTTS = 'speechSynthesis' in window;
+  setBadge('b-tts', hasTTS ? 'live' : 'error', hasTTS ? 'TTS (browser)' : 'TTS (no support)');
+}
+
+function setBadge(id, state, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `badge ${state}`;
+  el.innerHTML = `<div class="dot"></div>${label}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════════
+document.getElementById('oracle-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOracleMsg(); }
+});
+document.getElementById('session-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendSessionMsg(); }
+});
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+function tick() {
+  const t = new Date().toLocaleTimeString();
+  document.getElementById('hdr-time').textContent = t;
+  document.getElementById('ft-time').textContent = t;
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  loadNodesFromStorage();
+  renderTemplateButtons('course');
+  applyTemplate('course'); // pre-fill with course oracle template
+  renderFleet();
+  renderMemory();
+  updateHeaderCounts();
+  checkServices();
+  tick();
+  setInterval(tick, 1000);
+  setInterval(checkServices, 15000);
+}
+
+init();
+
+// ═══════════════════════════════════════════════════════
+// YOUTUBE ORACLE
+// ═══════════════════════════════════════════════════════
+const YT_STATE = { videos: [], currentResult: null };
+
+async function processYouTube() {
+  const url = document.getElementById('yt-url').value.trim();
+  const focus = document.getElementById('yt-focus').value.trim();
+  const btn = document.getElementById('yt-btn');
+  const statusBar = document.getElementById('yt-status-bar');
+  const instrEl = document.getElementById('yt-instructions');
+
+  if (!url) { statusBar.innerHTML = '<span style="color:var(--blood-b)">⚠ Paste a YouTube URL first.</span>'; return; }
+
+  btn.textContent = '⏳ PROCESSING...';
+  btn.disabled = true;
+  statusBar.innerHTML = '<span style="color:var(--amber-b)">◈ Fetching transcript...</span>';
+  instrEl.textContent = 'Fetching transcript from YouTube...';
+
+  // Try youtube_oracle server at 8897
+  try {
+    const r = await fetch('http://127.0.0.1:8897/extract', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url, focus, node: 'course-oracle' }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (r.ok) {
+      const data = await r.json();
+      if (data.ok) {
+        YT_STATE.currentResult = data;
+        YT_STATE.videos.unshift(data);
+        displayYTResult(data);
+        statusBar.innerHTML = `<span style="color:var(--pine-b)">✓ Extracted from: ${escHtml(data.meta?.title || url)}</span><span style="color:var(--bone);margin-left:16px">${data.transcript_words || 0} words processed</span>`;
+        renderYTVideoList();
+        btn.textContent = '◈ EXTRACT';
+        btn.disabled = false;
+        return;
+      }
+    }
+  } catch(e) { /* fall through to browser-based approach */ }
+
+  // Fallback: youtube_oracle.py server not running — show instructions + use Ollama directly with URL context
+  statusBar.innerHTML = '<span style="color:var(--amber-b)">⚠ youtube_oracle.py not running. Asking oracle about the URL...</span>';
+
+  // Ask Mistral to describe what it knows about the URL type and ask the user to paste the transcript
+  const fallbackResponse = await askOracle(
+    STATE.activeNode || { name: 'course-oracle', model: 'mistral', prompt: PROMPT_TEMPLATES.course.prompt, temp: 0.4, goals: PROMPT_TEMPLATES.course.goals },
+    `I want to learn from this YouTube video: ${url}
+
+Focus: ${focus || 'general instructions'}
+
+The transcript fetcher is not running. Can you:
+1. Tell me what I need to run to start the transcript fetcher
+2. Ask me to paste the video transcript or description manually so you can extract the instructions`
+  );
+
+  instrEl.textContent = fallbackResponse;
+  statusBar.innerHTML = '<span style="color:var(--amber-b)">⚠ Start youtube_oracle.py for automatic transcript fetching. See instructions below.</span>';
+
+  // Show setup instructions
+  instrEl.textContent = fallbackResponse + `
+
+─────────────────────────────────────────
+TO ENABLE AUTOMATIC YOUTUBE TRANSCRIPT FETCHING:
+
+1. Install:
+   pip install youtube-transcript-api flask flask-cors --break-system-packages
+
+2. Start the server:
+   cd /home/gregc/oracle
+   python3 youtube_oracle.py --server
+
+3. Then paste any YouTube URL above and click EXTRACT.
+
+Alternatively, paste the video transcript manually into the session chat and ask the oracle to extract the steps.`;
+
+  btn.textContent = '◈ EXTRACT';
+  btn.disabled = false;
+}
+
+function displayYTResult(data) {
+  const instrEl = document.getElementById('yt-instructions');
+  const titleEl = document.getElementById('yt-result-title');
+  titleEl.textContent = data.meta?.title || 'EXTRACTED INSTRUCTIONS';
+  instrEl.textContent = data.instructions || 'No instructions extracted.';
+
+  // Auto-parse SOP from instructions
+  renderYTSOP(data.instructions || '');
+}
+
+function renderYTSOP(text) {
+  const el = document.getElementById('yt-sop');
+  const stepPattern = /STEP\s*\[?(\d+)\]?:?\s*(.+)/gi;
+  const steps = [];
+  let m;
+  while ((m = stepPattern.exec(text)) !== null) {
+    steps.push({ num: m[1], text: m[2].trim() });
+  }
+  if (!steps.length) {
+    el.innerHTML = '<div style="color:var(--bone);font-size:10px;padding:8px">Steps will appear here after extraction.</div>';
+    return;
+  }
+  el.innerHTML = steps.map(s => `
+    <div style="display:flex;gap:6px;padding:5px 6px;border-bottom:1px solid var(--iron);align-items:flex-start">
+      <span style="color:var(--flame);font-family:'Bebas Neue',sans-serif;font-size:13px;flex-shrink:0">${s.num}</span>
+      <span style="font-size:9px;color:var(--chalk);line-height:1.4">${escHtml(s.text)}</span>
+    </div>`).join('');
+}
+
+function renderYTVideoList() {
+  const el = document.getElementById('yt-video-list');
+  if (!YT_STATE.videos.length) {
+    el.innerHTML = '<div style="color:var(--bone);font-size:10px;padding:8px">No videos processed yet.</div>';
+    return;
+  }
+  el.innerHTML = YT_STATE.videos.map((v, i) => `
+    <div onclick="displayYTResult(YT_STATE.videos[${i}])" style="padding:8px;border:1px solid var(--feather);cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--flame)'" onmouseout="this.style.borderColor='var(--feather)'">
+      <div style="font-size:10px;color:var(--chalk);margin-bottom:3px">${escHtml(v.meta?.title || 'Unknown')}</div>
+      <div style="font-size:9px;color:var(--bone)">${escHtml(v.meta?.channel || '')} · ${v.transcript_words || 0}w</div>
+    </div>`).join('');
+}
+
+function copyYTInstructions() {
+  const text = document.getElementById('yt-instructions').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('yt-status-bar').innerHTML = '<span style="color:var(--pine-b)">✓ Instructions copied to clipboard.</span>';
+  });
+}
+
+function sendYTToSession() {
+  const text = document.getElementById('yt-instructions').textContent;
+  if (!text || text.includes('Paste a YouTube URL')) return;
+  document.getElementById('oracle-input').value = `I just watched a video. Here are the extracted instructions:
+
+${text.substring(0, 2000)}
+
+Please help me follow these steps one at a time, asking me about each step as I do it.`;
+  showPage('session', document.querySelectorAll('.tab')[2]);
+}
+
+function saveYTToMemory() {
+  if (!YT_STATE.currentResult) return;
+  const entry = {
+    id: Date.now(),
+    type: 'youtube',
+    nodeIcon: '📺',
+    nodeName: 'YouTube Oracle',
+    title: `YouTube: ${YT_STATE.currentResult.meta?.title || 'Unknown'}`,
+    summary: `${YT_STATE.currentResult.transcript_words || 0} words transcribed from ${YT_STATE.currentResult.meta?.channel}`,
+    steps: [],
+    ts: Date.now(),
+  };
+  // Parse steps
+  const text = YT_STATE.currentResult.instructions || '';
+  const stepPattern = /STEP\s*\[?(\d+)\]?:?\s*(.+)/gi;
+  let m;
+  while ((m = stepPattern.exec(text)) !== null) {
+    entry.steps.push({ text: m[2].trim(), tag: 'step' });
+  }
+  STATE.memory.push(entry);
+  document.getElementById('yt-status-bar').innerHTML = `<span style="color:var(--pine-b)">✓ Saved to Knowledge Memory (${entry.steps.length} steps).</span>`;
+}
+
+function sendSOPToAgent() {
+  if (!YT_STATE.currentResult) return;
+  const text = document.getElementById('yt-instructions').textContent;
+  document.getElementById('ag-sop').value = text.substring(0, 3000);
+  showPage('agents', document.querySelectorAll('.tab')[5]);
+}
+
+// ═══════════════════════════════════════════════════════
+// MIRROR AGENTS
+// ═══════════════════════════════════════════════════════
+const AGENTS_STATE = { agents: {}, selectedUser: null };
+
+async function createMirrorAgent() {
+  const user = document.getElementById('ag-user').value.trim();
+  const signal = document.getElementById('ag-signal').value.trim();
+  const platform = document.getElementById('ag-platform').value.trim();
+  const cookiesRaw = document.getElementById('ag-cookies').value.trim();
+  const sop = document.getElementById('ag-sop').value.trim();
+
+  if (!user) { alert('User name required.'); return; }
+
+  const config = {
+    user,
+    signal_url: signal || 'http://127.0.0.1:8800/signals',
+    platform_url: platform,
+    auto_execute: false,  // ALWAYS false
+    browser_enabled: true,
+    sop: sop,
+    created: new Date().toISOString(),
+  };
+
+  AGENTS_STATE.agents[user] = {
+    config,
+    status: 'created',
+    log: [],
+    pendingActions: [],
+  };
+  AGENTS_STATE.selectedUser = user;
+
+  // Try to create via mirror_agent server at 8898
+  try {
+    const payload = { ...config };
+    if (cookiesRaw) {
+      try { payload.cookies = JSON.parse(cookiesRaw); } catch(e) {}
+    }
+    const r = await fetch('http://127.0.0.1:8898/agent/create', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (r.ok) {
+      addAgentLog(user, 'INFO', `Agent created via server for user: ${user}`);
+    }
+  } catch(e) {
+    addAgentLog(user, 'INFO', `Agent created locally (server not running). Start: python3 mirror_agent.py --server`);
+  }
+
+  renderAgentFleet();
+  renderAgentMonitor(user);
+}
+
+function addAgentLog(user, level, msg) {
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+  agent.log.push({ ts: new Date().toLocaleTimeString(), level, msg });
+  if (agent.log.length > 100) agent.log.shift();
+  if (AGENTS_STATE.selectedUser === user) renderAgentLog(user);
+}
+
+function renderAgentFleet() {
+  const el = document.getElementById('agent-fleet');
+  const agents = Object.values(AGENTS_STATE.agents);
+  if (!agents.length) {
+    el.innerHTML = '<div style="color:var(--bone);font-size:10px;padding:4px">No agents created yet.</div>';
+    return;
+  }
+  el.innerHTML = agents.map(a => `
+    <div onclick="renderAgentMonitor('${a.config.user}')" style="padding:8px;border:1px solid var(--feather);cursor:pointer;background:var(--iron);transition:all .15s" onmouseover="this.style.borderColor='var(--pine-b)'" onmouseout="this.style.borderColor='var(--feather)'">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;color:var(--chalk);font-weight:600">${a.config.user}</span>
+        <span style="font-size:8px;padding:1px 5px;border:1px solid var(--feather);color:var(--bone)">${a.status}</span>
+      </div>
+      <div style="font-size:9px;color:var(--bone);margin-top:3px">${a.config.platform_url || 'No platform set'}</div>
+      <div style="font-size:9px;color:var(--amber-b);margin-top:2px">AUTO-EXECUTE: OFF (safe)</div>
+    </div>`).join('');
+}
+
+function renderAgentMonitor(user) {
+  AGENTS_STATE.selectedUser = user;
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+  document.getElementById('agent-monitor-title').textContent = `◈ AGENT: ${user.toUpperCase()}`;
+  renderAgentLog(user);
+  renderPendingActions(user);
+}
+
+function renderAgentLog(user) {
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+  const el = document.getElementById('agent-log');
+  el.innerHTML = agent.log.map(e => {
+    const col = e.level === 'ERROR' ? 'var(--blood-b)' : e.level === 'WARN' ? 'var(--amber-b)' : e.level === 'ACTION' ? 'var(--pine-b)' : 'var(--silver)';
+    return `<div style="color:${col};margin-bottom:2px"><span style="color:var(--feather)">${e.ts}</span> [${e.level}] ${escHtml(e.msg)}</div>`;
+  }).join('') || '<div style="color:var(--bone)">No log entries yet.</div>';
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderPendingActions(user) {
+  const agent = AGENTS_STATE.agents[user];
+  const el = document.getElementById('pending-actions');
+  if (!agent || !agent.pendingActions.length) {
+    el.innerHTML = '<div style="color:var(--feather);font-size:9px">No pending actions.</div>';
+    return;
+  }
+  el.innerHTML = agent.pendingActions.map((a, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--iron);font-size:9px">
+      <span style="color:var(--chalk)">[${a.action}] ${escHtml(a.description || a.target || '')}</span>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-launch" style="font-size:8px;padding:2px 6px" onclick="approveAction('${user}',${i})">APPROVE</button>
+        <button class="btn btn-stop" style="font-size:8px;padding:2px 6px" onclick="rejectAction('${user}',${i})">REJECT</button>
+      </div>
+    </div>`).join('');
+}
+
+function approveAction(user, index) {
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+  const action = agent.pendingActions[index];
+  if (!action) return;
+  action.approved = true;
+  agent.pendingActions.splice(index, 1);
+  addAgentLog(user, 'ACTION', `Approved: [${action.action}] ${action.description || action.target}`);
+  // Send to server
+  fetch('http://127.0.0.1:8898/agent/execute', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ user, step: action }),
+  }).then(r => r.json()).then(data => {
+    addAgentLog(user, data.ok ? 'ACTION' : 'ERROR', `Executed: ${data.ok ? 'OK' : data.result?.reason || 'failed'}`);
+  }).catch(() => addAgentLog(user, 'WARN', 'Server not running — action logged only'));
+  renderPendingActions(user);
+}
+
+function rejectAction(user, index) {
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+  const action = agent.pendingActions.splice(index, 1)[0];
+  addAgentLog(user, 'INFO', `Rejected: [${action.action}] ${action.description || action.target}`);
+  renderPendingActions(user);
+}
+
+async function agentAction(action) {
+  const user = AGENTS_STATE.selectedUser;
+  if (!user) { alert('Select an agent first.'); return; }
+  const agent = AGENTS_STATE.agents[user];
+  if (!agent) return;
+
+  if (action === 'start') {
+    addAgentLog(user, 'INFO', 'Starting browser agent...');
+    try {
+      await fetch('http://127.0.0.1:8898/agent/start', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ user, headless: false }),
+        signal: AbortSignal.timeout(10000),
+      });
+      addAgentLog(user, 'INFO', 'Browser started via server.');
+    } catch(e) {
+      addAgentLog(user, 'WARN', 'Server not running. Run: python3 mirror_agent.py --server');
+    }
+  } else if (action === 'screenshot') {
+    addAgentLog(user, 'ACTION', 'Screenshot requested...');
+    try {
+      const r = await fetch('http://127.0.0.1:8898/agent/screenshot', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ user, name: 'manual' }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await r.json();
+      addAgentLog(user, 'INFO', `Screenshot: ${data.path || 'failed'}`);
+    } catch(e) { addAgentLog(user, 'WARN', 'Server not running.'); }
+  } else if (action === 'stop') {
+    addAgentLog(user, 'INFO', 'Stopping agent...');
+    try {
+      await fetch('http://127.0.0.1:8898/agent/stop', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ user }),
+        signal: AbortSignal.timeout(5000),
+      });
+    } catch(e) {}
+    agent.status = 'stopped';
+    renderAgentFleet();
+  }
+}
+
+// Poll agent status every 5s when on agents page
+setInterval(async () => {
+  const user = AGENTS_STATE.selectedUser;
+  if (!user || document.getElementById('page-agents').style.display === 'none') return;
+  try {
+    const r = await fetch(`http://127.0.0.1:8898/agent/status/${user}`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      const data = await r.json();
+      if (data.ok && data.status) {
+        const agent = AGENTS_STATE.agents[user];
+        if (agent && data.status.recent_log) {
+          data.status.recent_log.slice(-5).forEach(e => {
+            addAgentLog(user, e.level, e.msg);
+          });
+        }
+        document.getElementById('ag-log-status').textContent = data.status.running ? 'RUNNING' : 'STOPPED';
+        document.getElementById('ag-log-status').className = 'panel-tag ' + (data.status.running ? 'live' : '');
+      }
+    }
+  } catch(e) { /* server offline */ }
+}, 5000);
+
+</script>
+</body>
+</html>

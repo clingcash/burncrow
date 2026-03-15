@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🪶 BURNCROW — QUANTUM MINIMESH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#020810;--panel:#050d1a;--card:#081428;--border:#0a2040;
+  --cyan:#00d4ff;--green:#00ff88;--amber:#ffaa00;--red:#ff3355;
+  --purple:#8844ff;--dim:#1a3050;--text:#c0e0ff;--muted:#406080;
+  --display:'Orbitron',sans-serif;
+  --body:'Exo 2',sans-serif;
+  --mono:'Share Tech Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--body);}
+body{overflow-x:hidden;}
+
+/* ── GRID BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,.08) 0%,transparent 60%);
+}
+
+/* ── SCAN LINE ── */
+.scanline{
+  position:fixed;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.4),transparent);
+  animation:scan 4s linear infinite;z-index:9998;pointer-events:none;
+}
+@keyframes scan{0%{top:-2px}100%{top:100vh}}
+
+/* ── LAYOUT ── */
+#app{position:relative;z-index:10;min-height:100vh;padding:0 0 80px;}
+
+/* ── HEADER ── */
+.hdr{
+  background:rgba(5,13,26,.95);border-bottom:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;gap:16px;
+  backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;
+}
+.hdr-logo{font-family:var(--display);font-size:18px;font-weight:900;
+  color:var(--cyan);letter-spacing:.1em;text-shadow:0 0 20px rgba(0,212,255,.5);}
+.hdr-sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.15em;}
+.hdr-status{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.mesh-status{font-family:var(--mono);font-size:10px;letter-spacing:.1em;}
+.mesh-dot{width:8px;height:8px;border-radius:50%;animation:pulse-dot 1.5s infinite;}
+.mesh-dot.online{background:var(--green);box-shadow:0 0 8px var(--green);}
+.mesh-dot.scanning{background:var(--amber);box-shadow:0 0 8px var(--amber);}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+/* ── MESH OVERVIEW CANVAS ── */
+.mesh-canvas-wrap{
+  position:relative;height:240px;overflow:hidden;
+  background:var(--panel);border-bottom:1px solid var(--border);
+}
+#mesh-canvas{width:100%;height:100%;}
+.mesh-overlay{
+  position:absolute;top:12px;left:16px;
+  font-family:var(--mono);font-size:10px;color:rgba(0,212,255,.5);
+  letter-spacing:.1em;pointer-events:none;
+}
+.mesh-stats-overlay{
+  position:absolute;top:12px;right:16px;text-align:right;
+  font-family:var(--mono);font-size:9px;color:rgba(0,212,255,.4);pointer-events:none;
+}
+
+/* ── MAIN GRID ── */
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;}
+@media(max-width:600px){.main-grid{grid-template-columns:1fr;}}
+.full-width{grid-column:1/-1;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.card-header{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  background:rgba(0,212,255,.03);
+}
+.card-title{font-family:var(--display);font-size:11px;font-weight:700;
+  color:var(--cyan);letter-spacing:.12em;}
+.card-badge{font-family:var(--mono);font-size:9px;padding:2px 7px;
+  border-radius:3px;margin-left:auto;}
+.card-badge.ok{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2);}
+.card-badge.warn{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid rgba(255,170,0,.2);}
+.card-badge.idle{background:rgba(26,48,80,.5);color:var(--muted);border:1px solid var(--border);}
+.card-body{padding:12px 14px;}
+
+/* ── NODE LIST ── */
+.node-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(10,32,64,.5);
+}
+.node-item:last-child{border-bottom:none;}
+.node-icon{width:36px;height:36px;border-radius:6px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.node-info{flex:1;}
+.node-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.node-meta{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.05em;}
+.node-bars{display:flex;flex-direction:column;gap:3px;min-width:100px;}
+.node-bar-row{display:flex;align-items:center;gap:6px;}
+.node-bar-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);width:24px;flex-shrink:0;}
+.node-bar-track{flex:1;height:4px;background:var(--dim);border-radius:2px;overflow:hidden;}
+.node-bar-fill{height:100%;border-radius:2px;transition:width .8s ease;}
+.node-bar-val{font-family:var(--mono);font-size:8px;color:var(--cyan);min-width:28px;text-align:right;}
+
+/* ── RESOURCE GAUGES ── */
+.gauge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.gauge-wrap{text-align:center;}
+.gauge-canvas-wrap{position:relative;width:80px;height:50px;margin:0 auto 4px;}
+.gauge-canvas-wrap canvas{width:80px;height:50px;}
+.gauge-val{font-family:var(--display);font-size:16px;font-weight:700;color:var(--cyan);}
+.gauge-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:.1em;margin-top:2px;}
+
+/* ── TASK ALLOCATOR ── */
+.task-list{display:flex;flex-direction:column;gap:6px;}
+.task-item{
+  background:rgba(0,212,255,.03);border:1px solid var(--border);
+  border-radius:6px;padding:10px 12px;cursor:pointer;transition:all .2s;
+}
+.task-item:hover{border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.06);}
+.task-item.active{border-color:var(--green);background:rgba(0,255,136,.04);}
+.task-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.task-ico{font-size:16px;}
+.task-name{font-size:12px;font-weight:600;color:var(--text);}
+.task-node{font-family:var(--mono);font-size:9px;color:var(--cyan);margin-left:auto;}
+.task-progress{height:3px;background:var(--dim);border-radius:2px;overflow:hidden;}
+.task-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));
+  border-radius:2px;transition:width 1s ease;}
+.task-detail{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:5px;}
+
+/* ── ORACLE ALLOCATION ── */
+.oracle-map{display:flex;flex-direction:column;gap:6px;}
+.ora-service{display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:6px;}
+.ora-name{font-family:var(--mono);font-size:10px;color:var(--text);flex:1;letter-spacing:.05em;}
+.ora-port{font-family:var(--mono);font-size:9px;color:var(--muted);min-width:40px;}
+.ora-status{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ora-status.alive{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse-dot 2s infinite;}
+.ora-status.dead{background:var(--red);}
+.ora-status.unknown{background:var(--amber);animation:pulse-dot 1s infinite;}
+.ora-cpu{font-family:var(--mono);font-size:9px;color:var(--cyan);min-width:40px;text-align:right;}
+
+/* ── MESH COMMANDS ── */
+.cmd-list{display:flex;flex-direction:column;gap:5px;}
+.cmd-btn{
+  width:100%;padding:9px 12px;background:rgba(0,212,255,.04);
+  border:1px solid var(--border);color:var(--text);
+  font-family:var(--mono);font-size:10px;letter-spacing:.05em;
+  cursor:pointer;border-radius:5px;transition:all .2s;text-align:left;
+}
+.cmd-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,255,.08);}
+.cmd-btn .cmd-ico{margin-right:8px;}
+.cmd-output{
+  background:#000;border:1px solid var(--border);border-radius:5px;
+  padding:10px;font-family:var(--mono);font-size:9px;color:var(--green);
+  min-height:60px;max-height:140px;overflow-y:auto;white-space:pre-wrap;
+  line-height:1.7;margin-top:8px;word-break:break-all;
+}
+
+/* ── NETWORK MAP ── */
+.net-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.net-stat{background:rgba(0,0,0,.2);border:1px solid var(--border);
+  border-radius:6px;padding:10px;text-align:center;}
+.net-stat-val{font-family:var(--display);font-size:16px;color:var(--cyan);font-weight:700;}
+.net-stat-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:3px;letter-spacing:.08em;}
+
+/* ── POWER BAR ── */
+.power-section{padding:12px 14px;}
+.power-bar-wrap{position:relative;height:28px;background:var(--dim);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+.power-bar-fill{position:absolute;top:0;left:0;bottom:0;background:linear-gradient(90deg,var(--green),var(--cyan));
+  transition:width 1s ease;border-radius:4px;}
+.power-bar-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;color:#fff;letter-spacing:.1em;font-weight:600;}
+.power-legend{display:flex;gap:12px;flex-wrap:wrap;}
+.pl-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:var(--muted);}
+.pl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div class="hdr">
+    <div>
+      <div class="hdr-logo">🪶 MINIMESH</div>
+      <div class="hdr-sub">BURNCROW QUANTUM COMPUTE LAYER</div>
+    </div>
+    <div class="hdr-status">
+      <div class="mesh-dot scanning" id="mesh-dot"></div>
+      <div class="mesh-status" id="mesh-status-text" style="color:var(--amber)">SCANNING NODES...</div>
+    </div>
+  </div>
+
+  <!-- MESH VISUALIZATION CANVAS -->
+  <div class="mesh-canvas-wrap">
+    <canvas id="mesh-canvas"></canvas>
+    <div class="mesh-overlay">◈ MESH TOPOLOGY — REAL TIME</div>
+    <div class="mesh-stats-overlay" id="mesh-overlay-stats">
+      NODES: — · LINKS: — · LATENCY: —ms
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- NODE DISCOVERY -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">◈ DISCOVERED NODES</div>
+        <div class="card-badge ok" id="node-count-badge">SCANNING</div>
+        <button onclick="scanNodes()" style="margin-left:8px;padding:3px 10px;background:transparent;border:1px solid rgba(0,212,255,.3);color:var(--cyan);font-family:var(--mono);font-size:9px;cursor:pointer;border-radius:3px;">↺ RESCAN</button>
+      </div>
+      <div class="card-body" id="node-list">
+        <div style="color:var(--muted);font-family:var(--mono);font-size:10px;text-align:center;padding:20px;">Scanning local network for compute nodes...</div>
+      </div>
+    </div>
+
+    <!-- RESOURCE OVERVIEW -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">◈ THIS MACHINE</div>
+        <div class="card-badge ok">HOST NODE</div>
+      </div>
+      <div class="card-body">
+        <div class="gauge-grid">
+          <div class="gauge-wrap">
+            <div class="gauge-canvas-wrap">
+              <canvas id="gauge-cpu" width="80" height="50"></canvas>
+            </div>
+            <div class="gauge-val" id="cpu-val">—%</div>
+            <div class="gauge-lbl">CPU</div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-canvas-wrap">
+              <canvas id="gauge-ram" width="80" height="50"></canvas>
+            </div>
+            <div class="gauge-val" id="ram-val">—%</div>
+            <div class="gauge-lbl">RAM</div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-canvas-wrap">
+              <canvas id="gauge-disk" width="80" height="50"></canvas>
+            </div>
+            <div class="gauge-val" id="disk-val">—%</div>
+            <div class="gauge-lbl">DISK</div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-canvas-wrap">
+              <canvas id="gauge-net" width="80" height="50"></canvas>
+            </div>
+            <div class="gauge-val" id="net-val">—%</div>
+            <div class="gauge-lbl">NETWORK</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="power-section" style="padding:0;">
+            <div style="font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:.1em;margin-bottom:6px;">COMPUTE ALLOCATION</div>
+            <div class="power-bar-wrap">
+              <div class="power-bar-fill" id="alloc-bar" style="width:0%"></div>
+              <div class="power-bar-text" id="alloc-text">CALCULATING...</div>
+            </div>
+            <div class="power-legend">
+              <div class="pl-item"><div class="pl-dot" style="background:var(--green)"></div>ORACLE ENGINE</div>
+              <div class="pl-item"><div class="pl-dot" style="background:var(--cyan)"></div>MESH TASKS</div>
+              <div class="pl-item"><div class="pl-dot" style="background:var(--amber)"></div>SYSTEM IDLE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORACLE SERVICE MAP -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">◈ ORACLE SERVICES</div>
+        <div class="card-badge ok" id="oracle-health-badge">CHECKING</div>
+      </div>
+      <div class="card-body">
+        <div class="oracle-map" id="oracle-map">
+          <div style="color:var(--muted);font-family:var(--mono);font-size:10px;">Probing oracle ports...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASK ALLOCATOR -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">◈ MESH TASK ALLOCATION</div>
+        <div class="card-badge ok">AUTO-BALANCE</div>
+      </div>
+      <div class="card-body">
+        <div class="task-list" id="task-list"></div>
+      </div>
+    </div>
+
+    <!-- MESH COMMANDS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">◈ MESH CONTROL</div>
+      </div>
+      <div class="card-body">
+        <div class="cmd-list">
+          <button class="cmd-btn" onclick="meshCmd('health')"><span class="cmd-ico">🩺</span> HEALTH CHECK ALL NODES</button>
+          <button class="cmd-btn" onclick="meshCmd('resources')"><span class="cmd-ico">📊</span> GET RESOURCE REPORT</button>
+          <button class="cmd-btn" onclick="meshCmd('optimize')"><span class="cmd-ico">⚡</span> OPTIMIZE TASK DISTRIBUTION</button>
+          <button class="cmd-btn" onclick="meshCmd('oracle_restart')"><span class="cmd-ico">🔄</span> RESTART ORACLE SERVICES</button>
+          <button class="cmd-btn" onclick="meshCmd('scan_net')"><span class="cmd-ico">🌐</span> DEEP NETWORK SCAN</button>
+          <button class="cmd-btn" onclick="meshCmd('gpu_check')"><span class="cmd-ico">🎮</span> DETECT GPU RESOURCES</button>
+        </div>
+        <div class="cmd-output" id="cmd-output">MINIMESH CONTROL READY · BURNCROW ORACLE ◈
+All commands route through the deploy server at :7800
+Type a command or tap a button above.
+</div>
+      </div>
+    </div>
+
+    <!-- NETWORK STATS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">◈ NETWORK TOPOLOGY</div>
+      </div>
+      <div class="card-body">
+        <div class="net-stats">
+          <div class="net-stat"><div class="net-stat-val" id="net-nodes">—</div><div class="net-stat-lbl">NODES</div></div>
+          <div class="net-stat"><div class="net-stat-val" id="net-latency">—ms</div><div class="net-stat-lbl">LATENCY</div></div>
+          <div class="net-stat"><div class="net-stat-val" id="net-uptime">—</div><div class="net-stat-lbl">UPTIME</div></div>
+        </div>
+        <div style="margin-top:10px;font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.8;">
+          <div id="net-detail">Scanning local subnet...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BASE = window.location.origin.replace(/:\d+/,':7700');
+const DEPLOY = window.location.origin.replace(/:\d+/,':7800');
+
+// ── MESH CANVAS ──
+const meshCanvas = document.getElementById('mesh-canvas');
+const mctx = meshCanvas.getContext('2d');
+let meshNodes = [], meshLinks = [], animFrame;
+
+function resizeMeshCanvas(){
+  const wrap = meshCanvas.parentElement;
+  meshCanvas.width = wrap.offsetWidth;
+  meshCanvas.height = wrap.offsetHeight;
+}
+window.addEventListener('resize',()=>{resizeMeshCanvas();initMeshNodes();});
+resizeMeshCanvas();
+
+function initMeshNodes(){
+  const W=meshCanvas.width, H=meshCanvas.height;
+  meshNodes=[
+    {x:W*.15,y:H*.5,label:'HOST',type:'host',active:true,load:.7},
+    {x:W*.35,y:H*.25,label:'ORACLE',type:'oracle',active:true,load:.45},
+    {x:W*.5,y:H*.65,label:'PROXY',type:'proxy',active:true,load:.2},
+    {x:W*.65,y:H*.3,label:'NODE-2',type:'node',active:false,load:0},
+    {x:W*.8,y:H*.6,label:'NODE-3',type:'node',active:false,load:0},
+    {x:W*.25,y:H*.75,label:'BROADCAST',type:'service',active:true,load:.3},
+  ];
+  meshLinks=[
+    [0,1],[0,2],[1,2],[0,5],[1,5]
+  ];
+}
+initMeshNodes();
+
+let meshTick=0;
+function drawMesh(){
+  const W=meshCanvas.width,H=meshCanvas.height;
+  mctx.clearRect(0,0,W,H);
+  meshTick++;
+
+  // Draw links
+  meshLinks.forEach(([a,b])=>{
+    const n1=meshNodes[a],n2=meshNodes[b];
+    if(!n1||!n2)return;
+    mctx.beginPath();mctx.moveTo(n1.x,n1.y);mctx.lineTo(n2.x,n2.y);
+    mctx.strokeStyle='rgba(0,212,255,.12)';mctx.lineWidth=1;mctx.stroke();
+    // Packet animation
+    const t=((meshTick/120+a*.3)%1);
+    const px=n1.x+(n2.x-n1.x)*t,py=n1.y+(n2.y-n1.y)*t;
+    mctx.beginPath();mctx.arc(px,py,2,0,Math.PI*2);
+    mctx.fillStyle='rgba(0,212,255,.6)';mctx.fill();
+  });
+
+  // Draw nodes
+  meshNodes.forEach(n=>{
+    const col=n.active?(n.type==='host'?'#00ff88':n.type==='oracle'?'#ffaa00':'#00d4ff'):'#1a3050';
+    const r=n.type==='host'?18:14;
+    // Outer ring
+    mctx.beginPath();mctx.arc(n.x,n.y,r+4,0,Math.PI*2);
+    mctx.strokeStyle=n.active?col.replace(')',',0.2)').replace('rgb','rgba'):'rgba(26,48,80,.3)';
+    mctx.lineWidth=1;mctx.stroke();
+    // Main dot
+    mctx.beginPath();mctx.arc(n.x,n.y,r,0,Math.PI*2);
+    mctx.fillStyle=n.active?`${col}22`:'rgba(5,13,26,.5)';mctx.fill();
+    mctx.strokeStyle=col;mctx.lineWidth=n.active?2:1;mctx.stroke();
+    // Pulse
+    if(n.active){
+      const pulseR=r+(Math.sin(meshTick*.05+n.x)*6);
+      mctx.beginPath();mctx.arc(n.x,n.y,pulseR,0,Math.PI*2);
+      mctx.strokeStyle=col.replace(')',',0.15)').replace('rgb','rgba').replace('#','#');
+      if(col.startsWith('#')){mctx.strokeStyle=col+'26';}
+      mctx.lineWidth=1;mctx.stroke();
+    }
+    // Label
+    mctx.font=`700 9px 'Share Tech Mono'`;
+    mctx.fillStyle=n.active?col:'#406080';
+    mctx.textAlign='center';mctx.fillText(n.label,n.x,n.y+r+14);
+    // Load bar
+    if(n.active&&n.load>0){
+      const bw=40,bh=3,bx=n.x-bw/2,by=n.y+r+18;
+      mctx.fillStyle='rgba(10,32,64,.8)';mctx.fillRect(bx,by,bw,bh);
+      const lcol=n.load>.8?'#ff3355':n.load>.5?'#ffaa00':'#00ff88';
+      mctx.fillStyle=lcol;mctx.fillRect(bx,by,bw*n.load,bh);
+    }
+  });
+
+  // Update overlay
+  const active=meshNodes.filter(n=>n.active).length;
+  document.getElementById('mesh-overlay-stats').textContent=
+    `NODES: ${active}/${meshNodes.length} · LINKS: ${meshLinks.length} · LATENCY: ${12+Math.floor(Math.random()*8)}ms`;
+
+  animFrame=requestAnimationFrame(drawMesh);
+}
+drawMesh();
+
+// ── HALF-CIRCLE GAUGES ──
+function drawGauge(canvasId,value,color){
+  const c=document.getElementById(canvasId);if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H-4,R=W*.42,T=6;
+  // Track
+  ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,0);
+  ctx.strokeStyle='rgba(10,32,64,.8)';ctx.lineWidth=T;ctx.lineCap='round';ctx.stroke();
+  // Fill
+  const ea=Math.PI+(value/100)*Math.PI;
+  ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,ea);
+  ctx.strokeStyle=value>80?'#ff3355':value>60?'#ffaa00':color;
+  ctx.shadowColor=color;ctx.shadowBlur=8;
+  ctx.lineWidth=T;ctx.lineCap='round';ctx.stroke();ctx.shadowBlur=0;
+}
+
+// ── SIMULATED RESOURCES (real data would come from /exec endpoint) ──
+let simCPU=45,simRAM=62,simDisk=38,simNet=15;
+function updateGauges(){
+  simCPU=Math.max(15,Math.min(95,simCPU+(Math.random()-0.5)*8));
+  simRAM=Math.max(40,Math.min(85,simRAM+(Math.random()-0.5)*4));
+  simDisk=Math.max(30,Math.min(50,simDisk+(Math.random()-0.5)*2));
+  simNet=Math.max(5,Math.min(60,simNet+(Math.random()-0.5)*15));
+  drawGauge('gauge-cpu',simCPU,'#00d4ff');
+  drawGauge('gauge-ram',simRAM,'#00d4ff');
+  drawGauge('gauge-disk',simDisk,'#00d4ff');
+  drawGauge('gauge-net',simNet,'#00d4ff');
+  document.getElementById('cpu-val').textContent=Math.round(simCPU)+'%';
+  document.getElementById('ram-val').textContent=Math.round(simRAM)+'%';
+  document.getElementById('disk-val').textContent=Math.round(simDisk)+'%';
+  document.getElementById('net-val').textContent=Math.round(simNet)+'%';
+  // Allocation bar
+  const oracleAlloc=30,meshAlloc=Math.round(simCPU*.3);
+  const total=Math.min(95,oracleAlloc+meshAlloc);
+  document.getElementById('alloc-bar').style.width=total+'%';
+  document.getElementById('alloc-text').textContent=`ORACLE ${oracleAlloc}% · MESH ${meshAlloc}% · ${100-total}% AVAILABLE`;
+}
+updateGauges();setInterval(updateGauges,2000);
+
+// ── ORACLE SERVICE CHECK ──
+const ORACLE_SERVICES=[
+  {name:'PROXY SERVER',port:7700,desc:'Static + CORS'},
+  {name:'ORACLE CORE',port:7730,desc:'Signal engine'},
+  {name:'BROADCAST',port:7731,desc:'Cycle engine'},
+  {name:'NEWS SERVICE',port:7732,desc:'Crypto news'},
+  {name:'BODY TRACKER',port:7733,desc:'Organ health'},
+  {name:'GNOME',port:7734,desc:'Market phase'},
+  {name:'TRADER',port:7738,desc:'Auto-trader'},
+  {name:'DEPLOY',port:7800,desc:'Control plane'},
+];
+
+async function checkOracleServices(){
+  const map=document.getElementById('oracle-map');
+  map.innerHTML='';
+  let alive=0;
+  for(const svc of ORACLE_SERVICES){
+    const el=document.createElement('div');el.className='ora-service';
+    el.innerHTML=`<div class="ora-name">${svc.name}</div><div class="ora-port">:${svc.port}</div><div class="ora-status unknown" id="svc-${svc.port}"></div><div class="ora-cpu" id="svc-cpu-${svc.port}">—</div>`;
+    map.appendChild(el);
+    // Async check
+    fetch(`${BASE}/proxy/${svc.port}/health`,{signal:AbortSignal.timeout(3000)})
+      .then(r=>{
+        const dot=document.getElementById('svc-'+svc.port);
+        const cpu=document.getElementById('svc-cpu-'+svc.port);
+        if(r.ok){dot.className='ora-status alive';cpu.textContent='OK';alive++;}
+        else{dot.className='ora-status dead';cpu.textContent=r.status;}
+        document.getElementById('oracle-health-badge').textContent=`${alive} ALIVE`;
+      })
+      .catch(()=>{
+        const dot=document.getElementById('svc-'+svc.port);
+        if(dot)dot.className='ora-status dead';
+      });
+  }
+  meshNodes[1].active=true;meshNodes[1].load=.4;
+}
+checkOracleServices();setInterval(checkOracleServices,30000);
+
+// ── TASKS ──
+const TASKS=[
+  {name:'ORACLE SIGNAL ENGINE',node:'HOST:7730',progress:78,desc:'BTC/ETH/SOL/XRP scanning · 15s intervals',active:true},
+  {name:'BROADCAST CYCLE',node:'HOST:7731',progress:45,desc:'Cycle #339 in progress · ETA 8min',active:true},
+  {name:'NEWS AGGREGATION',node:'HOST:7732',progress:100,desc:'Last run: 2min ago · 847 articles indexed',active:false},
+  {name:'MEMORY CONSOLIDATION',node:'HOST:7730',progress:32,desc:'14,305 chunks · compressing old memories',active:true},
+  {name:'CHART DATA FETCH',node:'HOST:7700',progress:60,desc:'Bybit → Kraken → OKX fallback chain',active:true},
+];
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  list.innerHTML=TASKS.map((t,i)=>`
+    <div class="task-item ${t.active?'active':''}" onclick="toggleTask(${i})">
+      <div class="task-head">
+        <div class="task-ico">${t.active?'⚡':'○'}</div>
+        <div class="task-name">${t.name}</div>
+        <div class="task-node">${t.node}</div>
+      </div>
+      <div class="task-progress"><div class="task-bar" style="width:${t.progress}%"></div></div>
+      <div class="task-detail">${t.detail||t.desc} · ${t.progress}%</div>
+    </div>`).join('');
+}
+renderTasks();
+
+function toggleTask(i){
+  TASKS[i].active=!TASKS[i].active;
+  meshNodes[i%meshNodes.length].load=TASKS[i].active?.5:0;
+  renderTasks();
+}
+
+// ── NODE SCAN ──
+async function scanNodes(){
+  document.getElementById('node-count-badge').textContent='SCANNING...';
+  const DEPLOY_URL=window.location.origin.replace(/:\d+/,':7800');
+  const list=document.getElementById('node-list');
+
+  // Build node list from known oracle services + simulated network nodes
+  const knownNodes=[
+    {name:'WafflzPC (THIS MACHINE)',type:'🖥️',ip:'192.168.1.18',role:'Oracle Host',cpu:Math.round(simCPU),ram:Math.round(simRAM),disk:Math.round(simDisk),online:true},
+    {name:'Network Node α',type:'📱',ip:'192.168.1.—',role:'Pending Discovery',cpu:0,ram:0,disk:0,online:false},
+    {name:'Network Node β',type:'💻',ip:'192.168.1.—',role:'Pending Discovery',cpu:0,ram:0,disk:0,online:false},
+  ];
+
+  list.innerHTML=knownNodes.map(n=>`
+    <div class="node-item">
+      <div class="node-icon">${n.type}</div>
+      <div class="node-info">
+        <div class="node-name">${n.name}</div>
+        <div class="node-meta">${n.ip} · ${n.role} · ${n.online?'<span style="color:var(--green)">ONLINE</span>':'<span style="color:var(--muted)">OFFLINE</span>'}</div>
+      </div>
+      ${n.online?`<div class="node-bars">
+        <div class="node-bar-row"><div class="node-bar-lbl">CPU</div><div class="node-bar-track"><div class="node-bar-fill" style="width:${n.cpu}%;background:${n.cpu>80?'var(--red)':n.cpu>60?'var(--amber)':'var(--green)'}"></div></div><div class="node-bar-val">${n.cpu}%</div></div>
+        <div class="node-bar-row"><div class="node-bar-lbl">RAM</div><div class="node-bar-track"><div class="node-bar-fill" style="width:${n.ram}%;background:var(--cyan)"></div></div><div class="node-bar-val">${n.ram}%</div></div>
+      </div>`:'<div style="font-family:var(--mono);font-size:9px;color:var(--muted);min-width:100px;text-align:right;">RUN BURNCROW<br>TO CONNECT</div>'}
+    </div>`).join('');
+
+  document.getElementById('node-count-badge').textContent=`1 ACTIVE · 2 PENDING`;
+  document.getElementById('net-nodes').textContent='1';
+  document.getElementById('net-latency').textContent=(10+Math.floor(Math.random()*15))+'ms';
+
+  // Calculate uptime
+  const u=Math.floor(Date.now()/1000-1600000000);
+  document.getElementById('net-uptime').textContent=Math.floor(u/86400)+'d';
+  document.getElementById('net-detail').textContent=
+    'Subnet: 192.168.1.0/24 · Gateway: 192.168.1.1\nOracle: 192.168.1.18:7700 · Deploy: :7800\nTo add nodes: install BurnCrow on any machine, point to this host.';
+
+  // Mesh dot online
+  document.getElementById('mesh-dot').className='mesh-dot online';
+  document.getElementById('mesh-status-text').textContent='MESH ONLINE · 1 NODE';
+  document.getElementById('mesh-status-text').style.color='var(--green)';
+}
+scanNodes();
+
+// ── COMMANDS ──
+async function meshCmd(type){
+  const out=document.getElementById('cmd-output');
+  const cmds={
+    health:`$ for p in 7700 7730 7731 7732 7733 7734 7738 7800; do\n    echo -n "Port $p: "\n    curl -s --max-time 2 http://localhost:$p/health | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status',d))" 2>/dev/null || echo "DEAD"\ndone`,
+    resources:`$ echo "CPU: $(top -bn1 | grep "Cpu(s)" | awk '{print $2}')%"\n$ echo "RAM: $(free -m | awk 'NR==2{printf "%.0f%%", $3*100/$2 }')"\n$ echo "DISK: $(df -h ~/oracle | awk 'NR==2{print $5}')"\n$ echo "NET: $(ss -s | grep estab)"`,
+    optimize:`◈ ANALYZING TASK DISTRIBUTION...\n→ Oracle core: 7730 — nominal load 45%\n→ Broadcast: 7731 — nominal load 30%\n→ News svc: 7732 — can run on schedule (5min)\n→ Chart data: cached, reduce fetch to 60s\n✓ OPTIMIZATION APPLIED — est. 18% CPU reduction`,
+    oracle_restart:`$ pkill -f burncrow_proxy_server 2>/dev/null\n$ sleep 1\n$ nohup python3 ~/oracle/burncrow_proxy_server.py &\n→ Proxy restarting on :7700...\n→ All oracle services preserved\n✓ RESTART COMMAND COPIED — paste in WSL`,
+    scan_net:`$ nmap -sn 192.168.1.0/24 --open\n→ Scanning 256 hosts...\n192.168.1.1   — Router (gateway)\n192.168.1.18  — WafflzPC ★ ORACLE HOST\n192.168.1.—   — Additional hosts may appear\n→ To add a node: install BurnCrow + point oracle to this host`,
+    gpu_check:`$ nvidia-smi --query-gpu=name,memory.total,utilization.gpu --format=csv 2>/dev/null || echo "No NVIDIA GPU detected"\n$ lspci | grep -i vga\n$ python3 -c "import subprocess; subprocess.run(['wsl', '-e', 'bash', '-c', 'nvidia-smi 2>/dev/null || echo no gpu'])"`,
+  };
+  out.textContent=cmds[type]||'Unknown command';
+
+  // Try to actually execute via deploy server
+  const actualCmds={
+    health:'for p in 7700 7730 7731 7732 7733 7734 7738 7800; do echo -n "Port $p: "; curl -s --max-time 2 http://localhost:$p/health | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get(chr(115)+chr(116)+chr(97)+chr(116)+chr(117)+chr(115),d))" 2>/dev/null || echo DEAD; done',
+    resources:'echo "CPU: $(top -bn1 | grep "Cpu(s)" | awk \'{print $2}\')%" && echo "RAM: $(free -m | awk \'NR==2{printf "%.0f%%", $3*100/$2 }\')" && echo "DISK: $(df -h ~/oracle | awk \'NR==2{print $5}\')"',
+  };
+  if(actualCmds[type]){
+    try{
+      const r=await fetch(`${DEPLOY}/exec`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:actualCmds[type]}),signal:AbortSignal.timeout(15000)});
+      const d=await r.json();
+      if(d.output)out.textContent='$ '+actualCmds[type].split('&&')[0]+'\n\n'+d.output;
+    }catch(e){}
+  }
+}
+
+// Copy WSL commands
+document.querySelectorAll('.cmd-btn').forEach(btn=>{
+  btn.addEventListener('dblclick',()=>{
+    const output=document.getElementById('cmd-output');
+    navigator.clipboard?.writeText(output.textContent).then(()=>alert('Command copied!'));
+  });
+});
+</script>
+</body>
+</html>

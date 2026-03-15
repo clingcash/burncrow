@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>◈ Oracle Vitals</title>
+<style>
+  :root {
+    --void:    #0a0a0b;
+    --coal:    #111114;
+    --iron:    #1a1a1f;
+    --bone:    #c8c8d0;
+    --feather: #3a3a45;
+    --gold:    #f0c040;
+    --amber:   #e08020;
+    --pine:    #40c080;
+    --blood:   #d04040;
+    --ice:     #40a0d0;
+    --purple:  #9060d0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 11px;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  h1 {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: .2em;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--feather);
+    font-size: 9px;
+    letter-spacing: .1em;
+    margin-bottom: 16px;
+  }
+
+  /* ── Overall status banner ── */
+  .banner {
+    padding: 8px 14px;
+    border-radius: 3px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: .15em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid;
+  }
+  .banner.HEALTHY  { background:#0a1a0a; border-color:var(--pine);  color:var(--pine);  }
+  .banner.DEGRADED { background:#1a1200; border-color:var(--amber); color:var(--amber); }
+  .banner.CRITICAL { background:#1a0505; border-color:var(--blood); color:var(--blood); }
+  .banner.UNKNOWN  { background:var(--iron); border-color:var(--feather); color:var(--bone); }
+
+  /* ── EKG strip ── */
+  .ekg-strip {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ekg-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: default;
+  }
+
+  .ekg-pulse {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .ekg-pulse.alive {
+    animation: pulse 2s infinite;
+  }
+
+  .ekg-pulse.dead {
+    opacity: 0.3;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0.7); }
+    70%  { box-shadow: 0 0 0 6px rgba(var(--pulse-color), 0); }
+    100% { box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0); }
+  }
+
+  .ekg-label {
+    font-size: 7px;
+    letter-spacing: .05em;
+    color: var(--feather);
+    text-align: center;
+  }
+
+  /* ── Organ grid ── */
+  .organ-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .organ-card {
+    background: var(--iron);
+    border: 1px solid var(--feather);
+    border-radius: 3px;
+    padding: 10px 12px;
+    transition: border-color .3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .organ-card.alive  { border-color: #2a3a2a; }
+  .organ-card.dead   { border-color: #3a1a1a; background: #110808; }
+
+  .organ-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .organ-card.alive::before  { background: var(--pine); }
+  .organ-card.dead::before   { background: var(--blood); }
+
+  .organ-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 5px;
+  }
+
+  .organ-name {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .1em;
+  }
+
+  .organ-status {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-weight: bold;
+  }
+  .organ-status.alive { background:#0f2a0f; color:var(--pine); }
+  .organ-status.dead  { background:#2a0808; color:var(--blood); }
+
+  .organ-role {
+    color: var(--feather);
+    font-size: 9px;
+    margin-bottom: 4px;
+  }
+
+  .organ-port {
+    font-size: 9px;
+    color: var(--feather);
+  }
+
+  .organ-latency {
+    font-size: 9px;
+    color: var(--gold);
+  }
+
+  .organ-vital-tag {
+    font-size: 7px;
+    color: var(--amber);
+    letter-spacing: .05em;
+  }
+
+  /* ── Trading pulse ── */
+  .trading-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .t-card {
+    background: var(--iron);
+    border: 1px solid var(--feather);
+    border-radius: 3px;
+    padding: 8px 10px;
+  }
+
+  .t-label {
+    font-size: 8px;
+    color: var(--feather);
+    letter-spacing: .1em;
+    margin-bottom: 3px;
+  }
+
+  .t-value {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--gold);
+  }
+
+  .t-value.up   { color: var(--pine); }
+  .t-value.down { color: var(--blood); }
+
+  /* ── Heart rate graph ── */
+  .ekg-graph {
+    background: var(--coal);
+    border: 1px solid var(--feather);
+    border-radius: 3px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ekg-graph-title {
+    font-size: 8px;
+    color: var(--feather);
+    letter-spacing: .1em;
+    margin-bottom: 6px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 40px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    color: var(--feather);
+    font-size: 8px;
+    letter-spacing: .05em;
+    border-top: 1px solid var(--feather);
+    padding-top: 8px;
+  }
+
+  .heartbeat-alive { color: var(--pine); }
+  .heartbeat-dead  { color: var(--blood); }
+
+  /* ── Color helpers ── */
+  .c-gold   { color: var(--gold);   }
+  .c-red    { color: var(--blood);  }
+  .c-green  { color: var(--pine);   }
+  .c-cyan   { color: var(--ice);    }
+  .c-purple { color: var(--purple); }
+  .c-blue   { color: var(--ice);    }
+  .c-amber  { color: var(--amber);  }
+
+  .bg-gold   { background: var(--gold);   }
+  .bg-red    { background: var(--blood);  }
+  .bg-green  { background: var(--pine);   }
+  .bg-cyan   { background: var(--ice);    }
+  .bg-purple { background: var(--purple); }
+  .bg-blue   { background: var(--ice);    }
+  .bg-amber  { background: var(--amber);  }
+</style>
+</head>
+<body>
+
+<h1>◈ ORACLE BODY — LIVE VITALS</h1>
+<div class="subtitle" id="last-check">Initializing autonomic scan...</div>
+
+<!-- Overall banner -->
+<div class="banner UNKNOWN" id="overall-banner">
+  <span id="overall-text">◈ SCANNING...</span>
+  <span id="overall-counts">—/— alive</span>
+</div>
+
+<!-- EKG pulse strip -->
+<div class="ekg-strip" id="ekg-strip"></div>
+
+<!-- Trading pulse -->
+<div class="trading-row" id="trading-row">
+  <div class="t-card"><div class="t-label">CYCLE</div><div class="t-value" id="t-cycle">—</div></div>
+  <div class="t-card"><div class="t-label">WIN RATE 1H</div><div class="t-value" id="t-wr">—</div></div>
+  <div class="t-card"><div class="t-label">PORTFOLIO</div><div class="t-value" id="t-pnl">—</div></div>
+  <div class="t-card"><div class="t-label">DRAWDOWN</div><div class="t-value" id="t-dd">—</div></div>
+</div>
+
+<!-- WR sparkline -->
+<div class="ekg-graph">
+  <div class="ekg-graph-title">WIN RATE TREND (last 50 heartbeats)</div>
+  <canvas id="wr-canvas" height="40"></canvas>
+</div>
+
+<!-- Organ grid -->
+<div class="organ-grid" id="organ-grid"></div>
+
+<!-- Footer -->
+<div class="footer">
+  <span id="hb-status">♥ Checking heartbeat daemon...</span>
+  <span>AUTO-REFRESH 15s</span>
+  <span id="refresh-countdown">next in 15s</span>
+</div>
+
+<script>
+const PROXY_BASE   = '/proxy/8897'; // unused here — we read the JSON file
+const STATE_URL    = '/proxy/7700/oracle-heartbeat-state'; // via NEXUS
+const DIRECT_STATE = 'http://127.0.0.1:7700/oracle-heartbeat-state';
+const ENGINE_URL   = '/proxy/8800/signals';
+const BANK_URL     = '/proxy/8802/portfolio';
+
+// WR history for sparkline
+const wrHistory = [];
+let countdown = 15;
+
+// ── Fetch state from heartbeat.json via a small API endpoint,
+//    OR fall back to direct organ pings if the file isn't available ──
+async function fetchState() {
+  // Try the NEXUS static file endpoint first
+  for (const base of ['/proxy/7700', 'http://127.0.0.1:7700']) {
+    try {
+      const r = await fetch(`${base}/static/heartbeat.json`, { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.organs) return d;
+      }
+    } catch(_) {}
+  }
+
+  // Fallback: ping organs directly from browser
+  const ORGANS = [
+    { name:'SPINE',  role:'NEXUS Router',    port:7700, path:'/api/status', vital:true,  color:'blue'   },
+    { name:'BRAIN',  role:'Market Brain',    port:8800, path:'/health',     vital:true,  color:'gold'   },
+    { name:'HEART',  role:'Virtual Bank',    port:8802, path:'/health',     vital:true,  color:'red'    },
+    { name:'EYES',   role:'SMC Filter',      port:7709, path:'/health',     vital:true,  color:'cyan'   },
+    { name:'SOUL',   role:'Oracle Soul',     port:7716, path:'/health',     vital:true,  color:'purple' },
+    { name:'VOICE',  role:'Vitals Guard',    port:7715, path:'/health',     vital:false, color:'green'  },
+    { name:'REFLEX', role:'Vitals Monitor',  port:7717, path:'/health',     vital:false, color:'green'  },
+    { name:'MEMORY', role:'YouTube Oracle',  port:8897, path:'/health',     vital:false, color:'amber'  },
+  ];
+
+  const results = await Promise.all(ORGANS.map(async o => {
+    const start = Date.now();
+    let alive = false, latency = null;
+    for (const base of [`/proxy/${o.port}`, `http://127.0.0.1:${o.port}`]) {
+      try {
+        const r = await fetch(`${base}${o.path}`, { signal: AbortSignal.timeout(3000) });
+        if (r.status < 500) { alive = true; latency = Date.now() - start; break; }
+      } catch(_) {}
+    }
+    return { ...o, alive, latency_ms: latency };
+  }));
+
+  const alive = results.filter(r => r.alive).length;
+  const vitalDead = results.filter(r => !r.alive && r.vital);
+  const overall = vitalDead.length === 0 ? 'HEALTHY'
+                : alive >= results.length / 2 ? 'DEGRADED' : 'CRITICAL';
+  return {
+    ts_human: new Date().toISOString(),
+    overall,
+    alive,
+    total: results.length,
+    organs: results,
+    _live_ping: true,
+  };
+}
+
+async function fetchTrading() {
+  let cycle = null, wr = null, pnl = null, dd = null;
+  for (const base of ['/proxy/8800', 'http://127.0.0.1:8800']) {
+    try {
+      const r = await fetch(`${base}/signals`, { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        // engine.json style — check top level or signals array
+        cycle = d.cycle ?? null;
+        wr    = d.win_rate_1h ?? null;
+        break;
+      }
+    } catch(_) {}
+  }
+  for (const base of ['/proxy/8802', 'http://127.0.0.1:8802']) {
+    try {
+      const r = await fetch(`${base}/portfolio`, { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        pnl = d.pnl_pct ?? null;
+        dd  = d.drawdown_pct ?? null;
+        break;
+      }
+    } catch(_) {}
+  }
+  return { cycle, wr, pnl, dd };
+}
+
+// ── Render ──────────────────────────────────────────────────────
+function renderBanner(state) {
+  const el = document.getElementById('overall-banner');
+  const txt = document.getElementById('overall-text');
+  const cnt = document.getElementById('overall-counts');
+  el.className = `banner ${state.overall || 'UNKNOWN'}`;
+  const icons = { HEALTHY:'♥', DEGRADED:'⚠', CRITICAL:'✗', UNKNOWN:'◈' };
+  txt.textContent = `${icons[state.overall] || '◈'}  ${state.overall || 'SCANNING'}`;
+  cnt.textContent = `${state.alive}/${state.total} alive`;
+}
+
+function renderEKGStrip(organs) {
+  const el = document.getElementById('ekg-strip');
+  el.innerHTML = organs.map(o => `
+    <div class="ekg-dot" title="${o.role} · port ${o.port}${o.alive ? ' · ' + (o.latency_ms || '?') + 'ms' : ' · DEAD'}">
+      <div class="ekg-pulse ${o.alive ? 'alive' : 'dead'} bg-${o.color}"
+           style="--pulse-color:${colorRGB(o.color)}"></div>
+      <div class="ekg-label">${o.name}</div>
+    </div>
+  `).join('<div style="color:#333;font-size:16px;align-self:flex-start;margin-top:1px">—</div>');
+}
+
+function renderOrganGrid(organs) {
+  const el = document.getElementById('organ-grid');
+  el.innerHTML = organs.map(o => `
+    <div class="organ-card ${o.alive ? 'alive' : 'dead'}">
+      <div class="organ-top">
+        <span class="organ-name c-${o.color}">${o.name}</span>
+        <span class="organ-status ${o.alive ? 'alive' : 'dead'}">${o.alive ? 'ALIVE' : 'DEAD'}</span>
+      </div>
+      <div class="organ-role">${o.role}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span class="organ-port">:${o.port}</span>
+        ${o.alive ? `<span class="organ-latency">${o.latency_ms ?? '?'}ms</span>` : '<span style="color:#553333;font-size:9px">no response</span>'}
+        ${o.vital ? '<span class="organ-vital-tag">VITAL</span>' : ''}
+      </div>
+      ${!o.alive && o.service ? `<div style="margin-top:5px;font-size:8px;color:#884444">service: ${o.service}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderTrading({ cycle, wr, pnl, dd }) {
+  if (cycle !== null) document.getElementById('t-cycle').textContent = cycle;
+  if (wr !== null) {
+    const el = document.getElementById('t-wr');
+    el.textContent = wr + '%';
+    el.className = 't-value ' + (wr >= 60 ? 'up' : wr >= 50 ? '' : 'down');
+    wrHistory.push(wr);
+    if (wrHistory.length > 50) wrHistory.shift();
+    drawSparkline();
+  }
+  if (pnl !== null) {
+    const el = document.getElementById('t-pnl');
+    el.textContent = (pnl >= 0 ? '+' : '') + pnl.toFixed(2) + '%';
+    el.className = 't-value ' + (pnl >= 0 ? 'up' : 'down');
+  }
+  if (dd !== null) {
+    const el = document.getElementById('t-dd');
+    el.textContent = dd.toFixed(1) + '%';
+    el.className = 't-value ' + (dd > 10 ? 'down' : dd > 5 ? '' : 'up');
+  }
+}
+
+function drawSparkline() {
+  const canvas = document.getElementById('wr-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.offsetWidth, h = 40;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  if (wrHistory.length < 2) return;
+  const min = Math.min(...wrHistory) - 2;
+  const max = Math.max(...wrHistory) + 2;
+  const xStep = w / (wrHistory.length - 1);
+
+  ctx.strokeStyle = '#40c080';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  wrHistory.forEach((v, i) => {
+    const x = i * xStep;
+    const y = h - ((v - min) / (max - min)) * h;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // 50% line
+  const y50 = h - ((50 - min) / (max - min)) * h;
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 0.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, y50); ctx.lineTo(w, y50);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function colorRGB(c) {
+  const map = {
+    gold:'240,192,64', red:'208,64,64', green:'64,192,128',
+    cyan:'64,160,208', purple:'144,96,208', blue:'64,160,208', amber:'224,128,32'
+  };
+  return map[c] || '200,200,200';
+}
+
+// ── Main refresh loop ────────────────────────────────────────────
+async function refresh() {
+  document.getElementById('last-check').textContent = 'Scanning...';
+  countdown = 15;
+
+  const [state, trading] = await Promise.all([fetchState(), fetchTrading()]);
+
+  renderBanner(state);
+  renderEKGStrip(state.organs);
+  renderOrganGrid(state.organs);
+  renderTrading(trading);
+
+  const ts = new Date(state.ts_human).toLocaleTimeString();
+  const src = state._live_ping ? 'live ping' : 'heartbeat.json';
+  document.getElementById('last-check').textContent =
+    `Last scan: ${ts}  ·  source: ${src}`;
+
+  // Check if heartbeat daemon is alive (BRAIN responded = daemon probably running)
+  const brainAlive = state.organs.find(o => o.name === 'BRAIN')?.alive;
+  const hbEl = document.getElementById('hb-status');
+  hbEl.className = brainAlive ? 'heartbeat-alive' : 'heartbeat-dead';
+  hbEl.textContent = brainAlive
+    ? '♥ Autonomic heartbeat — organs watched'
+    : '♥ Heartbeat daemon status unknown';
+}
+
+// Countdown ticker
+setInterval(() => {
+  countdown--;
+  document.getElementById('refresh-countdown').textContent = `next in ${countdown}s`;
+  if (countdown <= 0) refresh();
+}, 1000);
+
+// Initial load
+refresh();
+</script>
+</body>
+</html>

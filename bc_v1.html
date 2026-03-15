@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — bc_v1</title>
+<style>
+/*
+  bc_v1.html — PURE RENDERER
+  ══════════════════════════
+  This file computes NOTHING.
+  It reads /state and renders it.
+  All signal logic lives in bc_v1.py.
+  All state lives in OracleState.
+  This is the oracle's eyes, not its brain.
+
+  Design law:
+    - PHI governs all proportions
+    - Every element that shows data has a stable ID
+    - Nothing is hardcoded — everything comes from /state
+    - The UI degrades gracefully when services are down
+*/
+
+:root {
+  --bg:        #090807;
+  --bg1:       #111009;
+  --bg2:       #1a1810;
+  --gold:      #D4A847;
+  --gold-dim:  #8a6c2a;
+  --green:     #2ECC71;
+  --red:       #E74C3C;
+  --blue:      #4A9EFF;
+  --mist:      #666052;
+  --ash:       #3a3428;
+  --mono:      'Courier New', monospace;
+  --phi:       1.6180339887;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: var(--bg); color: var(--gold); font-family: var(--mono); overflow: hidden; }
+
+/* ── LAYOUT ── */
+#root {
+  display: grid;
+  grid-template-rows: 48px 1fr 36px;
+  grid-template-columns: 220px 1fr 220px;
+  height: 100vh;
+  gap: 1px;
+  background: var(--ash);
+}
+
+/* ── HEADER ── */
+#header {
+  grid-column: 1 / -1;
+  background: var(--bg1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--ash);
+}
+#header .logo { font-size: 14px; font-weight: bold; letter-spacing: 2px; color: var(--gold); }
+#header .status-bar { display: flex; gap: 16px; font-size: 11px; color: var(--mist); }
+#header .status-bar span { display: flex; align-items: center; gap: 4px; }
+#header .status-bar .dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot-alive   { background: var(--green); box-shadow: 0 0 4px var(--green); }
+.dot-dead    { background: var(--red); }
+.dot-unknown { background: var(--mist); }
+
+/* ── LEFT PANEL — SIGNALS ── */
+#panel-left {
+  background: var(--bg1);
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.signal-card {
+  border: 1px solid var(--ash);
+  border-radius: 6px;
+  padding: 12px;
+  background: var(--bg2);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.signal-card:hover { border-color: var(--gold-dim); }
+.signal-card.active { border-color: var(--gold); }
+
+.signal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.signal-symbol { font-size: 15px; font-weight: bold; color: var(--gold); }
+.signal-dir {
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+}
+.dir-LONG  { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+.dir-SHORT { background: rgba(231,76,60,0.15);  color: var(--red);   border: 1px solid rgba(231,76,60,0.3); }
+.dir-HOLD  { background: rgba(102,96,82,0.15);  color: var(--mist);  border: 1px solid rgba(102,96,82,0.3); }
+
+.signal-price { font-size: 18px; color: var(--gold); margin-bottom: 4px; }
+.signal-change { font-size: 11px; }
+.signal-change.pos { color: var(--green); }
+.signal-change.neg { color: var(--red); }
+
+/* Confidence bar — PHI-proportioned */
+.conf-bar-wrap { background: var(--ash); height: 3px; border-radius: 2px; margin: 8px 0; }
+.conf-bar-fill { height: 100%; border-radius: 2px; background: var(--gold); transition: width 1s ease; }
+
+.signal-rsi  { font-size: 11px; color: var(--mist); }
+.signal-smc  { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.smc-tag {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(212,168,71,0.1);
+  border: 1px solid rgba(212,168,71,0.25);
+  color: var(--gold-dim);
+  letter-spacing: 0.5px;
+}
+
+/* ── CENTER — MAIN CANVAS ── */
+#panel-center {
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+}
+
+/* Fear & Greed arc gauge */
+#fear-greed-canvas {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Confidence ring */
+#conf-canvas {
+  display: block;
+}
+
+/* Narrative */
+#narrative-box {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--mist);
+  line-height: 1.6;
+  border-top: 1px solid var(--ash);
+  padding-top: 12px;
+}
+#narrative-text { color: rgba(212,168,71,0.7); }
+
+/* Dominant signal display */
+#dominant-display {
+  text-align: center;
+  margin-bottom: 12px;
+}
+#dominant-direction {
+  font-size: 48px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  line-height: 1;
+}
+#dominant-direction.LONG  { color: var(--green); }
+#dominant-direction.SHORT { color: var(--red); }
+#dominant-direction.HOLD  { color: var(--mist); }
+#dominant-symbol { font-size: 14px; color: var(--mist); letter-spacing: 3px; margin-top: 4px; }
+#dominant-conf   { font-size: 12px; color: var(--gold-dim); margin-top: 2px; }
+
+/* ── RIGHT PANEL — SERVICES + GEOMETRY ── */
+#panel-right {
+  background: var(--bg1);
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--ash);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+/* Service health grid */
+#services-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.svc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 4px 0;
+}
+.svc-name  { color: var(--mist); }
+.svc-port  { color: var(--ash); font-size: 10px; }
+.svc-badge {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+.badge-ALIVE     { background: rgba(46,204,113,0.12); color: var(--green); }
+.badge-PROTECTED { background: rgba(74,158,255,0.12); color: var(--blue); }
+.badge-DEAD      { background: rgba(231,76,60,0.12);  color: var(--red); }
+.badge-UNKNOWN   { background: rgba(102,96,82,0.12);  color: var(--mist); }
+
+/* Geometry meters */
+.geo-meter {
+  margin-bottom: 10px;
+}
+.geo-label { font-size: 10px; color: var(--mist); display: flex; justify-content: space-between; margin-bottom: 3px; }
+.geo-track { background: var(--ash); height: 2px; border-radius: 1px; position: relative; }
+.geo-fill  { height: 100%; border-radius: 1px; transition: width 1s ease; }
+.geo-fill.gold  { background: var(--gold); }
+.geo-fill.green { background: var(--green); }
+.geo-fill.red   { background: var(--red); }
+.geo-center {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 1px;
+  height: 8px;
+  background: var(--ash);
+}
+
+/* ── STATUS BAR ── */
+#statusbar {
+  grid-column: 1 / -1;
+  background: var(--bg1);
+  border-top: 1px solid var(--ash);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 20px;
+  font-size: 10px;
+  color: var(--mist);
+}
+#statusbar .sb-item { display: flex; align-items: center; gap: 4px; }
+#statusbar .sb-val  { color: var(--gold-dim); }
+#update-flash { width: 4px; height: 4px; border-radius: 50%; background: var(--mist); transition: background 0.3s; }
+#update-flash.flash { background: var(--green); }
+
+/* ── FEAR GREED LABEL ── */
+.fg-extreme-fear  { color: #e74c3c; }
+.fg-fear          { color: #e67e22; }
+.fg-neutral       { color: var(--mist); }
+.fg-greed         { color: #27ae60; }
+.fg-extreme-greed { color: #2ecc71; }
+
+/* Vitality glow on center panel border */
+#panel-center::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: border-color 1s;
+}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="logo">🪶 BURNCROW / bc_v1</div>
+    <div id="status-bar" class="status-bar">
+      <span><span class="dot dot-unknown" id="dot-oracle"></span> ORACLE</span>
+      <span><span class="dot dot-unknown" id="dot-brain"></span> BRAIN</span>
+      <span><span class="dot dot-unknown" id="dot-nexus"></span> NEXUS</span>
+      <span id="hdr-fg" style="color:var(--mist)">F&G: —</span>
+      <span id="hdr-vitality" style="color:var(--mist)">VITALITY: —</span>
+      <span id="hdr-uptime"   style="color:var(--mist)">UP: —</span>
+    </div>
+  </header>
+
+  <!-- LEFT: SIGNAL CARDS -->
+  <aside id="panel-left">
+    <div class="section-label">Live Signals</div>
+    <div id="signal-cards"></div>
+  </aside>
+
+  <!-- CENTER: DOMINANT + CONFIDENCE + NARRATIVE -->
+  <main id="panel-center">
+    <canvas id="fear-greed-canvas" width="280" height="160"></canvas>
+
+    <div id="dominant-display">
+      <div id="dominant-direction" class="HOLD">HOLD</div>
+      <div id="dominant-symbol">BTC</div>
+      <div id="dominant-conf">— % confidence</div>
+    </div>
+
+    <canvas id="conf-canvas" width="300" height="300"></canvas>
+
+    <div id="narrative-box">
+      <div class="section-label" style="border:none;margin-bottom:6px">Oracle Narrative</div>
+      <div id="narrative-text">Awaiting market data...</div>
+    </div>
+  </main>
+
+  <!-- RIGHT: SERVICES + GEOMETRY -->
+  <aside id="panel-right">
+    <div>
+      <div class="section-label">Service Health</div>
+      <div id="services-grid"></div>
+    </div>
+
+    <div>
+      <div class="section-label">Market Geometry</div>
+
+      <div class="geo-meter">
+        <div class="geo-label"><span>Tremor (uncertainty)</span><span id="geo-tremor-val">—</span></div>
+        <div class="geo-track"><div id="geo-tremor" class="geo-fill red" style="width:0%"></div></div>
+      </div>
+
+      <div class="geo-meter">
+        <div class="geo-label"><span>Lean (directional bias)</span><span id="geo-lean-val">—</span></div>
+        <div class="geo-track" style="overflow:visible">
+          <div class="geo-center"></div>
+          <div id="geo-lean" class="geo-fill green" style="width:0%;margin-left:50%"></div>
+        </div>
+      </div>
+
+      <div class="geo-meter">
+        <div class="geo-label"><span>Christoffel (curvature)</span><span id="geo-christoffel-val">—</span></div>
+        <div class="geo-track"><div id="geo-christoffel" class="geo-fill gold" style="width:0%"></div></div>
+      </div>
+
+      <div class="geo-meter">
+        <div class="geo-label"><span>Vitality (mesh health)</span><span id="geo-vitality-val">—</span></div>
+        <div class="geo-track"><div id="geo-vitality" class="geo-fill green" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Ecosystem</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--mist)">
+        <div>🪶 RNGY — settlement layer</div>
+        <div>⛓ RENERGYCHAIN — broadcast</div>
+        <div>⚡ BOUNDEROO — DEX treasury</div>
+        <div>🎬 CLINGCATCH — creators</div>
+        <div>🪙 AZUMACOIN — partner</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- STATUS BAR -->
+  <footer id="statusbar">
+    <div class="sb-item"><div id="update-flash"></div><span id="sb-updated" class="sb-val">—</span></div>
+    <div class="sb-item">ORACLE <span id="sb-oracle" class="sb-val">:7734</span></div>
+    <div class="sb-item">F&G <span id="sb-fg" class="sb-val">—</span></div>
+    <div class="sb-item">DOMINANT <span id="sb-dominant" class="sb-val">—</span></div>
+    <div class="sb-item">ALIVE <span id="sb-alive" class="sb-val">0/0</span></div>
+    <div class="sb-item">SRC <span id="sb-source" class="sb-val">—</span></div>
+    <div style="margin-left:auto;color:var(--ash)">bc_v1.html — reads /state — never computes</div>
+  </footer>
+
+</div>
+
+<script>
+/*
+  RENDERER
+  ════════
+  Pure render functions. No computation.
+  All data comes from oracle /state via pollState().
+  The only logic here is display logic (formatting, color selection).
+*/
+
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const HOST     = window.location.hostname;
+const BASE     = `http://${HOST}:7700`;
+const STATE_URL = `${BASE}/proxy/7734/state`;
+const PHI      = 1.6180339887;
+const POLL_MS  = 5000;   // 5 second poll — fast enough to feel live
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let lastState = null;
+let activeSymbol = 'BTC';
+
+// ── MAIN POLL LOOP ───────────────────────────────────────────────────────────
+async function pollState() {
+  try {
+    const r = await fetch(STATE_URL, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const state = await r.json();
+    lastState = state;
+    render(state);
+    flashUpdate(true);
+  } catch (e) {
+    flashUpdate(false);
+    renderDegraded();
+  }
+  setTimeout(pollState, POLL_MS);
+}
+
+// ── TOP-LEVEL RENDER ─────────────────────────────────────────────────────────
+function render(s) {
+  renderHeader(s);
+  renderSignalCards(s.signals || {});
+  renderDominant(s);
+  renderConfRing(s.dominant_confidence || 0, s.dominant_signal || 'HOLD');
+  renderFearGreed(s.fear_greed || 50, s.fear_greed_label || 'Neutral');
+  renderNarrative(s.narrative || '');
+  renderServices(s.services || {});
+  renderGeometry(s);
+  renderStatusBar(s);
+}
+
+// ── HEADER ───────────────────────────────────────────────────────────────────
+function renderHeader(s) {
+  const vitality = s.vitality || 0;
+  const fg = s.fear_greed || 50;
+  const up = formatUptime(s.uptime_s || 0);
+
+  setDot('dot-oracle', serviceStatus(s.services, 'oracle'));
+  setDot('dot-brain',  serviceStatus(s.services, 'brain'));
+  setDot('dot-nexus',  serviceStatus(s.services, 'nexus'));
+
+  el('hdr-fg').textContent        = `F&G: ${fg} ${s.fear_greed_label || ''}`;
+  el('hdr-fg').className          = `fg-${fgClass(fg)}`;
+  el('hdr-vitality').textContent  = `VITALITY: ${Math.round(vitality * 100)}%`;
+  el('hdr-uptime').textContent    = `UP: ${up}`;
+}
+
+// ── SIGNAL CARDS ─────────────────────────────────────────────────────────────
+function renderSignalCards(signals) {
+  const container = el('signal-cards');
+  const syms = ['BTC', 'ETH', 'SOL', 'XRP'];
+
+  container.innerHTML = '';
+  syms.forEach(sym => {
+    const s = signals[sym] || {};
+    const dir = s.direction || 'HOLD';
+    const conf = Math.round((s.confidence || 0) * 100);
+    const price = formatPrice(s.price || 0);
+    const change = (s.change_24h || 0).toFixed(2);
+    const rsi = (s.rsi || 50).toFixed(1);
+    const smc = s.smc || [];
+
+    const card = document.createElement('div');
+    card.className = `signal-card${sym === activeSymbol ? ' active' : ''}`;
+    card.onclick = () => { activeSymbol = sym; renderSignalCards(signals); };
+    card.innerHTML = `
+      <div class="signal-header">
+        <span class="signal-symbol">${sym}</span>
+        <span class="signal-dir dir-${dir}">${dir}</span>
+      </div>
+      <div class="signal-price">${price}</div>
+      <div class="signal-change ${parseFloat(change) >= 0 ? 'pos' : 'neg'}">
+        ${parseFloat(change) >= 0 ? '+' : ''}${change}% 24h
+      </div>
+      <div class="conf-bar-wrap">
+        <div class="conf-bar-fill" style="width:${conf}%"></div>
+      </div>
+      <div class="signal-rsi">RSI ${rsi} &nbsp;|&nbsp; Conf ${conf}%</div>
+      ${smc.length ? `<div class="signal-smc">${smc.map(c => `<span class="smc-tag">${c}</span>`).join('')}</div>` : ''}
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ── DOMINANT SIGNAL ──────────────────────────────────────────────────────────
+function renderDominant(s) {
+  const dir  = s.dominant_signal  || 'HOLD';
+  const sym  = s.dominant_symbol  || 'BTC';
+  const conf = Math.round((s.dominant_confidence || 0) * 100);
+
+  const dirEl = el('dominant-direction');
+  dirEl.textContent = dir;
+  dirEl.className   = dir;
+
+  el('dominant-symbol').textContent = sym;
+  el('dominant-conf').textContent   = `${conf}% confidence`;
+}
+
+// ── CONFIDENCE RING ──────────────────────────────────────────────────────────
+function renderConfRing(confidence, direction) {
+  const canvas = el('conf-canvas');
+  const ctx    = canvas.getContext('2d');
+  const cx     = 150, cy = 150, r = 110;
+  ctx.clearRect(0, 0, 300, 300);
+
+  // Track
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = '#1a1810';
+  ctx.lineWidth = 12;
+  ctx.stroke();
+
+  // PHI subdivisions
+  const fib = [0.146, 0.236, 0.382, 0.618, 1.0];
+  fib.forEach(f => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + f * Math.PI * 2);
+    ctx.strokeStyle = 'rgba(212,168,71,0.07)';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+  });
+
+  // Active arc
+  const color = direction === 'LONG' ? '#2ECC71'
+              : direction === 'SHORT' ? '#E74C3C'
+              : '#666052';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + confidence * Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Inner text
+  ctx.fillStyle = color;
+  ctx.font = 'bold 42px Courier New';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${Math.round(confidence * 100)}%`, cx, cy - 12);
+
+  ctx.fillStyle = '#666052';
+  ctx.font = '11px Courier New';
+  ctx.fillText('CONFIDENCE', cx, cy + 22);
+
+  // Fibonacci spiral tick marks
+  for (let i = 0; i < 13; i++) {
+    const angle = -Math.PI/2 + (i / 13) * Math.PI * 2;
+    const x1 = cx + (r - 16) * Math.cos(angle);
+    const y1 = cy + (r - 16) * Math.sin(angle);
+    const x2 = cx + (r + 4) * Math.cos(angle);
+    const y2 = cy + (r + 4) * Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(212,168,71,0.2)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+// ── FEAR & GREED ARC ─────────────────────────────────────────────────────────
+function renderFearGreed(value, label) {
+  const canvas = el('fear-greed-canvas');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 280, 160);
+
+  const cx = 140, cy = 140, r = 110;
+  const startA = Math.PI;
+  const endA   = Math.PI * 2;
+
+  // Track
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startA, endA);
+  ctx.strokeStyle = '#1a1810';
+  ctx.lineWidth = 8;
+  ctx.stroke();
+
+  // Gradient arc
+  const grad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+  grad.addColorStop(0,   '#E74C3C');
+  grad.addColorStop(0.25,'#E67E22');
+  grad.addColorStop(0.5, '#888');
+  grad.addColorStop(0.75,'#27AE60');
+  grad.addColorStop(1,   '#2ECC71');
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startA, startA + (value / 100) * Math.PI);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Needle
+  const needleA = startA + (value / 100) * Math.PI;
+  const nx = cx + (r - 10) * Math.cos(needleA);
+  const ny = cy + (r - 10) * Math.sin(needleA);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(nx, ny);
+  ctx.strokeStyle = 'rgba(212,168,71,0.8)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#D4A847';
+  ctx.fill();
+
+  // Labels
+  ctx.fillStyle = '#E74C3C';
+  ctx.font = '9px Courier New';
+  ctx.textAlign = 'left';
+  ctx.fillText('FEAR', 32, 145);
+
+  ctx.fillStyle = '#2ECC71';
+  ctx.textAlign = 'right';
+  ctx.fillText('GREED', 248, 145);
+
+  ctx.fillStyle = '#D4A847';
+  ctx.font = 'bold 20px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText(value, cx, cy - 24);
+
+  ctx.fillStyle = '#666052';
+  ctx.font = '9px Courier New';
+  ctx.fillText(label.toUpperCase(), cx, cy - 10);
+}
+
+// ── NARRATIVE ────────────────────────────────────────────────────────────────
+function renderNarrative(text) {
+  el('narrative-text').textContent = text || 'Oracle processing...';
+}
+
+// ── SERVICES ─────────────────────────────────────────────────────────────────
+function renderServices(services) {
+  const grid = el('services-grid');
+  grid.innerHTML = '';
+  Object.values(services).forEach(svc => {
+    const row = document.createElement('div');
+    row.className = 'svc-row';
+    const status = svc.status || 'UNKNOWN';
+    row.innerHTML = `
+      <span class="svc-name">${svc.name}</span>
+      <span class="svc-port">:${svc.port}</span>
+      <span class="svc-badge badge-${status}">${status}</span>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+// ── GEOMETRY ─────────────────────────────────────────────────────────────────
+function renderGeometry(s) {
+  const tremor      = s.tremor      || 0;
+  const lean        = s.lean        || 0;
+  const christoffel = s.christoffel || 0.382;
+  const vitality    = s.vitality    || 0;
+
+  el('geo-tremor').style.width       = `${tremor * 100}%`;
+  el('geo-tremor-val').textContent   = tremor.toFixed(3);
+
+  // Lean is -1..+1 — center at 50%
+  const leanPct = Math.abs(lean) * 50;
+  const leanEl  = el('geo-lean');
+  if (lean >= 0) {
+    leanEl.style.marginLeft = '50%';
+    leanEl.style.width = `${leanPct}%`;
+    leanEl.className = 'geo-fill green';
+  } else {
+    leanEl.style.marginLeft = `${50 - leanPct}%`;
+    leanEl.style.width = `${leanPct}%`;
+    leanEl.className = 'geo-fill red';
+  }
+  el('geo-lean-val').textContent = lean.toFixed(3);
+
+  // Christoffel — normalize 0.382..0.7 to 0..100%
+  const cfPct = Math.min(100, Math.max(0, (christoffel - 0.3) * 200));
+  el('geo-christoffel').style.width     = `${cfPct}%`;
+  el('geo-christoffel-val').textContent = christoffel.toFixed(3);
+
+  el('geo-vitality').style.width     = `${vitality * 100}%`;
+  el('geo-vitality-val').textContent = `${Math.round(vitality * 100)}%`;
+}
+
+// ── STATUS BAR ───────────────────────────────────────────────────────────────
+function renderStatusBar(s) {
+  el('sb-updated').textContent = new Date().toLocaleTimeString();
+  el('sb-fg').textContent      = `${s.fear_greed || '—'} ${s.fear_greed_label || ''}`;
+  el('sb-dominant').textContent = `${s.dominant_signal || '—'} ${s.dominant_symbol || ''} ${Math.round((s.dominant_confidence || 0) * 100)}%`;
+  el('sb-alive').textContent   = `${s.alive_count || 0}/${s.total_services || 0}`;
+  el('sb-source').textContent  = s.data_source || '—';
+}
+
+// ── DEGRADED STATE ───────────────────────────────────────────────────────────
+function renderDegraded() {
+  el('dominant-direction').textContent = 'OFFLINE';
+  el('dominant-direction').className   = 'HOLD';
+  el('narrative-text').textContent     = 'Oracle unreachable. Check bc_v1.py is running on :7734.';
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function el(id) { return document.getElementById(id); }
+
+function formatPrice(p) {
+  if (!p) return '—';
+  if (p >= 1000) return '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (p >= 1)    return '$' + p.toFixed(3);
+  return '$' + p.toFixed(5);
+}
+
+function formatUptime(s) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}h ${m}m`;
+}
+
+function serviceStatus(services, name) {
+  return services?.[name]?.status || 'UNKNOWN';
+}
+
+function setDot(id, status) {
+  const d = el(id);
+  d.className = 'dot ' + (
+    status === 'ALIVE'     ? 'dot-alive'   :
+    status === 'PROTECTED' ? 'dot-alive'   :
+    status === 'DEAD'      ? 'dot-dead'    : 'dot-unknown'
+  );
+}
+
+function fgClass(v) {
+  if (v <= 20) return 'extreme-fear';
+  if (v <= 40) return 'fear';
+  if (v <= 60) return 'neutral';
+  if (v <= 80) return 'greed';
+  return 'extreme-greed';
+}
+
+function flashUpdate(ok) {
+  const d = el('update-flash');
+  d.style.background = ok ? '#2ECC71' : '#E74C3C';
+  setTimeout(() => { d.style.background = '#3a3428'; }, 400);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+pollState();
+</script>
+</body>
+</html>

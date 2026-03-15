@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORACLE — Command Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #050810;
+  --panel:    #080d18;
+  --border:   #0d1f3c;
+  --accent:   #00ffe1;
+  --accent2:  #ff6b35;
+  --accent3:  #7c3aed;
+  --ok:       #00ff88;
+  --warn:     #ffd600;
+  --crit:     #ff2d55;
+  --info:     #38bdf8;
+  --text:     #c8d8f0;
+  --dim:      #3a4a6a;
+  --glow:     0 0 16px rgba(0,255,225,0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── Scan-line overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.04) 2px,
+    rgba(0,0,0,0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, #050810 0%, #0a1428 50%, #050810 100%);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(0,255,225,0.6);
+}
+.logo span { color: var(--accent2); }
+
+.header-meta {
+  display: flex; gap: 20px; align-items: center;
+}
+
+.status-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--dim);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.status-pill.ok    { border-color: var(--ok); color: var(--ok); background: rgba(0,255,136,0.05); }
+.status-pill.warn  { border-color: var(--warn); color: var(--warn); background: rgba(255,214,0,0.05); }
+.status-pill.crit  { border-color: var(--crit); color: var(--crit); background: rgba(255,45,85,0.08);
+                     animation: pulse-crit 1.2s ease-in-out infinite; }
+.status-pill.info  { border-color: var(--info); color: var(--info); }
+
+@keyframes pulse-crit {
+  0%,100% { box-shadow: 0 0 4px rgba(255,45,85,0.3); }
+  50%      { box-shadow: 0 0 16px rgba(255,45,85,0.7); }
+}
+
+.blink { animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+#clock { font-size: 12px; color: var(--dim); letter-spacing: 1px; }
+
+/* ── Layout ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  grid-template-rows: auto auto;
+  gap: 12px;
+  padding: 14px;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+/* ── Panels ── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.panel-header {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0,255,225,0.02);
+}
+
+.panel-header .badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 1px;
+  letter-spacing: 1px;
+}
+
+.badge.ok   { background: rgba(0,255,136,0.12); color: var(--ok); }
+.badge.warn { background: rgba(255,214,0,0.12); color: var(--warn); }
+.badge.crit { background: rgba(255,45,85,0.15); color: var(--crit); }
+
+/* ── Services panel ── */
+.service-item {
+  display: grid;
+  grid-template-columns: 8px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(13,31,60,0.5);
+  transition: background 0.2s;
+}
+.service-item:hover { background: rgba(0,255,225,0.03); }
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot.ok   { background: var(--ok);   box-shadow: 0 0 6px var(--ok); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+.dot.crit { background: var(--crit); box-shadow: 0 0 8px var(--crit); animation: pulse-crit 1s infinite; }
+.dot.unknown { background: var(--dim); }
+
+.svc-name { font-size: 12px; color: var(--text); }
+.svc-note { font-size: 10px; color: var(--dim); }
+.svc-ms   { font-size: 10px; color: var(--dim); text-align: right; }
+
+/* ── Agent cards ── */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+
+.agent-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.agent-card:hover { border-color: var(--accent); }
+.agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.agent-card.ok::before   { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.agent-card.warn::before { background: var(--warn); }
+.agent-card.crit::before { background: var(--crit); animation: pulse-crit 1s infinite; }
+
+.agent-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.agent-name.ok   { color: var(--ok); }
+.agent-name.warn { color: var(--warn); }
+.agent-name.crit { color: var(--crit); }
+
+.agent-stat { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.agent-stat .label { color: var(--dim); font-size: 10px; }
+.agent-stat .val   { color: var(--text); font-size: 10px; }
+
+.vote-bar {
+  display: flex; gap: 2px; margin-top: 8px; height: 4px;
+}
+.vote-seg {
+  height: 4px; border-radius: 1px; transition: width 0.5s;
+}
+.vote-seg.buy  { background: var(--ok); }
+.vote-seg.sell { background: var(--crit); }
+.vote-seg.hold { background: var(--dim); }
+
+.purpose-text {
+  font-size: 9px;
+  color: var(--dim);
+  margin-top: 6px;
+  line-height: 1.4;
+  font-style: italic;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+/* ── Signals panel ── */
+.signals-grid {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.signal-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 2px;
+}
+.signal-sym { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: var(--accent); }
+.signal-val { font-size: 18px; font-weight: 700; margin: 4px 0; }
+.signal-val.BUY  { color: var(--ok); }
+.signal-val.SELL { color: var(--crit); }
+.signal-val.HOLD { color: var(--warn); }
+.signal-val.NEUTRAL { color: var(--dim); }
+.signal-meta { font-size: 9px; color: var(--dim); line-height: 1.6; }
+
+.conf-bar {
+  height: 2px;
+  background: var(--border);
+  margin-top: 6px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.conf-fill {
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--accent3), var(--accent));
+  transition: width 0.5s;
+}
+
+/* ── HTF Candle Status ── */
+.htf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px;
+}
+.htf-item {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  text-align: center;
+  font-size: 10px;
+}
+.htf-item.ok   { border-color: rgba(0,255,136,0.3); }
+.htf-item.fail { border-color: rgba(255,45,85,0.3); }
+.htf-label { color: var(--dim); margin-bottom: 4px; }
+.htf-status.ok   { color: var(--ok); }
+.htf-status.fail { color: var(--crit); }
+
+/* ── Advice panel ── */
+.advice-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.advice-item {
+  border-radius: 2px;
+  padding: 10px 12px;
+  border-left: 3px solid;
+  background: rgba(0,0,0,0.2);
+  position: relative;
+}
+.advice-item.CRITICAL { border-color: var(--crit); background: rgba(255,45,85,0.05); }
+.advice-item.WARNING  { border-color: var(--warn); background: rgba(255,214,0,0.04); }
+.advice-item.INFO     { border-color: var(--info); background: rgba(56,189,248,0.04); }
+.advice-item.OK       { border-color: var(--ok);   background: rgba(0,255,136,0.04); }
+
+.advice-sev {
+  font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.advice-sev.CRITICAL { color: var(--crit); }
+.advice-sev.WARNING  { color: var(--warn); }
+.advice-sev.INFO     { color: var(--info); }
+.advice-sev.OK       { color: var(--ok); }
+
+.advice-component { font-size: 11px; color: var(--text); font-weight: bold; }
+.advice-issue     { font-size: 11px; color: var(--dim); margin: 4px 0 6px; line-height: 1.4; }
+.advice-action {
+  font-size: 10px;
+  color: var(--accent);
+  background: rgba(0,255,225,0.04);
+  border: 1px solid rgba(0,255,225,0.1);
+  padding: 5px 8px;
+  border-radius: 1px;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* ── Blockchain panel ── */
+.bc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+
+.bc-item {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.bc-label { font-size: 9px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.bc-val   { font-size: 14px; }
+.bc-note  { font-size: 9px; color: var(--dim); margin-top: 4px; }
+
+/* ── Data Feeds ── */
+.feeds-grid {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 8px;
+}
+.feed-row {
+  display: grid;
+  grid-template-columns: 8px 80px 1fr auto;
+  gap: 10px; align-items: center;
+  padding: 6px 8px;
+  border-radius: 1px;
+  transition: background 0.2s;
+}
+.feed-row:hover { background: rgba(0,255,225,0.03); }
+.feed-name { font-size: 11px; color: var(--text); }
+.feed-note { font-size: 10px; color: var(--dim); }
+.feed-ms   { font-size: 10px; color: var(--dim); }
+
+/* ── Portfolio strip ── */
+.portfolio-strip {
+  padding: 10px 14px;
+  display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+}
+.port-stat { display: flex; flex-direction: column; gap: 2px; }
+.port-label { font-size: 9px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; }
+.port-val   { font-size: 18px; font-family: 'Orbitron', sans-serif; color: var(--accent); }
+
+/* ── Positions panel ── */
+.positions-list { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pos-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-size: 11px;
+}
+.pos-sym   { color: var(--accent); font-weight: bold; }
+.pos-agent { font-size: 9px; color: var(--dim); }
+.pos-dir.LONG  { color: var(--ok); }
+.pos-dir.SHORT { color: var(--crit); }
+.pos-entry { color: var(--text); }
+.pos-age   { color: var(--dim); font-size: 9px; }
+
+/* ── Console log ── */
+.console-feed {
+  height: 140px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--dim);
+  background: rgba(0,0,0,0.3);
+}
+.console-feed .log-line.ok   { color: #00cc66; }
+.console-feed .log-line.warn { color: #ccaa00; }
+.console-feed .log-line.crit { color: var(--crit); }
+.console-feed .log-line.info { color: var(--info); }
+.console-feed::-webkit-scrollbar { width: 4px; }
+.console-feed::-webkit-scrollbar-track { background: var(--panel); }
+.console-feed::-webkit-scrollbar-thumb { background: var(--dim); }
+
+/* ── Sections spanning columns ── */
+.span-full  { grid-column: 1 / -1; }
+.span-2     { grid-column: 2 / -1; }
+.span-left2 { grid-column: 1 / 3; }
+
+/* ── Corner decoration ── */
+.panel::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 12px; height: 12px;
+  border-right: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  opacity: 0.3;
+}
+
+/* ── Oracle verdict box ── */
+.verdict {
+  padding: 16px 20px;
+  background: rgba(0,0,0,0.4);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 16px;
+}
+.verdict-eye {
+  font-size: 28px;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+.verdict-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.verdict-text {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+/* ── Connection status ── */
+#conn-status {
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 1px;
+  border: 1px solid;
+}
+#conn-status.connected    { border-color: var(--ok);   color: var(--ok); }
+#conn-status.disconnected { border-color: var(--crit); color: var(--crit); }
+#conn-status.connecting   { border-color: var(--warn); color: var(--warn); }
+
+/* ── Empty states ── */
+.empty { padding: 20px; text-align: center; color: var(--dim); font-size: 11px; }
+
+/* scrollbar global */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--panel); }
+::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* ── animations ── */
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ORACLE<span>◈</span>SOCIETY</div>
+  <div class="header-meta">
+    <div id="overall-pill" class="status-pill">
+      <span class="blink">◈</span>
+      <span id="overall-text">CONNECTING…</span>
+    </div>
+    <div id="conn-status" class="connecting">STREAM</div>
+    <div id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="main-grid">
+
+  <!-- ── Left column: Services + Data Feeds ── -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        Services
+        <span id="svc-badge" class="badge">--</span>
+      </div>
+      <div id="services-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        External Feeds
+        <span id="feed-badge" class="badge">--</span>
+      </div>
+      <div id="feeds-list" class="feeds-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Blockchain</div>
+      <div id="blockchain-grid" class="bc-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        Virtual Bank
+        <span id="bank-badge" class="badge">--</span>
+      </div>
+      <div id="bank-strip" class="portfolio-strip"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Center column: Agents + Signals + Positions ── -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        Agents
+        <span id="agent-badge" class="badge">--</span>
+      </div>
+      <div id="agents-grid" class="agents-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        Live Signals
+        <span id="sig-badge" class="badge">--</span>
+      </div>
+      <div id="signals-grid" class="signals-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        HTF Candle Gate
+        <span id="htf-badge" class="badge">--</span>
+      </div>
+      <div id="htf-grid" class="htf-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        Open Positions
+        <span id="pos-badge" class="badge">--</span>
+      </div>
+      <div id="positions-list" class="positions-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">System Console</div>
+      <div id="console-feed" class="console-feed">
+        <span class="log-line info">[ oracle_command_dashboard ] initializing…</span><br>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Right column: Oracle Advice ── -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        Oracle Recommendations
+        <span id="advice-badge" class="badge">--</span>
+      </div>
+      <div id="advice-list" class="advice-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Oracle Verdict</div>
+      <div class="verdict">
+        <div class="verdict-eye">◈</div>
+        <div>
+          <div class="verdict-title">AUTONOMOUS ASSESSMENT</div>
+          <div id="verdict-text" class="verdict-text">Awaiting audit data…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">Consensus Signals</div>
+      <div id="consensus-list" style="padding:10px;display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────
+const AUDIT_BASE = 'http://localhost:8808';
+let es = null;
+let lastAudit = null;
+let retryCount = 0;
+
+// ── Clock ─────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-US', {hour12: false});
+}, 1000);
+
+// ── SSE connection ────────────────────────────────────────────
+function connect() {
+  setConnStatus('connecting');
+  addLog('Connecting to audit stream…', 'info');
+  es = new EventSource(`${AUDIT_BASE}/audit/stream`);
+
+  es.onmessage = (e) => {
+    retryCount = 0;
+    try {
+      const data = JSON.parse(e.data);
+      lastAudit = data;
+      render(data);
+      setConnStatus('connected');
+    } catch(err) {
+      addLog(`Parse error: ${err.message}`, 'warn');
+    }
+  };
+
+  es.onerror = () => {
+    setConnStatus('disconnected');
+    es.close();
+    const delay = Math.min(3000 * Math.pow(1.5, retryCount), 30000);
+    retryCount++;
+    addLog(`Stream lost. Retry in ${(delay/1000).toFixed(0)}s…`, 'warn');
+    setTimeout(connect, delay);
+  };
+}
+
+function setConnStatus(s) {
+  const el = document.getElementById('conn-status');
+  el.className = s;
+  el.textContent = s === 'connected' ? '● LIVE' : s === 'connecting' ? '◌ CONNECT…' : '✕ OFFLINE';
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function statusClass(s) {
+  if (!s) return 'unknown';
+  s = s.toUpperCase();
+  if (s === 'OK') return 'ok';
+  if (s === 'WARNING') return 'warn';
+  if (s === 'CRITICAL') return 'crit';
+  return 'info';
+}
+
+function addLog(msg, type='info') {
+  const feed = document.getElementById('console-feed');
+  const ts = new Date().toLocaleTimeString('en-US', {hour12:false});
+  feed.innerHTML += `<span class="log-line ${type}">[${ts}] ${msg}</span><br>`;
+  // keep last 80 lines
+  const lines = feed.querySelectorAll('.log-line');
+  if (lines.length > 80) lines[0].parentNode?.removeChild(lines[0]);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function fmtAge(sec) {
+  if (sec == null) return '?';
+  if (sec < 60) return `${sec.toFixed(0)}s`;
+  if (sec < 3600) return `${(sec/60).toFixed(0)}m`;
+  return `${(sec/3600).toFixed(1)}h`;
+}
+
+function fmtPrice(p) {
+  if (!p) return '–';
+  return p > 100 ? `$${p.toLocaleString('en-US',{maximumFractionDigits:0})}` : `$${p.toFixed(4)}`;
+}
+
+// ── Render ────────────────────────────────────────────────────
+function render(d) {
+  renderOverall(d.overall);
+  renderServices(d.services);
+  renderAgents(d.agents);
+  renderSignals(d.signals);
+  renderBlockchain(d.blockchain);
+  renderFeeds(d.data_feeds);
+  renderBank(d.virtual_bank);
+  renderPositions(d.positions);
+  renderAdvice(d.advice);
+  renderConsensus(d.consensus);
+  renderVerdict(d);
+}
+
+function renderOverall(o) {
+  if (!o) return;
+  const pill = document.getElementById('overall-pill');
+  const txt  = document.getElementById('overall-text');
+  const cls  = statusClass(o.status);
+  pill.className = `status-pill ${cls}`;
+  txt.textContent = `${o.status} — ${o.issue_count || 0} issues`;
+  addLog(`Audit: ${o.status} | ${o.issue_count} issues | ${o.elapsed_ms}ms`,
+    cls === 'ok' ? 'ok' : cls === 'crit' ? 'crit' : 'warn');
+}
+
+function renderServices(svcs) {
+  if (!svcs) return;
+  const el = document.getElementById('services-list');
+  const entries = Object.entries(svcs);
+  const critCount = entries.filter(([,v]) => v.status === 'CRITICAL').length;
+  const warnCount = entries.filter(([,v]) => v.status === 'WARNING').length;
+  const bdg = document.getElementById('svc-badge');
+  if (critCount) { bdg.textContent = `${critCount} CRIT`; bdg.className = 'badge crit'; }
+  else if (warnCount) { bdg.textContent = `${warnCount} WARN`; bdg.className = 'badge warn'; }
+  else { bdg.textContent = 'ALL OK'; bdg.className = 'badge ok'; }
+
+  el.innerHTML = entries.map(([key, s]) => `
+    <div class="service-item">
+      <div class="dot ${statusClass(s.status)}"></div>
+      <div>
+        <div class="svc-name">${s.name || key}</div>
+        <div class="svc-note">${s.note || ''}</div>
+      </div>
+      <div class="svc-ms">${s.ms ? s.ms+'ms' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function renderAgents(agents) {
+  if (!agents) return;
+  const el = document.getElementById('agents-grid');
+  const entries = Object.entries(agents);
+  const active = entries.filter(([,a]) => a.status === 'OK').length;
+  const bdg = document.getElementById('agent-badge');
+  bdg.textContent = `${active}/${entries.length} ACTIVE`;
+  bdg.className = active === entries.length ? 'badge ok' : active > 0 ? 'badge warn' : 'badge crit';
+
+  el.innerHTML = entries.map(([name, a]) => {
+    const cls = statusClass(a.status);
+    const vd  = a.vote_dist || {};
+    const total = Object.values(vd).reduce((s,v)=>s+v,0) || 1;
+    const buyPct  = ((vd.BUY||0)/total*100).toFixed(0);
+    const sellPct = ((vd.SELL||0)/total*100).toFixed(0);
+    const holdPct = ((vd.HOLD||0)/total*100).toFixed(0);
+    const port = a.portfolio || {};
+    const pnl  = port.pnl_pct != null ? (port.pnl_pct > 0 ? '+' : '') + port.pnl_pct.toFixed(1) + '%' : '–';
+    return `
+      <div class="agent-card ${cls} fade-in">
+        <div class="agent-name ${cls}">${name}</div>
+        <div class="agent-stat"><span class="label">status</span><span class="val">${a.note || a.status}</span></div>
+        <div class="agent-stat"><span class="label">cycles</span><span class="val">${a.cycle_count || 0}</span></div>
+        <div class="agent-stat"><span class="label">msgs</span><span class="val">${a.msg_count || 0}</span></div>
+        <div class="agent-stat"><span class="label">veto%</span><span class="val">${a.veto_rate_pct || 0}%</span></div>
+        <div class="agent-stat"><span class="label">P&amp;L</span><span class="val">${pnl}</span></div>
+        <div class="vote-bar">
+          <div class="vote-seg buy"  style="width:${buyPct}%"></div>
+          <div class="vote-seg hold" style="width:${holdPct}%"></div>
+          <div class="vote-seg sell" style="width:${sellPct}%"></div>
+        </div>
+        ${a.purpose ? `<div class="purpose-text">"${a.purpose}"</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSignals(sigs) {
+  if (!sigs) return;
+  const el = document.getElementById('signals-grid');
+  const syms = sigs.symbols || {};
+  const cls  = statusClass(sigs.status);
+  const bdg  = document.getElementById('sig-badge');
+  bdg.textContent = sigs.note || sigs.status;
+  bdg.className = `badge ${cls}`;
+
+  const htfEl  = document.getElementById('htf-grid');
+  const htfBdg = document.getElementById('htf-badge');
+  const htf = sigs.htf_candles || {};
+
+  if (sigs.daily_blocked) {
+    htfBdg.textContent = 'GATE BLOCKED'; htfBdg.className = 'badge crit';
+  } else {
+    htfBdg.textContent = 'GATE CLEAR'; htfBdg.className = 'badge ok';
+  }
+
+  htfEl.innerHTML = Object.entries(htf).map(([key, v]) => `
+    <div class="htf-item ${v.available ? 'ok' : 'fail'}">
+      <div class="htf-label">${key}</div>
+      <div class="htf-status ${v.available ? 'ok' : 'fail'}">
+        ${v.available ? '✓ ' + v.count : '✗ MISSING'}
+      </div>
+    </div>
+  `).join('');
+
+  if (!Object.keys(syms).length) {
+    el.innerHTML = '<div class="empty">No signal data</div>';
+    return;
+  }
+  el.innerHTML = Object.entries(syms).map(([sym, s]) => `
+    <div class="signal-card fade-in">
+      <div class="signal-sym">${sym}</div>
+      <div class="signal-val ${s.signal}">${s.signal}</div>
+      <div class="signal-meta">
+        price: ${fmtPrice(s.price)}<br>
+        conf: ${((s.conf||0)*100).toFixed(0)}%<br>
+        age: ${fmtAge(s.age_sec)}<br>
+        rsi: ${s.rsi ? s.rsi.toFixed(1) : '–'}<br>
+        trend: ${s.trend || '–'}
+      </div>
+      <div class="conf-bar"><div class="conf-fill" style="width:${((s.conf||0)*100)}%"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderBlockchain(bc) {
+  if (!bc) return;
+  const el = document.getElementById('blockchain-grid');
+  const items = [
+    { label: 'Anvil Chain',   key: 'anvil',    icon: '⛓' },
+    { label: 'Contracts',     key: 'deployed', icon: '📄' },
+    { label: 'Oracle Bridge', key: 'bridge',   icon: '🌉' },
+    { label: 'State Sync',    key: 'sync',     icon: '🔄' },
+  ];
+  el.innerHTML = items.map(i => {
+    const s = bc[i.key] || {};
+    const cls = statusClass(s.status);
+    return `
+      <div class="bc-item">
+        <div class="bc-label">${i.label}</div>
+        <div class="bc-val ${cls === 'ok' ? 'ok' : cls === 'crit' ? 'crit' : 'warn'}"
+             style="color:var(--${cls === 'ok' ? 'ok' : cls === 'crit' ? 'crit' : 'warn'})">
+          ${s.status || 'UNKNOWN'}
+        </div>
+        <div class="bc-note">${s.note || ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFeeds(feeds) {
+  if (!feeds) return;
+  const el = document.getElementById('feeds-list');
+  const entries = Object.entries(feeds);
+  const dead = entries.filter(([,v]) => v.status !== 'OK').length;
+  const bdg  = document.getElementById('feed-badge');
+  bdg.textContent = dead ? `${dead} DOWN` : 'ALL OK';
+  bdg.className = dead ? 'badge warn' : 'badge ok';
+
+  el.innerHTML = entries.map(([name, f]) => `
+    <div class="feed-row">
+      <div class="dot ${statusClass(f.status)}"></div>
+      <div class="feed-name">${name}</div>
+      <div class="feed-note">${f.note || ''}</div>
+      <div class="feed-ms">${f.ms || ''}ms</div>
+    </div>
+  `).join('');
+}
+
+function renderBank(bank) {
+  if (!bank) return;
+  const el  = document.getElementById('bank-strip');
+  const bdg = document.getElementById('bank-badge');
+  if (bank.status === 'OK') {
+    bdg.textContent = 'OK'; bdg.className = 'badge ok';
+    el.innerHTML = `
+      <div class="port-stat">
+        <span class="port-label">Total USDT</span>
+        <span class="port-val">$${(bank.total_usdt||0).toLocaleString('en-US',{maximumFractionDigits:0})}</span>
+      </div>
+      <div class="port-stat">
+        <span class="port-label">Agents</span>
+        <span class="port-val" style="font-size:14px">${bank.agent_count || 0}</span>
+      </div>
+      <div class="port-stat">
+        <span class="port-label">Trades</span>
+        <span class="port-val" style="font-size:14px">${bank.total_trades || 0}</span>
+      </div>
+    `;
+  } else {
+    bdg.textContent = 'WARN'; bdg.className = 'badge warn';
+    el.innerHTML = `<div class="empty">${bank.note}</div>`;
+  }
+}
+
+function renderPositions(pos) {
+  if (!pos) return;
+  const el  = document.getElementById('positions-list');
+  const bdg = document.getElementById('pos-badge');
+  const positions = pos.positions || [];
+  bdg.textContent = `${positions.length} OPEN`;
+  bdg.className = positions.length > 8 ? 'badge warn' : positions.length > 0 ? 'badge ok' : 'badge';
+
+  if (!positions.length) {
+    el.innerHTML = '<div class="empty">No open positions</div>';
+    return;
+  }
+  el.innerHTML = positions.map(p => `
+    <div class="pos-item">
+      <div>
+        <div class="pos-sym">${p.symbol}</div>
+        <div class="pos-agent">${p.agent}</div>
+      </div>
+      <div class="pos-dir ${p.direction}">${p.direction || '?'}</div>
+      <div class="pos-entry">${fmtPrice(p.entry)}</div>
+      <div class="pos-age">${p.age_hours}h</div>
+    </div>
+  `).join('');
+}
+
+function renderAdvice(advice) {
+  if (!advice) return;
+  const el  = document.getElementById('advice-list');
+  const bdg = document.getElementById('advice-badge');
+  const issues = advice.filter(a => a.severity !== 'OK');
+  const crits  = issues.filter(a => a.severity === 'CRITICAL').length;
+  bdg.textContent = crits ? `${crits} CRITICAL` : issues.length ? `${issues.length} WARN` : 'NOMINAL';
+  bdg.className   = crits ? 'badge crit' : issues.length ? 'badge warn' : 'badge ok';
+
+  if (!advice.length) { el.innerHTML = '<div class="empty">No advice yet</div>'; return; }
+  el.innerHTML = advice.map(a => `
+    <div class="advice-item ${a.severity} fade-in">
+      <div class="advice-sev ${a.severity}">${a.severity}</div>
+      <div class="advice-component">${a.component}</div>
+      <div class="advice-issue">${a.issue}</div>
+      <div class="advice-action">&gt; ${a.action}</div>
+    </div>
+  `).join('');
+}
+
+function renderConsensus(consensus) {
+  if (!consensus || !Object.keys(consensus).length) {
+    document.getElementById('consensus-list').innerHTML =
+      '<div class="empty">No consensus data</div>';
+    return;
+  }
+  const el = document.getElementById('consensus-list');
+  el.innerHTML = Object.entries(consensus).map(([sym, c]) => {
+    const sig = c.signal || c.consensus || '–';
+    const conf = c.confidence || c.conf || 0;
+    return `
+      <div style="padding:8px;border:1px solid var(--border);border-radius:2px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-family:Orbitron;font-size:10px;color:var(--accent);letter-spacing:2px;">${sym}</span>
+          <span class="signal-val ${sig}" style="font-size:14px;">${sig}</span>
+        </div>
+        <div class="conf-bar"><div class="conf-fill" style="width:${(conf*100).toFixed(0)}%"></div></div>
+        <div style="font-size:9px;color:var(--dim);margin-top:4px;">${(conf*100).toFixed(0)}% confidence</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderVerdict(d) {
+  const overall  = d.overall || {};
+  const advice   = d.advice  || [];
+  const crits    = advice.filter(a => a.severity === 'CRITICAL');
+  const warns    = advice.filter(a => a.severity === 'WARNING');
+  const sigs     = d.signals || {};
+  const el       = document.getElementById('verdict-text');
+
+  let verdict = '';
+  if (overall.status === 'OK') {
+    verdict = '✓ All systems nominal. Oracle Society is operating within expected parameters. Trade gate is clear.';
+  } else if (crits.length > 0) {
+    verdict = `⚠ ${crits.length} critical issue(s) detected. `;
+    verdict += crits.map(c => `${c.component}: ${c.issue}`).join(' | ');
+    if (sigs.daily_blocked) verdict += ' Trade gate is BLOCKED by missing daily candles.';
+  } else if (warns.length > 0) {
+    verdict = `△ Degraded state. ${warns.length} warning(s): `;
+    verdict += warns.map(w => w.component).join(', ');
+    verdict += '. System can trade but reliability is reduced.';
+  }
+  el.textContent = verdict || 'Awaiting sufficient audit data…';
+}
+
+// ── Fallback polling if SSE fails ─────────────────────────────
+function pollFallback() {
+  fetch(`${AUDIT_BASE}/audit`)
+    .then(r => r.json())
+    .then(d => { lastAudit = d; render(d); })
+    .catch(() => {});
+}
+
+// ── Start ─────────────────────────────────────────────────────
+connect();
+// Also poll every 30s as backup
+setInterval(pollFallback, 30000);
+</script>
+</body>
+</html>

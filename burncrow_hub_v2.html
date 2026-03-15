@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW HUB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap');
+:root {
+  --void:#020204;--ash:#0b0b0e;--coal:#101014;--iron:#16161c;--smoke:#1e1e28;
+  --feather:#2a2a38;--bone:#55556a;--silver:#8888a8;--moon:#bbbbcc;--chalk:#eeeef5;
+  --flame:#ff4400;--ember:#ff8800;--gold:#c8a84b;--ice:#4488cc;--witch:#9944cc;
+  --pine:#2d6e45;--pine-b:#44bb77;--blood:#6e2020;--blood-b:#cc3333;--amber-b:#ccaa33;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--chalk);font-family:'JetBrains Mono',monospace;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 35% at 15% 85%,rgba(255,68,0,.05) 0%,transparent 55%),radial-gradient(ellipse 40% 50% at 85% 15%,rgba(68,136,204,.03) 0%,transparent 55%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px 14px;border-bottom:1px solid var(--feather);gap:12px;flex-wrap:wrap;position:sticky;top:0;background:rgba(2,2,4,.97);backdrop-filter:blur(8px);z-index:50}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,68,0,.5),rgba(255,136,0,.4),transparent)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:30px;height:38px;flex-shrink:0}
+.fi{animation:flk 3s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes flk{0%{transform:scaleX(1) scaleY(1) rotate(-1deg)}50%{transform:scaleX(.93) scaleY(1.07) rotate(1.2deg)}100%{transform:scaleX(1.04) scaleY(.96) rotate(-.6deg)}}
+.ln{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.18em;color:var(--chalk);line-height:1}
+.ls{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--bone);letter-spacing:.06em;margin-top:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--feather);font-size:9px;letter-spacing:.09em;color:var(--bone);background:var(--ash);white-space:nowrap}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:var(--bone);flex-shrink:0}
+.chip.alive{border-color:var(--pine);color:var(--pine-b)}.chip.alive .dot{background:var(--pine-b);animation:dp 2s ease-in-out infinite}
+.chip.dead{border-color:var(--blood);color:var(--blood-b)}.chip.dead .dot{background:var(--blood-b)}
+.chip.chk .dot{animation:blink .8s step-end infinite}
+@keyframes dp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* TICKER */
+.tw{overflow:hidden;white-space:nowrap;background:var(--ash);border-bottom:1px solid var(--feather);padding:7px 0}
+.ti2{display:inline-flex;gap:44px;animation:tk 50s linear infinite}
+.ti2:hover{animation-play-state:paused}
+@keyframes tk{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.ti{display:inline-flex;align-items:center;gap:7px;font-size:11px}
+.tsym{color:var(--chalk);font-weight:500}.tsig{letter-spacing:.05em}.tsig.hold{color:var(--ice)}.tsig.long{color:var(--pine-b)}.tmet{color:var(--bone)}.tdiv{color:var(--feather)}
+
+/* BODY */
+.body{padding:22px 28px 48px;display:flex;flex-direction:column;gap:28px}
+
+/* SECTION */
+.sl{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.28em;color:var(--bone);display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.sl::before{content:'';width:18px;height:1px;background:var(--flame);opacity:.5}
+.sl::after{content:'';flex:1;height:1px;background:var(--feather)}
+
+/* SYSTEM */
+.sr{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.sp{background:var(--ash);border:1px solid var(--feather);padding:13px 15px}
+.st{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.22em;color:var(--bone);margin-bottom:9px}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--iron);font-size:10px}
+.pr:last-child{border-bottom:none}
+.pn{color:var(--silver);width:42px;flex-shrink:0}.pna{color:var(--bone);flex:1;font-size:9px}
+.ps{font-size:9px;letter-spacing:.09em;padding:1px 6px;border:1px solid var(--feather);color:var(--bone)}
+.ps.alive{border-color:var(--pine);color:var(--pine-b)}.ps.dead{border-color:var(--blood);color:var(--blood-b)}.ps.chk{animation:blink 1s step-end infinite}
+.bb{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.04em;color:var(--chalk);line-height:1;margin-bottom:3px}
+.pl{font-size:12px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--iron)}
+.br{display:flex;justify-content:space-between;font-size:10px;padding:3px 0;border-bottom:1px solid var(--iron)}
+.br:last-child{border-bottom:none}.bl{color:var(--bone)}.bv{color:var(--silver)}.bv.w{color:var(--blood-b)}.bv.g{color:var(--pine-b)}
+
+/* FLOCK */
+.fb{display:flex;align-items:center;gap:9px;padding:8px 13px;background:var(--ash);border:1px solid var(--feather);flex-wrap:wrap}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:.22em;color:var(--bone);white-space:nowrap}
+.fc{display:flex;gap:5px;flex-wrap:wrap}
+.cp{font-size:9px;padding:1px 7px;border:1px solid var(--feather);color:var(--bone);letter-spacing:.05em;white-space:nowrap}
+.cp.or{border-color:var(--flame);color:var(--flame)}.cp.el{border-color:var(--ember);color:var(--ember)}.cp.sc{border-color:var(--ice);color:var(--ice)}.cp.wa{border-color:var(--gold);color:var(--gold)}
+
+/* GRIDS */
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.g5{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px}
+
+/* CARD */
+.card{background:var(--ash);border:1px solid var(--feather);border-left:3px solid var(--feather);text-decoration:none;display:block;cursor:pointer;transition:border-color .15s,background .15s;position:relative;overflow:hidden}
+.card:hover{background:var(--coal);border-color:var(--silver);border-left-color:var(--flame)}
+.card.or2{border-left-color:var(--ember)}.card.so{border-left-color:var(--gold)}.card.ca{border-left-color:var(--witch)}.card.ic{border-left-color:var(--ice)}.card.pi{border-left-color:#5a9a5a}.card.nw{border-left-color:var(--flame)}.card.dm{border-left-color:var(--feather);opacity:.65}
+.cin{padding:13px 15px 11px 15px}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.cion{font-size:17px;line-height:1}
+.ctag{font-size:8px;letter-spacing:.1em;padding:1px 6px;border:1px solid var(--feather);color:var(--bone)}
+.ctag.live{border-color:var(--pine);color:var(--pine-b)}.ctag.ai{border-color:var(--gold);color:var(--gold)}.ctag.free{border-color:var(--ice);color:var(--ice)}.ctag.nw{border-color:var(--flame);color:var(--flame)}
+.cn{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.1em;color:var(--chalk);line-height:1;margin-bottom:3px}
+.cn.sm{font-size:13px}
+.cd{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--bone);line-height:1.4;margin-bottom:7px}
+.ctgs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.ft{font-size:8px;letter-spacing:.07em;padding:1px 5px;background:var(--iron);color:var(--silver);border:1px solid var(--smoke)}
+.cf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--iron);padding-top:6px;margin-top:1px}
+.cfi{font-size:9px;color:var(--feather)}.car{font-size:11px;color:var(--feather);transition:transform .15s,color .15s}
+.card:hover .car{transform:translateX(3px);color:var(--flame)}
+
+/* COMMANDS */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}
+.cmd{background:var(--ash);border:1px solid var(--feather);padding:9px 11px;cursor:pointer;transition:border-color .15s}
+.cmd:hover{border-color:var(--silver)}.cmd.copied{border-color:var(--pine)}
+.cml{font-size:8px;letter-spacing:.14em;color:var(--bone);margin-bottom:4px;text-transform:uppercase}
+.cmt{font-size:10px;color:var(--silver);line-height:1.4;word-break:break-all}
+.cmok{font-size:8px;color:var(--pine-b);letter-spacing:.1em;display:none;margin-top:3px}
+.cmd.copied .cmok{display:block}
+
+/* FOOTER */
+footer{border-top:1px solid var(--feather);padding:10px 28px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--feather)}
+.fd{display:flex;align-items:center;gap:6px}
+.fdot{width:5px;height:5px;border-radius:50%;background:var(--flame);animation:dp 2s ease-in-out infinite}
+
+@media(max-width:700px){.sr,.g3,.g4,.g5{grid-template-columns:1fr}header{padding:12px 16px}.body{padding:14px 14px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 40" fill="none">
+      <defs><radialGradient id="fg" cx="50%" cy="85%" r="65%"><stop offset="0%" stop-color="#ffd060" stop-opacity=".95"/><stop offset="35%" stop-color="#ff5500" stop-opacity=".85"/><stop offset="72%" stop-color="#8822cc" stop-opacity=".35"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs>
+      <path class="fi" d="M16 39C9 39 3 33 3 25C3 18 7 13 11 9C14 6 15 3 16 1C16 3 18 8 20 13C23 18 27 22 28 28C29 33 26 37 22 38C20 39 18 39 16 39Z" fill="url(#fg)"/>
+    </svg>
+    <div><div class="ln">BURNCROW HUB</div><div class="ls">Oracle · Parliament · Signal Memory · Port 8800</div></div>
+  </div>
+  <div class="chips">
+    <div class="chip chk" id="c8800"><div class="dot"></div>8800 BRAIN</div>
+    <div class="chip chk" id="c8802"><div class="dot"></div>8802 BANK</div>
+    <div class="chip chk" id="c8765"><div class="dot"></div>8765 FILES</div>
+    <div class="chip chk" id="cOl"><div class="dot"></div>OLLAMA</div>
+  </div>
+</header>
+
+<div class="tw">
+  <div class="ti2" id="ticker-inner">
+    <div class="ti"><span class="tsym">BTC</span><span class="tsig hold" id="sig-BTC">—</span><span class="tmet" id="price-BTC">—</span><span class="tmet" id="conf-BTC"></span><span class="tmet" id="rsi-BTC"></span><span class="tmet" id="arc-BTC"></span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">ETH</span><span class="tsig hold" id="sig-ETH">—</span><span class="tmet" id="price-ETH">—</span><span class="tmet" id="conf-ETH"></span><span class="tmet" id="rsi-ETH"></span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">SOL</span><span class="tsig hold" id="sig-SOL">—</span><span class="tmet" id="price-SOL">—</span><span class="tmet" id="conf-SOL"></span><span class="tmet" id="arc-SOL"></span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">XRP</span><span class="tsig hold" id="sig-XRP">—</span><span class="tmet" id="price-XRP">—</span><span class="tmet" id="conf-XRP"></span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">ENGINE</span><span class="tmet" id="tcy">—</span><span class="tmet" id="twr">—</span><span class="tmet" id="tmodel">—</span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">BANK</span><span class="tmet" id="tbk">—</span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">MEMORY</span><span class="tmet" id="tmem">—</span></div>
+    <span class="tdiv">◆</span>
+    <div class="ti"><span class="tsym">STATUS</span><span class="tmet" id="tstatus" style="color:var(--bone)">checking ports…</span></div>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- FLOCK -->
+  <div class="fb">
+    <div class="fl">THE FLOCK</div>
+    <div class="fc">
+      <span class="cp or">◈ BurnCrow</span><span class="cp el">@VoidMother</span><span class="cp el">@IronMonk</span><span class="cp el">@VoidRaven</span><span class="cp el">@GlitchWitch</span><span class="cp sc">@WaterMountain</span><span class="cp sc">@BullRaven</span><span class="cp sc">@NexusPulse</span><span class="cp">@DuskHarvest</span><span class="cp">@EmberVault</span><span class="cp">@SilentTide</span><span class="cp wa">👁 Greg</span>
+    </div>
+  </div>
+
+  <!-- SYSTEM -->
+  <div>
+    <div class="sl">SYSTEM STATUS · LIVE</div>
+    <div class="sr">
+      <div class="sp">
+        <div class="st">PORT HEALTH · <span id="lck">—</span></div>
+        <div class="pr"><span class="pn">8800</span><span class="pna">Market Brain v2</span><span class="ps chk" id="ps-8800">—</span></div>
+        <div class="pr"><span class="pn">8802</span><span class="pna">Virtual Bank</span><span class="ps chk" id="ps-8802">—</span></div>
+        <div class="pr"><span class="pn">8765</span><span class="pna">HTML File Server</span><span class="ps chk" id="ps-8765">—</span></div>
+        <div class="pr"><span class="pn">8766</span><span class="pna">File Server 2</span><span class="ps chk" id="ps-8766">—</span></div>
+        <div class="pr"><span class="pn">7799</span><span class="pna">Nexus Static</span><span class="ps chk" id="ps-7799">—</span></div>
+        <div class="pr"><span class="pn">11434</span><span class="pna">Ollama</span><span class="ps chk" id="ps-11434">—</span></div>
+        <div class="pr"><span class="pn">80</span><span class="pna">WafflzPC Brain</span><span class="ps chk" id="ps-80">—</span></div>
+        <div style="margin-top:8px;font-size:8px;color:var(--bone)">Refreshes every 30s · <span id="alive-count" style="color:var(--pine-b)">—</span></div>
+      </div>
+      <div class="sp">
+        <div class="st">VIRTUAL BANK · 8802</div>
+        <div class="bb" id="bal">—</div>
+        <div class="pl"><span id="pnl" style="color:var(--bone)">—</span> &nbsp;·&nbsp; <span id="trd" style="color:var(--bone)">—</span></div>
+        <div class="br"><span class="bl">Start</span><span class="bv">$10,000.00</span></div>
+        <div class="br"><span class="bl">Best WR</span><span class="bv g" id="best-wr">—</span></div>
+        <div class="br"><span class="bl">Weak WR</span><span class="bv w" id="weak-wr">—</span></div>
+        <div class="br"><span class="bl">Signals</span><span class="bv" id="resolved-count">—</span></div>
+        <div class="br"><span class="bl">Model</span><span class="bv" id="model-name">—</span></div>
+        <div class="br"><span class="bl">Port 8800</span><span class="bv" id="brain-status" style="color:var(--bone)">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIMARY -->
+  <div>
+    <div class="sl">PRIMARY ORACLE TOOLS</div>
+    <div class="g3">
+      <a class="card or2" href="burncrow_oracle.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">🔮</div><div class="ctag live">LIVE DATA</div></div>
+        <div class="cn">ORACLE</div>
+        <div class="cd">Full charting with live candles. Smart Money Concepts analysis. Signal memory reader. Kraken → Coinbase → CoinGecko fallback chain.</div>
+        <div class="ctgs"><span class="ft">CANDLE CHARTS</span><span class="ft">SMC</span><span class="ft">LIVE PRICES</span><span class="ft">FEAR/GREED</span></div>
+        <div class="cf"><span class="cfi">burncrow_oracle.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card ca" href="burncrow_broadcast.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">📡</div><div class="ctag free">NO AI COST</div></div>
+        <div class="cn">BROADCAST</div>
+        <div class="cd">Real Kraken→Coinbase→CoinGecko candle chart. 1H/4H/1D timeframe toggle. Volume + RSI + MACD. SMC zones. Crow voices speak ONLY when oracle data changes — fingerprint-gated, never repeats.</div>
+        <div class="ctgs"><span class="ft">REAL CHARTS</span><span class="ft">TF SWITCH</span><span class="ft">NO REPEATS</span><span class="ft">KRAKEN</span></div>
+        <div class="cf"><span class="cfi">burncrow_broadcast.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card nw" href="burncrow_society_live.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">◈</div><div class="ctag nw">NEWEST</div></div>
+        <div class="cn">SOCIETY LIVE</div>
+        <div class="cd">Live port diagnostics panel. Polls 8800/signals + 8802/health. Manifest generator reads LIVE port status at generation time. No hardcoded data — OFFLINE shows OFFLINE.</div>
+        <div class="ctgs"><span class="ft">LIVE PORTS</span><span class="ft">NO FAKE DATA</span><span class="ft">MANIFEST</span><span class="ft">PARLIAMENT</span></div>
+        <div class="cf"><span class="cfi">burncrow_society_live.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card or2" href="burncrow_dashboard.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">⬡</div><div class="ctag live">6s PRICES</div></div>
+        <div class="cn">DASHBOARD</div>
+        <div class="cd">Command hub. Kraken live prices every 6 seconds. Brain poll every 15s. Signal band across all symbols.</div>
+        <div class="ctgs"><span class="ft">COMMAND HUB</span><span class="ft">LIVE PRICES</span><span class="ft">BRAIN POLL</span></div>
+        <div class="cf"><span class="cfi">burncrow_dashboard.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card or2" href="BurnCrow_Oracle_ULTIMATE.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">🔥</div><div class="ctag live">ULTIMATE</div></div>
+        <div class="cn">ORACLE ULTIMATE</div>
+        <div class="cd">The flagship build. All features combined into one interface.</div>
+        <div class="cf"><span class="cfi">BurnCrow_Oracle_ULTIMATE.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card or2" href="BurnCrow_Oracle_ULTIMATE_v2.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">🔥</div><div class="ctag nw">V2</div></div>
+        <div class="cn">ORACLE ULTIMATE v2</div>
+        <div class="cd">Updated flagship with v2 improvements and expanded features.</div>
+        <div class="cf"><span class="cfi">BurnCrow_Oracle_ULTIMATE_v2.html</span><span class="car">→</span></div>
+      </div></a>
+    </div>
+  </div>
+
+  <!-- PARLIAMENT -->
+  <div>
+    <div class="sl">PARLIAMENT · SOCIETY · COUNCIL</div>
+    <div class="g4">
+      <a class="card so" href="burncrow_society.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">⬡</div><div class="ctag">HIERARCHY</div></div>
+        <div class="cn sm">SOCIETY</div>
+        <div class="cd">Tier system. Rep scores. Shadow states. Birth chamber. Full crow hierarchy.</div>
+        <div class="cf"><span class="cfi">burncrow_society.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card so" href="burncrow_council.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">🗳</div><div class="ctag ai">ANTHROPIC AI</div></div>
+        <div class="cn sm">COUNCIL</div>
+        <div class="cd">Full debate chamber. Thesis submission. Vote weighting by elder.</div>
+        <div class="cf"><span class="cfi">burncrow_council.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card so" href="burncrow_parliament.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">🪶</div><div class="ctag ai">AI DEBATE</div></div>
+        <div class="cn sm">PARLIAMENT</div>
+        <div class="cd">Crows convene on oracle signals. Elders debate. Rep updates live.</div>
+        <div class="cf"><span class="cfi">burncrow_parliament.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card so" href="oracle_society.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">◈</div></div>
+        <div class="cn sm">ORACLE SOCIETY</div>
+        <div class="cd">Oracle-powered society view with signal-driven crow interactions.</div>
+        <div class="cf"><span class="cfi">oracle_society.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card so" href="oracle_society_live.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">◈</div><div class="ctag live">LIVE</div></div>
+        <div class="cn sm">ORACLE SOCIETY LIVE</div>
+        <div class="cd">Live oracle society with real-time signal feed and crow state.</div>
+        <div class="cf"><span class="cfi">oracle_society_live.html</span><span class="car">→</span></div>
+      </div></a>
+      <a class="card so" href="burncrow_command.html" target="_blank"><div class="cin">
+        <div class="ct"><div class="cion">⌨</div></div>
+        <div class="cn sm">COMMAND</div>
+        <div class="cd">Command interface. Direct oracle ecosystem control panel.</div>
+        <div class="cf"><span class="cfi">burncrow_command.html</span><span class="car">→</span></div>
+      </div></a>
+    </div>
+  </div>
+
+  <!-- ORACLE VERSIONS -->
+  <div>
+    <div class="sl">ORACLE VERSIONS · EVOLUTION HISTORY</div>
+    <div class="g5">
+      <a class="card ic" href="burncrow_oracle_v6.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔮</div><div class="ctag nw">LATEST</div></div><div class="cn sm">ORACLE v6</div><div class="cf"><span class="cfi">_v6.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_oracle_v5.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔮</div></div><div class="cn sm">ORACLE v5</div><div class="cf"><span class="cfi">_v5.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_oracle_v4.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔮</div></div><div class="cn sm">ORACLE v4</div><div class="cf"><span class="cfi">_v4.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic dm" href="burncrow_oracle_v3.html" target="_blank"><div class="cin"><div class="cn sm">ORACLE v3</div><div class="cf"><span class="cfi">_v3.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic dm" href="burncrow_oracle_v2.html" target="_blank"><div class="cin"><div class="cn sm">ORACLE v2</div><div class="cf"><span class="cfi">_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic dm" href="burncrow_oracle_v1.html" target="_blank"><div class="cin"><div class="cn sm">ORACLE v1</div><div class="cf"><span class="cfi">_v1.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="burncrow_v3.html" target="_blank"><div class="cin"><div class="cn sm">BURNCROW v3</div><div class="cf"><span class="cfi">burncrow_v3.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="burncrow_app.html" target="_blank"><div class="cin"><div class="cn sm">APP</div><div class="cf"><span class="cfi">burncrow_app.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="burncrow_live.html" target="_blank"><div class="cin"><div class="cn sm">LIVE</div><div class="cf"><span class="cfi">burncrow_live.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="burncrow_react.html" target="_blank"><div class="cin"><div class="cn sm">REACT</div><div class="cf"><span class="cfi">burncrow_react.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- MEMORY & HISTORY -->
+  <div>
+    <div class="sl">MEMORY · ANALYSIS · HISTORY</div>
+    <div class="g4">
+      <a class="card nw" href="real_data_auditor.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔍</div><div class="ctag nw">NO FAKE DATA</div></div><div class="cn sm">DATA AUDITOR</div><div class="cd">Scans all files for fake data. Live WR extraction from signal_memory.json. Autophagy wisdom engine. Flags Math.random() abuse, hardcoded numbers, stale values.</div><div class="cf"><span class="cfi">real_data_auditor.html</span><span class="car">→</span></div></div></a><div class="cin"><div class="ct"><div class="cion">📖</div><div class="ctag">REPLAY</div></div><div class="cn sm">CHRONICLE</div><div class="cd">Epoch timeline. Live/Replay/What-if modes. Mountain backdrop. Scene canvas.</div><div class="cf"><span class="cfi">burncrow_chronicle.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_replay.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">⏮</div></div><div class="cn sm">REPLAY</div><div class="cd">Step through past oracle signals and outcomes. Full history review.</div><div class="cf"><span class="cfi">burncrow_replay.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_memory.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🧠</div></div><div class="cn sm">MEMORY</div><div class="cd">Signal memory browser. 2,285 resolved patterns. WR by symbol and epoch.</div><div class="cf"><span class="cfi">burncrow_memory.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_gut.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🫀</div></div><div class="cn sm">GUT</div><div class="cd">Organism gut — raw pattern instinct. Pre-rational signal processing layer.</div><div class="cf"><span class="cfi">burncrow_gut.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_autopsy.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔬</div></div><div class="cn sm">AUTOPSY</div><div class="cd">Dead signal post-mortem. What failed, why, pattern class breakdown.</div><div class="cf"><span class="cfi">burncrow_autopsy.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_digestor.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">⚗️</div></div><div class="cn sm">DIGESTOR</div><div class="cd">Fossil digestion pipeline. Extracts DNA from dormant organisms.</div><div class="cf"><span class="cfi">burncrow_digestor.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="oracle_trade_journal.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📓</div></div><div class="cn sm">TRADE JOURNAL</div><div class="cd">Full trade log with signal context and outcome tracking.</div><div class="cf"><span class="cfi">oracle_trade_journal.html</span><span class="car">→</span></div></div></a>
+      <a class="card ic" href="burncrow_calendar.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📅</div></div><div class="cn sm">CALENDAR</div><div class="cd">Epoch calendar. Lunar cycles mapped to oracle signal history.</div><div class="cf"><span class="cfi">burncrow_calendar.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- TERRAIN & ORGANISM -->
+  <div>
+    <div class="sl">TERRAIN · ORGANISM · LIVING SYSTEMS</div>
+    <div class="g4">
+      <a class="card pi" href="burncrow_mountain.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🏔</div><div class="ctag">ENGINE.JSON</div></div><div class="cn sm">THE MOUNTAIN</div><div class="cd">Living terrain. Crows perch as signals arrive. Magma reflects tension. Coal tracks pattern pressure.</div><div class="cf"><span class="cfi">burncrow_mountain.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="oracle_organism.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🧬</div></div><div class="cn sm">ORGANISM</div><div class="cd">The living oracle organism. Biological signal processing state visualization.</div><div class="cf"><span class="cfi">oracle_organism.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="oracle_organism_v2.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🧬</div><div class="ctag nw">V2</div></div><div class="cn sm">ORGANISM v2</div><div class="cd">Updated organism with expanded biological signal mapping.</div><div class="cf"><span class="cfi">oracle_organism_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="oracle_soul.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">✨</div></div><div class="cn sm">ORACLE SOUL</div><div class="cd">Soul archive viewer. Distilled intelligence from every consumed organism.</div><div class="cf"><span class="cfi">oracle_soul.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="living-brain.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🧠</div></div><div class="cn sm">LIVING BRAIN</div><div class="cd">Neural visualization of oracle brain state. Real-time thought mapping.</div><div class="cf"><span class="cfi">living-brain.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="autophagy_arena.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">⚔️</div></div><div class="cn sm">AUTOPHAGY ARENA</div><div class="cd">Organisms compete. Weakest patterns get consumed and digested.</div><div class="cf"><span class="cfi">autophagy_arena.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="burncrow_hybrid_codex.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🦅</div></div><div class="cn sm">HYBRID CODEX</div><div class="cd">Crow/human hybrid biology. Real corvid science mapped to oracle function.</div><div class="cf"><span class="cfi">burncrow_hybrid_codex.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="burncrow_emblem.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🪶</div></div><div class="cn sm">EMBLEM</div><div class="cd">BurnCrow identity system. Visual origin of the organism.</div><div class="cf"><span class="cfi">burncrow_emblem.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- VAULT -->
+  <div>
+    <div class="sl">VAULT · FINANCE · PORTFOLIO</div>
+    <div class="g5">
+      <a class="card so" href="burncrow_vault.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🏦</div></div><div class="cn sm">VAULT</div><div class="cf"><span class="cfi">burncrow_vault.html</span><span class="car">→</span></div></div></a>
+      <a class="card so" href="burncrow_vault_v2.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🏦</div><div class="ctag nw">V2</div></div><div class="cn sm">VAULT v2</div><div class="cf"><span class="cfi">burncrow_vault_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card so" href="liquid_vault.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">💧</div></div><div class="cn sm">LIQUID VAULT</div><div class="cf"><span class="cfi">liquid_vault.html</span><span class="car">→</span></div></div></a>
+      <a class="card so" href="creator_vault_ui.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🎨</div></div><div class="cn sm">CREATOR VAULT</div><div class="cf"><span class="cfi">creator_vault_ui.html</span><span class="car">→</span></div></div></a>
+      <a class="card so" href="burncrow_p2p_wallet.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">💳</div></div><div class="cn sm">P2P WALLET</div><div class="cf"><span class="cfi">burncrow_p2p_wallet.html</span><span class="car">→</span></div></div></a>
+      <a class="card so" href="fortknox_dashboard.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🔒</div></div><div class="cn sm">FORTKNOX</div><div class="cf"><span class="cfi">fortknox_dashboard.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- DASHBOARDS -->
+  <div>
+    <div class="sl">DASHBOARDS · UNIFIED · AGENT CHARTS</div>
+    <div class="g5">
+      <a class="card or2" href="oracle_unified.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🌐</div></div><div class="cn sm">ORACLE UNIFIED</div><div class="cf"><span class="cfi">oracle_unified.html</span><span class="car">→</span></div></div></a>
+      <a class="card or2" href="oracle_command_dashboard.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🎛</div></div><div class="cn sm">ORACLE COMMAND</div><div class="cf"><span class="cfi">oracle_command_dashboard.html</span><span class="car">→</span></div></div></a>
+      <a class="card or2" href="oracle_dashboard.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📊</div></div><div class="cn sm">ORACLE DASHBOARD</div><div class="cf"><span class="cfi">oracle_dashboard.html</span><span class="car">→</span></div></div></a>
+      <a class="card or2" href="oracle_agent_chart.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📈</div></div><div class="cn sm">AGENT CHART</div><div class="cf"><span class="cfi">oracle_agent_chart.html</span><span class="car">→</span></div></div></a>
+      <a class="card or2" href="oracle_agent_chart_v2.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📈</div><div class="ctag nw">V2</div></div><div class="cn sm">AGENT CHART v2</div><div class="cf"><span class="cfi">oracle_agent_chart_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card or2" href="coding_oracle_dashboard.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">💻</div></div><div class="cn sm">CODING ORACLE</div><div class="cf"><span class="cfi">coding_oracle_dashboard.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="ecosystem_blueprint_v2.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🗺</div></div><div class="cn sm">ECOSYSTEM MAP</div><div class="cf"><span class="cfi">ecosystem_blueprint_v2.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- MIRROR & BROADCAST VERSIONS -->
+  <div>
+    <div class="sl">MIRROR · MOBIUS · BROADCAST VERSIONS</div>
+    <div class="g5">
+      <a class="card ca" href="mirror_v8.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🪞</div><div class="ctag nw">V8</div></div><div class="cn sm">MIRROR v8</div><div class="cf"><span class="cfi">mirror_v8.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca" href="mobius_mirror_v3.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">∞</div><div class="ctag nw">V3</div></div><div class="cn sm">MOBIUS v3</div><div class="cf"><span class="cfi">mobius_mirror_v3.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca dm" href="mobius_mirror_v2.html" target="_blank"><div class="cin"><div class="cn sm">MOBIUS v2</div><div class="cf"><span class="cfi">mobius_mirror_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca dm" href="mobius_mirror.html" target="_blank"><div class="cin"><div class="cn sm">MOBIUS v1</div><div class="cf"><span class="cfi">mobius_mirror.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca" href="burncrow_broadcast.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">📡</div><div class="ctag free">CURRENT</div></div><div class="cn sm">BROADCAST</div><div class="cf"><span class="cfi">broadcast.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca dm" href="burncrow_broadcast_v2.html" target="_blank"><div class="cin"><div class="cn sm">BROADCAST v2</div><div class="cf"><span class="cfi">_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card ca dm" href="burncrow_broadcast_v1.html" target="_blank"><div class="cin"><div class="cn sm">BROADCAST v1</div><div class="cf"><span class="cfi">_v1.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- HOUSEHOLD -->
+  <div>
+    <div class="sl">HOUSEHOLD · FAMILY · OTHER</div>
+    <div class="g5">
+      <a class="card pi" href="household_oracle.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🏠</div></div><div class="cn sm">HOUSEHOLD ORACLE</div><div class="cf"><span class="cfi">household_oracle.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="household_oracle_v2.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🏠</div><div class="ctag nw">V2</div></div><div class="cn sm">HOUSEHOLD v2</div><div class="cf"><span class="cfi">household_oracle_v2.html</span><span class="car">→</span></div></div></a>
+      <a class="card pi" href="burncrow_family_game.html" target="_blank"><div class="cin"><div class="ct"><div class="cion">🎮</div></div><div class="cn sm">FAMILY GAME</div><div class="cf"><span class="cfi">burncrow_family_game.html</span><span class="car">→</span></div></div></a>
+      <a class="card dm" href="oracle_dashboard_v1.html" target="_blank"><div class="cin"><div class="cn sm">DASHBOARD v1</div><div class="cf"><span class="cfi">oracle_dashboard_v1.html</span><span class="car">→</span></div></div></a>
+    </div>
+  </div>
+
+  <!-- WSL COMMANDS -->
+  <div>
+    <div class="sl">WSL QUICK COMMANDS · CLICK TO COPY</div>
+    <div class="cg">
+      <div class="cmd" onclick="cp(this,'bash ~/oracle/audit.sh')"><div class="cml">FULL AUDIT</div><div class="cmt">bash ~/oracle/audit.sh</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'bash ~/oracle/wake.sh')"><div class="cml">WAKE ORACLE</div><div class="cmt">bash ~/oracle/wake.sh</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,`watch -n 5 'curl -s localhost:8800/health && echo && curl -s localhost:8802/health'`)"><div class="cml">LIVE MONITOR</div><div class="cmt">watch -n 5 'localhost:8800 && localhost:8802'</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'tail -f ~/oracle/logs/market_brain.log ~/oracle/logs/engine.log ~/oracle/logs/virtual_bank.log ~/oracle/logs/executor.log')"><div class="cml">TAIL ALL LOGS</div><div class="cmt">tail -f ~/oracle/logs/*.log</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,`sed -i 's/localhost:8080/localhost:8800/g' ~/oracle/burncrow_oracle.html && echo done`)"><div class="cml">FIX PORT 8080→8800</div><div class="cmt">sed -i 's/8080/8800/g' burncrow_oracle.html</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'kill $(pgrep -f virtual_bank) && sleep 2 && cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &')"><div class="cml">RESTART BANK</div><div class="cmt">kill bank → restart virtual_bank_v2.py</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'ss -tlnp | grep python')"><div class="cml">ALL LISTENING PORTS</div><div class="cmt">ss -tlnp | grep python</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'bash ~/oracle/manifest.sh && cat ~/oracle/ORACLE_MANIFEST.md')"><div class="cml">GENERATE MANIFEST</div><div class="cmt">bash ~/oracle/manifest.sh</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/market_brain_v2.py >> ~/oracle/logs/market_brain.log 2>&1 &')"><div class="cml">START BRAIN</div><div class="cmt">python3 market_brain_v2.py &</div><div class="cmok">✓ COPIED</div></div>
+      <div class="cmd" onclick="cp(this,'ls ~/oracle/*.html | wc -l')"><div class="cml">COUNT HTML FILES</div><div class="cmt">ls ~/oracle/*.html | wc -l</div><div class="cmok">✓ COPIED</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="fd"><div class="fdot"></div><span>BURNCROW ORACLE · WafflzPC · WSL Ubuntu · Port 8800 · <span id="ft">—</span></span></div>
+  <span>localhost:8765/burncrow_hub.html</span>
+</footer>
+</div>
+
+<script>
+// ═══ HELPER ════════════════════════════════════════════════════
+function $(id){return document.getElementById(id)}
+function setSt(id,ok,lbl){const e=$(id);if(!e)return;e.textContent=lbl||(ok?'ALIVE':'DOWN');e.className='ps '+(ok?'alive':'dead')}
+function setChip(id,ok){const e=$(id);if(!e)return;e.className='chip '+(ok?'alive':'dead')}
+function fmt$(v,d=2){return v!=null?'$'+parseFloat(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
+
+// ═══ PORT CHECK — only confirmed-running ports ══════════════════
+// Ports confirmed by pgrep: 8800,8802,8765,8766,7799,11434,80
+// Ghost ports 7700,7704,7705,8702 removed — they don't exist
+async function chk(port,path='/health'){
+  try{
+    const r=await fetch(`http://localhost:${port}${path}`,{signal:AbortSignal.timeout(2500)});
+    const d=await r.json().catch(()=>null);
+    return{ok:r.ok||r.status<500,d};
+  }catch{return{ok:false,d:null}}
+}
+
+// ═══ MAIN POLL ══════════════════════════════════════════════════
+async function run(){
+  $('lck').textContent=new Date().toLocaleTimeString();
+  let aliveCount=0;
+
+  // Brain
+  const brain=await chk(8800);
+  setSt('ps-8800',brain.ok); setChip('c8800',brain.ok);
+  if(brain.ok){
+    aliveCount++;
+    const m=brain.d?.model||'burncrow-mistral:latest';
+    if($('model-name')) $('model-name').textContent=m;
+    if($('tmodel')) $('tmodel').textContent=m;
+    if($('brain-status')){$('brain-status').textContent='ALIVE';$('brain-status').style.color='var(--pine-b)';}
+  } else {
+    if($('brain-status')){$('brain-status').textContent='DOWN';$('brain-status').style.color='var(--blood-b)';}
+  }
+
+  // Bank — real schema: {status, total_value, pnl, trades, ts}
+  const bank=await chk(8802);
+  setSt('ps-8802',bank.ok); setChip('c8802',bank.ok);
+  if(bank.ok) aliveCount++;
+  if(bank.d){
+    const v=bank.d.total_value, p=bank.d.pnl, t=bank.d.trades;
+    if($('bal')) $('bal').textContent=fmt$(v);
+    if($('trd')) $('trd').textContent=t!=null?t+' trades':'—';
+    if(p!=null&&$('pnl')){
+      // pnl% relative to 10k start
+      const pct=((p/10000)*100);
+      $('pnl').textContent=(p>=0?'▲ +':'▼ ')+fmt$(Math.abs(p))+' · '+(p>=0?'+':'')+pct.toFixed(2)+'%';
+      $('pnl').style.color=p>=0?'var(--pine-b)':'var(--blood-b)';
+    }
+    if($('tbk')) $('tbk').textContent=(v!=null?'$'+Math.round(v).toLocaleString():'—')+' · '+(p>=0?'+':'')+Math.abs(p||0).toFixed(0)+' · '+(t||0)+' trades';
+    // Known WR from signal_memory.json (2,285 resolved) — these are historical facts, not oracle state
+    if($('best-wr')) $('best-wr').textContent='XRP 49.6%';
+    if($('weak-wr')) $('weak-wr').textContent='⚠ BTC 23.3%';
+  }
+
+  // File servers
+  const f1=await chk(8765,'/'); setSt('ps-8765',f1.ok,f1.ok?'ALIVE':'DOWN'); setChip('c8765',f1.ok);
+  if(f1.ok) aliveCount++;
+  const f2=await chk(8766,'/'); setSt('ps-8766',f2.ok,f2.ok?'ALIVE':'DOWN');
+  if(f2.ok) aliveCount++;
+
+  // Nexus
+  const nx=await chk(7799,'/'); setSt('ps-7799',nx.ok,nx.ok?'ALIVE':'DOWN');
+  if(nx.ok) aliveCount++;
+
+  // Ollama — parse model list
+  const ol=await chk(11434,'/api/tags'); setSt('ps-11434',ol.ok,ol.ok?'ALIVE':'DOWN'); setChip('cOl',ol.ok);
+  if(ol.ok) aliveCount++;
+  let ollamaModels='';
+  if(ol.d?.models){ollamaModels=(ol.d.models||[]).map(m=>m.name).join(', ');}
+
+  // WafflzPC Brain on :80
+  const wp=await chk(80,'/'); setSt('ps-80',wp.ok,wp.ok?'ALIVE':'DOWN');
+  if(wp.ok) aliveCount++;
+
+  // Alive count
+  if($('alive-count')) $('alive-count').textContent=aliveCount+'/7 ALIVE';
+
+  // ── Brain /signals — ticker update ────────────────────────────
+  if(brain.ok){
+    try{
+      const r=await fetch('http://localhost:8800/signals',{signal:AbortSignal.timeout(3000)});
+      if(r.ok){
+        const d=await r.json();
+        const arr=Array.isArray(d)?d:(d.signals||[]);
+        let memStr='—';
+        arr.forEach(s=>{
+          const sym=s.symbol?.replace('USDT','');
+          if(!sym)return;
+          const se=$('sig-'+sym), pe=$('price-'+sym), ce=$('conf-'+sym), re=$('rsi-'+sym), ae=$('arc-'+sym);
+          if(se){se.textContent=s.signal||'HOLD';se.className='tsig '+(s.signal?.includes('LONG')?'long':'hold');}
+          if(pe&&s.price){const p=s.price;pe.textContent=p>1000?'$'+p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):p>1?'$'+p.toFixed(4):'$'+p.toFixed(5);}
+          if(ce&&s.conf!=null)ce.textContent='conf='+(s.conf*100).toFixed(0)+'%';
+          if(re&&s.rsi!=null)re.textContent='RSI='+s.rsi.toFixed(1);
+          if(ae&&s.arc_pos!=null)ae.textContent='arc='+s.arc_pos.toFixed(1)+'%';
+        });
+        if(d.cycle&&$('tcy'))$('tcy').textContent='CYCLE '+d.cycle;
+        if(d.win_rate_1h!=null&&$('twr'))$('twr').textContent='WR='+d.win_rate_1h.toFixed(1)+'%';
+        if(d.resolved_count!=null){
+          const rc=d.resolved_count;
+          if($('resolved-count'))$('resolved-count').textContent=rc.toLocaleString()+' resolved';
+          if($('tmem'))$('tmem').textContent=rc.toLocaleString()+' resolved · BTC⚣23.3% · XRP✒49.6%'+(nx.ok?' · Nexus alive':'');
+        }
+      }
+    }catch{}
+  } else {
+    if($('tstatus')){$('tstatus').textContent='8800 OFFLINE';$('tstatus').style.color='var(--blood-b)';}
+  }
+
+  // Ticker status dot
+  if($('tstatus')){
+    $('tstatus').textContent=aliveCount+'/7 ports alive'+(ollamaModels?' · '+ollamaModels:'');
+    $('tstatus').style.color=aliveCount>=6?'var(--pine-b)':aliveCount>=4?'var(--ember)':'var(--blood-b)';
+  }
+}
+
+// ═══ COPY HELPER ════════════════════════════════════════════════
+function cp(el,txt){
+  navigator.clipboard.writeText(txt).catch(()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);});
+  el.classList.add('copied');setTimeout(()=>el.classList.remove('copied'),2000);
+}
+
+// ═══ CLOCK ══════════════════════════════════════════════════════
+function tick(){if($('ft'))$('ft').textContent=new Date().toLocaleTimeString();}
+tick();setInterval(tick,1000);
+run();setInterval(run,30000);
+</script>
+</body>
+</html>

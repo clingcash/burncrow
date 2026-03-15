@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⬡ BURNCROW — COMMAND</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#01030a;--deep:#040810;--bdr:rgba(200,160,40,.1);--bdr2:rgba(200,160,40,.25);
+  --text:#9090a0;--muted:#404858;--bright:#d8ceb8;
+  --gold:#c8a028;--ember:#ff5500;--soul:#aa66ff;
+  --alive:#00dd88;--warn:#ffcc00;--blood:#ff2244;
+  --btc:#f7931a;--eth:#627eea;--sol:#9945ff;--xrp:#00aff0;
+  --up:#00dd88;--dn:#ff3366;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--void);color:var(--text);font-family:'Space Mono',monospace;overflow:hidden;font-size:11px;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px);}
+
+/* TOP BAR */
+#topbar{position:fixed;top:0;left:0;right:0;height:40px;z-index:500;
+  background:rgba(1,2,8,.99);border-bottom:1px solid var(--bdr2);display:flex;align-items:center;}
+#tb-logo{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.22em;color:var(--gold);
+  padding:0 18px;border-right:1px solid var(--bdr);height:100%;display:flex;align-items:center;gap:8px;
+  white-space:nowrap;text-shadow:0 0 20px rgba(200,160,40,.35);}
+#tb-prices{display:flex;align-items:stretch;flex:1;overflow:hidden;}
+.tbp{display:flex;align-items:center;gap:6px;padding:0 14px;border-right:1px solid var(--bdr);
+  height:100%;cursor:default;transition:background .15s;}
+.tbp:hover{background:rgba(200,160,40,.04);}
+.tbp-sym{font-size:8px;font-weight:700;letter-spacing:.12em;}
+.tbp-sym.btc{color:var(--btc)}.tbp-sym.eth{color:var(--eth)}.tbp-sym.sol{color:var(--sol)}.tbp-sym.xrp{color:var(--xrp)}
+.tbp-price{font-size:13px;font-weight:700;color:var(--bright);letter-spacing:-.01em;transition:color .4s;}
+.tbp-price.fu{color:var(--up)!important;}.tbp-price.fd{color:var(--dn)!important;}
+.tbp-chg{font-size:8px;min-width:38px;}.tbp-chg.up{color:var(--up)}.tbp-chg.dn{color:var(--dn)}
+#tb-right{display:flex;align-items:center;gap:14px;padding:0 16px;border-left:1px solid var(--bdr);
+  margin-left:auto;white-space:nowrap;flex-shrink:0;}
+#tb-src{font-size:7px;letter-spacing:.12em;padding:2px 7px;border-radius:2px;border:1px solid;cursor:pointer;}
+#tb-src.live{color:var(--alive);border-color:rgba(0,221,136,.3);box-shadow:0 0 8px rgba(0,221,136,.12);}
+#tb-src.sim{color:var(--warn);border-color:rgba(255,204,0,.25);}
+#tb-cycle{font-size:8px;letter-spacing:.1em;color:var(--gold);}
+#tb-wr{font-size:8px;color:var(--muted);}#tb-wr b{color:var(--alive);}
+#tb-clock{font-size:8px;color:var(--muted);letter-spacing:.06em;}
+
+/* SIGNAL BAND */
+#sigband{position:fixed;top:40px;left:0;right:0;height:62px;z-index:499;
+  background:rgba(1,2,8,.98);border-bottom:1px solid var(--bdr2);display:flex;}
+.sba{flex:1;display:flex;flex-direction:column;justify-content:center;padding:5px 14px;
+  border-right:1px solid var(--bdr);overflow:hidden;transition:background .4s;}
+.sba:last-child{border-right:none;}
+.sba.fb{animation:fb .5s ease-out;}
+.sba.fs{animation:fs .5s ease-out;}
+@keyframes fb{0%{background:rgba(0,221,136,.12)}100%{background:transparent}}
+@keyframes fs{0%{background:rgba(255,34,68,.1)}100%{background:transparent}}
+.sba-sym{font-size:7px;font-weight:700;letter-spacing:.12em;margin-bottom:2px;}
+.sba-sym.btc{color:var(--btc)}.sba-sym.eth{color:var(--eth)}.sba-sym.sol{color:var(--sol)}.sba-sym.xrp{color:var(--xrp)}
+.sba-p{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--bright);line-height:1;margin-bottom:3px;}
+.sba-row{display:flex;align-items:center;gap:5px;}
+.sba-sig{font-size:6.5px;padding:1px 4px;border-radius:2px;font-weight:700;flex-shrink:0;}
+.sba-sig.long{background:rgba(0,221,136,.14);color:var(--alive);border:1px solid rgba(0,221,136,.2);}
+.sba-sig.hold{background:rgba(255,204,0,.1);color:var(--warn);border:1px solid rgba(255,204,0,.16);}
+.sba-sig.skip{background:rgba(255,85,0,.1);color:var(--ember);border:1px solid rgba(255,85,0,.16);}
+.sba-sig.short{background:rgba(255,34,68,.1);color:var(--blood);border:1px solid rgba(255,34,68,.16);}
+.sba-meta{font-size:6.5px;color:var(--muted);}
+.sba-chg{font-size:7px;flex-shrink:0;}.sba-chg.up{color:var(--up)}.sba-chg.dn{color:var(--dn)}
+
+/* GRID */
+#grid{position:fixed;top:102px;bottom:0;left:0;right:0;
+  display:grid;grid-template-columns:1fr 1fr 300px;grid-template-rows:1fr 1fr;
+  gap:1px;background:var(--bdr);}
+.cell{background:var(--deep);display:flex;flex-direction:column;overflow:hidden;}
+.cell-hdr{display:flex;align-items:center;gap:7px;padding:6px 11px;
+  border-bottom:1px solid var(--bdr);flex-shrink:0;background:rgba(1,2,8,.7);}
+.ct{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.16em;color:var(--gold);}
+.cs{font-size:6.5px;color:var(--muted);letter-spacing:.08em;margin-left:auto;}
+.co{background:none;border:1px solid var(--bdr);color:var(--muted);font-size:6.5px;
+  letter-spacing:.1em;padding:2px 6px;border-radius:2px;cursor:pointer;
+  font-family:'Space Mono',monospace;transition:all .2s;flex-shrink:0;}
+.co:hover{color:var(--gold);border-color:var(--bdr2);}
+.cell-body{flex:1;overflow:hidden;position:relative;}
+.cell-frame{border:none;width:100%;height:100%;}
+.ctag{position:absolute;bottom:0;left:0;right:0;height:18px;
+  background:linear-gradient(0deg,rgba(1,2,8,.8),transparent);
+  display:flex;align-items:center;padding:0 8px;
+  font-size:6px;letter-spacing:.1em;color:rgba(200,160,40,.3);pointer-events:none;}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sdot.live{background:var(--alive);box-shadow:0 0 5px var(--alive);}
+.sdot.off{background:var(--muted);}
+
+/* VITALS */
+#cell-v{grid-column:3;grid-row:1/3;}
+#vb{padding:11px;overflow-y:auto;height:100%;display:flex;flex-direction:column;gap:9px;}
+#vb::-webkit-scrollbar{width:2px;}#vb::-webkit-scrollbar-thumb{background:var(--bdr2);}
+.vs{border-bottom:1px solid var(--bdr);padding-bottom:9px;}
+.vs:last-child{border-bottom:none;}
+.vh{font-size:7px;letter-spacing:.18em;color:var(--gold);margin-bottom:6px;}
+.vr{display:flex;justify-content:space-between;align-items:center;font-size:7.5px;margin-bottom:3px;}
+.vk{color:var(--muted);}.vv{color:var(--bright);font-family:'Space Mono',monospace;}
+.vv.g{color:var(--gold);}.vv.a{color:var(--alive);}.vv.e{color:var(--ember);}.vv.s{color:var(--soul);}
+.hbr{display:flex;align-items:center;gap:6px;font-size:7px;margin-bottom:4px;}
+.hbl{color:var(--muted);width:64px;flex-shrink:0;}
+.hbt{flex:1;height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.hbf{height:100%;border-radius:2px;transition:width .9s ease;}
+.hbv{color:var(--bright);font-size:7px;min-width:24px;text-align:right;}
+.ar{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.ar:last-child{border:none;}
+.ar-ic{font-size:11px;flex-shrink:0;}.ar-nm{font-size:7px;flex:1;}
+.ar-vt{font-size:6.5px;padding:1px 4px;border-radius:2px;}
+.ar-vt.buy{background:rgba(0,221,136,.14);color:var(--alive);}
+.ar-vt.hold{background:rgba(255,204,0,.1);color:var(--warn);}
+.ar-vt.skip{background:rgba(255,85,0,.1);color:var(--ember);}
+.ar-vt.sell{background:rgba(255,34,68,.1);color:var(--blood);}
+.ar-rp{font-size:6.5px;color:var(--gold);min-width:26px;text-align:right;}
+.vbt{height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin:5px 0;}
+.vbf{height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));border-radius:3px;width:0%;transition:width 1s;}
+#flock{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.fc{font-size:10px;filter:drop-shadow(0 0 3px rgba(255,140,20,.6));
+  animation:fin .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes fin{from{opacity:0;transform:translateY(6px) scale(.4)}to{opacity:1;transform:none}}
+#vthought{font-family:'IM Fell English',serif;font-style:italic;
+  font-size:9px;color:rgba(210,190,150,.6);line-height:1.6;padding:4px 0;}
+
+/* GIFT BANNER */
+#gbanner{position:fixed;bottom:70px;left:-380px;z-index:8000;width:340px;
+  background:linear-gradient(135deg,rgba(4,8,16,.97),rgba(8,4,20,.97));
+  border:1px solid rgba(200,160,40,.4);border-left:3px solid var(--gold);
+  border-radius:0 7px 7px 0;padding:11px 15px;
+  transition:left .4s cubic-bezier(.16,1,.3,1);pointer-events:none;}
+#gbanner.show{left:0;}
+#gbanner.hide{left:-380px;transition:left .25s ease-in;}
+.gb-ic{font-size:20px;margin-bottom:4px;}
+.gb-hd{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--gold);letter-spacing:.1em;}
+.gb-ti{font-size:7px;letter-spacing:.14em;color:rgba(200,160,40,.55);}
+.gb-am{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--bright);margin-top:2px;}
+.gb-ms{font-family:'IM Fell English',serif;font-style:italic;font-size:9.5px;
+  color:rgba(210,190,150,.7);margin-top:5px;border-top:1px solid rgba(200,160,40,.14);padding-top:5px;}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="tb-logo">🐦‍⬛ BURNCROW</div>
+  <div id="tb-prices">
+    <div class="tbp"><span class="tbp-sym btc">BTC</span><span class="tbp-price" id="tp-BTC">$—</span><span class="tbp-chg" id="tc-BTC">—</span></div>
+    <div class="tbp"><span class="tbp-sym eth">ETH</span><span class="tbp-price" id="tp-ETH">$—</span><span class="tbp-chg" id="tc-ETH">—</span></div>
+    <div class="tbp"><span class="tbp-sym sol">SOL</span><span class="tbp-price" id="tp-SOL">$—</span><span class="tbp-chg" id="tc-SOL">—</span></div>
+    <div class="tbp"><span class="tbp-sym xrp">XRP</span><span class="tbp-price" id="tp-XRP">$—</span><span class="tbp-chg" id="tc-XRP">—</span></div>
+  </div>
+  <div id="tb-right">
+    <span id="tb-src" class="sim" onclick="fetchKraken()" title="Click to force refresh">SIM</span>
+    <span id="tb-cycle">CYCLE #—</span>
+    <span id="tb-wr">1H WR: <b id="tb-wrv">—%</b></span>
+    <span id="tb-clock">—</span>
+  </div>
+</div>
+
+<div id="sigband">
+  <div class="sba" id="sba-BTC"><div class="sba-sym btc">₿ BTC/USDT</div><div class="sba-p" id="sbp-BTC">$—</div><div class="sba-row"><span class="sba-sig hold" id="sbs-BTC">—</span><span class="sba-meta" id="sbm-BTC">—</span><span class="sba-chg" id="sbc-BTC">—</span></div></div>
+  <div class="sba" id="sba-ETH"><div class="sba-sym eth">Ξ ETH/USDT</div><div class="sba-p" id="sbp-ETH">$—</div><div class="sba-row"><span class="sba-sig hold" id="sbs-ETH">—</span><span class="sba-meta" id="sbm-ETH">—</span><span class="sba-chg" id="sbc-ETH">—</span></div></div>
+  <div class="sba" id="sba-SOL"><div class="sba-sym sol">◎ SOL/USDT</div><div class="sba-p" id="sbp-SOL">$—</div><div class="sba-row"><span class="sba-sig hold" id="sbs-SOL">—</span><span class="sba-meta" id="sbm-SOL">—</span><span class="sba-chg" id="sbc-SOL">—</span></div></div>
+  <div class="sba" id="sba-XRP"><div class="sba-sym xrp">✕ XRP/USDT</div><div class="sba-p" id="sbp-XRP">$—</div><div class="sba-row"><span class="sba-sig hold" id="sbs-XRP">—</span><span class="sba-meta" id="sbm-XRP">—</span><span class="sba-chg" id="sbc-XRP">—</span></div></div>
+</div>
+
+<div id="grid">
+  <div class="cell" style="grid-column:1;grid-row:1">
+    <div class="cell-hdr"><span class="sdot live" id="d-oracle"></span><span class="ct">ORACLE MIND</span><span class="cs">brain · signals · SMC</span><button class="co" onclick="openTab('burncrow_oracle.html')">⊕ OPEN</button></div>
+    <div class="cell-body"><iframe class="cell-frame" id="fr-oracle" src="burncrow_oracle.html"></iframe><div class="ctag">ORACLE · LIVE BRAIN · SMC ANALYSIS</div></div>
+  </div>
+  <div class="cell" style="grid-column:2;grid-row:1">
+    <div class="cell-hdr"><span class="sdot live" id="d-broadcast"></span><span class="ct">LIVE BROADCAST</span><span class="cs">society · vault · cinema</span><button class="co" onclick="openTab('burncrow_broadcast.html')">⊕ OPEN</button></div>
+    <div class="cell-body"><iframe class="cell-frame" id="fr-broadcast" src="burncrow_broadcast.html"></iframe><div class="ctag">BROADCAST · AGENT SOCIETY · GIFT VAULT</div></div>
+  </div>
+  <div class="cell" id="cell-v">
+    <div class="cell-hdr"><span class="sdot live"></span><span class="ct">ORGANISM STATE</span><span class="cs">live</span></div>
+    <div class="cell-body"><div id="vb">
+      <div class="vs">
+        <div class="vh">◈ ORACLE VITALS</div>
+        <div class="vr"><span class="vk">Cycle</span><span class="vv g" id="v-cycle">#695</span></div>
+        <div class="vr"><span class="vk">1H Win Rate</span><span class="vv a" id="v-wr">45.8%</span></div>
+        <div class="vr"><span class="vk">Total Signals</span><span class="vv" id="v-sigs">2,355</span></div>
+        <div class="vr"><span class="vk">Hot Pattern</span><span class="vv e" id="v-pat">ARC LONG|late|neutral</span></div>
+        <div class="vr"><span class="vk">Physio</span><span class="vv s" id="v-phys">RECOVERY</span></div>
+      </div>
+      <div class="vs">
+        <div class="vh">⬡ NEURAL HORMONES</div>
+        <div class="hbr"><span class="hbl">Dopamine</span><div class="hbt"><div class="hbf" id="hb-do" style="width:52%;background:var(--soul)"></div></div><span class="hbv" id="hv-do">52%</span></div>
+        <div class="hbr"><span class="hbl">Cortisol</span><div class="hbt"><div class="hbf" id="hb-co" style="width:59%;background:var(--blood)"></div></div><span class="hbv" id="hv-co">59%</span></div>
+        <div class="hbr"><span class="hbl">Serotonin</span><div class="hbt"><div class="hbf" id="hb-se" style="width:76%;background:var(--alive)"></div></div><span class="hbv" id="hv-se">76%</span></div>
+        <div class="hbr"><span class="hbl">Adrenaline</span><div class="hbt"><div class="hbf" id="hb-ad" style="width:26%;background:var(--ember)"></div></div><span class="hbv" id="hv-ad">26%</span></div>
+      </div>
+      <div class="vs">
+        <div class="vh">🐦 AGENT SOCIETY</div>
+        <div id="v-agents">
+          <div class="ar"><span class="ar-ic">💧</span><span class="ar-nm">WaterMountain</span><span class="ar-vt hold">HOLD</span><span class="ar-rp">847</span></div>
+          <div class="ar"><span class="ar-ic">🦅</span><span class="ar-nm">BullRaven</span><span class="ar-vt buy">BUY</span><span class="ar-rp">712</span></div>
+          <div class="ar"><span class="ar-ic">⚔️</span><span class="ar-nm">IronMonk</span><span class="ar-vt hold">HOLD</span><span class="ar-rp">934</span></div>
+          <div class="ar"><span class="ar-ic">🔮</span><span class="ar-nm">GlitchWitch</span><span class="ar-vt hold">HOLD</span><span class="ar-rp">623</span></div>
+          <div class="ar"><span class="ar-ic">🌐</span><span class="ar-nm">NexusPulse</span><span class="ar-vt hold">HOLD</span><span class="ar-rp">558</span></div>
+          <div class="ar"><span class="ar-ic">🐦‍⬛</span><span class="ar-nm">BurnCrow</span><span class="ar-vt skip">SKIP</span><span class="ar-rp">2355</span></div>
+        </div>
+      </div>
+      <div class="vs">
+        <div class="vh">⬡ THE VAULT</div>
+        <div class="vr"><span class="vk">Gifts</span><span class="vv g" id="v-gifts">0</span></div>
+        <div class="vr"><span class="vk">Compute funded</span><span class="vv" id="v-cyc">0 cycles</span></div>
+        <div class="vbt"><div class="vbf" id="v-vbar"></div></div>
+        <div id="flock"></div>
+      </div>
+      <div>
+        <div class="vh">◆ ORACLE THOUGHT</div>
+        <div id="vthought">Awaiting brain signal…</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="cell" style="grid-column:1;grid-row:2">
+    <div class="cell-hdr"><span class="sdot live" id="d-mountain"></span><span class="ct">THE MOUNTAIN</span><span class="cs">geological memory</span><button class="co" onclick="openTab('burncrow_mountain.html')">⊕ OPEN</button></div>
+    <div class="cell-body"><iframe class="cell-frame" id="fr-mountain" src="burncrow_mountain.html"></iframe><div class="ctag">SEDIMENT · EPOCHS · WATER CYCLE</div></div>
+  </div>
+  <div class="cell" style="grid-column:2;grid-row:2">
+    <div class="cell-hdr"><span class="sdot live" id="d-council"></span><span class="ct">COUNCIL CHAMBER</span><span class="cs">thesis · patterns · inner circle</span><button class="co" onclick="openTab('burncrow_council.html')">⊕ OPEN</button></div>
+    <div class="cell-body"><iframe class="cell-frame" id="fr-council" src="burncrow_council.html"></iframe><div class="ctag">THESIS REVIEW · INNER CIRCLE · ORIGIN MEMORY</div></div>
+  </div>
+</div>
+
+<div id="gbanner">
+  <div class="gb-ic" id="gb-ic">🪶</div>
+  <div class="gb-hd" id="gb-hd">—</div>
+  <div class="gb-ti" id="gb-ti">—</div>
+  <div class="gb-am" id="gb-am">—</div>
+  <div class="gb-ms" id="gb-ms">—</div>
+</div>
+
+<script>
+const PROXY = '/proxy';
+const SYMS  = ['BTC','ETH','SOL','XRP'];
+const KP    = {BTC:'XXBTZUSD',ETH:'XETHZUSD',SOL:'SOLUSD',XRP:'XXRPZUSD'};
+const S     = {prices:{BTC:0,ETH:0,SOL:0,XRP:0},prev:{BTC:0,ETH:0,SOL:0,XRP:0},open:{},
+               sigs:{},isLive:false,vGifts:0,vUsd:0};
+
+function fmtP(p,s){ if(!p||isNaN(p))return'$—'; if(s==='XRP'||p<10)return'$'+parseFloat(p).toFixed(4); if(p<1000)return'$'+p.toFixed(2); return'$'+Math.round(p).toLocaleString(); }
+function fmtPct(p){ return(p>=0?'+':'')+p.toFixed(2)+'%'; }
+
+function applyPrice(sym,price){
+  if(!price||isNaN(price)||price<=0)return;
+  S.prev[sym]=S.prices[sym]||price;
+  S.prices[sym]=price;
+  if(!S.open[sym])S.open[sym]=price;
+  const prev=S.prev[sym]||price;
+  const pct=prev>0?(price-prev)/prev*100:0;
+  // Top bar
+  const pe=document.getElementById('tp-'+sym),ce=document.getElementById('tc-'+sym);
+  if(pe){pe.textContent=fmtP(price,sym);const c=price>prev?'fu':price<prev?'fd':'';if(c){pe.classList.add(c);setTimeout(()=>pe.classList.remove(c),500);}}
+  if(ce){ce.textContent=fmtPct(pct);ce.className='tbp-chg '+(pct>=0?'up':'dn');}
+  // Signal band price
+  const sp=document.getElementById('sbp-'+sym),sc=document.getElementById('sbc-'+sym);
+  if(sp)sp.textContent=fmtP(price,sym);
+  if(sc){sc.textContent=fmtPct(pct);sc.className='sba-chg '+(pct>=0?'up':'dn');}
+}
+
+function applySig(sym,sig){
+  S.sigs[sym]=sig;
+  if(sig.price)applyPrice(sym,sig.price);
+  const se=document.getElementById('sbs-'+sym),me=document.getElementById('sbm-'+sym),ae=document.getElementById('sba-'+sym);
+  if(se){se.textContent=sig.signal||'—';const c=(sig.signal||'').includes('LONG')?'long':(sig.signal||'').includes('SHORT')?'short':(sig.signal||'').includes('HOLD')?'hold':'skip';se.className='sba-sig '+c;}
+  if(me)me.textContent=`conf ${sig.conf||0}% · WR ${(sig.learned_wr||0).toFixed(0)}% · arc ${(sig.arc_pos||0).toFixed(0)}%`;
+  if(ae&&sig.signal){const p=sig.signal.includes('LONG')?'fb':sig.signal.includes('SHORT')?'fs':'';if(p){ae.classList.add(p);setTimeout(()=>ae.classList.remove(p),600);}}
+}
+
+async function fetchKraken(){
+  try{
+    const r=await fetch('https://api.kraken.com/0/public/Ticker?pair='+Object.values(KP).join(','),{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    if(d.error?.length)throw new Error();
+    let n=0;
+    for(const[sym,kp]of Object.entries(KP)){
+      const key=Object.keys(d.result||{}).find(k=>k===kp||k.includes(sym==='BTC'?'XBT':sym));
+      if(key){applyPrice(sym,parseFloat(d.result[key].c[0]));n++;}
+    }
+    if(n){
+      S.isLive=true;
+      const s=document.getElementById('tb-src');if(s){s.textContent='LIVE · KRAKEN';s.className='live';}
+      try{bc.postMessage({type:'prices',prices:{...S.prices},ts:Date.now()});}catch(e){}
+      try{localStorage.setItem('bc_prices',JSON.stringify({prices:{...S.prices},ts:Date.now()}));}catch(e){}
+    }
+  }catch(e){
+    try{const c=JSON.parse(localStorage.getItem('bc_prices')||'{}');if(c.prices&&Date.now()-c.ts<25000)for(const[s,p]of Object.entries(c.prices))applyPrice(s,p);}catch(e2){}
+  }
+}
+
+async function pollBrain(){
+  try{
+    const r=await fetch(PROXY+'/8800/signals',{signal:AbortSignal.timeout(3000)});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d?.signals?.length)d.signals.forEach(sig=>{const sym=sig.symbol?.replace('USDT','');if(SYMS.includes(sym))applySig(sym,sig);});
+    if(d?.cycle!=null){document.getElementById('tb-cycle').textContent='CYCLE #'+d.cycle;document.getElementById('v-cycle').textContent='#'+d.cycle;}
+    if(d?.win_rate_1h!=null){document.getElementById('tb-wrv').textContent=d.win_rate_1h.toFixed(1)+'%';document.getElementById('v-wr').textContent=d.win_rate_1h.toFixed(1)+'%';}
+  }catch(e){}
+}
+
+let bc;
+try{
+  bc=new BroadcastChannel('bc_price_bus');
+  bc.onmessage=e=>{
+    if(e.data?.type==='prices')for(const[s,p]of Object.entries(e.data.prices||{}))applyPrice(s,p);
+    if(e.data?.type==='vault_gift')onGift(e.data);
+    if(e.data?.type==='oracle_thought'&&e.data.thought)document.getElementById('vthought').textContent=e.data.thought;
+    if(!S.isLive&&e.data?.type==='prices'){const s=document.getElementById('tb-src');if(s){s.textContent='LIVE · RELAY';s.className='live';}}
+  };
+}catch(e){bc={postMessage:()=>{}};}
+
+function onGift(g){
+  S.vGifts++;S.vUsd+=g.usd||0;
+  document.getElementById('v-gifts').textContent=S.vGifts;
+  document.getElementById('v-cyc').textContent=Math.floor(S.vUsd/0.004).toLocaleString()+' cycles';
+  document.getElementById('v-vbar').style.width=Math.min(100,(S.vUsd/50)*100)+'%';
+  const flock=document.getElementById('flock');
+  if(flock){const c=document.createElement('span');c.className='fc';c.textContent='🐦‍⬛';c.title=g.from||'anon';flock.appendChild(c);}
+  showBanner(g);
+}
+
+let bTO;
+function showBanner(g){
+  const icons={'SPARK':'✦','FEATHER':'🪶','CROW FLIGHT':'🐦‍⬛','FOUNDING CROW':'⬡','IRON EPOCH':'⚔️','SOVEREIGN PATRON':'👑'};
+  document.getElementById('gb-ic').textContent=icons[g.tier||'FEATHER']||'🪶';
+  document.getElementById('gb-hd').textContent=g.from||'Anonymous';
+  document.getElementById('gb-ti').textContent=(g.tier||'FEATHER')+' · '+(g.coin||'').toUpperCase();
+  document.getElementById('gb-am').textContent=(g.amount||'?')+' '+(g.coin||'').toUpperCase()+' · $'+(g.usd||0).toFixed(2);
+  document.getElementById('gb-ms').textContent=g.msg||'The flock grows.';
+  const b=document.getElementById('gbanner');
+  b.classList.remove('hide');b.classList.add('show');
+  clearTimeout(bTO);bTO=setTimeout(()=>{b.classList.remove('show');b.classList.add('hide');setTimeout(()=>b.classList.remove('hide'),300);},6000);
+}
+
+function openTab(u){window.open(u,'_blank');}
+
+// Load engine.json for signal data when brain offline
+(async()=>{try{const r=await fetch('engine.json');if(!r.ok)return;const d=await r.json();
+  if(d.signals)d.signals.forEach(sig=>{const sym=sig.symbol?.replace('USDT','');if(SYMS.includes(sym))applySig(sym,sig);});
+  if(d.cycle)document.getElementById('tb-cycle').textContent='CYCLE #'+d.cycle;
+  if(d.win_rate_1h)document.getElementById('tb-wrv').textContent=d.win_rate_1h.toFixed(1)+'%';
+}catch(e){}})();
+
+// Load cached prices immediately
+try{const c=JSON.parse(localStorage.getItem('bc_prices')||'{}');if(c.prices&&Date.now()-c.ts<60000)for(const[s,p]of Object.entries(c.prices))applyPrice(s,p);}catch(e){}
+
+// Clock
+setInterval(()=>{document.getElementById('tb-clock').textContent=new Date().toUTCString().slice(17,25)+' UTC';},1000);
+document.getElementById('tb-clock').textContent=new Date().toUTCString().slice(17,25)+' UTC';
+
+// Boot
+fetchKraken();setInterval(fetchKraken,6000);
+pollBrain();setInterval(pollBrain,15000);
+</script>
+</body>
+</html>

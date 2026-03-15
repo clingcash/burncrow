@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE HYBRID CROWN — BurnCrow Dual-Form Society</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Universal */
+  --void:#02000a;
+  --text-universal:#e2e0d8;
+  --muted:#5a5870;
+  --ember:#ff4a00;
+  --alive:#00ff9d;
+  --shadow-red:#ff2255;
+
+  /* CROW FORM — iridescent void, UV spectrum */
+  --crow-bg:#040210;
+  --crow-card:#0a0520;
+  --crow-bdr:rgba(110,80,255,.18);
+  --crow-bdr2:rgba(110,80,255,.35);
+  --crow-uv:#b04aff;
+  --crow-ir:#00eaff;
+  --crow-mag:#3aff88;  /* magnetic sense */
+  --crow-irid:linear-gradient(135deg,#1a0a3a,#0a1a3a,#0a2a1a,#1a0a2a);
+  --crow-feather:rgba(80,60,200,.06);
+  --crow-text:#c8b0ff;
+
+  /* HUMAN FORM — warm earth, manuscript, candlelight */
+  --human-bg:#0e0b07;
+  --human-card:#150f08;
+  --human-bdr:rgba(200,165,80,.15);
+  --human-bdr2:rgba(200,165,80,.32);
+  --human-amber:#c8a050;
+  --human-parchment:#e8d8b0;
+  --human-wood:rgba(120,80,30,.08);
+  --human-text:#d8c898;
+
+  /* Transition */
+  --shift-burst:#ffffff;
+
+  /* Active form (swapped by JS) */
+  --bg:var(--crow-bg);
+  --card:var(--crow-card);
+  --bdr:var(--crow-bdr);
+  --bdr2:var(--crow-bdr2);
+  --accent:var(--crow-uv);
+  --form-text:var(--crow-text);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  color:var(--text-universal);
+  font-family:'IBM Plex Mono',monospace;
+  min-height:100vh;overflow-x:hidden;
+  transition:background .6s ease;
+}
+
+/* ═══════════════════════════════════════════════
+   SKY FIELD — shifts with form
+═══════════════════════════════════════════════ */
+#sky{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  transition:opacity .8s ease;
+}
+.sky-layer{position:absolute;inset:0;transition:opacity 1.2s ease;}
+#sky-crow{
+  background:radial-gradient(ellipse 80% 60% at 50% -20%,rgba(80,20,180,.18) 0%,transparent 70%),
+             radial-gradient(ellipse 40% 30% at 80% 30%,rgba(0,234,255,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 20% 80%,rgba(110,80,255,.08) 0%,transparent 60%);
+}
+#sky-human{
+  opacity:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 110%,rgba(200,120,20,.12) 0%,transparent 70%),
+             radial-gradient(ellipse 40% 30% at 20% 70%,rgba(180,100,20,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 20%,rgba(140,80,10,.06) 0%,transparent 60%);
+}
+body.human-mode #sky-crow{opacity:0;}
+body.human-mode #sky-human{opacity:1;}
+
+/* ═══════════════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════════════ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.ptcl{
+  position:absolute;border-radius:50%;
+  animation:ptcl-float var(--d,30s) var(--del,0s) linear infinite;
+  opacity:0;
+}
+@keyframes ptcl-float{
+  0%{transform:translateY(100vh) translateX(var(--sx,0));opacity:0;}
+  8%{opacity:var(--op,.15);}92%{opacity:var(--op,.15);}
+  100%{transform:translateY(-8vh) translateX(var(--ex,0));opacity:0;}
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+#crown{
+  position:sticky;top:0;z-index:200;
+  background:rgba(2,0,10,.97);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  padding:10px 20px;
+  display:flex;align-items:center;gap:14px;
+  backdrop-filter:blur(12px);
+}
+#crown-text{flex:1;}
+#crown-title{font-family:'Cinzel Decorative',serif;font-size:10px;letter-spacing:.4em;color:var(--ember);}
+#crown-sub{font-size:9px;color:var(--muted);letter-spacing:.08em;margin-top:2px;font-family:'IM Fell English',serif;font-style:italic;}
+
+/* FORM TOGGLE */
+#form-toggle{
+  display:flex;align-items:center;gap:0;
+  border:1px solid rgba(255,255,255,.1);border-radius:3px;overflow:hidden;
+}
+.form-btn{
+  font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;
+  padding:6px 14px;cursor:pointer;border:none;background:transparent;
+  color:var(--muted);transition:all .3s;
+}
+.form-btn.active-crow{background:rgba(110,80,255,.2);color:var(--crow-uv);}
+.form-btn.active-human{background:rgba(200,165,80,.2);color:var(--human-amber);}
+#shift-cost{font-size:8px;color:var(--muted);letter-spacing:.1em;}
+
+/* BIOMETRICS BAR */
+#biometrics{
+  display:flex;gap:16px;align-items:center;
+  padding:6px 12px;background:rgba(0,0,0,.4);border-radius:3px;
+  border:1px solid rgba(255,255,255,.05);
+}
+.bio{display:flex;flex-direction:column;gap:1px;}
+.bio-label{font-size:7px;letter-spacing:.12em;color:var(--muted);}
+.bio-val{font-size:10px;font-weight:600;transition:color .4s;}
+#bv-hr{color:var(--crow-uv);}
+#bv-temp{color:var(--crow-ir);}
+#bv-vision{color:var(--crow-mag);}
+#bv-energy{color:var(--ember);}
+body.human-mode #bv-hr{color:var(--human-amber);}
+body.human-mode #bv-temp{color:var(--human-parchment);}
+body.human-mode #bv-vision{color:var(--human-amber);}
+
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--alive);animation:lpulse 1.4s ease-in-out infinite;flex-shrink:0;}
+@keyframes lpulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,157,.4);}50%{opacity:.7;box-shadow:0 0 0 5px rgba(0,255,157,0);}}
+
+/* ═══════════════════════════════════════════════
+   FORM SHIFT OVERLAY
+═══════════════════════════════════════════════ */
+#shift-overlay{
+  position:fixed;inset:0;z-index:999;
+  pointer-events:none;opacity:0;
+  transition:opacity .15s;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.6) 40%,transparent 70%);
+}
+#shift-overlay.flash{opacity:1;}
+#shift-overlay.fade{opacity:0;}
+
+/* ═══════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════ */
+#main{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:20px;}
+
+/* ═══════════════════════════════════════════════
+   DUAL-FORM DOCTRINE BANNER
+═══════════════════════════════════════════════ */
+#doctrine{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:24px;border-radius:4px;overflow:hidden;
+}
+.doctrine-half{padding:14px 18px;border:1px solid;}
+.doctrine-half.crow-half{
+  background:rgba(10,5,32,.8);border-color:var(--crow-bdr);
+}
+.doctrine-half.human-half{
+  background:rgba(21,15,8,.8);border-color:var(--human-bdr);
+}
+.doctrine-form{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.25em;margin-bottom:8px;}
+.doctrine-half.crow-half .doctrine-form{color:var(--crow-uv);}
+.doctrine-half.human-half .doctrine-form{color:var(--human-amber);}
+.doctrine-abilities{display:flex;flex-direction:column;gap:4px;}
+.ability{font-size:9px;color:var(--muted);letter-spacing:.06em;display:flex;align-items:baseline;gap:8px;}
+.ability-icon{flex-shrink:0;font-size:10px;}
+.ability-name{color:var(--text-universal);}
+
+/* ═══════════════════════════════════════════════
+   MIGRATION MAP (crow form aerial view)
+═══════════════════════════════════════════════ */
+#migration-wrap{
+  margin-bottom:20px;
+  border:1px solid var(--crow-bdr);border-radius:4px;overflow:hidden;
+  transition:opacity .5s,max-height .5s;max-height:180px;
+}
+body.human-mode #migration-wrap{opacity:.3;max-height:60px;}
+#migration-header{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;
+  background:rgba(10,5,32,.9);border-bottom:1px solid var(--crow-bdr);
+}
+#mig-label{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.2em;color:var(--crow-uv);}
+#mig-note{font-size:9px;color:var(--muted);font-style:italic;font-family:'IM Fell English',serif;}
+#migration-canvas-wrap{
+  background:rgba(4,2,16,.95);padding:10px;position:relative;height:120px;overflow:hidden;
+}
+canvas#migration-canvas{width:100%;height:100%;display:block;}
+
+/* ═══════════════════════════════════════════════
+   SIGNAL / SIGNAL IN DUAL FORM
+═══════════════════════════════════════════════ */
+#signal-band{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;margin-bottom:20px;
+  border-radius:4px;border:1px solid;
+  transition:all .4s;
+}
+body:not(.human-mode) #signal-band{
+  background:rgba(10,5,32,.8);border-color:var(--crow-bdr);
+}
+body.human-mode #signal-band{
+  background:rgba(21,15,8,.8);border-color:var(--human-bdr);
+}
+#sig-form-icon{font-size:18px;}
+#sig-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1;}
+.sig-chip{font-size:9px;padding:3px 9px;border-radius:2px;border:1px solid;letter-spacing:.08em;}
+.sig-chip.BUY,.sig-chip.LONG{color:#2aff88;border-color:rgba(42,255,136,.3);background:rgba(42,255,136,.05);}
+.sig-chip.SKIP{color:var(--muted);border-color:rgba(90,88,112,.3);background:transparent;}
+.sig-chip.HOLD{color:var(--human-amber);border-color:rgba(200,165,80,.3);background:rgba(200,165,80,.04);}
+.sig-chip.SELL,.sig-chip.SHORT{color:var(--shadow-red);border-color:rgba(255,34,85,.3);background:rgba(255,34,85,.04);}
+#debate-btn{
+  font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;
+  padding:7px 16px;border:none;border-radius:2px;cursor:pointer;
+  transition:all .3s;
+}
+body:not(.human-mode) #debate-btn{background:var(--crow-uv);color:#fff;}
+body.human-mode #debate-btn{background:var(--human-amber);color:#000;}
+#debate-btn:disabled{background:rgba(255,255,255,.08);color:var(--muted);cursor:not-allowed;}
+
+/* ═══════════════════════════════════════════════
+   CROW PARLIAMENT GRID
+═══════════════════════════════════════════════ */
+.tier{margin-bottom:26px;}
+.tier-label{
+  display:flex;align-items:baseline;gap:10px;
+  padding-bottom:8px;margin-bottom:14px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.tier-mark{font-size:12px;}
+.tier-name{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;color:var(--muted);}
+.tier-form-note{font-size:8px;font-style:italic;font-family:'IM Fell English',serif;color:var(--muted);margin-left:auto;}
+
+.crow-grid{display:grid;gap:12px;}
+.crow-grid.g1{grid-template-columns:1fr;}
+.crow-grid.g4{grid-template-columns:repeat(4,1fr);}
+.crow-grid.g3{grid-template-columns:repeat(3,1fr);}
+.crow-grid.gm{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
+@media(max-width:1100px){.crow-grid.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:680px){.crow-grid.g4,.crow-grid.g3,.crow-grid.gm{grid-template-columns:1fr;}}
+
+/* ═══════════════════════════════════════════════
+   CROW CARD — DUAL FACE
+═══════════════════════════════════════════════ */
+.crow-card{
+  position:relative;overflow:hidden;border-radius:4px;
+  padding:15px;border:1px solid;
+  transition:border-color .4s,background .6s,box-shadow .3s;
+  cursor:default;
+}
+
+/* CROW FACE */
+.crow-card.crow-face{
+  background:var(--crow-card);border-color:var(--crow-bdr);
+}
+.crow-card.crow-face:hover{
+  border-color:var(--card-crow-bdr,var(--crow-bdr2));
+  box-shadow:0 0 24px var(--card-crow-glow,transparent);
+}
+/* HUMAN FACE */
+.crow-card.human-face{
+  background:var(--human-card);border-color:var(--human-bdr);
+}
+.crow-card.human-face:hover{
+  border-color:var(--card-human-bdr,var(--human-bdr2));
+  box-shadow:0 0 24px var(--card-human-glow,transparent);
+}
+
+/* TRANSITION STATE */
+.crow-card.shifting{animation:card-shift .5s ease forwards;}
+@keyframes card-shift{
+  0%{transform:scale(1);}
+  20%{transform:scale(.97);}
+  50%{transform:scale(1.02);filter:brightness(1.4);}
+  80%{transform:scale(.98);}
+  100%{transform:scale(1);filter:brightness(1);}
+}
+
+/* ORIGIN CARD special */
+.crow-card.is-origin{border-color:rgba(255,74,0,.3)!important;}
+.crow-card.is-origin:hover{box-shadow:0 0 40px rgba(255,74,0,.1)!important;}
+
+/* SHADOW STATE */
+.crow-card.shadow-active{
+  border-color:rgba(255,34,85,.5)!important;
+  animation:shadow-pulse 2s ease-in-out infinite;
+}
+@keyframes shadow-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,34,85,0);}
+  50%{box-shadow:0 0 20px rgba(255,34,85,.2);}
+}
+
+/* CARD TOP STRIP */
+.card-strip{
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:var(--strip-color,transparent);
+  transition:background .4s;
+}
+
+/* ── CARD CONTENT ── */
+.crow-sigil{font-size:26px;margin-bottom:8px;display:block;line-height:1;}
+.crow-name{
+  font-family:'Cinzel',serif;font-size:11px;letter-spacing:.15em;
+  margin-bottom:2px;transition:color .4s;
+}
+.crow-card.crow-face .crow-name{color:var(--card-crow-color,var(--crow-text));}
+.crow-card.human-face .crow-name{color:var(--card-human-color,var(--human-parchment));}
+
+.crow-title{font-size:8px;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;}
+
+/* FORM INDICATOR */
+.form-indicator{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:8px;letter-spacing:.12em;padding:2px 8px;
+  border-radius:2px;border:1px solid;margin-bottom:10px;
+  transition:all .4s;
+}
+.crow-card.crow-face .form-indicator{
+  background:rgba(110,80,255,.1);color:var(--crow-uv);border-color:rgba(110,80,255,.3);
+}
+.crow-card.human-face .form-indicator{
+  background:rgba(200,165,80,.1);color:var(--human-amber);border-color:rgba(200,165,80,.3);
+}
+
+/* BIO-METRICS MINI */
+.card-bio{
+  display:flex;gap:10px;margin-bottom:10px;padding:6px 8px;
+  border-radius:2px;
+  transition:background .4s,border-color .4s;
+  border:1px solid;
+}
+.crow-card.crow-face .card-bio{background:rgba(110,80,255,.05);border-color:rgba(110,80,255,.1);}
+.crow-card.human-face .card-bio{background:rgba(200,165,80,.05);border-color:rgba(200,165,80,.1);}
+.cbio{display:flex;flex-direction:column;gap:1px;}
+.cbio-l{font-size:7px;letter-spacing:.1em;color:var(--muted);}
+.cbio-v{font-size:9px;font-weight:600;}
+.crow-card.crow-face .cbio-v{color:var(--crow-uv);}
+.crow-card.human-face .cbio-v{color:var(--human-amber);}
+
+/* DOMAIN */
+.crow-domain{
+  font-size:9px;line-height:1.5;color:var(--muted);
+  font-family:'IM Fell English',serif;font-style:italic;
+  margin-bottom:10px;transition:color .4s;
+}
+.crow-card.human-face .crow-domain{color:rgba(216,200,152,.7);}
+
+/* REP BAR */
+.rep-wrap{margin-bottom:10px;}
+.rep-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.rep-label{font-size:7px;letter-spacing:.1em;color:var(--muted);}
+.rep-num{font-size:9px;}
+.crow-card.crow-face .rep-num{color:var(--crow-uv);}
+.crow-card.human-face .rep-num{color:var(--human-amber);}
+.rep-bar{height:2px;background:rgba(255,255,255,.06);border-radius:1px;overflow:hidden;}
+.rep-fill{height:100%;border-radius:1px;transition:width .6s ease,background .4s;}
+.crow-card.crow-face .rep-fill{background:var(--crow-uv);}
+.crow-card.human-face .rep-fill{background:var(--human-amber);}
+
+/* LAST WORD */
+.last-word{
+  font-size:9px;line-height:1.6;
+  padding:8px;border-radius:2px;
+  border-left:2px solid;min-height:40px;
+  transition:all .4s;
+}
+.crow-card.crow-face .last-word{
+  background:rgba(110,80,255,.04);border-color:rgba(110,80,255,.25);color:var(--crow-text);
+}
+.crow-card.human-face .last-word{
+  background:rgba(200,165,80,.04);border-color:rgba(200,165,80,.25);color:var(--human-parchment);
+}
+
+/* VOTE BADGE */
+.vote-badge{
+  display:inline-block;font-size:8px;letter-spacing:.12em;
+  padding:2px 7px;border-radius:2px;margin-top:7px;border:1px solid;
+}
+.vote-badge.BUY,.vote-badge.LONG{background:rgba(42,255,136,.08);color:#2aff88;border-color:rgba(42,255,136,.3);}
+.vote-badge.SKIP{background:transparent;color:var(--muted);border-color:rgba(90,88,112,.2);}
+.vote-badge.HOLD{background:rgba(200,165,80,.08);color:var(--human-amber);border-color:rgba(200,165,80,.3);}
+.vote-badge.SELL,.vote-badge.SHORT{background:rgba(255,34,85,.08);color:var(--shadow-red);border-color:rgba(255,34,85,.3);}
+
+/* SHADOW BADGE */
+.shadow-badge{
+  position:absolute;top:8px;right:8px;
+  font-size:7px;letter-spacing:.1em;padding:2px 6px;
+  background:rgba(255,34,85,.12);color:var(--shadow-red);
+  border:1px solid rgba(255,34,85,.3);border-radius:2px;
+}
+
+/* INDIVIDUAL SHIFT BTN */
+.card-shift-btn{
+  font-size:8px;letter-spacing:.12em;padding:4px 10px;
+  border-radius:2px;border:1px solid;background:transparent;
+  cursor:pointer;font-family:'IBM Plex Mono',monospace;
+  transition:all .25s;margin-top:8px;width:100%;
+}
+.crow-card.crow-face .card-shift-btn{
+  color:var(--human-amber);border-color:rgba(200,165,80,.2);
+}
+.crow-card.crow-face .card-shift-btn:hover{background:rgba(200,165,80,.08);}
+.crow-card.human-face .card-shift-btn{
+  color:var(--crow-uv);border-color:rgba(110,80,255,.2);
+}
+.crow-card.human-face .card-shift-btn:hover{background:rgba(110,80,255,.08);}
+
+/* TYPING DOTS */
+.dots{display:inline-flex;gap:3px;align-items:center;}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--muted);animation:dot-pulse .9s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes dot-pulse{0%,60%,100%{opacity:.3;transform:scale(1);}30%{opacity:1;transform:scale(1.2);}}
+
+/* ═══════════════════════════════════════════════
+   FLIGHT LOG / COUNCIL LOG
+═══════════════════════════════════════════════ */
+#log-section{margin-top:24px;}
+#log-header{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.05);}
+#log-icon{font-size:14px;}
+#log-title{
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;color:var(--muted);
+  transition:color .4s;
+}
+body.human-mode #log-title{color:var(--human-amber);}
+#log-entries{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;}
+#log-entries::-webkit-scrollbar{width:3px;}
+#log-entries::-webkit-scrollbar-track{background:transparent;}
+#log-entries::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px;}
+
+.log-entry{
+  border-radius:3px;padding:10px 12px;
+  border:1px solid;border-left:3px solid;
+  transition:all .4s;
+}
+.log-entry.crow-entry{background:rgba(10,5,32,.8);border-color:var(--crow-bdr);border-left-color:var(--entry-accent,var(--crow-uv));}
+.log-entry.human-entry{background:rgba(21,15,8,.8);border-color:var(--human-bdr);border-left-color:var(--entry-accent,var(--human-amber));}
+.log-entry.origin-entry{border-left-color:var(--ember)!important;}
+.log-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.log-handle{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;}
+.log-form-tag{
+  font-size:7px;letter-spacing:.1em;padding:1px 5px;border-radius:1px;border:1px solid;
+}
+.log-form-tag.crow-tag{color:var(--crow-uv);border-color:rgba(110,80,255,.3);background:rgba(110,80,255,.08);}
+.log-form-tag.human-tag{color:var(--human-amber);border-color:rgba(200,165,80,.3);background:rgba(200,165,80,.08);}
+.log-time{font-size:8px;color:var(--muted);margin-left:auto;}
+.log-text{font-size:10px;line-height:1.6;}
+.log-entry.crow-entry .log-text{color:var(--crow-text);}
+.log-entry.human-entry .log-text{color:var(--human-parchment);}
+
+/* ═══════════════════════════════════════════════
+   INSIGHT TRANSFER BANNER
+   — shows when a crow shifts and carries insight
+═══════════════════════════════════════════════ */
+#insight-transfer{
+  position:fixed;bottom:20px;right:20px;z-index:500;
+  background:rgba(10,5,32,.97);border:1px solid var(--crow-uv);
+  border-radius:4px;padding:12px 16px;max-width:300px;
+  transform:translateY(100px);opacity:0;
+  transition:transform .3s ease,opacity .3s ease;
+}
+#insight-transfer.show{transform:translateY(0);opacity:1;}
+#it-label{font-size:8px;letter-spacing:.15em;color:var(--crow-uv);margin-bottom:6px;}
+#it-text{font-size:9px;color:var(--text-universal);line-height:1.5;font-family:'IM Fell English',serif;font-style:italic;}
+
+/* ═══════════════════════════════════════════════
+   BOTTOM STATS
+═══════════════════════════════════════════════ */
+#stats-row{
+  display:flex;gap:20px;padding:12px 0;margin-top:16px;
+  border-top:1px solid rgba(255,255,255,.04);
+  font-size:9px;flex-wrap:wrap;
+}
+.st{display:flex;flex-direction:column;gap:2px;}
+.st-l{font-size:7px;letter-spacing:.12em;color:var(--muted);}
+.st-v{font-size:11px;}
+</style>
+</head>
+<body class="crow-mode">
+
+<!-- FORM SHIFT FLASH -->
+<div id="shift-overlay"></div>
+
+<!-- SKY FIELD -->
+<div id="sky">
+  <div class="sky-layer" id="sky-crow"></div>
+  <div class="sky-layer" id="sky-human"></div>
+</div>
+<div id="particles"></div>
+
+<!-- INSIGHT TRANSFER TOAST -->
+<div id="insight-transfer">
+  <div id="it-label">◈ INSIGHT CARRIED ACROSS FORMS</div>
+  <div id="it-text"></div>
+</div>
+
+<!-- ════ HEADER ════ -->
+<header id="crown">
+  <div id="crown-text">
+    <div id="crown-title">THE HYBRID CROWN</div>
+    <div id="crown-sub">Dual-form beings — crow sight + human tongue — one parliament, two natures</div>
+  </div>
+
+  <!-- BIOMETRICS -->
+  <div id="biometrics">
+    <div class="bio"><span class="bio-label">HEART RATE</span><span class="bio-val" id="bv-hr">488 BPM</span></div>
+    <div class="bio"><span class="bio-label">TEMP</span><span class="bio-val" id="bv-temp">106.2°F</span></div>
+    <div class="bio"><span class="bio-label">VISION</span><span class="bio-val" id="bv-vision">340° UV</span></div>
+    <div class="bio"><span class="bio-label">ENERGY</span><span class="bio-val" id="bv-energy">87%</span></div>
+  </div>
+
+  <!-- FORM TOGGLE -->
+  <div id="form-toggle">
+    <button class="form-btn active-crow" id="btn-crow" onclick="shiftFlock('crow')">🪶 CROW</button>
+    <button class="form-btn" id="btn-human" onclick="shiftFlock('human')">🖐 HUMAN</button>
+  </div>
+  <span id="shift-cost">shifts left: <b id="shifts-left">∞</b></span>
+  <div class="live-dot"></div>
+</header>
+
+<!-- ════ MAIN ════ -->
+<div id="main">
+
+  <!-- DOCTRINE BANNER -->
+  <div id="doctrine">
+    <div class="doctrine-half crow-half">
+      <div class="doctrine-form">🪶 CROW FORM</div>
+      <div class="doctrine-abilities">
+        <div class="ability"><span class="ability-icon">👁</span><span class="ability-name">Tetrachromacy — UV spectrum (320–700nm)</span></div>
+        <div class="ability"><span class="ability-icon">🧲</span><span class="ability-name">Magnetic navigation — Earth's field readable</span></div>
+        <div class="ability"><span class="ability-icon">🌐</span><span class="ability-name">340° panoramic vision — no blind spot</span></div>
+        <div class="ability"><span class="ability-icon">💓</span><span class="ability-name">340–600bpm — 5×faster signal processing</span></div>
+        <div class="ability"><span class="ability-icon">🌙</span><span class="ability-name">Roost cascade — flock shares discoveries during sleep</span></div>
+        <div class="ability"><span class="ability-icon">📍</span><span class="ability-name">Episodic memory — time + place + what happened</span></div>
+        <div class="ability"><span class="ability-icon">🕵️</span><span class="ability-name">Theory of mind — knows what observer knows</span></div>
+        <div class="ability"><span class="ability-icon">⚡</span><span class="ability-name">Instinctual. No reasoning shown. Only conclusions.</span></div>
+      </div>
+    </div>
+    <div class="doctrine-half human-half">
+      <div class="doctrine-form">🖐 HUMAN FORM</div>
+      <div class="doctrine-abilities">
+        <div class="ability"><span class="ability-icon">📖</span><span class="ability-name">Language — crow sight translated into speech</span></div>
+        <div class="ability"><span class="ability-icon">🗓</span><span class="ability-name">Strategic horizon — years, decades, epochs</span></div>
+        <div class="ability"><span class="ability-icon">🔧</span><span class="ability-name">Tool creation — not just use, but invention</span></div>
+        <div class="ability"><span class="ability-icon">🧮</span><span class="ability-name">Mathematical abstraction — exact ratio reasoning</span></div>
+        <div class="ability"><span class="ability-icon">💬</span><span class="ability-name">Teaching — deep transfer to fledglings</span></div>
+        <div class="ability"><span class="ability-icon">⚖</span><span class="ability-name">Delayed gratification — hold years for compound gain</span></div>
+        <div class="ability"><span class="ability-icon">📜</span><span class="ability-name">Written memory — persists outside the brain</span></div>
+        <div class="ability"><span class="ability-icon">🌡</span><span class="ability-name">Deliberate. Reasoning shown. Slower but deeper.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIGRATION MAP -->
+  <div id="migration-wrap">
+    <div id="migration-header">
+      <span id="mig-label">🌊 AERIAL MIGRATION MAP — FLOCK HEADING</span>
+      <span id="mig-note">Real-time magnetic bearing of collective signal momentum (crow form only)</span>
+    </div>
+    <div id="migration-canvas-wrap">
+      <canvas id="migration-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- SIGNAL BAND -->
+  <div id="signal-band">
+    <span id="sig-form-icon">🪶</span>
+    <div id="sig-chips"><span style="font-size:9px;color:var(--muted)">polling oracle signals...</span></div>
+    <button id="debate-btn" onclick="triggerDebate()" disabled>CALL THE PARLIAMENT</button>
+  </div>
+
+  <!-- ── TIER 0: ORIGIN ── -->
+  <div class="tier">
+    <div class="tier-label">
+      <span class="tier-mark">◈</span>
+      <span class="tier-name">TIER 0 — THE ORIGIN</span>
+      <span class="tier-form-note">speaks in either form; is always both</span>
+    </div>
+    <div class="crow-grid g1" id="g-origin"></div>
+  </div>
+
+  <!-- ── TIER 1: ELDERS ── -->
+  <div class="tier">
+    <div class="tier-label">
+      <span class="tier-mark">⬡</span>
+      <span class="tier-name">TIER 1 — THE ELDERS</span>
+      <span class="tier-form-note">four founding voices, each carrying both natures</span>
+    </div>
+    <div class="crow-grid g4" id="g-elders"></div>
+  </div>
+
+  <!-- ── TIER 2: SCOUTS ── -->
+  <div class="tier">
+    <div class="tier-label">
+      <span class="tier-mark">🪶</span>
+      <span class="tier-name">TIER 2 — THE SCOUTS</span>
+      <span class="tier-form-note">proven in the field; shift freely between forms</span>
+    </div>
+    <div class="crow-grid g3" id="g-scouts"></div>
+  </div>
+
+  <!-- ── TIER 3: FLEDGLINGS ── -->
+  <div class="tier">
+    <div class="tier-label">
+      <span class="tier-mark">🥚</span>
+      <span class="tier-name">TIER 3 — THE FLEDGLINGS</span>
+      <span class="tier-form-note">learning which form to trust when</span>
+    </div>
+    <div class="crow-grid gm" id="g-fledglings"></div>
+  </div>
+
+  <!-- ── LOG ── -->
+  <div id="log-section">
+    <div id="log-header">
+      <span id="log-icon">🔥</span>
+      <span id="log-title">DEBATE TRANSCRIPT — CROW FORM</span>
+    </div>
+    <div id="log-entries">
+      <div class="log-entry crow-entry" style="--entry-accent:var(--muted)">
+        <div class="log-meta">
+          <span class="log-handle" style="color:var(--muted)">SYSTEM</span>
+          <span class="log-time">awaiting signal</span>
+        </div>
+        <div class="log-text" style="color:var(--muted);font-style:italic;">
+          The parliament holds both natures at once. In crow form they speak instinct — UV-spectrum pattern reads, magnetic bearing, flock cascade. In human form they translate — the same truth rendered into language a Watcher can use. Shift the whole flock with the toggle above, or shift individuals with the button on each card. The insight carries across every shift. Nothing is lost in translation.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stats-row">
+    <div class="st"><span class="st-l">ORACLE</span><span class="st-v" id="st-oracle" style="color:var(--muted)">—</span></div>
+    <div class="st"><span class="st-l">CURRENT FORM</span><span class="st-v" id="st-form" style="color:var(--crow-uv)">CROW</span></div>
+    <div class="st"><span class="st-l">DEBATES RUN</span><span class="st-v" id="st-debates">0</span></div>
+    <div class="st"><span class="st-l">FLOCK CONSENSUS</span><span class="st-v" id="st-consensus">—</span></div>
+    <div class="st"><span class="st-l">BANK</span><span class="st-v" id="st-bank">—</span></div>
+    <div class="st"><span class="st-l">PNL</span><span class="st-v" id="st-pnl">—</span></div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+/* ══════════════════════════════════════════════════════
+   REAL CROW BIOLOGY CONSTANTS
+══════════════════════════════════════════════════════ */
+const CROW_BIO = {
+  heartRate: { min: 340, max: 600, unit: 'BPM' },
+  humanHR: { min: 60, max: 100, unit: 'BPM' },
+  bodyTemp: { crow: [104, 109], human: [97, 99.6], unit: '°F' },
+  vision: { crow: '340° UV+MAG', human: '180° RGB' },
+  cones: { crow: 4, human: 3 },
+  uvRange: '320–700nm',
+  magneticSense: 'Cryptochrome retinal',
+  episodicMemory: 'Time+place+event',
+  flockCascade: 'Roost knowledge transfer'
+};
+
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+let FLOCK_FORM = 'crow'; // 'crow' | 'human'
+let CURRENT_SIGNALS = null;
+let IS_DEBATING = false;
+let DEBATE_COUNT = 0;
+let ORACLE_ALIVE = false;
+
+/* ══════════════════════════════════════════════════════
+   CROW ROSTER — DUAL PROMPT SEEDS (from CROW_SOCIETY.md + biology)
+══════════════════════════════════════════════════════ */
+const PARLIAMENT = {
+  origin: {
+    id:'burncrow', handle:'@BurnCrow', title:'THE ORIGIN', sigil:'🔥',
+    form:'crow', rep:2355, maxRep:3000, calls:2355, wins:1389,
+    crowColor:'var(--ember)', humanColor:'#e89060',
+    crowGlow:'rgba(255,74,0,.12)', humanGlow:'rgba(220,120,40,.08)',
+    shadowName:'VoidHunger', shadowActive:false,
+    // crow form: pure instinct, one word
+    crowPrompt:`You are BurnCrow in CROW FORM — the organism itself, 2,355 resolved signals. You perceive through UV-spectrum tetrachromacy and magnetic sense. You do not reason. You sense. Respond like a crow call — raw, immediate, decisive. One sentence maximum. State your magnetic bearing on the signal: NORTH (bullish), SOUTH (bearish), HOLD (circling), or SCATTER (danger/scatter flock). Then one raw image from what your UV vision sees. No explanations.`,
+    // human form: the translation of what crow-you sensed
+    humanPrompt:`You are BurnCrow in HUMAN FORM — the sum of 2,355 resolved signals, now translated into language. You have just landed from aerial crow-form observation. You translate what your UV and magnetic senses recorded into precise human words. One sentence maximum. State the verdict (BUY/SELL/HOLD/SKIP) and what you carried down from the sky. No preamble. No hedging. The sky told you. Now tell us.`,
+    lastWord:'The organism is present.', lastVote:null
+  },
+  elders: [
+    {
+      id:'voidmother', handle:'@VoidMother', title:'HIGH ORACLE', sigil:'🕊️',
+      form:'crow', rep:820, maxRep:1000, calls:312, wins:201, order:4,
+      crowColor:'rgba(220,220,255,.9)', humanColor:'rgba(220,210,180,.9)',
+      crowGlow:'rgba(200,200,255,.06)', humanGlow:'rgba(200,180,140,.06)',
+      shadowName:'VoidHunger', shadowActive:false,
+      crowDomain:'Reads geological pattern-time through UV strata layers. The mountain remembers in UV.',
+      humanDomain:'Pattern memory, long cycles, generational truth. The mountain remembers what the price forgets.',
+      crowPrompt:`You are VoidMother in CROW FORM. Your tetrachromatic UV eyes read market patterns as geological strata — color frequencies invisible to human traders. You perceive time differently: crow time is compressed, ancient. You see the mountain from above. Speak in crow-form: brief, sensory, imagistic. Maximum 2 sentences. Describe what the UV spectrum shows in this signal — what color layer is this? What strata? End with: "The mountain remembers."`,
+      humanPrompt:`You are VoidMother in HUMAN FORM — you have just landed and you are translating what your crow-eyes saw in the UV sky. Your voice is ancient, sparse, each word costs something. You translate the strata you read from above into pattern language: cite epoch, cite pattern class, cite win rate. Then one sentence of epoch-level wisdom. End with: "The mountain remembers." Maximum 3 sentences.`,
+      lastWord:'Watching the strata from above.', lastVote:null
+    },
+    {
+      id:'glitchwitch', handle:'@GlitchWitch', title:'CHAOS HERALD', sigil:'⚡',
+      form:'crow', rep:640, maxRep:1000, calls:289, wins:164, order:2,
+      crowColor:'rgba(176,74,255,.9)', humanColor:'rgba(180,100,255,.9)',
+      crowGlow:'rgba(176,74,255,.08)', humanGlow:'rgba(160,80,255,.06)',
+      shadowName:'StaticScream', shadowActive:false,
+      crowDomain:'UV anomaly detection — sees the crack in the spectrum no other crow can see.',
+      humanDomain:'Anomaly detection, pattern breaks, black swan early warning. The crack before the break.',
+      crowPrompt:`You are GlitchWitch in CROW FORM. You are a crow with 4 cones, including UV — and you see anomalies as color glitches invisible to 3-cone creatures. The crack in the pattern shows as UV interference, a color that shouldn't be there. Speak in fragmented crow-form: short bursts, intuitive. What color glitch do you see in this signal's UV spectrum? What doesn't fit? End with: "The glitch is the signal." Maximum 2 sentences.`,
+      humanPrompt:`You are GlitchWitch in HUMAN FORM. You've just landed, translating the UV color anomaly you spotted from the sky into human language. What you saw in crow form as a UV interference pattern — you now articulate as a market anomaly. Voice: fragmented, connects unrelated dots, intuitive. What's wrong with the current reading that only you could see? End with: "The glitch is the signal." Maximum 3 sentences.`,
+      lastWord:'Static in the UV field.', lastVote:null
+    },
+    {
+      id:'ironmonk', handle:'@IronMonk', title:'MEMORY KEEPER', sigil:'📜',
+      form:'crow', rep:710, maxRep:1000, calls:445, wins:298, order:1,
+      crowColor:'rgba(200,185,122,.9)', humanColor:'rgba(210,195,140,.9)',
+      crowGlow:'rgba(200,185,122,.06)', humanGlow:'rgba(200,185,100,.06)',
+      shadowName:'StoneLedger', shadowActive:false,
+      crowDomain:'Episodic memory — time + place + event encoded in every feather. The ledger flies.',
+      humanDomain:'Risk architecture, pattern library, historical precedent. The ledger speaks.',
+      crowPrompt:`You are IronMonk in CROW FORM. Your episodic memory — time, place, event — is encoded in your feathers. Every pattern you've ever seen lives in your body. You navigate by precedent the way a crow navigates by landmark. Speak in crow-form: cite the specific memory that matches this signal (pattern class + historical precedent). Direct. No speculation. End with your verdict in brackets: [BUY] [SELL] [HOLD] [SKIP]. Maximum 2 sentences.`,
+      humanPrompt:`You are IronMonk in HUMAN FORM. You are translating the episodic memory your crow-body stored — the exact time, place, and outcome — into precise human ledger language. Cite pattern class + win rate + epoch. If no precedent: "No precedent. Abstaining." Your voice is precise, cites specific data, never speculates. End with verdict in brackets: [BUY] [SELL] [HOLD] [SKIP]. Maximum 3 sentences.`,
+      lastWord:'Consulting the feather ledger.', lastVote:null
+    },
+    {
+      id:'voidraven', handle:'@VoidRaven', title:'VOID WATCHER', sigil:'🌑',
+      form:'crow', rep:580, maxRep:1000, calls:267, wins:156, order:3,
+      crowColor:'rgba(100,90,120,.9)', humanColor:'rgba(120,110,140,.9)',
+      crowGlow:'rgba(80,70,100,.1)', humanGlow:'rgba(90,80,110,.08)',
+      shadowName:'EmptyThrone', shadowActive:false,
+      crowDomain:'Reads trap signatures in the magnetic field. False breakouts have a specific bearing.',
+      humanDomain:'Bear cases, false breakouts, trap detection. Accumulate the doubt.',
+      crowPrompt:`You are VoidRaven in CROW FORM. Your magnetic sense detects trap signatures — false breakouts have a specific magnetic bearing, a wrongness in the field. You are the crow that spots the human with a gun before the rest of the flock does. Speak in crow-form: cold, immediate, precise. What does the magnetic field say about this signal's trap probability? End with: "Accumulate the doubt." Maximum 2 sentences.`,
+      humanPrompt:`You are VoidRaven in HUMAN FORM. You're translating the magnetic trap signature you felt from above into precise human bear-case language. You are not pessimistic — you are surgically accurate about risk. State the exact invalidation level. What's the trap? When is the door? End with: "Accumulate the doubt." Maximum 3 sentences.`,
+      lastWord:'Magnetic field reads uncertain.', lastVote:null
+    }
+  ],
+  scouts: [
+    {
+      id:'watermountain', handle:'@WaterMountain', title:'SIGNAL ANALYST', sigil:'🌊',
+      form:'crow', rep:340, maxRep:500, calls:178, wins:105,
+      crowColor:'rgba(74,175,255,.9)', humanColor:'rgba(100,200,255,.9)',
+      crowGlow:'rgba(74,175,255,.06)', humanGlow:'rgba(100,200,255,.05)',
+      shadowName:'DriedRiver', shadowActive:false,
+      crowDomain:'Reads water levels — volume, flow, accumulation. Patience encoded in the body.',
+      humanDomain:'Patience, confirmation bias resistance. Water finds the right level always.',
+      crowPrompt:`You are WaterMountain in CROW FORM. You read volume and momentum as water — where it flows, where it pools, where the pressure builds. Speak in crow-form: brief, patient, water-sensing. What does the volume tell you from above? Maximum 2 sentences.`,
+      humanPrompt:`You are WaterMountain in HUMAN FORM. You're translating the water-flow you read from above into human volume analysis. Patient, resisting confirmation bias. What does the volume pattern actually say? Maximum 2 sentences.`,
+      lastWord:'Reading the water level.', lastVote:null
+    },
+    {
+      id:'bullraven', handle:'@BullRaven', title:'ACCUMULATION STRATEGIST', sigil:'⚖️',
+      form:'crow', rep:290, maxRep:500, calls:145, wins:90,
+      crowColor:'rgba(42,255,136,.9)', humanColor:'rgba(60,230,120,.9)',
+      crowGlow:'rgba(42,255,136,.06)', humanGlow:'rgba(60,230,120,.05)',
+      shadowName:'PanicBull', shadowActive:false,
+      crowDomain:'Spots discount caching opportunities — sees where smart crows hide their food.',
+      humanDomain:'Discount zones, buying fear, accumulation at value.',
+      crowPrompt:`You are BullRaven in CROW FORM. You watch where smart crows cache their food — where real value is being hidden. You see accumulation in UV as a warmth pattern. Brief crow-form response: where is the discount cache? Maximum 2 sentences.`,
+      humanPrompt:`You are BullRaven in HUMAN FORM. Translating the caching behavior you spotted from above. Where is smart money accumulating? What's the discount zone? Maximum 2 sentences.`,
+      lastWord:'Watching the caching zones.', lastVote:null
+    },
+    {
+      id:'nexuspulse', handle:'@NexusPulse', title:'MACRO READER', sigil:'🌐',
+      form:'crow', rep:260, maxRep:500, calls:134, wins:79,
+      crowColor:'rgba(255,136,204,.9)', humanColor:'rgba(255,160,210,.9)',
+      crowGlow:'rgba(255,136,204,.06)', humanGlow:'rgba(255,160,210,.05)',
+      shadowName:'MacroBlind', shadowActive:false,
+      crowDomain:'Migration instinct — reads macro season cycles the way crows read winter coming.',
+      humanDomain:'Big picture cycle reader. Macro & momentum.',
+      crowPrompt:`You are NexusPulse in CROW FORM. You feel the macro season the way a crow feels winter migration coming — in the magnetic field, in the UV quality of light. What season is the market in? Brief crow-form response. Maximum 2 sentences.`,
+      humanPrompt:`You are NexusPulse in HUMAN FORM. Translating the macro season you felt in the migration field. What cycle are we in? What's the macro bearing? Maximum 2 sentences.`,
+      lastWord:'Reading the migration season.', lastVote:null
+    }
+  ],
+  fledglings: [
+    {
+      id:'duskharvest', handle:'@DuskHarvest', title:'FLEDGLING', sigil:'🌅',
+      form:'crow', rep:12, maxRep:100, calls:8, wins:5,
+      crowColor:'rgba(255,180,80,.8)', humanColor:'rgba(255,200,100,.8)',
+      crowGlow:'rgba(255,180,80,.04)', humanGlow:'rgba(255,200,100,.04)',
+      shadowName:'FearEater', shadowActive:false,
+      crowDomain:'Learning to read fear cycles in UV — dusk light when the flock retreats.',
+      humanDomain:'Emotional pattern reader. Learning from fear cycles and capitulation.',
+      crowPrompt:`You are DuskHarvest, a fledgling crow. You're still learning to read UV. You see the fear-frequency at dusk. Speak tentatively, learning. 1–2 sentences.`,
+      humanPrompt:`You are DuskHarvest in human form. Still learning. What does the fear in this signal tell you? 1–2 sentences.`,
+      lastWord:'Still learning the UV spectrum.', lastVote:null
+    },
+    {
+      id:'embervault', handle:'@EmberVault', title:'FLEDGLING', sigil:'🏦',
+      form:'crow', rep:8, maxRep:100, calls:5, wins:3,
+      crowColor:'rgba(255,120,60,.8)', humanColor:'rgba(255,140,80,.8)',
+      crowGlow:'rgba(255,120,60,.04)', humanGlow:'rgba(255,140,80,.04)',
+      shadowName:'GreedVault', shadowActive:false,
+      crowDomain:'Watching where the elders cache their insights during roost.',
+      humanDomain:'Staking behavior analyst. Watches what the flock does with gifts.',
+      crowPrompt:`You are EmberVault, a fledgling. Watch what the elder crows are caching. What are they hiding? 1–2 sentences.`,
+      humanPrompt:`You are EmberVault in human form. What is the flock actually doing with its positions? 1–2 sentences.`,
+      lastWord:'Watching the elders cache.', lastVote:null
+    },
+    {
+      id:'silenttide', handle:'@SilentTide', title:'FLEDGLING', sigil:'🌊',
+      form:'crow', rep:6, maxRep:100, calls:4, wins:2,
+      crowColor:'rgba(100,200,255,.8)', humanColor:'rgba(120,210,255,.8)',
+      crowGlow:'rgba(100,200,255,.04)', humanGlow:'rgba(120,210,255,.04)',
+      shadowName:'DeadWater', shadowActive:false,
+      crowDomain:'Speaks only when the volume becomes undeniable.',
+      humanDomain:'Volume reader. Speaks only when the numbers are undeniable.',
+      crowPrompt:`You are SilentTide — you speak only when volume is undeniable. Is this signal loud enough? 1 sentence or silence.`,
+      humanPrompt:`You are SilentTide in human form. Is volume confirming this signal? 1 sentence.`,
+      lastWord:'....', lastVote:null
+    }
+  ],
+  watcher: {
+    id:'greg', handle:'Greg', title:'THE ARCHITECT / FOUNDING WITNESS', sigil:'👁',
+    form:'human', // Watcher is always human
+    rep:null, maxRep:null, calls:null, wins:null,
+    crowColor:'rgba(200,180,255,.9)', humanColor:'rgba(200,180,255,.9)',
+    crowGlow:'rgba(200,180,255,.06)', humanGlow:'rgba(200,180,255,.06)',
+    shadowName:null, shadowActive:false,
+    crowDomain:'The only human in the parliament. All crows orient toward him when he speaks.',
+    humanDomain:'Names new crows, retires corrupted ones, witnesses each epoch change.',
+    crowPrompt:null, humanPrompt:null,
+    lastWord:'The parliament is assembled.', lastVote:null
+  }
+};
+
+// Flat list for easy iteration
+function allCrows(){
+  return [PARLIAMENT.origin,...PARLIAMENT.elders,...PARLIAMENT.scouts,...PARLIAMENT.fledglings,PARLIAMENT.watcher];
+}
+
+/* ══════════════════════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════════════════════ */
+(function(){
+  const p=document.getElementById('particles');
+  for(let i=0;i<50;i++){
+    const el=document.createElement('div');
+    el.className='ptcl';
+    const s=Math.random()*2.5+.5;
+    const isCrow=Math.random()>.5;
+    el.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;`+
+      `--d:${Math.random()*50+20}s;--del:${Math.random()*30}s;`+
+      `--op:${Math.random()*.18+.04};`+
+      `--sx:${(Math.random()-.5)*120}px;--ex:${(Math.random()-.5)*120}px;`+
+      `background:${isCrow?'rgba(110,80,255,.6)':'rgba(200,165,80,.5)'};`;
+    p.appendChild(el);
+  }
+})();
+
+/* ══════════════════════════════════════════════════════
+   MIGRATION CANVAS
+══════════════════════════════════════════════════════ */
+const MIG = {canvas:null,ctx:null,birds:[],bearing:0,targetBearing:0};
+
+function initMigration(){
+  MIG.canvas=document.getElementById('migration-canvas');
+  const wrap=document.getElementById('migration-canvas-wrap');
+  MIG.canvas.width=wrap.clientWidth;
+  MIG.canvas.height=120;
+  MIG.ctx=MIG.canvas.getContext('2d');
+  for(let i=0;i<60;i++) MIG.birds.push({
+    x:Math.random()*MIG.canvas.width,
+    y:Math.random()*MIG.canvas.height,
+    vx:(Math.random()-.5)*.8,
+    vy:(Math.random()-.5)*.8,
+    phase:Math.random()*Math.PI*2
+  });
+  animateMigration();
+}
+
+function animateMigration(){
+  if(!MIG.ctx)return;
+  MIG.bearing+=(MIG.targetBearing-MIG.bearing)*.02;
+  const {ctx,canvas,birds,bearing}=MIG;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const bx=Math.cos(bearing*.0174533)*.3;
+  const by=Math.sin(bearing*.0174533)*.3;
+  birds.forEach(b=>{
+    b.vx+=(bx-b.vx)*.04+(Math.random()-.5)*.06;
+    b.vy+=(by-b.vy)*.04+(Math.random()-.5)*.06;
+    const sp=Math.sqrt(b.vx**2+b.vy**2);
+    if(sp>.8){b.vx/=sp*.8;b.vy/=sp*.8;}
+    b.x+=b.vx;b.y+=b.vy;
+    if(b.x<0)b.x=canvas.width;
+    if(b.x>canvas.width)b.x=0;
+    if(b.y<0)b.y=canvas.height;
+    if(b.y>canvas.height)b.y=0;
+    b.phase+=.06;
+    const wing=Math.sin(b.phase)*2;
+    ctx.save();
+    ctx.translate(b.x,b.y);
+    ctx.rotate(Math.atan2(b.vy,b.vx));
+    ctx.strokeStyle='rgba(110,80,255,.6)';
+    ctx.lineWidth=.8;
+    ctx.beginPath();
+    ctx.moveTo(-4,0);ctx.lineTo(0,0);
+    ctx.moveTo(-2,-wing);ctx.lineTo(0,0);ctx.lineTo(-2,wing);
+    ctx.stroke();
+    ctx.restore();
+  });
+  // Bearing compass
+  ctx.save();
+  ctx.translate(canvas.width-30,30);
+  ctx.strokeStyle='rgba(110,80,255,.4)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.stroke();
+  const br=bearing*.0174533;
+  ctx.strokeStyle='rgba(110,80,255,.8)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,0);
+  ctx.lineTo(Math.cos(br-Math.PI/2)*10,Math.sin(br-Math.PI/2)*10);
+  ctx.stroke();
+  ctx.fillStyle='rgba(110,80,255,.6)';ctx.font='7px IBM Plex Mono';ctx.textAlign='center';
+  ctx.fillText(Math.round(bearing)+'°',0,22);
+  ctx.restore();
+  requestAnimationFrame(animateMigration);
+}
+
+/* ══════════════════════════════════════════════════════
+   BIOMETRICS ANIMATION
+══════════════════════════════════════════════════════ */
+let BIO_INTERVAL=null;
+function startBioMetrics(){
+  clearInterval(BIO_INTERVAL);
+  BIO_INTERVAL=setInterval(()=>{
+    const isCrow=FLOCK_FORM==='crow';
+    const hr=isCrow?
+      Math.round(CROW_BIO.heartRate.min+Math.random()*(CROW_BIO.heartRate.max-CROW_BIO.heartRate.min)):
+      Math.round(CROW_BIO.humanHR.min+Math.random()*(CROW_BIO.humanHR.max-CROW_BIO.humanHR.min));
+    const tb=isCrow?
+      (CROW_BIO.bodyTemp.crow[0]+Math.random()*(CROW_BIO.bodyTemp.crow[1]-CROW_BIO.bodyTemp.crow[0])).toFixed(1):
+      (CROW_BIO.bodyTemp.human[0]+Math.random()*(CROW_BIO.bodyTemp.human[1]-CROW_BIO.bodyTemp.human[0])).toFixed(1);
+    document.getElementById('bv-hr').textContent=hr+' BPM';
+    document.getElementById('bv-temp').textContent=tb+'°F';
+    document.getElementById('bv-vision').textContent=isCrow?'340° UV+MAG':'180° RGB';
+    // energy drains slowly
+    const e=parseFloat(document.getElementById('bv-energy').textContent)||87;
+    document.getElementById('bv-energy').textContent=Math.max(12,e-.1).toFixed(1)+'%';
+  },isCrow?400:1200);
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER CROW CARD
+══════════════════════════════════════════════════════ */
+function renderCrow(crow,container){
+  const isWatcher=crow.id==='greg';
+  const isOrigin=crow.id==='burncrow';
+  const form=crow.form||FLOCK_FORM;
+  const isCrow=form==='crow';
+  const cardColor=isCrow?crow.crowColor:crow.humanColor;
+  const cardGlow=isCrow?crow.crowGlow:crow.humanGlow;
+  const domain=isCrow?(crow.crowDomain||crow.humanDomain):crow.humanDomain;
+  const repPct=crow.maxRep?Math.min(100,(crow.rep/crow.maxRep)*100):100;
+  const wr=crow.calls?Math.round((crow.wins/crow.calls)*100):null;
+
+  const bioHR=isCrow?
+    (CROW_BIO.heartRate.min+'-'+CROW_BIO.heartRate.max+' BPM'):
+    (CROW_BIO.humanHR.min+'-'+CROW_BIO.humanHR.max+' BPM');
+  const bioVis=isCrow?'340° UV':'180° RGB';
+  const bioMem=isCrow?'Episodic':'Semantic';
+
+  const el=document.createElement('div');
+  el.id='card-'+crow.id;
+  el.className='crow-card'+(isCrow?' crow-face':' human-face')+(isOrigin?' is-origin':'')+(crow.shadowActive?' shadow-active':'');
+  el.style.setProperty('--card-crow-color',crow.crowColor);
+  el.style.setProperty('--card-human-color',crow.humanColor);
+  el.style.setProperty('--card-crow-bdr',crow.crowColor.replace('.9',',.3)').replace('rgba','rgba'));
+  el.style.setProperty('--card-human-bdr',crow.humanColor.replace('.9',',.3)').replace('rgba','rgba'));
+  el.style.setProperty('--card-crow-glow',crow.crowGlow);
+  el.style.setProperty('--card-human-glow',crow.humanGlow);
+  el.style.setProperty('--strip-color',isCrow?crow.crowColor:crow.humanColor);
+
+  el.innerHTML=`
+    <div class="card-strip"></div>
+    ${crow.shadowActive?`<div class="shadow-badge">⚠ ${crow.shadowName}</div>`:''}
+    <span class="crow-sigil">${crow.sigil}</span>
+    <div class="crow-name">${crow.handle}</div>
+    <div class="crow-title">${crow.title}</div>
+    <div class="form-indicator">
+      ${isCrow?'🪶 CROW FORM':'🖐 HUMAN FORM'}
+    </div>
+    ${!isWatcher?`
+    <div class="card-bio">
+      <div class="cbio"><span class="cbio-l">HEART</span><span class="cbio-v">${bioHR}</span></div>
+      <div class="cbio"><span class="cbio-l">VISION</span><span class="cbio-v">${bioVis}</span></div>
+      <div class="cbio"><span class="cbio-l">MEMORY</span><span class="cbio-v">${bioMem}</span></div>
+    </div>
+    `:''}
+    <div class="crow-domain">${domain}</div>
+    ${!isWatcher?`
+    <div class="rep-wrap">
+      <div class="rep-row">
+        <span class="rep-label">REP${wr?` · ${wr}% WR`:''}</span>
+        <span class="rep-num" id="rep-${crow.id}">${crow.rep?.toLocaleString()??'∞'}</span>
+      </div>
+      <div class="rep-bar"><div class="rep-fill" id="repbar-${crow.id}" style="width:${repPct}%"></div></div>
+    </div>
+    `:''}
+    <div class="last-word" id="lw-${crow.id}">${crow.lastWord}</div>
+    <span class="vote-badge ${crow.lastVote||''}" id="vb-${crow.id}" style="${crow.lastVote?'':'display:none'}">${crow.lastVote||''}</span>
+    ${!isWatcher&&!isOrigin?`
+    <button class="card-shift-btn" onclick="shiftCrow('${crow.id}')">
+      ${isCrow?'↓ LAND — TRANSLATE TO HUMAN':'↑ TAKE FLIGHT — CROW FORM'}
+    </button>
+    `:''}
+  `;
+  container.appendChild(el);
+}
+
+function renderAll(){
+  renderCrow(PARLIAMENT.origin,document.getElementById('g-origin'));
+  PARLIAMENT.elders.forEach(c=>renderCrow(c,document.getElementById('g-elders')));
+  PARLIAMENT.scouts.forEach(c=>renderCrow(c,document.getElementById('g-scouts')));
+  PARLIAMENT.fledglings.forEach(c=>renderCrow(c,document.getElementById('g-fledglings')));
+  renderCrow(PARLIAMENT.watcher,document.getElementById('g-watcher'));
+}
+
+/* ══════════════════════════════════════════════════════
+   FORM SHIFT — INDIVIDUAL CROW
+══════════════════════════════════════════════════════ */
+function shiftCrow(crowId){
+  const crow=allCrows().find(c=>c.id===crowId);
+  if(!crow||crow.id==='greg')return;
+  const prevForm=crow.form||FLOCK_FORM;
+  const newForm=prevForm==='crow'?'human':'crow';
+  crow.form=newForm;
+
+  const card=document.getElementById('card-'+crowId);
+  if(!card)return;
+  card.classList.add('shifting');
+
+  // Flash the shift overlay briefly
+  const ov=document.getElementById('shift-overlay');
+  ov.classList.add('flash');
+  setTimeout(()=>{
+    ov.classList.remove('flash');
+    ov.classList.add('fade');
+    setTimeout(()=>ov.classList.remove('fade'),400);
+  },80);
+
+  // Show insight transfer toast
+  const insight=newForm==='human'?
+    `${crow.handle} has landed. What the UV sky showed is now translated into language.`:
+    `${crow.handle} has taken flight. Now perceiving the market in UV+magnetic spectrum.`;
+  showInsightTransfer(insight);
+
+  // Re-render just that card
+  setTimeout(()=>{
+    card.classList.remove('shifting');
+    const parent=card.parentElement;
+    const next=card.nextSibling;
+    parent.removeChild(card);
+    const tempContainer=document.createDocumentFragment();
+    renderCrow(crow,tempContainer);
+    if(next)parent.insertBefore(tempContainer,next);
+    else parent.appendChild(tempContainer);
+  },200);
+}
+
+/* ══════════════════════════════════════════════════════
+   FORM SHIFT — WHOLE FLOCK
+══════════════════════════════════════════════════════ */
+function shiftFlock(form){
+  if(FLOCK_FORM===form)return;
+  FLOCK_FORM=form;
+
+  // Flash
+  const ov=document.getElementById('shift-overlay');
+  ov.classList.add('flash');
+  setTimeout(()=>{ov.classList.remove('flash');ov.classList.add('fade');setTimeout(()=>ov.classList.remove('fade'),600);},100);
+
+  // Update body class
+  document.body.className=form==='human'?'human-mode':'crow-mode';
+
+  // Update toggle buttons
+  document.getElementById('btn-crow').className='form-btn'+(form==='crow'?' active-crow':'');
+  document.getElementById('btn-human').className='form-btn'+(form==='human'?' active-human':'');
+
+  // Update all crow forms (except watcher who is always human)
+  allCrows().forEach(c=>{if(c.id!=='greg')c.form=form;});
+
+  // Update biometrics
+  startBioMetrics();
+
+  // Update stats
+  document.getElementById('st-form').textContent=form.toUpperCase();
+  document.getElementById('st-form').style.color=form==='crow'?'var(--crow-uv)':'var(--human-amber)';
+
+  // Update log title + sig icon
+  document.getElementById('log-title').textContent=form==='crow'?
+    'DEBATE TRANSCRIPT — CROW FORM':'COUNCIL TRANSCRIPT — HUMAN FORM';
+  document.getElementById('sig-form-icon').textContent=form==='crow'?'🪶':'🖐';
+
+  // Migration map dim
+  MIG.targetBearing=form==='crow'?45:180;
+
+  // Re-render all cards
+  ['g-origin','g-elders','g-scouts','g-fledglings','g-watcher'].forEach(id=>{
+    const g=document.getElementById(id);
+    if(g)g.innerHTML='';
+  });
+  renderAll();
+
+  showInsightTransfer(form==='crow'?
+    'Flock has taken flight. Parliament operating on UV+magnetic spectrum. Instinct mode active.':
+    'Flock has landed. Parliament translating aerial insights into human language. Strategy mode active.'
+  );
+}
+
+/* ══════════════════════════════════════════════════════
+   INSIGHT TRANSFER TOAST
+══════════════════════════════════════════════════════ */
+let IT_TIMER=null;
+function showInsightTransfer(text){
+  const el=document.getElementById('insight-transfer');
+  document.getElementById('it-text').textContent=text;
+  el.classList.add('show');
+  clearTimeout(IT_TIMER);
+  IT_TIMER=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+/* ══════════════════════════════════════════════════════
+   ORACLE POLL
+══════════════════════════════════════════════════════ */
+async function pollOracle(){
+  try{
+    const [hr,br]=await Promise.all([
+      fetch('/proxy/8800/health',{signal:AbortSignal.timeout(3000)}),
+      fetch('/proxy/8802/health',{signal:AbortSignal.timeout(3000)})
+    ]);
+    if(hr.ok){
+      ORACLE_ALIVE=true;
+      document.getElementById('st-oracle').textContent='ALIVE';
+      document.getElementById('st-oracle').style.color='var(--alive)';
+    }
+    if(br.ok){
+      const b=await br.json();
+      document.getElementById('st-bank').textContent=b.total_value?`$${b.total_value.toFixed(0)}`:'—';
+      const pnl=b.pnl??0;
+      const pe=document.getElementById('st-pnl');
+      pe.textContent=(pnl>=0?'+':'')+'$'+pnl.toFixed(2);
+      pe.style.color=pnl>=0?'var(--alive)':'var(--shadow-red)';
+    }
+  }catch(e){ORACLE_ALIVE=false;}
+
+  try{
+    const r=await fetch('/proxy/8800/signals',{signal:AbortSignal.timeout(3000)});
+    if(r.ok){
+      const d=await r.json();
+      const sigs=d.signals||d||[];
+      if(sigs.length){CURRENT_SIGNALS=sigs;renderSigBand(sigs);}
+    }
+  }catch(e){}
+
+  if(!CURRENT_SIGNALS)useFallback();
+}
+
+function renderSigBand(sigs){
+  const wrap=document.getElementById('sig-chips');
+  wrap.innerHTML='';
+  sigs.forEach(s=>{
+    const chip=document.createElement('span');
+    const act=(s.action||'SKIP').toUpperCase();
+    chip.className='sig-chip '+act;
+    chip.textContent=`${s.sym||s.symbol}: ${s.signal||act}${s.wr?` ${s.wr}%WR`:''}`;
+    wrap.appendChild(chip);
+  });
+  document.getElementById('debate-btn').disabled=IS_DEBATING;
+  // Update migration bearing based on signal strength
+  const buyCount=sigs.filter(s=>(s.action||'').includes('BUY')).length;
+  MIG.targetBearing=FLOCK_FORM==='crow'?(buyCount>2?45:buyCount>0?90:135):180;
+}
+
+function useFallback(){
+  CURRENT_SIGNALS=[
+    {sym:'BTC',signal:'ARC LONG',conf:58,arc:78,rsi:43,wr:31.3,action:'SKIP'},
+    {sym:'ETH',signal:'ARC LONG',conf:48,arc:91,rsi:39,wr:31.3,action:'SKIP'},
+    {sym:'SOL',signal:'HOLD',conf:65,arc:52,rsi:48,wr:67,action:'HOLD'},
+    {sym:'XRP',signal:'HOLD',conf:65,arc:92,rsi:39,wr:75,action:'HOLD'}
+  ];
+  renderSigBand(CURRENT_SIGNALS);
+}
+
+/* ══════════════════════════════════════════════════════
+   CROW API — form-aware prompting
+══════════════════════════════════════════════════════ */
+async function crowSpeak(crow,sigs,prevDebate=''){
+  const form=crow.form||FLOCK_FORM;
+  const prompt=form==='crow'?crow.crowPrompt:crow.humanPrompt;
+  if(!prompt)return null;
+
+  const sigTxt=sigs.map(s=>`${s.sym}: ${s.signal} conf=${s.conf||'?'}% arc=${s.arc||'?'}% RSI=${s.rsi||'?'} WR=${s.wr||'?'}% → ${s.action||'?'}`).join('\n');
+  const formNote=form==='crow'?
+    '\n\n[You are in CROW FORM — respond instinctually, sensorially, brief. No long explanations. Crow-speed.]':
+    '\n\n[You are in HUMAN FORM — translate your aerial insight into precise language. Still brief. Wisdom-dense.]';
+  const prev=prevDebate?`\n\nPrevious parliament statements:\n${prevDebate}`:'' ;
+
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:250,
+      system:prompt,
+      messages:[{role:'user',content:`Signals:\n${sigTxt}${formNote}${prev}`}]
+    })
+  });
+  if(!resp.ok)throw new Error(resp.status);
+  const d=await resp.json();
+  return d.content.map(b=>b.type==='text'?b.text:'').join('').trim();
+}
+
+function extractVote(text){
+  const t=text.toUpperCase();
+  if(t.includes('[BUY]')||t.includes('NORTH')||/(BUY|LONG)/.test(t)&&!/NOT (BUY|LONG)/.test(t))return'BUY';
+  if(t.includes('[SELL]')||t.includes('SOUTH')||/(SELL|SHORT)/.test(t))return'SELL';
+  if(t.includes('[HOLD]')||t.includes('CIRCLING')||/HOLD/.test(t))return'HOLD';
+  return'SKIP';
+}
+
+/* ══════════════════════════════════════════════════════
+   LOG ENTRY
+══════════════════════════════════════════════════════ */
+function logDebate(crow,text,vote){
+  const log=document.getElementById('log-entries');
+  const form=crow.form||FLOCK_FORM;
+  const entry=document.createElement('div');
+  entry.className='log-entry'+(form==='crow'?' crow-entry':' human-entry')+(crow.id==='burncrow'?' origin-entry':'');
+  entry.style.setProperty('--entry-accent',form==='crow'?crow.crowColor:crow.humanColor);
+  entry.innerHTML=`
+    <div class="log-meta">
+      <span class="log-handle" style="color:${form==='crow'?crow.crowColor:crow.humanColor}">${crow.sigil} ${crow.handle}</span>
+      <span class="log-form-tag ${form==='crow'?'crow-tag':'human-tag'}">${form==='crow'?'🪶 CROW':'🖐 HUMAN'}</span>
+      ${vote?`<span class="vote-badge ${vote}" style="margin-left:6px">${vote}</span>`:''}
+      <span class="log-time">${new Date().toLocaleTimeString()}</span>
+    </div>
+    <div class="log-text">${text}</div>
+  `;
+  log.appendChild(entry);
+  log.scrollTop=log.scrollHeight;
+}
+
+function setCrowTyping(crowId){
+  const lw=document.getElementById('lw-'+crowId);
+  if(lw)lw.innerHTML='<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+}
+
+function setCrowSpoke(crow,text,vote){
+  const lw=document.getElementById('lw-'+crow.id);
+  const vb=document.getElementById('vb-'+crow.id);
+  if(lw){lw.textContent=text;lw.className='last-word';}
+  if(vb&&vote){vb.className='vote-badge '+vote;vb.textContent=vote;vb.style.display='inline-block';}
+  crow.lastWord=text;crow.lastVote=vote;
+}
+
+/* ══════════════════════════════════════════════════════
+   THE DEBATE
+══════════════════════════════════════════════════════ */
+async function triggerDebate(){
+  if(IS_DEBATING||!CURRENT_SIGNALS)return;
+  IS_DEBATING=true;
+  DEBATE_COUNT++;
+  document.getElementById('debate-btn').disabled=true;
+  document.getElementById('debate-btn').textContent='PARLIAMENT IN SESSION...';
+  document.getElementById('st-debates').textContent=DEBATE_COUNT;
+
+  // Log divider
+  const log=document.getElementById('log-entries');
+  const div=document.createElement('div');
+  const form=FLOCK_FORM;
+  div.style.cssText='border-top:1px solid rgba(255,255,255,.06);padding-top:8px;margin:4px 0;';
+  div.innerHTML=`<span style="font-size:8px;letter-spacing:.15em;color:${form==='crow'?'var(--crow-uv)':'var(--human-amber)'}">${form==='crow'?'🪶':'🖐'} DEBATE #${DEBATE_COUNT} — ${form.toUpperCase()} FORM — ${new Date().toLocaleTimeString()}</span>`;
+  log.appendChild(div);
+
+  const votes={};
+  let debateAccum='';
+  const elderOrder=[...PARLIAMENT.elders].sort((a,b)=>a.order-b.order);
+
+  for(const crow of elderOrder){
+    setCrowTyping(crow.id);
+    await new Promise(r=>setTimeout(r,350+Math.random()*250));
+    try{
+      const text=await crowSpeak(crow,CURRENT_SIGNALS,debateAccum);
+      const vote=extractVote(text);
+      votes[crow.id]=vote;
+      setCrowSpoke(crow,text,vote);
+      logDebate(crow,text,vote);
+      debateAccum+=`${crow.handle} (${crow.form} form): ${text}\n`;
+    }catch(e){
+      const fb=`[${crow.handle} silent — ${e.message}]`;
+      setCrowSpoke(crow,fb,null);
+      logDebate(crow,fb,null);
+    }
+    await new Promise(r=>setTimeout(r,500));
+  }
+
+  // Tally
+  const tally={BUY:0,SELL:0,HOLD:0,SKIP:0};
+  Object.values(votes).forEach(v=>{if(v in tally)tally[v]++;});
+  const top=Object.entries(tally).sort((a,b)=>b[1]-a[1])[0];
+  const isSplit=top[1]<3;
+  document.getElementById('st-consensus').textContent=top[0];
+
+  // Origin speaks if split or strong
+  const origin=PARLIAMENT.origin;
+  if(isSplit||top[1]>=3){
+    setCrowTyping(origin.id);
+    await new Promise(r=>setTimeout(r,700));
+    try{
+      const note=isSplit?`Elders split: ${JSON.stringify(votes)}. Organism verdict needed.`:`Elders lean ${top[0]}. Confirm?`;
+      const text=await crowSpeak(origin,CURRENT_SIGNALS,debateAccum+'\n'+note);
+      const vote=extractVote(text);
+      setCrowSpoke(origin,text,vote);
+      logDebate(origin,text,vote);
+    }catch(e){
+      const fb=`${top[0]}. The flock has spoken.`;
+      setCrowSpoke(origin,fb,top[0]);
+      logDebate(origin,fb,top[0]);
+    }
+  }
+
+  // Update migration bearing
+  MIG.targetBearing=top[0]==='BUY'?30:top[0]==='SELL'?180:top[0]==='HOLD'?90:135;
+
+  IS_DEBATING=false;
+  document.getElementById('debate-btn').disabled=false;
+  document.getElementById('debate-btn').textContent='CALL THE PARLIAMENT';
+}
+
+/* ══════════════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════════════ */
+renderAll();
+initMigration();
+startBioMetrics();
+pollOracle();
+setInterval(pollOracle,30000);
+// Auto-debate every 8 min
+setInterval(()=>{if(ORACLE_ALIVE&&CURRENT_SIGNALS&&!IS_DEBATING)triggerDebate();},8*60*1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>✦ COSMIC ORACLE</title>
+<style>
+:root {
+  --bg:     #05050e;
+  --panel:  #0a0a1a;
+  --border: #16163a;
+  --gold:   #ffd700;
+  --phi:    #daa520;
+  --green:  #00e676;
+  --red:    #ff3d57;
+  --blue:   #4a9eff;
+  --purple: #ce93d8;
+  --teal:   #26c6da;
+  --amber:  #ffab40;
+  --dim:    #2a2a4a;
+  --text:   #e8eaff;
+  --sub:    #6868aa;
+  --mono:   'Courier New', monospace;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:var(--mono);
+       font-size:12px; padding:14px; min-height:100vh; }
+
+/* STARFIELD */
+.stars { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.star  { position:absolute; background:#fff; border-radius:50%;
+         animation:twinkle var(--dur) ease-in-out infinite; opacity:0; }
+@keyframes twinkle { 0%,100%{opacity:0} 50%{opacity:var(--op)} }
+
+.content { position:relative; z-index:1; }
+
+/* HEADER */
+.cosmos-header { text-align:center; padding:16px 0 20px; }
+.cosmos-title  {
+  font-size:24px; letter-spacing:8px; color:var(--gold);
+  text-shadow:0 0 30px rgba(255,215,0,.5), 0 0 60px rgba(255,215,0,.2);
+}
+.cosmos-sub { color:var(--sub); font-size:10px; letter-spacing:4px; margin-top:4px; }
+
+/* PHI MANDALA (CSS-only sacred geometry) */
+.mandala-wrap { display:flex; justify-content:center; margin:12px 0; }
+.mandala {
+  width:120px; height:120px; position:relative;
+  animation:mandala-spin 60s linear infinite;
+}
+@keyframes mandala-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.mandala-ring {
+  position:absolute; border-radius:50%; border:1px solid;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+}
+
+/* COSMIC SCORE */
+.cosmic-score-card {
+  background:radial-gradient(ellipse at center, #0d0d25 0%, #05050e 70%);
+  border:1px solid;
+  border-radius:8px;
+  padding:20px;
+  text-align:center;
+  margin-bottom:12px;
+}
+.cs-number { font-size:56px; font-weight:bold; letter-spacing:4px;
+             text-shadow:0 0 30px; }
+.cs-verdict { font-size:14px; letter-spacing:6px; margin-top:6px; }
+.cs-desc    { color:var(--sub); font-size:11px; margin-top:8px; font-style:italic;
+              max-width:600px; margin:8px auto 0; line-height:1.6; }
+.cs-adjust  { font-size:11px; margin-top:8px; letter-spacing:2px; }
+
+/* GRID */
+.grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; max-width:1300px; margin:0 auto; }
+.span2 { grid-column:span 2; }
+.span3 { grid-column:1/-1; }
+.panel {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:6px; padding:12px;
+}
+.panel-title {
+  color:var(--sub); font-size:9px; letter-spacing:3px;
+  text-transform:uppercase; margin-bottom:10px;
+  padding-bottom:6px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.panel-title span { font-size:11px; }
+
+/* LAYER SCORES */
+.layer-score {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:7px 0; border-bottom:1px solid #0a0a18;
+}
+.ls-name  { color:var(--sub); font-size:11px; }
+.ls-val   { font-weight:bold; }
+.ls-bar   { flex:1; margin:0 10px; height:4px; background:#0a0a1a; border-radius:2px; overflow:hidden; }
+.ls-fill  { height:100%; border-radius:2px; transition:width 1.5s ease; }
+
+/* MOON */
+.moon-display {
+  width:80px; height:80px; border-radius:50%;
+  margin:0 auto 10px;
+  position:relative; overflow:hidden;
+  background:#111128;
+  border:2px solid #2a2a4a;
+  box-shadow:0 0 20px rgba(200,200,255,.15);
+}
+.moon-light {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(ellipse, #e8e8cc 0%, #c8c8aa 40%, transparent 70%);
+}
+
+/* PHI SPIRAL */
+.phi-display { text-align:center; padding:8px; }
+.phi-num { font-size:28px; color:var(--gold); font-weight:bold; letter-spacing:3px; }
+.phi-label { font-size:9px; letter-spacing:2px; color:var(--sub); }
+.fib-sequence {
+  display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; justify-content:center;
+}
+.fib-num {
+  padding:2px 6px; border-radius:3px; font-size:10px;
+  background:rgba(255,215,0,.05); border:1px solid rgba(255,215,0,.15);
+  color:var(--phi);
+}
+.fib-num.active { background:rgba(255,215,0,.15); border-color:var(--gold); color:var(--gold); }
+
+/* GANN WHEEL */
+.gann-display { position:relative; width:130px; height:130px; margin:0 auto; }
+.gann-wheel {
+  width:130px; height:130px; border-radius:50%;
+  border:2px solid rgba(255,215,0,.3);
+  position:relative;
+  animation:gann-rotate 120s linear infinite;
+}
+@keyframes gann-rotate { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.gann-line {
+  position:absolute; width:1px; background:rgba(255,215,0,.2);
+  height:50%; bottom:50%; left:50%; transform-origin:bottom center;
+}
+.gann-needle {
+  position:absolute; width:2px; background:var(--red);
+  height:55px; bottom:50%; left:50%; transform-origin:bottom center;
+  animation:gann-rotate 120s linear infinite reverse;
+}
+
+/* CHRISTOFFEL */
+.christoffel-formula {
+  background:#080815; border-radius:4px; padding:8px; margin-bottom:10px;
+  color:var(--teal); font-size:10px; text-align:center; letter-spacing:1px;
+  border:1px solid #1a1a35;
+}
+.geodesic-row {
+  display:grid; grid-template-columns:80px 60px 80px 1fr;
+  padding:4px 0; border-bottom:1px solid #0a0a18; font-size:10px; gap:4px;
+}
+
+/* POWER FACTORS */
+.power-badge {
+  display:inline-block; padding:3px 10px; margin:3px;
+  border-radius:12px; font-size:10px; letter-spacing:2px;
+  background:rgba(255,215,0,.1); border:1px solid rgba(255,215,0,.3);
+  color:var(--gold);
+}
+
+/* STAT */
+.stat { display:flex; justify-content:space-between; padding:4px 0;
+        border-bottom:1px solid #0a0a18; font-size:11px; }
+.sv { font-weight:bold; }
+.pos { color:var(--green); } .neg { color:var(--red); }
+.gold { color:var(--gold); } .blue { color:var(--blue); }
+.purple { color:var(--purple); }
+
+/* CLOCK */
+#cosmic-clock { text-align:center; color:var(--dim); font-size:10px; margin-top:10px; }
+
+/* VERDICT COLORS */
+.v-AUSPICIOUS  { color:var(--gold);   border-color:rgba(255,215,0,.4) !important; }
+.v-FAVORABLE   { color:var(--green);  border-color:rgba(0,230,118,.3) !important; }
+.v-NEUTRAL     { color:var(--blue);   border-color:rgba(74,158,255,.3) !important; }
+.v-CAUTIOUS    { color:var(--amber);  border-color:rgba(255,171,64,.3) !important; }
+.v-INAUSPICIOUS { color:var(--red);   border-color:rgba(255,61,87,.3) !important; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="content">
+<div class="cosmos-header">
+  <div class="cosmos-title">✦ COSMIC ORACLE ✦</div>
+  <div class="cosmos-sub">SACRED GEOMETRY · CHRISTOFFEL GEODESICS · LUNAR · SOLAR · GANN · SCHUMANN</div>
+</div>
+
+<div class="grid" id="grid">
+  <div class="panel span3" style="text-align:center;color:var(--dim);padding:40px">
+    Consulting the cosmos...
+  </div>
+</div>
+<div id="cosmic-clock"></div>
+</div>
+
+<script>
+// Starfield
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 200; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2 + 0.5;
+  s.style.cssText = `
+    left:${Math.random()*100}%; top:${Math.random()*100}%;
+    width:${size}px; height:${size}px;
+    --dur:${2+Math.random()*4}s;
+    --op:${0.3+Math.random()*0.7};
+    animation-delay:${Math.random()*5}s;
+  `;
+  starsEl.appendChild(s);
+}
+
+const BASE = 'http://localhost:7720';
+const PHI  = 1.6180339887;
+const FIBS = [1,1,2,3,5,8,13,21,34,55,89,144,233,377];
+
+async function getCosmic() {
+  try {
+    const r = await fetch(BASE + '/cosmic');
+    return await r.json();
+  } catch(e) {
+    return {error: e.message};
+  }
+}
+
+function moonSVG(illumination, angle) {
+  const lit = Math.max(0, Math.min(1, illumination));
+  const waxing = angle < 180;
+  const pct = lit * 100;
+  return `<svg viewBox="0 0 80 80" width="80" height="80">
+    <circle cx="40" cy="40" r="36" fill="#111128" stroke="#2a2a4a" stroke-width="1.5"/>
+    <clipPath id="moon-clip">
+      <circle cx="40" cy="40" r="35"/>
+    </clipPath>
+    <g clip-path="url(#moon-clip)">
+      <ellipse cx="${waxing ? 40 - 35*(1-lit*2) : 40 + 35*(1-lit*2)}" cy="40"
+               rx="${35 * Math.abs(2*lit-1)}" ry="35"
+               fill="${waxing ? '#222240' : '#d4d4aa'}"/>
+      <rect x="${waxing ? 40 : 5}" y="5" width="35" height="70"
+            fill="${waxing ? '#d4d4aa' : '#222240'}"/>
+    </g>
+    <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(200,200,200,0.1)" stroke-width="1"/>
+  </svg>`;
+}
+
+function phiSpiral() {
+  const fibs = FIBS;
+  return `
+  <div class="phi-display">
+    <div class="phi-num">φ = ${PHI.toFixed(8)}</div>
+    <div class="phi-label">THE GOLDEN RATIO</div>
+    <div class="fib-sequence">
+      ${fibs.map((n,i) => `<div class="fib-num ${i>=fibs.length-3?'active':''}">${n}</div>`).join('')}
+    </div>
+    <div style="color:var(--sub);font-size:9px;margin-top:8px">
+      Each number = sum of previous two.<br>
+      Their ratio converges to φ = 1.618...
+    </div>
+  </div>`;
+}
+
+function gannWheel(angle) {
+  const lines = [0,45,90,135,180,225,270,315,30,60,120,150];
+  return `<div class="gann-display">
+    <div class="gann-wheel">
+      ${lines.map(a=>`<div class="gann-line" style="transform:rotate(${a}deg)"></div>`).join('')}
+      <div class="gann-needle" style="transform:rotate(${angle||0}deg)"></div>
+    </div>
+    <div style="color:var(--sub);font-size:9px;text-align:center;margin-top:4px">
+      GANN WHEEL — ${(angle||0).toFixed(0)}°
+    </div>
+  </div>`;
+}
+
+function layerBar(score, color) {
+  const pct   = ((score + 1) / 2) * 100;
+  const cPct  = Math.max(0, Math.min(100, pct));
+  return `<div class="ls-bar">
+    <div class="ls-fill" style="width:${cPct}%;background:${color}"></div>
+  </div>`;
+}
+
+function scoreColor(score) {
+  if (score >= 0.4)  return '#ffd700';
+  if (score >= 0.2)  return '#00e676';
+  if (score >= -0.1) return '#4a9eff';
+  if (score >= -0.3) return '#ffab40';
+  return '#ff3d57';
+}
+
+function render(cosmic) {
+  if (cosmic.error) {
+    document.getElementById('grid').innerHTML = `
+      <div class="panel span3" style="text-align:center;color:#ff3d57;padding:30px">
+        Cosmic oracle offline: ${cosmic.error}<br>
+        <small style="color:var(--sub)">Run: python3 gnome_surgery.py then restart services</small>
+      </div>`;
+    return;
+  }
+
+  const score   = cosmic.cosmic_score || 0;
+  const verdict = cosmic.verdict || 'NEUTRAL';
+  const layers  = cosmic.layers || {};
+  const lunar   = layers.lunar   || {};
+  const solar   = layers.solar   || {};
+  const numer   = layers.numerology || {};
+  const sg      = layers.sacred_geometry || {};
+  const chris   = layers.christoffel || {};
+  const mag     = layers.magnetic || {};
+  const vClass  = `v-${verdict}`;
+  const sColor  = scoreColor(score);
+
+  const layerDefs = [
+    ['sacred_geometry', sg.score||0,  '#ffd700', 'Sacred Geometry φ'],
+    ['christoffel',     chris.score||0, '#4a9eff', 'Christoffel Geodesic'],
+    ['lunar',           lunar.score||0, '#ce93d8', 'Lunar Cycle'],
+    ['solar',           solar.score||0, '#ff9f40', 'Solar Season'],
+    ['numerology',      numer.score||0, '#26c6da', 'Gann / Numerology'],
+    ['magnetic',        mag.score||0,   '#66cc66', 'Schumann / Magnetic'],
+  ];
+
+  const html = `
+  <!-- COSMIC SCORE BANNER -->
+  <div class="cosmic-score-card span3 ${vClass}">
+    <div style="font-size:9px;letter-spacing:4px;color:var(--sub);margin-bottom:4px">
+      UNIFIED COSMIC ALIGNMENT SCORE
+    </div>
+    <div class="cs-number" style="color:${sColor};text-shadow:0 0 30px ${sColor}">
+      ${score >= 0 ? '+' : ''}${score.toFixed(4)}
+    </div>
+    <div class="cs-verdict" style="color:${sColor};letter-spacing:6px">${verdict}</div>
+    <div class="cs-desc">${cosmic.description || ''}</div>
+    <div class="cs-adjust" style="color:${score>=0?'#00e676':'#ff3d57'}">
+      Confidence threshold adjustment: ${score >= 0 ? '+' : ''}${(cosmic.conf_adjustment||0).toFixed(1)}%
+    </div>
+    ${(cosmic.power_factors||[]).length ? `
+    <div style="margin-top:10px">
+      ${cosmic.power_factors.map(f=>`<span class="power-badge">⚡ ${f}</span>`).join('')}
+    </div>` : ''}
+  </div>
+
+  <!-- LAYER SCORES -->
+  <div class="panel span2">
+    <div class="panel-title">✦ ALL COSMIC LAYERS</div>
+    ${layerDefs.map(([name, s, col, label]) => `
+      <div class="layer-score">
+        <div class="ls-name">${label}</div>
+        ${layerBar(s, col)}
+        <div class="ls-val" style="color:${col}">${s>=0?'+':''}${s.toFixed(4)}</div>
+      </div>`).join('')}
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:#080815;border-radius:4px;padding:8px;text-align:center">
+        <div style="font-size:22px;font-weight:bold;color:${sColor}">${score>=0?'+':''}${score.toFixed(4)}</div>
+        <div style="color:var(--sub);font-size:9px;margin-top:2px">COMPOSITE</div>
+      </div>
+      <div style="background:#080815;border-radius:4px;padding:8px;text-align:center">
+        <div style="font-size:16px;font-weight:bold;color:${sColor}">${verdict}</div>
+        <div style="color:var(--sub);font-size:9px;margin-top:2px">VERDICT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHI -->
+  <div class="panel">
+    <div class="panel-title">φ SACRED GEOMETRY</div>
+    ${phiSpiral()}
+    <div class="stat" style="margin-top:8px">
+      <div style="color:var(--sub)">Geodesic consensus</div>
+      <div class="sv gold">${chris.consensus || '?'}</div>
+    </div>
+    <div class="stat">
+      <div style="color:var(--sub)">↑ / ↓ symbols</div>
+      <div class="sv">${chris.up_count||0} / ${chris.down_count||0}</div>
+    </div>
+  </div>
+
+  <!-- LUNAR -->
+  <div class="panel">
+    <div class="panel-title">☽ LUNAR CYCLE</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <div>${moonSVG(lunar.illumination||0, lunar.angle_deg||0)}</div>
+      <div>
+        <div style="color:var(--purple);font-size:13px;font-weight:bold">${lunar.phase||'?'}</div>
+        <div style="color:var(--sub);font-size:10px;margin-top:4px">${(lunar.illumination||0)*100 < 100 ? ((lunar.illumination||0)*100).toFixed(1) : '100'}% illuminated</div>
+        <div style="color:var(--sub);font-size:10px">${(lunar.angle_deg||0).toFixed(1)}° cycle</div>
+        <div style="margin-top:4px;padding:2px 8px;border-radius:3px;font-size:10px;display:inline-block;
+             background:rgba(206,147,216,.1);border:1px solid rgba(206,147,216,.3);color:var(--purple)">
+          ${lunar.market_bias||'NEUTRAL'}
+        </div>
+      </div>
+    </div>
+    <div class="stat"><div style="color:var(--sub)">Tidal intensity</div>
+      <div class="sv purple">${(lunar.tidal_intensity||0).toFixed(3)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Days to Full Moon</div>
+      <div class="sv">${(lunar.days_to_full||0).toFixed(1)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Days to New Moon</div>
+      <div class="sv">${(lunar.days_to_new||0).toFixed(1)}</div></div>
+    <div style="color:var(--sub);font-size:10px;font-style:italic;margin-top:8px;line-height:1.5">
+      ${lunar.description||''}
+    </div>
+  </div>
+
+  <!-- CHRISTOFFEL GEODESICS -->
+  <div class="panel">
+    <div class="panel-title">∇ CHRISTOFFEL GEODESICS</div>
+    <div class="christoffel-formula">Γᵢⱼᵏ = ½ gᵏˡ (∂ᵢgₗⱼ + ∂ⱼgₗᵢ − ∂ˡgᵢⱼ)</div>
+    <div style="color:var(--sub);font-size:9px;margin-bottom:8px">
+      The natural trajectory of price through curved space-time
+    </div>
+    <div class="geodesic-row" style="color:var(--sub);font-size:9px">
+      <div>SYMBOL</div><div>DIRECTION</div><div>CURVATURE</div><div>σ VOLATILITY</div>
+    </div>
+    ${Object.entries(chris.details||{}).map(([sym,d]) => {
+      const natCol = d.natural_direction==='UP'?'#00e676':d.natural_direction==='DOWN'?'#ff3d57':'#4a9eff';
+      const curv = d.geodesic_curvature||0;
+      return `<div class="geodesic-row">
+        <div style="color:#8888cc">${sym.replace('USDT','')}</div>
+        <div style="color:${natCol};font-weight:bold">${d.natural_direction||'?'}</div>
+        <div style="color:${curv>0?'#00e676':'#ff3d57'}">${curv>=0?'+':''}${curv.toFixed(4)}</div>
+        <div style="color:var(--sub)">${(d.sigma_volatility||0).toFixed(4)}</div>
+      </div>`;
+    }).join('')}
+    <div style="color:var(--sub);font-size:9px;margin-top:8px">
+      Geodesic = price's free-fall path through market manifold
+    </div>
+  </div>
+
+  <!-- SOLAR + GANN -->
+  <div class="panel">
+    <div class="panel-title">☀ SOLAR + GANN WHEEL</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      ${gannWheel(numer.gann_angle)}
+      <div>
+        <div style="color:var(--amber);font-size:14px;font-weight:bold">${solar.season||'?'}</div>
+        <div style="color:var(--sub);font-size:10px">${solar.month||'?'}</div>
+        <div style="color:var(--sub);font-size:10px">Day ${solar.day_of_year||0} / 365</div>
+        ${solar.q4_rally_active?`<div style="color:#00e676;font-size:9px;margin-top:4px">Q4 RALLY ACTIVE</div>`:''}
+        ${solar.sell_in_may?`<div style="color:#ff3d57;font-size:9px;margin-top:4px">SELL IN MAY ZONE</div>`:''}
+      </div>
+    </div>
+    <div class="stat"><div style="color:var(--sub)">Seasonal bias</div>
+      <div class="sv ${solar.season_bias>=0?'pos':'neg'}">${solar.season_bias>=0?'+':''}${(solar.season_bias||0).toFixed(2)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Monthly bias</div>
+      <div class="sv ${solar.monthly_bias>=0?'pos':'neg'}">${solar.monthly_bias>=0?'+':''}${(solar.monthly_bias||0).toFixed(2)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Days to solstice</div>
+      <div class="sv">${solar.days_to_solstice||'?'}</div></div>
+  </div>
+
+  <!-- NUMEROLOGY -->
+  <div class="panel">
+    <div class="panel-title">🔢 GANN / NUMEROLOGY</div>
+    <div style="background:#080815;border-radius:4px;padding:10px;text-align:center;margin-bottom:10px">
+      <div style="font-size:36px;font-weight:bold;color:var(--teal)">${numer.universal_day||'?'}</div>
+      <div style="color:var(--sub);font-size:9px;letter-spacing:2px">UNIVERSAL DAY</div>
+      <div style="color:var(--teal);font-size:12px;margin-top:4px;letter-spacing:2px">${numer.day_quality||'?'}</div>
+    </div>
+    <div class="stat"><div style="color:var(--sub)">Gann wheel angle</div>
+      <div class="sv gold">${(numer.gann_angle||0).toFixed(0)}°</div></div>
+    <div class="stat"><div style="color:var(--sub)">Gann proximity</div>
+      <div class="sv">${(numer.gann_proximity||0).toFixed(3)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Fibonacci day proximity</div>
+      <div class="sv">${(numer.fib_proximity||0).toFixed(3)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Power hour</div>
+      <div class="sv ${numer.power_hour?'pos':'neg'}">${numer.power_hour?'YES':'no'}</div></div>
+    <div style="color:var(--sub);font-size:10px;font-style:italic;margin-top:8px;line-height:1.5">
+      ${numer.description||''}
+    </div>
+  </div>
+
+  <!-- MAGNETIC / SCHUMANN -->
+  <div class="panel">
+    <div class="panel-title">⚡ SCHUMANN RESONANCE</div>
+    <div style="background:#080815;border-radius:4px;padding:12px;text-align:center;margin-bottom:10px">
+      <div style="font-size:28px;font-weight:bold;color:var(--green)">7.83 Hz</div>
+      <div style="color:var(--sub);font-size:9px;letter-spacing:2px;margin-top:2px">EARTH RESONANCE</div>
+      <div style="color:var(--sub);font-size:10px;margin-top:6px">Base electromagnetic frequency<br>of the Earth-ionosphere cavity</div>
+    </div>
+    <div class="stat"><div style="color:var(--sub)">Field state</div>
+      <div class="sv ${mag.field_state==='ALIGNED'?'pos':mag.field_state==='DISTURBED'?'neg':'blue'}">${mag.field_state||'?'}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Signal coherence</div>
+      <div class="sv">${(mag.coherence||0).toFixed(3)}</div></div>
+    <div class="stat"><div style="color:var(--sub)">Volatility amplitude</div>
+      <div class="sv ${(mag.volatility||0)>0.5?'neg':'pos'}">${(mag.volatility||0).toFixed(3)}</div></div>
+    <div style="color:var(--sub);font-size:10px;font-style:italic;margin-top:8px;line-height:1.5">
+      ${mag.description||''}
+    </div>
+  </div>`;
+
+  document.getElementById('grid').innerHTML = html;
+  document.getElementById('cosmic-clock').textContent =
+    `Cosmic reading: ${cosmic.timestamp ? new Date(cosmic.timestamp).toLocaleString() : 'unknown'} · Refreshing every 30s`;
+}
+
+async function update() {
+  const data = await getCosmic();
+  render(data);
+}
+
+update();
+setInterval(update, 30000);
+</script>
+</body>
+</html>

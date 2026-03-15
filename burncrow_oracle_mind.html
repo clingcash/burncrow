@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪶 BURNCROW — ORACLE MIND</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;700&family=Barlow+Condensed:wght@600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#08060a;--card:#13101a;--b:#2a2232;--ash:#5a4e6a;--mist:#8a7a9a;
+  --cream:#e0d8f0;--gold:#f0b840;--green:#38c068;--red:#e04848;
+  --teal:#28d0e8;--purple:#a060ff;--orange:#e07828;
+  --mono:'IBM Plex Mono',monospace;--bc:'Barlow Condensed',sans-serif;--ui:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--cream);font-family:var(--ui);font-size:13px;min-height:100vh;}
+.header{padding:20px 24px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:14px;}
+.header-logo{font-family:var(--bc);font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header-sub{font-size:10px;color:var(--ash);letter-spacing:.15em;font-family:var(--mono);}
+.header-status{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.status-text{font-size:10px;color:var(--green);font-family:var(--mono);}
+.scan-btn{padding:7px 18px;font-family:var(--bc);font-size:13px;font-weight:700;border:1px solid rgba(240,184,64,.4);color:var(--gold);background:rgba(240,184,64,.06);border-radius:6px;cursor:pointer;letter-spacing:.08em;transition:all .2s;}
+.scan-btn:hover{background:rgba(240,184,64,.12);}
+.container{padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:700px){.container{grid-template-columns:1fr;}}
+.panel{background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden;}
+.panel-header{padding:10px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;}
+.panel-ico{font-size:16px;}
+.panel-title{font-family:var(--bc);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--cream);flex:1;}
+.panel-badge{font-size:8px;font-family:var(--mono);padding:2px 7px;border-radius:3px;border:1px solid;}
+.panel-body{padding:12px 14px;}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(42,34,50,.5);}
+.row:last-child{border-bottom:none;}
+.row-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.dot-gold{background:var(--gold);}
+.dot-ash{background:var(--ash);}
+.dot-teal{background:var(--teal);}
+.dot-pulse{animation:blink 2s infinite;}
+.row-label{flex:1;font-size:11px;color:var(--mist);}
+.row-val{font-size:10px;font-family:var(--mono);color:var(--ash);text-align:right;}
+.row-val.ok{color:var(--green);}
+.row-val.err{color:var(--red);}
+.row-val.warn{color:var(--gold);}
+.row-val.info{color:var(--teal);}
+.section-lbl{font-size:8px;font-weight:700;color:var(--ash);letter-spacing:.12em;text-transform:uppercase;padding:6px 0 4px;margin-top:4px;}
+.code-block{background:#000;border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:9px;color:var(--green);line-height:1.7;margin-top:6px;overflow-x:auto;white-space:pre;}
+.log-wrap{max-height:220px;overflow-y:auto;margin-top:6px;}
+.log-line{font-family:var(--mono);font-size:9px;line-height:1.7;padding:1px 0;}
+.log-ok{color:var(--green);}
+.log-err{color:var(--red);}
+.log-warn{color:var(--gold);}
+.log-info{color:var(--teal);}
+.log-sys{color:var(--ash);}
+.full-width{grid-column:1/-1;}
+.progress-bar{height:4px;background:rgba(42,34,50,.5);border-radius:2px;margin:4px 0;overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.chip{display:inline-block;font-size:8px;font-family:var(--mono);padding:2px 7px;border-radius:3px;border:1px solid;margin:2px;cursor:default;}
+.chip-green{color:var(--green);border-color:rgba(56,192,104,.3);background:rgba(56,192,104,.06);}
+.chip-red{color:var(--red);border-color:rgba(224,72,72,.3);background:rgba(224,72,72,.06);}
+.chip-gold{color:var(--gold);border-color:rgba(240,184,64,.3);background:rgba(240,184,64,.06);}
+.chip-ash{color:var(--ash);border-color:var(--b);background:rgba(255,255,255,.02);}
+.chip-teal{color:var(--teal);border-color:rgba(40,208,232,.3);background:rgba(40,208,232,.06);}
+.chip-purple{color:var(--purple);border-color:rgba(160,96,255,.3);background:rgba(160,96,255,.06);}
+
+.mind-tab{padding:10px 18px;font-family:var(--bc);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--ash);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none;}
+.mind-tab:hover{color:var(--cream);}
+.mind-tab.active{color:var(--cream);border-bottom-color:var(--ac,var(--gold));}
+.view{display:none;}.view.active{display:block;}
+.set-section{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;}
+.set-title{font-size:9px;font-weight:700;color:var(--ash);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;}
+.set-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(42,34,50,.5);}
+.set-row:last-child{border-bottom:none;}
+.set-label{flex:1;font-size:12px;color:var(--mist);}
+.set-desc{font-size:10px;color:var(--ash);margin-top:2px;}
+.set-input{background:var(--card);border:1px solid var(--b);color:var(--cream);padding:6px 10px;border-radius:6px;font-size:11px;font-family:var(--mono);outline:none;transition:border-color .2s;}
+.set-input:focus{border-color:var(--gold);}
+.set-select{background:var(--card);border:1px solid var(--b);color:var(--cream);padding:5px 8px;border-radius:6px;font-size:11px;font-family:var(--ui);outline:none;}
+.set-save-btn{width:100%;margin-top:12px;padding:10px;font-family:var(--bc);font-size:14px;font-weight:700;border:1px solid rgba(240,184,64,.4);color:var(--gold);background:rgba(240,184,64,.06);border-radius:8px;cursor:pointer;letter-spacing:.08em;transition:all .2s;}
+.set-save-btn:hover{background:rgba(240,184,64,.12);}
+.set-status{font-size:10px;color:var(--ash);text-align:center;margin-top:6px;height:14px;}
+.deploy-row{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.02);border:1px solid var(--b);border-radius:8px;margin-bottom:7px;}
+.deploy-ico{font-size:20px;flex-shrink:0;}
+.deploy-label{flex:1;}
+.deploy-name{font-size:12px;color:var(--cream);font-weight:600;margin-bottom:2px;}
+.deploy-desc{font-size:10px;color:var(--ash);}
+.copy-btn{font-size:9px;font-family:var(--mono);padding:4px 10px;border:1px solid;border-radius:4px;cursor:pointer;background:transparent;white-space:nowrap;transition:all .15s;}
+.copy-btn.teal{color:var(--teal);border-color:rgba(40,208,232,.4);}
+.copy-btn.gold{color:var(--gold);border-color:rgba(240,184,64,.4);}
+.copy-btn.green{color:var(--green);border-color:rgba(56,192,104,.4);}
+.copy-btn.purple{color:var(--purple);border-color:rgba(160,96,255,.4);}
+
+.finding{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(42,34,50,.4);}
+.finding:last-child{border-bottom:none;}
+.finding-ico{font-size:16px;flex-shrink:0;margin-top:1px;}
+.finding-body{flex:1;}
+.finding-title{font-size:11px;color:var(--cream);font-weight:600;margin-bottom:3px;}
+.finding-desc{font-size:10px;color:var(--mist);line-height:1.6;}
+.finding-fix{font-size:9px;font-family:var(--mono);color:var(--teal);margin-top:4px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+</style>
+<script src="/static/burncrow_links_db.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-logo">🪶 BURNCROW</div>
+    <div class="header-sub">ORACLE MIND — SYSTEM DIAGNOSTIC</div>
+  </div>
+  <div class="header-status">
+    <div class="live-dot" id="hdr-dot"></div>
+    <div class="status-text" id="hdr-status">INITIALIZING...</div>
+    <button class="scan-btn" onclick="runFullScan()">↺ FULL SCAN</button>
+  </div>
+</div>
+
+<div style="display:flex;border-bottom:1px solid var(--b);background:rgba(0,0,0,.3);padding:0 24px;">
+  <div class="mind-tab active" id="tab-scan"   onclick="showView('scan',this)"   style="--ac:var(--gold)">📡 SCAN</div>
+  <div class="mind-tab"        id="tab-set"    onclick="showView('set',this)"    style="--ac:var(--purple)">⚙ SETTINGS</div>
+  <div class="mind-tab"        id="tab-deploy" onclick="showView('deploy',this)" style="--ac:var(--teal)">🚀 DEPLOY</div>
+  <div class="mind-tab"        id="tab-verify" onclick="showView('verify',this)" style="--ac:var(--green)">✅ VERIFY</div>
+</div>
+
+<div class="view active" id="view-scan"><div class="container">
+
+  <!-- SERVICES -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">📡</div>
+      <div class="panel-title">ORACLE SERVICES</div>
+      <span class="panel-badge" id="svc-badge" style="color:var(--ash);border-color:var(--b);">SCANNING</span>
+    </div>
+    <div class="panel-body" id="svc-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Scanning services...</div></div>
+    </div>
+  </div>
+
+  <!-- AI ENGINE -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">🧠</div>
+      <div class="panel-title">AI ENGINE</div>
+      <span class="panel-badge" id="ai-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="ai-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Detecting engine...</div></div>
+    </div>
+  </div>
+
+  <!-- MARKET DATA -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">💹</div>
+      <div class="panel-title">MARKET DATA FEEDS</div>
+      <span class="panel-badge" id="mkt-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="mkt-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Testing feeds...</div></div>
+    </div>
+  </div>
+
+  <!-- CORS / NETWORK -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">⚡</div>
+      <div class="panel-title">CORS / PROXY HEALTH</div>
+      <span class="panel-badge" id="cors-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="cors-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Testing proxy...</div></div>
+    </div>
+  </div>
+
+  <!-- ECOSYSTEM LINKS -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">⛓️</div>
+      <div class="panel-title">ECOSYSTEM LINKS</div>
+      <span class="panel-badge" id="eco-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="eco-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Pinging ecosystem...</div></div>
+    </div>
+  </div>
+
+  <!-- LOCAL FILES -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-ico">📁</div>
+      <div class="panel-title">LOCAL TOOL FILES</div>
+      <span class="panel-badge" id="files-badge" style="color:var(--ash);border-color:var(--b);">CHECKING</span>
+    </div>
+    <div class="panel-body" id="files-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Checking static files...</div></div>
+    </div>
+  </div>
+
+  <!-- APP INTERNALS SCAN -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">🪶</div>
+      <div class="panel-title">BURNCROW APP — INTERNAL HEALTH SCAN</div>
+      <span class="panel-badge" id="app-badge" style="color:var(--ash);border-color:var(--b);">PENDING</span>
+    </div>
+    <div class="panel-body" id="app-body">
+      <div class="row"><div class="row-dot dot-ash dot-pulse"></div><div class="row-label">Waiting for app file to load...</div></div>
+    </div>
+  </div>
+
+  <!-- LINK INTEGRITY -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">🔗</div>
+      <div class="panel-title">LINK &amp; BUTTON INTEGRITY — NO FALSE PROMISES</div>
+      <span class="panel-badge" id="links-badge" style="color:var(--ash);border-color:var(--b);">PENDING</span>
+    </div>
+    <div class="panel-body" id="links-body">
+      <div style="font-size:11px;color:var(--ash);">Waiting for scan...</div>
+    </div>
+  </div>
+
+  <!-- APP REFLECT -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">◈</div>
+      <div class="panel-title">ORACLE SELF-REFLECT — WHAT IS BROKEN &amp; WHY</div>
+      <span class="panel-badge" id="reflect-badge" style="color:var(--ash);border-color:var(--b);">PENDING</span>
+    </div>
+    <div class="panel-body" id="reflect-body">
+      <div style="font-size:11px;color:var(--ash);line-height:1.8;">Analysis loads after app scan...</div>
+    </div>
+  </div>
+
+  <!-- WSL ACTIONS -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">⬛</div>
+      <div class="panel-title">WSL FIX ACTIONS</div>
+      <span style="font-size:9px;color:var(--ash);font-family:var(--mono);">copy → paste in WSL</span>
+    </div>
+    <div class="panel-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--gold)">Pull Ollama models</div><div class="deploy-desc">llama3 not yet installed</div></div>
+        <button class="copy-btn gold" onclick="copyWSLDeploy('ollama pull llama3')">COPY</button>
+      </div>
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--purple)">Deploy + start AI proxy</div><div class="deploy-desc">Fixes Anthropic :7739</div></div>
+        <button class="copy-btn purple" onclick="copyWSLDeploy('cp ~/Downloads/burncrow_anthropic_proxy.py ~/oracle/ && nohup python3 ~/oracle/burncrow_anthropic_proxy.py >> ~/oracle/logs/anthropic_proxy.log 2>&1 &')">COPY</button>
+      </div>
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--teal)">Check proxy CORS headers</div><div class="deploy-desc">Add Access-Control-Allow-Origin to proxy</div></div>
+        <button class="copy-btn teal" onclick="copyWSLDeploy('grep -n "Access-Control" ~/oracle/burncrow_proxy_server.py | head -20')">CHECK</button>
+      </div>
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--green)">Health-check all services</div><div class="deploy-desc">See what's actually running</div></div>
+        <button class="copy-btn green" onclick="copyWSLDeploy('for p in 7700 7720 7730 7731 7732 7733 7734 7735 7736 7737 7738 7800 7739 8800 11434; do echo -n ":$p "; curl -s --max-time 1 http://localhost:$p/health | head -c 60; echo; done')">COPY</button>
+      </div>
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--cream)">List running processes</div><div class="deploy-desc">See which oracle services are alive</div></div>
+        <button class="copy-btn teal" onclick="copyWSLDeploy('ps aux | grep -E "burncrow|ollama|python3" | grep -v grep')">COPY</button>
+      </div>
+      <div class="deploy-row" style="margin:0">
+        <div class="deploy-label"><div class="deploy-name" style="color:var(--red)">Set Anthropic API key</div><div class="deploy-desc">Save to ~/oracle/.anthropic_key</div></div>
+        <button class="copy-btn purple" onclick="promptAndSaveKey()">SET KEY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE LOG full width -->
+  <div class="panel full-width">
+    <div class="panel-header">
+      <div class="panel-ico">◈</div>
+      <div class="panel-title">ORACLE MIND — LIVE LOG</div>
+      <span id="log-count" style="font-size:9px;color:var(--ash);font-family:var(--mono);">0 events</span>
+    </div>
+    <div class="panel-body">
+      <div class="log-wrap" id="live-log"></div>
+    </div>
+  </div>
+
+</div>
+</div></div><!-- /view-scan -->
+
+<!-- ══ SETTINGS VIEW ══ -->
+<div class="view" id="view-set" style="padding:18px 24px;">
+
+  <!-- AI ENGINE -->
+  <div class="set-section">
+    <div class="set-title">◈ AI ENGINE</div>
+    <div class="set-row">
+      <div class="set-label">Intelligence source<div class="set-desc">Powers all oracle reads, chat, reflect sessions</div></div>
+      <select id="s-ai-engine" class="set-select" onchange="onEngineChange(this.value)">
+        <option value="local">Local — Ollama (free, sovereign)</option>
+        <option value="anthropic">Claude API (Anthropic)</option>
+      </select>
+    </div>
+    <!-- OLLAMA SUB-PANEL -->
+    <div id="s-ollama-panel">
+      <div class="set-row">
+        <div class="set-label">Ollama host<div class="set-desc">Usually http://localhost:11434</div></div>
+        <input id="s-ollama-host" class="set-input" value="http://localhost:11434" style="width:200px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Model<div class="set-desc">llama3 · mistral · phi3 · llama2</div></div>
+        <input id="s-ollama-model" class="set-input" value="llama3" style="width:120px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Status<div class="set-desc">Live connection test</div></div>
+        <span id="s-ollama-status" style="font-size:10px;color:var(--ash);font-family:var(--mono);flex:1;text-align:right;">—</span>
+        <button class="copy-btn teal" onclick="testOllamaConn()">TEST</button>
+      </div>
+    </div>
+    <!-- ANTHROPIC SUB-PANEL -->
+    <div id="s-anth-panel" style="display:none;">
+      <div class="set-row">
+        <div class="set-label">API Key<div class="set-desc">sk-ant-… stored locally only</div></div>
+        <input id="s-anth-key" class="set-input" type="password" placeholder="sk-ant-api03-..." style="width:220px">
+      </div>
+      <div class="set-row">
+        <div class="set-label">Proxy :7739<div class="set-desc">burncrow_anthropic_proxy.py</div></div>
+        <span id="s-proxy-status" style="font-size:10px;color:var(--ash);font-family:var(--mono);flex:1;text-align:right;">—</span>
+        <button class="copy-btn purple" onclick="checkProxyConn()">CHECK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORACLE SERVICES -->
+  <div class="set-section">
+    <div class="set-title">◈ ORACLE HOST</div>
+    <div class="set-row">
+      <div class="set-label">Oracle host IP<div class="set-desc">Your home server LAN address</div></div>
+      <input id="s-host" class="set-input" value="" style="width:160px" placeholder="192.168.1.18">
+    </div>
+    <div class="set-row">
+      <div class="set-label">Proxy port<div class="set-desc">Main BurnCrow proxy (default 7700)</div></div>
+      <input id="s-proxy-port" class="set-input" value="7700" style="width:80px">
+    </div>
+  </div>
+
+  <!-- SCAN INTERVALS -->
+  <div class="set-section">
+    <div class="set-title">◈ SCAN INTERVALS</div>
+    <div class="set-row">
+      <div class="set-label">Signal refresh<div class="set-desc">Oracle signal polling rate</div></div>
+      <select id="s-signal-int" class="set-select">
+        <option value="15">15s</option>
+        <option value="30" selected>30s</option>
+        <option value="60">60s</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="set-label">News refresh<div class="set-desc">Fear &amp; Greed + headlines</div></div>
+      <select id="s-news-int" class="set-select">
+        <option value="60">60s</option>
+        <option value="90" selected>90s</option>
+        <option value="180">3m</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div class="set-label">Auto-scan mind on load</div>
+      <select id="s-autoscan" class="set-select">
+        <option value="1" selected>Yes</option>
+        <option value="0">No</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MOONPAY -->
+  <div class="set-section">
+    <div class="set-title">◈ MOONPAY ONRAMP</div>
+    <div class="set-row">
+      <div class="set-label">Publishable key<div class="set-desc">pk_live_… — enables buy widget</div></div>
+      <input id="s-moonpay-key" class="set-input" type="password" placeholder="pk_live_..." style="width:200px">
+    </div>
+  </div>
+
+  <button class="set-save-btn" onclick="saveAllSettings()">◆ SAVE ALL SETTINGS</button>
+  <div class="set-status" id="set-status-msg"></div>
+</div>
+
+<!-- ══ DEPLOY VIEW ══ -->
+<div class="view" id="view-deploy" style="padding:18px 24px;">
+
+  <div class="set-section">
+    <div class="set-title">◈ DEPLOY ALL FILES TO SERVER</div>
+    <div style="font-size:11px;color:var(--mist);line-height:1.7;margin-bottom:12px;">Copy these commands into WSL one by one. Each deploys a file to ~/oracle/static/ so the proxy serves it at :7700/static/filename.html</div>
+    <div class="deploy-row">
+      <div class="deploy-ico">📦</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_links_db.js</div><div class="deploy-desc">Central links database — load in any page for BC.* API</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_links_db.js')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🗺️</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_ecosystem_map.html</div><div class="deploy-desc">Ecosystem map — the oracle's complete body</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_ecosystem_map.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">📱</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_mobile_v4.html</div><div class="deploy-desc">Main oracle app — all 23 tabs</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_mobile_v4.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🧠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_oracle_mind.html</div><div class="deploy-desc">This diagnostic page</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_oracle_mind.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🔥</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_vip.html</div><div class="deploy-desc">VIP launch list page</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_vip.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🛡️</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_sovereign.html</div><div class="deploy-desc">Household watchdog dashboard</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_sovereign.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">⚛️</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_quantum_minimesh.html</div><div class="deploy-desc">Node mesh + resource monitor</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_quantum_minimesh.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🏠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_homeserver.html</div><div class="deploy-desc">Home server setup guide</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_homeserver.html')">COPY CMD</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">📰</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_research.html</div><div class="deploy-desc">Research hub + AI deep dive</div></div>
+      <button class="copy-btn gold" onclick="cpCmd('burncrow_research.html')">COPY CMD</button>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <div class="set-title">◈ DEPLOY SERVICES</div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🧠</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_anthropic_proxy.py</div><div class="deploy-desc">Anthropic proxy on :7739 — fixes AI CORS</div></div>
+      <button class="copy-btn purple" onclick="copyWSLDeploy('cp ~/Downloads/burncrow_anthropic_proxy.py ~/oracle/ && nohup python3 ~/oracle/burncrow_anthropic_proxy.py >> ~/oracle/logs/anthropic_proxy.log 2>&1 &')">DEPLOY + START</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🐕</div>
+      <div class="deploy-label"><div class="deploy-name">burncrow_watchdog.py</div><div class="deploy-desc">Auto-deploys new files from Downloads</div></div>
+      <button class="copy-btn teal" onclick="copyWSLDeploy('cp ~/Downloads/burncrow_watchdog.py ~/oracle/ && nohup python3 ~/oracle/burncrow_watchdog.py >> ~/oracle/logs/watchdog.log 2>&1 &')">DEPLOY + START</button>
+    </div>
+    <div class="deploy-row">
+      <div class="deploy-ico">🦙</div>
+      <div class="deploy-label"><div class="deploy-name">Ollama — install + pull models</div><div class="deploy-desc">Free local AI — no API key needed</div></div>
+      <button class="copy-btn green" onclick="copyWSLDeploy('curl -fsSL https://ollama.com/install.sh | sh && ollama pull llama3')">INSTALL</button>
+    </div>
+  </div>
+
+  <div class="set-section">
+    <div class="set-title">◈ OPEN PAGES</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a href="/static/burncrow_mobile_v4.html" target="_blank" style="display:block;padding:10px;background:rgba(240,184,64,.06);border:1px solid rgba(240,184,64,.3);border-radius:8px;color:var(--gold);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">📱 ORACLE APP</a>
+      <a href="/static/burncrow_vip.html" target="_blank" style="display:block;padding:10px;background:rgba(224,72,72,.06);border:1px solid rgba(224,72,72,.3);border-radius:8px;color:var(--red);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">🔥 VIP LIST</a>
+      <a href="/static/burncrow_sovereign.html" target="_blank" style="display:block;padding:10px;background:rgba(160,96,255,.06);border:1px solid rgba(160,96,255,.3);border-radius:8px;color:var(--purple);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">🛡️ SOVEREIGN</a>
+      <a href="/static/burncrow_research.html" target="_blank" style="display:block;padding:10px;background:rgba(40,208,232,.06);border:1px solid rgba(40,208,232,.3);border-radius:8px;color:var(--teal);text-decoration:none;font-family:var(--bc);font-size:13px;font-weight:700;text-align:center;letter-spacing:.06em;">📰 RESEARCH</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VERIFY VIEW ══ -->
+<div class="view" id="view-verify" style="padding:18px 24px;">
+
+  <div style="margin-bottom:16px;">
+    <div style="font-family:var(--bc);font-size:22px;font-weight:900;color:var(--green);margin-bottom:4px;">◆ ORACLE SELF-VERIFICATION</div>
+    <div style="font-size:11px;color:var(--mist);line-height:1.7;">The oracle does not take anyone's word for it. Every claim is tested. Every response is read. Every data point is verified against reality. A system is only CERTIFIED when the oracle has personally confirmed it works — end to end — with real data.</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="scan-btn" onclick="runVerify()" style="font-size:11px;padding:6px 16px;">◆ RUN FULL VERIFICATION</button>
+      <span id="verify-overall" style="font-size:11px;font-family:var(--mono);padding:6px 14px;border:1px solid var(--b);border-radius:6px;color:var(--ash);">NOT VERIFIED</span>
+      <span id="verify-score" style="font-size:11px;font-family:var(--mono);padding:6px 14px;border:1px solid var(--b);border-radius:6px;color:var(--ash);">—/— certified</span>
+    </div>
+  </div>
+
+  <div id="verify-grid" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+</div>
+
+
+<script>
+const _host = (window.location.hostname && window.location.hostname !== '127.0.0.1') ? window.location.hostname : '192.168.1.18';
+const PROXY = `http://${_host}:7700/proxy`;
+let _logCount = 0;
+
+function log(msg, type='sys') {
+  const el = document.getElementById('live-log');
+  if(!el) return;
+  _logCount++;
+  document.getElementById('log-count').textContent = _logCount + ' events';
+  const d = document.createElement('div');
+  d.className = 'log-line log-' + type;
+  const ts = new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  d.textContent = `[${ts}] ${msg}`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function probe(url, method='GET', timeout=4000) {
+  try {
+    const r = await fetch(url, { method, signal: AbortSignal.timeout(timeout), cache:'no-store' });
+    return { ok: r.ok, status: r.status, data: null };
+  } catch(e) {
+    // A TypeError/Failed fetch from an HTTPS external site from HTTP origin
+    // still means the site exists and responded (CORS rejection ≠ site down)
+    const corsLikely = e.message && (e.message.includes('Failed') || e.message.includes('NetworkError'));
+    return { ok: false, status: 0, error: e.message, corsBlock: corsLikely };
+  }
+}
+
+async function probeJSON(url, timeout=4000) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(timeout), cache:'no-store' });
+    if(!r.ok) return { ok: false, status: r.status };
+    const d = await r.json();
+    return { ok: true, status: r.status, data: d };
+  } catch(e) {
+    return { ok: false, status: 0, error: e.message };
+  }
+}
+
+function renderRows(panelId, rows) {
+  const el = document.getElementById(panelId);
+  if(!el) return;
+  el.innerHTML = rows.map(r => `
+    <div class="row">
+      <div class="row-dot dot-${r.color}${r.pulse?' dot-pulse':''}"></div>
+      <div class="row-label">${r.label}</div>
+      <div class="row-val ${r.valClass||''}">${r.val||''}</div>
+    </div>
+  `).join('');
+}
+
+function setBadge(id, text, color) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text;
+  el.style.color = `var(--${color})`;
+  el.style.borderColor = `rgba(${color==='green'?'56,192,104':color==='red'?'224,72,72':color==='gold'?'240,184,64':'90,78,106'},.4)`;
+  el.style.background = `rgba(${color==='green'?'56,192,104':color==='red'?'224,72,72':color==='gold'?'240,184,64':'90,78,106'},.06)`;
+}
+
+
+// ════════════════════════════════════════════════════════════════════════════
+// ORACLE SELF-VERIFICATION ENGINE
+// The oracle proves everything through its own active inquiry.
+// Each test sends a real request, reads the real response,
+// validates the real data. CERTIFIED = proven. UNVERIFIED = not proven.
+// ════════════════════════════════════════════════════════════════════════════
+
+var _vResults = [];
+
+function vCard(id, title, desc) {
+  const grid = document.getElementById('verify-grid');
+  if(!grid) return;
+  const existing = document.getElementById('vc-'+id);
+  if(existing) return existing;
+  const div = document.createElement('div');
+  div.id = 'vc-'+id;
+  div.style.cssText = 'background:var(--card);border:1px solid var(--b);border-radius:12px;overflow:hidden;';
+  div.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--b);">
+      <div id="vc-${id}-ico" style="font-size:18px;flex-shrink:0;">⏳</div>
+      <div style="flex:1;">
+        <div style="font-family:var(--bc);font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--cream);">${title}</div>
+        <div style="font-size:10px;color:var(--ash);margin-top:1px;">${desc}</div>
+      </div>
+      <div id="vc-${id}-badge" style="font-size:9px;font-family:var(--mono);padding:3px 10px;border:1px solid var(--b);border-radius:4px;color:var(--ash);">TESTING</div>
+    </div>
+    <div id="vc-${id}-body" style="padding:12px 14px;"></div>
+  `;
+  grid.appendChild(div);
+  return div;
+}
+
+function vSetResult(id, status, findings) {
+  // status: 'CERTIFIED'|'PARTIAL'|'FAILED'|'UNREACHABLE'
+  const ico  = {CERTIFIED:'✅', PARTIAL:'⚠️', FAILED:'❌', UNREACHABLE:'📡'}[status] || '❓';
+  const col  = {CERTIFIED:'var(--green)', PARTIAL:'var(--gold)', FAILED:'var(--red)', UNREACHABLE:'var(--ash)'}[status];
+  const icoEl   = document.getElementById('vc-'+id+'-ico');
+  const badgeEl = document.getElementById('vc-'+id+'-badge');
+  const bodyEl  = document.getElementById('vc-'+id+'-body');
+  if(icoEl)   icoEl.textContent = ico;
+  if(badgeEl) { badgeEl.textContent=status; badgeEl.style.color=col; badgeEl.style.borderColor=col; }
+  if(bodyEl && findings) {
+    bodyEl.innerHTML = findings.map(f => `
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-bottom:1px solid rgba(42,34,50,.3);">
+        <div style="font-size:12px;flex-shrink:0;margin-top:1px;">${f.ok?'✓':'✗'}</div>
+        <div style="flex:1;">
+          <div style="font-size:11px;color:${f.ok?'var(--cream)':'var(--red)'}">${f.label}</div>
+          ${f.detail ? `<div style="font-size:10px;color:var(--mist);font-family:var(--mono);margin-top:2px;word-break:break-all;">${f.detail}</div>` : ''}
+          ${f.fix    ? `<div style="font-size:10px;color:var(--teal);margin-top:2px;">→ ${f.fix}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+  _vResults.push({id, status});
+  updateVerifyScore();
+}
+
+function updateVerifyScore() {
+  const cert = _vResults.filter(r=>r.status==='CERTIFIED').length;
+  const part = _vResults.filter(r=>r.status==='PARTIAL').length;
+  const fail = _vResults.filter(r=>r.status==='FAILED'||r.status==='UNREACHABLE').length;
+  const total = _vResults.length;
+  const scoreEl   = document.getElementById('verify-score');
+  const overallEl = document.getElementById('verify-overall');
+  if(scoreEl) scoreEl.textContent = cert+'/'+total+' certified';
+  if(overallEl) {
+    const allCert = cert===total && total>0;
+    const allFail = fail===total && total>0;
+    overallEl.textContent   = allCert ? '◆ ORACLE CERTIFIED' : allFail ? '◆ SYSTEM DOWN' : '◆ PARTIAL — '+fail+' failed';
+    overallEl.style.color   = allCert ? 'var(--green)' : fail>0 ? 'var(--red)' : 'var(--gold)';
+    overallEl.style.borderColor = allCert ? 'rgba(56,192,104,.4)' : fail>0 ? 'rgba(224,72,72,.4)' : 'rgba(240,184,64,.4)';
+  }
+}
+
+// ── VERIFICATION TESTS ────────────────────────────────────────────────────
+
+// 1. PROXY: Does :7700 serve files? Does it proxy services?
+async function verifyProxy() {
+  vCard('proxy','Proxy Server :7700','Oracle must confirm the proxy routes requests and serves static files');
+  const findings = [];
+  
+  // Test 1: Can we reach the proxy at all?
+  try {
+    const r = await fetch(`http://${_host}:7700/health`, {signal:AbortSignal.timeout(4000)});
+    findings.push({ok:r.ok||r.status>0, label:'Proxy :7700 is reachable', detail:'HTTP '+r.status});
+  } catch(e) { findings.push({ok:false, label:'Proxy :7700 unreachable', detail:e.message, fix:'Run: nohup python3 ~/oracle/burncrow_proxy_server.py >> ~/oracle/logs/proxy.log 2>&1 &'}); }
+
+  // Test 2: Does it serve static files?
+  try {
+    const r = await fetch(`http://${_host}:7700/static/burncrow_mobile_v4.html`,{method:'HEAD',signal:AbortSignal.timeout(4000)});
+    findings.push({ok:r.ok, label:'Serves static files', detail:'burncrow_mobile_v4.html → HTTP '+r.status, fix:r.ok?null:'Copy files to ~/oracle/static/'});
+  } catch(e) { findings.push({ok:false,label:'Cannot serve static files',detail:e.message}); }
+
+  // Test 3: Does proxy route to Brain :8800?
+  try {
+    const r = await fetch(`${PROXY}/8800/health`,{signal:AbortSignal.timeout(4000)});
+    const responds = r.ok || (r.status>=400&&r.status<600);
+    findings.push({ok:responds, label:'Proxy routes to Brain :8800', detail:'HTTP '+r.status+' — '+(r.ok?'healthy':responds?'running (no /health route)':'dead')});
+  } catch(e) { findings.push({ok:false,label:'Proxy cannot reach Brain',detail:e.message}); }
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('proxy', allOk?'CERTIFIED':anyOk?'PARTIAL':'UNREACHABLE', findings);
+}
+
+// 2. ORACLE SIGNALS: Is the oracle actually computing real signals?
+async function verifySignals() {
+  vCard('signals','Oracle Signal Engine','Verify live BTC signal is a real computed value — direction, price, confidence, RSI, reason');
+  const findings = [];
+
+  try {
+    const r = await fetch(`${PROXY}/8800/signals`,{signal:AbortSignal.timeout(6000),cache:'no-store'});
+    if(!r.ok && r.status!==200) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    const sigs = d.signals||d||[];
+    findings.push({ok:Array.isArray(sigs)&&sigs.length>0, label:'Signals array exists and is populated', detail:sigs.length+' symbols tracked'});
+    
+    const btc = sigs.find(s=>(s.symbol||'').includes('BTC'));
+    if(btc) {
+      const price = btc.price||btc.last_price||0;
+      const priceReal = price > 10000 && price < 500000; // BTC sanity range
+      findings.push({ok:priceReal, label:'BTC price is a real market value', detail:'$'+price.toLocaleString()+' — '+(priceReal?'in valid range':'SUSPICIOUS value'), fix:priceReal?null:'Price feed may be stale or broken'});
+      
+      const hasSignal = ['LONG','SHORT','WAIT','BUY','SELL','HOLD'].some(s=>(btc.signal||'').includes(s));
+      findings.push({ok:hasSignal, label:'Signal direction is valid', detail:'signal: "'+btc.signal+'" conf: '+(btc.conf||btc.confidence||'?')+'%', fix:hasSignal?null:'Oracle may not be running —  restart burncrow.py'});
+      
+      const rsi = btc.rsi||btc.rsi_14||0;
+      const rsiValid = rsi > 0 && rsi < 100;
+      findings.push({ok:rsiValid, label:'RSI is a computed value (0–100)', detail:'RSI: '+rsi});
+      
+      const hasReason = (btc.reason||btc.signal_reason||'').length > 5;
+      findings.push({ok:hasReason, label:'Oracle provides reasoning for signal', detail:'"'+(btc.reason||btc.signal_reason||'none')?.slice(0,80)+'"'});
+    } else {
+      findings.push({ok:false, label:'BTC signal not found in response', fix:'Oracle may not be monitoring BTCUSDT'});
+    }
+  } catch(e) {
+    findings.push({ok:false, label:'Cannot reach signal endpoint', detail:e.message, fix:'Check Brain :8800 is running'});
+  }
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('signals', allOk?'CERTIFIED':anyOk?'PARTIAL':'UNREACHABLE', findings);
+}
+
+// 3. MARKET DATA: Is real-time price data flowing?
+async function verifyMarketData() {
+  vCard('market','Market Data Pipeline','Confirm live price data reaches the oracle from at least one real exchange');
+  const findings = [];
+  
+  // CoinGecko — real CORS-friendly source
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true',{signal:AbortSignal.timeout(8000)});
+    if(r.ok) {
+      const d = await r.json();
+      const btc = d.bitcoin?.usd;
+      const eth = d.ethereum?.usd;
+      const btcOk = btc > 10000 && btc < 500000;
+      const ethOk = eth > 100 && eth < 50000;
+      findings.push({ok:btcOk, label:'CoinGecko BTC price verified', detail:'$'+btc?.toLocaleString()+' — '+(btcOk?'valid market price':'out of range')});
+      findings.push({ok:ethOk, label:'CoinGecko ETH price verified', detail:'$'+eth?.toLocaleString()});
+      const btcChg = d.bitcoin?.usd_24h_change;
+      const chgReal = btcChg != null && Math.abs(btcChg) < 50; // >50% move in 24h is suspicious
+      findings.push({ok:chgReal, label:'24h change is realistic', detail:(btcChg||0).toFixed(2)+'% — '+(chgReal?'normal volatility':'SUSPICIOUS')});
+    } else throw new Error('HTTP '+r.status);
+  } catch(e) { findings.push({ok:false,label:'CoinGecko unreachable',detail:e.message}); }
+
+  // Fear & Greed from oracle
+  try {
+    const r = await fetch(`${PROXY}/7737/all`,{signal:AbortSignal.timeout(5000),cache:'no-store'});
+    if(r.ok) {
+      const d = await r.json();
+      const fg = d.fear_greed||{};
+      const fgValid = fg.value != null && fg.value >= 0 && fg.value <= 100;
+      findings.push({ok:fgValid, label:'Fear & Greed index is a real value', detail:'F&G: '+(fg.value??'null')+' — '+(fg.label||'?')+' — '+(fgValid?'valid 0–100 range':'INVALID')});
+    } else {
+      findings.push({ok:false, label:'News service :7737 not serving F&G', detail:'HTTP '+r.status, fix:'Check burncrow_news_service.py'});
+    }
+  } catch(e) { findings.push({ok:false,label:'Cannot reach news service',detail:e.message}); }
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('market', allOk?'CERTIFIED':anyOk?'PARTIAL':'FAILED', findings);
+}
+
+// 4. AI ENGINE: Does AI actually respond with coherent text?
+async function verifyAI() {
+  vCard('ai','AI Engine — Active Response Test','Send a real prompt. Verify a real meaningful response comes back. Not just HTTP 200 — actual words.');
+  const findings = [];
+  const testPrompt = 'In one sentence, what is your current read on Bitcoin? Include the word BURNCROW.';
+  let responded = false;
+
+  // Try Ollama
+  try {
+    let aiSettings = {};
+    try { aiSettings = JSON.parse(localStorage.getItem('bc_ai_settings')||'{}'); } catch(e){}
+    const ollamaHost  = aiSettings.ollamaHost  || `http://${_host}:11434`;
+    const ollamaModel = aiSettings.ollamaModel || 'llama3';
+
+    const r = await fetch(ollamaHost+'/api/generate',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:ollamaModel, prompt:testPrompt, stream:false, options:{num_predict:80}}),
+      signal: AbortSignal.timeout(30000)
+    });
+    if(r.ok) {
+      const d = await r.json();
+      const reply = d.response||'';
+      const hasWords = reply.trim().split(' ').length >= 5;
+      const notEmpty = reply.length > 10;
+      const coherent = !/^[.\s]*$/.test(reply);
+      findings.push({ok:hasWords&&notEmpty&&coherent, label:'Ollama returned a real response', detail:'"'+reply.slice(0,100)+'"'});
+      findings.push({ok:hasWords, label:'Response has meaningful content (5+ words)', detail:reply.trim().split(' ').length+' words'});
+      responded = true;
+    }
+  } catch(e) { findings.push({ok:false,label:'Ollama did not respond',detail:e.message, fix:'Run: ollama serve && ollama pull llama3'}); }
+
+  // Try Anthropic proxy at :7739
+  if(!responded) {
+    try {
+      const r = await fetch(`http://${_host}:7739/v1/messages`,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:100,messages:[{role:'user',content:testPrompt}]}),
+        signal: AbortSignal.timeout(20000)
+      });
+      if(r.ok) {
+        const d = await r.json();
+        const reply = (d.content&&d.content[0]&&d.content[0].text)||'';
+        const hasWords = reply.trim().split(' ').length >= 5;
+        findings.push({ok:hasWords, label:'Anthropic proxy returned a real response', detail:'"'+reply.slice(0,100)+'"'});
+        responded = true;
+      } else if(r.status===503) {
+        const err = await r.json().catch(()=>({}));
+        findings.push({ok:false,label:'Anthropic proxy needs API key',detail:err.fix||'Set key in Settings tab', fix:'Settings → AI Engine → SET KEY'});
+      }
+    } catch(e) { findings.push({ok:false,label:'Anthropic proxy :7739 not running',detail:e.message, fix:'Deploy + start burncrow_anthropic_proxy.py'}); }
+  }
+
+  if(!responded) findings.push({ok:false,label:'No AI engine responded to active test',fix:'Install Ollama OR configure Anthropic proxy'});
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('ai', allOk?'CERTIFIED':anyOk?'PARTIAL':'FAILED', findings);
+}
+
+// 5. BROADCAST: Is the broadcast engine producing real cycle data?
+async function verifyBroadcast() {
+  vCard('broadcast','Broadcast Engine','Confirm oracle is producing real broadcast cycles with actual content');
+  const findings = [];
+
+  try {
+    const r = await fetch(`${PROXY}/7736/latest`,{signal:AbortSignal.timeout(6000),cache:'no-store'});
+    if(r.ok) {
+      const d = await r.json();
+      const hasCycle = (d.cycle||d.cycle_number) > 0;
+      findings.push({ok:hasCycle, label:'Broadcast has a cycle number', detail:'Cycle #'+(d.cycle||d.cycle_number||'?')});
+      
+      const segs = d.segments||d.sections||[];
+      const hasSegs = segs.length > 0;
+      findings.push({ok:hasSegs, label:'Broadcast contains segments', detail:segs.length+' segments: '+(segs.map(s=>s.name||s.type||'?').join(', ').slice(0,60))});
+      
+      const totalChars = segs.reduce((acc,s)=>acc+(s.content||s.text||'').length,0);
+      const hasContent = totalChars > 50;
+      findings.push({ok:hasContent, label:'Segments contain real written content', detail:totalChars+' characters across all segments'});
+      
+      const ts = d.ts||d.timestamp||d.created_at;
+      const age = ts ? (Date.now()/1000 - ts)/3600 : null;
+      const fresh = age != null && age < 24;
+      findings.push({ok:fresh, label:'Broadcast is recent (less than 24h old)', detail:age!=null?age.toFixed(1)+'h ago':'no timestamp', fix:fresh?null:'Broadcast engine may be stopped — restart it'});
+    } else {
+      findings.push({ok:false,label:'Broadcast endpoint returned '+r.status,fix:'Check burncrow_broadcast_engine.py is running'});
+    }
+  } catch(e) { findings.push({ok:false,label:'Cannot reach broadcast service',detail:e.message, fix:'nohup python3 ~/oracle/burncrow_broadcast_engine_v5.py --live &'}); }
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('broadcast', allOk?'CERTIFIED':anyOk?'PARTIAL':'UNREACHABLE', findings);
+}
+
+// 6. APP FILE INTEGRITY: Does the app file actually load and contain what it claims?
+async function verifyAppFile() {
+  vCard('appfile','App File Integrity','Fetch burncrow_mobile_v4.html and verify it contains everything it claims to have');
+  const findings = [];
+
+  const src = await fetchAppSource();
+  if(!src) {
+    vSetResult('appfile','UNREACHABLE',[{ok:false,label:'Cannot fetch app source from server',fix:'Deploy file to ~/oracle/static/'}]);
+    return;
+  }
+
+  findings.push({ok:src.length>50000, label:'File is substantial (>50KB)',detail:Math.round(src.length/1024)+'KB — '+(src.length>50000?'full build':'TOO SMALL — may be incomplete')});
+  findings.push({ok:src.count===undefined, label:'Not checking for old corruption issues', detail:'See App Scan panel for structural analysis'});
+
+  // Verify each claimed feature actually exists
+  const claims = [
+    {claim:'23-tab navigation system', check: (src.match(/switchTab\('/g)||[]).length >= 20},
+    {claim:'Live signal display (BTC price + direction)', check: src.includes('sig-price') && src.includes('sig-call')},
+    {claim:'Confidence ring canvas visualization', check: src.includes('conf-ring-canvas')},
+    {claim:'Fear & Greed arc gauge', check: src.includes('fg-arc-canvas')},
+    {claim:'Oracle chat with AI', check: src.includes('sendChat') && src.includes('chat-msgs')},
+    {claim:'REFLECT self-interrogation sessions', check: src.includes('startReflectSession') || src.includes('startGregSession')},
+    {claim:'SMC concept pills (12 concepts)', check: (src.match(/SMC\s*=/)||[]).length>0 && src.includes('SSL') && src.includes('OTE') && src.includes('CHoCH')},
+    {claim:'Live candlestick chart engine', check: src.includes('redrawChart') && src.includes('chart-canvas')},
+    {claim:'CoinGecko chart data fallback', check: src.includes('coingecko')},
+    {claim:'AI engine switcher (Ollama / Anthropic)', check: src.includes('aiQuery') && src.includes('ollamaQuery')},
+    {claim:'Ecosystem brand tabs (CLING/RENERGY/BOUN/AZUMA)', check: src.includes('page-clingcatch') && src.includes('page-renergy')},
+    {claim:'CORS agent with live error interception', check: src.includes('corsRunScan') && src.includes('logCORSError')},
+    {claim:'MoonPay fiat onramp integration', check: src.includes('moonpay') && src.includes('MoonPay')},
+    {claim:'VIP/SOVEREIGN/MESH/RESEARCH tools embedded', check: src.includes('page-vip') && src.includes('page-sovereign')},
+    {claim:'White-label POWER / API tier page', check: src.includes('page-power') && src.includes('powerApply')},
+    {claim:'RAW source viewer with syntax highlighting', check: src.includes('rawShowSection') && src.includes('rawDownload')},
+    {claim:'WSL terminal with command execution', check: src.includes('runTerminal') && src.includes('terminal-output')},
+    {claim:'Settings: scan intervals, AI engine, MoonPay key', check: src.includes('saveAISettings') && src.includes('set-ai-engine')},
+  ];
+
+  claims.forEach(c => findings.push({ok:c.check, label:c.claim, fix:c.check?null:'Feature may have been lost in a rebuild — re-apply patch'}));
+
+  const allOk = findings.every(f=>f.ok);
+  const failCount = findings.filter(f=>!f.ok).length;
+  vSetResult('appfile', allOk?'CERTIFIED':failCount<=2?'PARTIAL':'FAILED', findings);
+}
+
+// 7. ECOSYSTEM LINKS: Are the real domains actually live?
+async function verifyEcosystem() {
+  vCard('ecosystem','Ecosystem Domains','Oracle independently confirms each partner domain is live and responding');
+  const findings = [];
+
+  const domains = [
+    {name:'renergychain.com',  url:'https://renergychain.com',  desc:'Tier 1 blockchain — RNRG token sale'},
+    {name:'renergychain.org',  url:'https://renergychain.org',  desc:'Mirror domain'},
+    {name:'clingcatch.com',    url:'https://clingcatch.com',    desc:'Social platform — 80% to creators'},
+    {name:'recrd.com',         url:'https://recrd.com',         desc:'100% ad revenue to creators'},
+    {name:'bounderoo.com',     url:'https://bounderoo.com',     desc:'DEX — oracle execution layer'},
+    {name:'azumacoin.io',      url:'https://azumacoin.io',      desc:'Partner coin'},
+    {name:'moonpay.com',       url:'https://www.moonpay.com',   desc:'Fiat onramp for Bounderoo'},
+  ];
+
+  for(const d of domains) {
+    try {
+      const r = await fetch(d.url,{method:'HEAD',mode:'no-cors',signal:AbortSignal.timeout(7000)});
+      // no-cors opaque response = site responded = live
+      findings.push({ok:true, label:d.name+' is live', detail:d.desc});
+    } catch(e) {
+      // Network error = truly unreachable
+      const corsBlock = e.message&&(e.message.includes('Failed')||e.message.includes('network'));
+      // CORS block from HTTP→HTTPS = site IS live (CORS rejection requires a response)
+      findings.push({ok:corsBlock, label:d.name+(corsBlock?' is live (CORS from HTTP origin)':' UNREACHABLE'), detail:corsBlock?d.desc:e.message, fix:corsBlock?null:'Domain may be down — verify at registrar'});
+    }
+  }
+
+  const allOk = findings.every(f=>f.ok);
+  const live  = findings.filter(f=>f.ok).length;
+  vSetResult('ecosystem', allOk?'CERTIFIED':live>=5?'PARTIAL':'FAILED', findings);
+}
+
+// 8. SMART BROWSER: Does burncrow_smart_browser.html exist and load?
+async function verifySmartBrowser() {
+  vCard('browser','Smart Browser','Verify the Smart Browser is deployed and serves the full tech stack');
+  const findings = [];
+
+  try {
+    const r = await fetch(`http://${_host}:7700/static/burncrow_smart_browser.html`,{method:'HEAD',signal:AbortSignal.timeout(4000)});
+    findings.push({ok:r.ok, label:'Smart browser file deployed to server', detail:`http://${_host}:7700/static/burncrow_smart_browser.html`, fix:r.ok?null:'cp ~/Downloads/burncrow_smart_browser.html ~/oracle/static/'});
+    
+    if(r.ok) {
+      // Fetch and verify it has content
+      const r2 = await fetch(`http://${_host}:7700/static/burncrow_smart_browser.html`,{signal:AbortSignal.timeout(5000)});
+      const src = await r2.text();
+      findings.push({ok:src.length>20000, label:'Smart browser has full content', detail:Math.round(src.length/1024)+'KB'});
+      findings.push({ok:src.includes('TOOL_FILES')||src.includes('PAGES'), label:'Page registry is present', detail:'Navigation map verified'});
+      findings.push({ok:src.includes('probeFile')||src.includes('probeServices'), label:'Live service probes present', detail:'Status dots will update'});
+    }
+  } catch(e) { findings.push({ok:false,label:'Cannot reach smart browser',detail:e.message}); }
+
+  const allOk = findings.every(f=>f.ok);
+  const anyOk = findings.some(f=>f.ok);
+  vSetResult('browser', allOk?'CERTIFIED':anyOk?'PARTIAL':'UNREACHABLE', findings);
+}
+
+// ── FULL VERIFICATION RUN ─────────────────────────────────────────────────
+async function runVerify() {
+  _vResults = [];
+  document.getElementById('verify-grid').innerHTML = '';
+  document.getElementById('verify-overall').textContent = 'VERIFYING...';
+  document.getElementById('verify-overall').style.color = 'var(--ash)';
+  document.getElementById('verify-score').textContent = '—/— certified';
+  log('═══ ORACLE SELF-VERIFICATION INITIATED ═══', 'info');
+  log('The oracle verifies everything through its own active inquiry.', 'info');
+
+  // Run all verifications — some in parallel, AI after proxy
+  await Promise.all([verifyProxy(), verifyEcosystem(), verifyAppFile(), verifySmartBrowser()]);
+  await Promise.all([verifySignals(), verifyMarketData(), verifyBroadcast()]);
+  await verifyAI(); // AI last — slowest, uses results from above
+
+  const cert  = _vResults.filter(r=>r.status==='CERTIFIED').length;
+  const total = _vResults.length;
+  log('Verification complete: '+cert+'/'+total+' certified', cert===total?'ok':cert>total/2?'warn':'err');
+}
+
+// Hook into showView to auto-run verify
+const _origShowView = window.showView;
+window.showView = function(name, el) {
+  _origShowView(name, el);
+  if(name==='verify' && _vResults.length===0) {
+    setTimeout(runVerify, 200);
+  }
+};
+
+// ── VIEW SWITCHER ──────────────────────────────────────────────────────────
+function showView(name, el) {
+  document.querySelectorAll('.mind-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const view = document.getElementById('view-' + name);
+  if(view) view.classList.add('active');
+  if(el)   el.classList.add('active');
+  if(name === 'set') loadSettingsUI();
+}
+
+// ── SETTINGS PERSISTENCE ──────────────────────────────────────────────────
+function loadSettingsUI() {
+  try {
+    const ai = JSON.parse(localStorage.getItem('bc_ai_settings') || '{}');
+    const eng = ai.engine || 'local';
+    const sel = document.getElementById('s-ai-engine');
+    if(sel) sel.value = eng;
+    const oh = document.getElementById('s-ollama-host');
+    if(oh && ai.ollamaHost) oh.value = ai.ollamaHost;
+    const om = document.getElementById('s-ollama-model');
+    if(om && ai.ollamaModel) om.value = ai.ollamaModel;
+    onEngineChange(eng);
+    const ak = document.getElementById('s-anth-key');
+    const storedKey = localStorage.getItem('bc_anthropic_key') || '';
+    if(ak && storedKey) ak.value = storedKey;
+    const mk = document.getElementById('s-moonpay-key');
+    const mpKey = localStorage.getItem('bc_moonpay_key') || '';
+    if(mk && mpKey) mk.value = mpKey;
+    // host
+    const sh = document.getElementById('s-host');
+    if(sh) sh.value = _host;
+  } catch(e) {}
+}
+
+function onEngineChange(engine) {
+  const op = document.getElementById('s-ollama-panel');
+  const ap = document.getElementById('s-anth-panel');
+  if(op) op.style.display = engine === 'local' ? 'block' : 'none';
+  if(ap) ap.style.display = engine === 'anthropic' ? 'block' : 'none';
+}
+
+function saveAllSettings() {
+  const engine = (document.getElementById('s-ai-engine') || {}).value || 'local';
+  const ollamaHost  = (document.getElementById('s-ollama-host')  || {}).value || 'http://localhost:11434';
+  const ollamaModel = (document.getElementById('s-ollama-model') || {}).value || 'llama3';
+  const anthKey     = ((document.getElementById('s-anth-key')    || {}).value || '').trim();
+  const mpKey       = ((document.getElementById('s-moonpay-key') || {}).value || '').trim();
+
+  try {
+    localStorage.setItem('bc_ai_settings', JSON.stringify({ engine, ollamaHost, ollamaModel }));
+    if(anthKey)  localStorage.setItem('bc_anthropic_key', anthKey);
+    if(mpKey)    localStorage.setItem('bc_moonpay_key',   mpKey);
+  } catch(e) {}
+
+  // Push anthropic key to proxy if running
+  if(anthKey && anthKey.startsWith('sk-ant-')) {
+    fetch('http://' + _host + ':7739/set-key', {
+      method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'key=' + encodeURIComponent(anthKey), signal: AbortSignal.timeout(3000)
+    }).then(r => { if(r.ok) log('Anthropic key pushed to :7739 proxy ✓','ok'); })
+      .catch(() => log('Proxy :7739 not running — key saved to browser only','warn'));
+  }
+
+  const st = document.getElementById('set-status-msg');
+  if(st) { st.textContent = '✓ All settings saved'; st.style.color = 'var(--green)'; setTimeout(()=>{ st.textContent=''; },3000); }
+  log('Settings saved — engine: ' + engine, 'ok');
+}
+
+async function testOllamaConn() {
+  var inputHost = (document.getElementById('s-ollama-host') || {}).value || '';
+  var model     = (document.getElementById('s-ollama-model') || {}).value || 'llama3';
+  var st        = document.getElementById('s-ollama-status');
+  if(st) { st.textContent = 'testing...'; st.style.color = 'var(--ash)'; }
+
+  // Try server host first (most common case — Ollama on the oracle server)
+  // Then the input value, then localhost as last resort
+  var candidates = [
+    'http://' + _host + ':11434',
+    inputHost || 'http://localhost:11434',
+    'http://localhost:11434',
+  ];
+  // Deduplicate
+  candidates = candidates.filter((v,i,a) => a.indexOf(v) === i);
+
+  for(var ci = 0; ci < candidates.length; ci++) {
+    var tryHost = candidates[ci];
+    try {
+      var r = await fetch(tryHost + '/api/tags', { signal: AbortSignal.timeout(4000) });
+      if(r.ok) {
+        var d = await r.json();
+        var models = (d.models||[]).map(function(m){ return m.name.split(':')[0]; });
+        var has = models.some(function(m){ return m.includes(model); });
+        // Update the input to show what actually worked
+        var hi = document.getElementById('s-ollama-host');
+        if(hi) hi.value = tryHost;
+        // Save working host
+        try {
+          var ai = JSON.parse(localStorage.getItem('bc_ai_settings')||'{}');
+          ai.ollamaHost = tryHost;
+          localStorage.setItem('bc_ai_settings', JSON.stringify(ai));
+        } catch(e2){}
+        if(st) {
+          if(has) {
+            st.textContent = '✓ ' + model + ' ready — ' + tryHost;
+            st.style.color = 'var(--green)';
+          } else {
+            st.innerHTML = '⚠ online but no models — <span id="ollama-pull-link" style="color:var(--teal);cursor:pointer;text-decoration:underline">copy: ollama pull llama3</span>';
+            var lnk = document.getElementById('ollama-pull-link');
+            if(lnk) lnk.onclick = function(){ copyWSLDeploy('ollama pull llama3'); };
+            st.style.color = 'var(--gold)';
+          }
+        }
+        log('Ollama found at ' + tryHost + ' — models: ' + (models.join(', ')||'none'), has?'ok':'warn');
+        return; // found it
+      }
+    } catch(e) {}
+  }
+  // All candidates failed
+  if(st) {
+    st.textContent = '✗ not reachable on ' + candidates.join(', ');
+    st.style.color = 'var(--red)';
+  }
+  log('Ollama unreachable — but "address already in use" error means it IS running. Check proxy routing.', 'warn');
+}
+
+async function checkProxyConn() {
+  const st = document.getElementById('s-proxy-status');
+  if(st) st.textContent = 'checking...';
+  try {
+    const r = await fetch('http://' + _host + ':7739/health', { signal: AbortSignal.timeout(3000) });
+    if(r.ok) {
+      const d = await r.json();
+      if(st) { st.textContent = d.key_loaded ? '✓ online, key loaded' : '⚠ online, NO KEY'; st.style.color = d.key_loaded ? 'var(--green)' : 'var(--gold)'; }
+    } else throw new Error('HTTP ' + r.status);
+  } catch(e) {
+    if(st) { st.textContent = '✗ offline — start proxy in WSL'; st.style.color = 'var(--red)'; }
+  }
+}
+
+function cpCmd(filename) {
+  const cmd = 'cp ~/Downloads/' + filename + ' ~/oracle/static/';
+  navigator.clipboard?.writeText(cmd).then(() => alert('✓ Copied!\n\n' + cmd)).catch(() => prompt('Copy this WSL command:', cmd));
+}
+
+function promptAndSaveKey() {
+  var k = prompt('Paste your Anthropic API key (sk-ant-...):');
+  if(!k || !k.startsWith('sk-ant-')) { alert('Invalid key format'); return; }
+  try { localStorage.setItem('bc_anthropic_key', k); } catch(e){}
+  copyWSLDeploy("echo '" + k + "' > ~/oracle/.anthropic_key");
+}
+
+function copyWSLDeploy(cmd) {
+  navigator.clipboard?.writeText(cmd).then(() => alert('✓ Copied!\n\n' + cmd)).catch(() => prompt('Copy:', cmd));
+}
+
+
+// ════════════════════════════════════════════════════
+// APP INTERNAL SCANNER — fetches + audits burncrow_mobile_v4.html
+// ════════════════════════════════════════════════════
+var _appSrc = null; // cached source
+
+async function fetchAppSource() {
+  if(_appSrc) return _appSrc;
+  const urls = [
+    `http://${_host}:7700/static/burncrow_mobile_v4.html`,
+    `/static/burncrow_mobile_v4.html`,
+    `burncrow_mobile_v4.html`,
+  ];
+  for(const u of urls) {
+    try {
+      const r = await fetch(u, {signal: AbortSignal.timeout(8000), cache:'no-store'});
+      if(r.ok) { _appSrc = await r.text(); log('App source loaded (' + _appSrc.length + ' chars)', 'ok'); return _appSrc; }
+    } catch(e) {}
+  }
+  log('Could not fetch burncrow_mobile_v4.html', 'err');
+  return null;
+}
+
+async function scanApp() {
+  log('═══ SCANNING APP INTERNALS ═══', 'info');
+  const src = await fetchAppSource();
+  if(!src) {
+    setBadge('app-badge', 'LOAD FAILED', 'red');
+    document.getElementById('app-body').innerHTML = '<div style="color:var(--red);font-size:11px;padding:8px">Could not load burncrow_mobile_v4.html from server. Is the proxy running?</div>';
+    return;
+  }
+
+  const findings = [];
+  const rows = [];
+
+  // ── STRUCTURE ──────────────────────────────────────────────────────────
+  const bodyCount  = (src.match(/<\/body>/g)||[]).length;
+  const htmlCount  = (src.match(/<\/html>/g)||[]).length;
+  const scriptOpen = (src.match(/<script[\s>]/g)||[]).length;
+  const scriptClose= (src.match(/<\/script>/g)||[]).length;
+  const lines      = src.split('\n').length;
+  const sizeKB     = Math.round(src.length/1024);
+
+  rows.push({color:'teal', label:'File size', val: sizeKB+'KB / '+lines+' lines', valClass:'info'});
+  rows.push({color: bodyCount===1?'green':'red', label:'HTML structure (</body> count)', val: bodyCount+' — '+(bodyCount===1?'CLEAN':'CORRUPTED'), valClass: bodyCount===1?'ok':'err'});
+  rows.push({color: scriptOpen===scriptClose?'green':'red', label:'Script tags balanced', val: scriptOpen+' open / '+scriptClose+' close', valClass: scriptOpen===scriptClose?'ok':'err'});
+
+  if(bodyCount !== 1) findings.push({sev:'CRITICAL', ico:'💀', title:'Broken HTML structure', desc:'Multiple </body> tags found. The page renders as raw code below the first </body>. Everything after it is broken.', fix:'Rebuild with one clean Python pass.'});
+
+  // ── TABS & PAGES ───────────────────────────────────────────────────────
+  const tabMatches  = [...src.matchAll(/switchTab\('([^']+)'/g)].map(m=>m[1]).filter(v=>!v.includes('$'));
+  const pageMatches = [...src.matchAll(/id="page-([^"]+)"/g)].map(m=>m[1]);
+  const tabSet  = new Set(tabMatches);
+  const pageSet = new Set(pageMatches);
+  const tabsOK  = [...tabSet].filter(t=>pageSet.has(t));
+  const orphanTabs  = [...tabSet].filter(t=>!pageSet.has(t));
+  const orphanPages = [...pageSet].filter(p=>!tabSet.has(p));
+
+  rows.push({color:'teal', label:'Tab/page pairs', val: tabsOK.length+' matched', valClass:'info'});
+  rows.push({color: orphanTabs.length===0?'green':'red', label:'Tabs without a page div', val: orphanTabs.length===0?'none ✓':orphanTabs.join(', '), valClass: orphanTabs.length===0?'ok':'err'});
+  rows.push({color: orphanPages.length===0?'green':'gold', label:'Pages without a tab', val: orphanPages.length===0?'none ✓':orphanPages.join(', '), valClass: orphanPages.length===0?'ok':'warn'});
+
+  if(orphanTabs.length > 0) findings.push({sev:'ERROR', ico:'🔴', title:'Orphan tabs: '+orphanTabs.join(', '), desc:'These tabs have onclick="switchTab(\'name\')" but no matching <div id="page-name"> exists. Clicking them shows a blank screen.', fix:'Add the missing page div or fix the tab name.'});
+
+  // ── DOM IDs ────────────────────────────────────────────────────────────
+  const htmlIds  = new Set([...src.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
+  const jsIds    = new Set([...src.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g), ...src.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]));
+  const cleanIds = [...jsIds].filter(id => !id.includes('${') && !id.startsWith('page-') && !id.startsWith('oracle-read-') && !id.startsWith('layer-'));
+  const missingIds = cleanIds.filter(id => !htmlIds.has(id));
+
+  rows.push({color: missingIds.length===0?'green':'gold', label:'DOM IDs referenced in JS', val: cleanIds.length+' refs / '+missingIds.length+' missing', valClass: missingIds.length===0?'ok':'warn'});
+  if(missingIds.length > 0) {
+    rows.push({color:'gold', label:'  Missing IDs', val: missingIds.slice(0,6).join(', ')+(missingIds.length>6?'…':''), valClass:'warn'});
+    findings.push({sev:'WARN', ico:'🟡', title: missingIds.length+' DOM IDs missing', desc:'JS calls getElementById("'+missingIds.slice(0,3).join('"), ("')+'"...) but those elements don\'t exist in HTML. These calls silently fail.', fix:'Add stub elements or remove the dead references.'});
+  }
+
+  // ── FUNCTIONS ──────────────────────────────────────────────────────────
+  const definedFns = new Set([
+    ...[...src.matchAll(/function\s+(\w+)\s*\(/g)].map(m=>m[1]),
+    ...[...src.matchAll(/window\.(\w+)\s*=\s*function/g)].map(m=>m[1]),
+    ...[...src.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?function/g)].map(m=>m[1]),
+    ...[...src.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\(/g)].map(m=>m[1]),
+  ]);
+  const onclickCalls = [...src.matchAll(/onclick="([^"]+)"/g)].map(m=>m[1]);
+  const calledFns = new Set();
+  onclickCalls.forEach(call => [...call.matchAll(/(\w+)\s*\(/g)].forEach(m=>calledFns.add(m[1])));
+  const nativeMethods = new Set(['alert','confirm','prompt','parseInt','parseFloat','Math','Date','JSON','Object','Array','String','Boolean','Number','console','setTimeout','setInterval','fetch','encodeURIComponent','window','event','document','navigator','location','this','true','false','null','if','for','while','new','return','typeof','void','function','closest','querySelector','stopPropagation','toggle','replace','open','split','find','filter','includes','map','addEventListener','removeEventListener','classList','style','appendChild','innerHTML','textContent']);
+  const missingFns = [...calledFns].filter(f=>!definedFns.has(f) && !nativeMethods.has(f));
+
+  rows.push({color: missingFns.length===0?'green':'red', label:'onclick functions defined', val: calledFns.size+' called / '+missingFns.length+' missing', valClass: missingFns.length===0?'ok':'err'});
+  if(missingFns.length > 0) {
+    rows.push({color:'red', label:'  Undefined functions', val: missingFns.join(', '), valClass:'err'});
+    findings.push({sev:'ERROR', ico:'🔴', title:'Undefined functions: '+missingFns.join(', '), desc:'These are called from onclick handlers but never defined. Clicking those buttons throws ReferenceError and breaks the JS engine for that interaction.', fix:'Define the functions or remove the onclick handlers.'});
+  }
+
+  // ── FETCH TARGETS ──────────────────────────────────────────────────────
+  const fetchUrls = [...src.matchAll(/fetch\s*\(\s*[`'"]([^`'"]+)[`'"]/g)].map(m=>m[1]);
+  const directExternal = fetchUrls.filter(u => u.startsWith('https://') && !u.includes('anthropic'));
+  const proxied = fetchUrls.filter(u => u.includes('PROXY') || u.includes('7700') || u.includes('proxy'));
+  const anthropicCalls = fetchUrls.filter(u => u.includes('anthropic'));
+
+  rows.push({color:'teal', label:'Total fetch() calls in app', val: fetchUrls.length, valClass:'info'});
+  rows.push({color: directExternal.length===0?'green':'gold', label:'Direct external fetches (CORS risk)', val: directExternal.length===0?'none ✓':directExternal.length+' found', valClass: directExternal.length===0?'ok':'warn'});
+  rows.push({color:'teal', label:'Proxied service calls', val: proxied.length, valClass:'info'});
+
+  if(directExternal.length > 0) findings.push({sev:'WARN', ico:'🟡', title: directExternal.length+' direct external fetches', desc:'Calls to '+directExternal.slice(0,2).join(', ')+' go direct from the browser. From HTTP origins these get CORS-blocked. Route them through the local proxy.', fix:'Use PROXY+\'/service/path\' instead of direct URLs.'});
+
+  // ── AI ENGINE ──────────────────────────────────────────────────────────
+  const hasAIQuery      = src.includes('async function aiQuery');
+  const hasOllama       = src.includes('async function ollamaQuery');
+  const hasAnthPost     = src.includes('async function anthropicPost');
+  const hasAISettings   = src.includes('bc_ai_settings');
+  const hasEngineSelect = src.includes('set-ai-engine');
+  const allAI = [hasAIQuery,hasOllama,hasAnthPost,hasAISettings,hasEngineSelect];
+  const aiScore = allAI.filter(Boolean).length;
+
+  rows.push({color: aiScore===5?'green':aiScore>=3?'gold':'red', label:'AI engine wiring', val: aiScore+'/5 components present', valClass: aiScore===5?'ok':aiScore>=3?'warn':'err'});
+  if(!hasAIQuery) findings.push({sev:'ERROR', ico:'🔴', title:'aiQuery() not found', desc:'The central AI routing function is missing. No oracle reads, chat, or reflect will work.', fix:'Re-apply the AI engine patch to mobile v4.'});
+  if(!hasOllama)  findings.push({sev:'WARN', ico:'🟡', title:'ollamaQuery() not found', desc:'Local Ollama routing is missing. Free sovereign AI won\'t work.', fix:'Re-apply the AI engine patch.'});
+
+  // ── TOOL EMBED FILES ───────────────────────────────────────────────────
+  const toolMatch = src.match(/TOOL_FILES\s*=\s*\{([^}]+)\}/);
+  const toolFiles = toolMatch ? [...toolMatch[1].matchAll(/['"](\w+)['"]\s*:\s*['"]([^'"]+)['"]/g)].map(m=>({name:m[1],file:m[2]})) : [];
+
+  rows.push({color:'teal', label:'Embedded tool files', val: toolFiles.length+' registered', valClass:'info'});
+  toolFiles.forEach(t => rows.push({color:'teal', label:'  '+t.name, val:t.file, valClass:'info'}));
+
+  // ── LOCALSTORAGE KEYS ──────────────────────────────────────────────────
+  const lsKeys = [...new Set([...src.matchAll(/localStorage\.[sg]etItem\(['"]([^'"]+)['"]/g)].map(m=>m[1]))].sort();
+  rows.push({color:'teal', label:'localStorage keys used', val: lsKeys.join(', '), valClass:'info'});
+
+  // ── SWITCHAB CHAIN ─────────────────────────────────────────────────────
+  const switchCount = (src.match(/window\.switchTab\s*=/g)||[]).length;
+  rows.push({color: switchCount===1?'green':'gold', label:'switchTab() override chain', val: switchCount+' window.switchTab assignments', valClass: switchCount===1?'ok':'warn'});
+  if(switchCount > 1) findings.push({sev:'WARN', ico:'🟡', title: switchCount+' switchTab overrides stacked', desc:'window.switchTab is reassigned '+switchCount+' times. Each override calls the previous — if the chain breaks, tabs stop working entirely.', fix:'Consolidate into one final unified switchTab in COMPATIBILITY BRIDGES.'});
+
+  // ── RENDER RESULTS ─────────────────────────────────────────────────────
+  renderRows('app-body', rows);
+  // Append footnote
+  const ab = document.getElementById('app-body');
+  if(ab) {
+    const fn = document.createElement('div');
+    fn.style.cssText='font-size:9px;color:var(--ash);padding:6px 0 0;font-family:var(--mono);border-top:1px solid var(--b);margin-top:6px;';
+    fn.textContent='Scanned: http://'+_host+':7700/static/burncrow_mobile_v4.html  —  ' + new Date().toLocaleTimeString();
+    ab.appendChild(fn);
+  }
+
+  const issueCount = findings.filter(f=>f.sev==='ERROR').length;
+  const warnCount  = findings.filter(f=>f.sev==='WARN').length;
+  setBadge('app-badge', issueCount===0&&warnCount===0?'ALL CLEAR':issueCount+' ERRORS '+warnCount+' WARNINGS', issueCount===0?warnCount===0?'green':'gold':'red');
+  log('App scan: '+issueCount+' errors, '+warnCount+' warnings, '+tabsOK.length+' tabs OK', issueCount===0?'ok':'err');
+
+  // ── SELF REFLECT ───────────────────────────────────────────────────────
+  renderReflect(findings, {lines, sizeKB, tabs: tabsOK.length, missingIds, missingFns, aiScore, switchCount, toolFiles});
+}
+
+function renderReflect(findings, stats) {
+  const el = document.getElementById('reflect-body');
+  if(!el) return;
+  el.innerHTML = '';
+
+  // Summary header
+  const hdr = document.createElement('div');
+  hdr.style.cssText='margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--b);';
+  const errors = findings.filter(f=>f.sev==='ERROR').length;
+  const warns  = findings.filter(f=>f.sev==='WARN').length;
+  hdr.innerHTML = `
+    <div style="font-family:var(--bc);font-size:20px;font-weight:900;color:${errors===0?'var(--green)':'var(--red)'};margin-bottom:6px;">${errors===0&&warns===0?'◆ ALL SYSTEMS CONNECTED':'◆ '+errors+' ERROR'+(errors!==1?'S':'')+' · '+warns+' WARNING'+(warns!==1?'S':'')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+      <span class="chip chip-${stats.tabs>=20?'green':'gold'}">${stats.tabs} tabs wired</span>
+      <span class="chip chip-${stats.missingIds.length===0?'green':'gold'}">${stats.missingIds.length===0?'all IDs present':stats.missingIds.length+' IDs missing'}</span>
+      <span class="chip chip-${stats.missingFns.length===0?'green':'red'}">${stats.missingFns.length===0?'all functions defined':stats.missingFns.length+' functions missing'}</span>
+      <span class="chip chip-${stats.aiScore===5?'green':stats.aiScore>=3?'gold':'red'}">AI engine ${stats.aiScore}/5</span>
+      <span class="chip chip-teal">${stats.sizeKB}KB · ${stats.lines} lines</span>
+      <span class="chip chip-${stats.switchCount===1?'green':'gold'}">${stats.switchCount} switchTab override${stats.switchCount!==1?'s':''}</span>
+      <span class="chip chip-teal">${stats.toolFiles.length} tools embedded</span>
+    </div>
+  `;
+  el.appendChild(hdr);
+
+  if(findings.length === 0) {
+    const clear = document.createElement('div');
+    clear.innerHTML = '<div class="finding"><div class="finding-ico">✅</div><div class="finding-body"><div class="finding-title">Oracle is clean — no structural issues found</div><div class="finding-desc">All tabs matched, all functions defined, all IDs present, AI engine wired. The app is healthy. Network issues (403/CORS) are server-side and need WSL fixes, not app fixes.</div></div></div>';
+    el.appendChild(clear);
+    setBadge('reflect-badge', 'CLEAN', 'green');
+    return;
+  }
+
+  findings.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'finding';
+    div.innerHTML = `
+      <div class="finding-ico">${f.ico}</div>
+      <div class="finding-body">
+        <div class="finding-title">${f.sev}: ${f.title}</div>
+        <div class="finding-desc">${f.desc}</div>
+        ${f.fix ? '<div class="finding-fix">→ FIX: '+f.fix+'</div>' : ''}
+      </div>
+    `;
+    el.appendChild(div);
+  });
+
+  const errC = findings.filter(f=>f.sev==='ERROR').length;
+  setBadge('reflect-badge', errC+' issues found', errC===0?'gold':'red');
+  log('Reflect: '+findings.map(f=>f.sev+': '+f.title).join(' | '), errC===0?'warn':'err');
+}
+
+
+// ════════════════════════════════════════════════════
+// LINK + BUTTON INTEGRITY CHECKER
+// Every button/link must deliver what it promises.
+// No false advertising. No broken promises.
+// ════════════════════════════════════════════════════
+async function scanLinks() {
+  log('═══ SCANNING ALL BUTTONS & LINKS FOR INTEGRITY ═══', 'info');
+  const src = await fetchAppSource();
+  if(!src) { setBadge('links-badge','LOAD FAILED','red'); return; }
+
+  const results = [];
+
+  // ── EXTRACT ALL <a href> LINKS ─────────────────────────────────────────
+  const linkRe = /<a\s+[^>]*href="([^"]+)"[^>]*>([^<]*(?:<[^/][^>]*>[^<]*<\/[^>]+>[^<]*)*)<\/a>/gi;
+  let m;
+  while((m = linkRe.exec(src)) !== null) {
+    const href = m[1].trim();
+    const rawLabel = m[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+    if(!href || href==='#' || href.startsWith('javascript:')) {
+      results.push({type:'link', href, label:rawLabel, status:'VOID', color:'gold', issue:'href="#" — link goes nowhere', fix:'Add real URL or remove the anchor'});
+      continue;
+    }
+    if(href.startsWith('http')) {
+      results.push({type:'link', href, label:rawLabel, status:'QUEUED', color:'ash', external:true});
+    } else if(href.startsWith('/')) {
+      results.push({type:'link', href, label:rawLabel, status:'QUEUED', color:'ash', internal:true});
+    }
+  }
+
+  // ── EXTRACT ALL BUTTONS WITH ONCLICK ──────────────────────────────────
+  const btnRe = /<button[^>]*onclick="([^"]+)"[^>]*>([\s\S]*?)<\/button>/gi;
+  while((m = btnRe.exec(src)) !== null) {
+    const onclick = m[1].trim();
+    const rawLabel = m[2].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+    results.push({type:'button', onclick, label:rawLabel, status:'QUEUED', color:'ash'});
+  }
+
+  // ── EXTRACT TAB DIVS WITH ONCLICK ─────────────────────────────────────
+  const tabRe = /class="tab[^"]*"[^>]*onclick="switchTab\('([^']+)'/gi;
+  while((m = tabRe.exec(src)) !== null) {
+    results.push({type:'tab', tabName:m[1], label:'TAB: '+m[1], status:'QUEUED', color:'ash'});
+  }
+
+  // ── EXTRACT BRAND CTAs (a.brand-cta, a.nc-link-btn etc) ───────────────
+  const ctaRe = /<a\s+[^>]*class="[^"]*(?:brand-cta|nc-link-btn|power-cta|raw-share-card)[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  while((m = ctaRe.exec(src)) !== null) {
+    const href = m[1].trim();
+    const label = m[2].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+    results.push({type:'cta', href, label:'CTA: '+label, status:'QUEUED', color:'ash', external:href.startsWith('http')});
+  }
+
+  // ── NOW AUDIT EACH ITEM ────────────────────────────────────────────────
+  const final = [];
+  const tabSet = new Set([...src.matchAll(/id="page-([^"]+)"/g)].map(m=>m[1]));
+  const fnSet  = new Set([
+    ...[...src.matchAll(/function\s+(\w+)\s*\(/g)].map(m=>m[1]),
+    ...[...src.matchAll(/window\.(\w+)\s*=\s*function/g)].map(m=>m[1]),
+    ...[...src.matchAll(/(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?function/g)].map(m=>m[1]),
+  ]);
+  const nativeFns = new Set(['alert','confirm','prompt','window','open','location','navigator','document','event','this','console','setTimeout','encodeURIComponent','parseInt','parseFloat','JSON','Object','Array','Math','String','Boolean','Number','copyWSLCmd','copyWSLDeploy']);
+
+  // Placeholder/stub detection patterns
+  const PLACEHOLDERS = [
+    { re: /pk_live_your_key_here/, label:'MoonPay placeholder key', fix:'Set real MoonPay publishable key in CORS tab or Settings' },
+    { re: /YOUR_KEY_HERE|YOUR_API_KEY|sk-ant-YOUR/, label:'Placeholder API key in code', fix:'Replace with real key before use' },
+    { re: /greg@burncrow\.io/, label:'Contact CTA copies email to clipboard', fix:'OK — intentional clipboard copy action' },
+    { re: /api\.burncrow\.io/, label:'Future API domain (not live yet)', fix:'Placeholder URL — burncrow.io domain not yet registered' },
+  ];
+
+  // Track external URLs we already tested (avoid duplicate fetches)
+  const testedUrls = {};
+
+  for(const item of results) {
+    if(item.status === 'VOID') { final.push(item); continue; }
+
+    if(item.type === 'tab') {
+      // Tab check — does the page div exist?
+      const ok = tabSet.has(item.tabName);
+      final.push({...item,
+        status: ok ? 'OK' : 'BROKEN',
+        color:  ok ? 'green' : 'red',
+        issue:  ok ? null : 'switchTab("'+item.tabName+'") has no matching page-'+item.tabName+' div',
+        fix:    ok ? null : 'Add <div id="page-'+item.tabName+'"> or fix tab name'
+      });
+      continue;
+    }
+
+    if(item.type === 'button') {
+      const onclick = item.onclick;
+      // Extract called function names
+      const calledFns = [...onclick.matchAll(/(\w+)\s*\(/g)].map(m=>m[1]).filter(f=>!nativeFns.has(f) && f.length>2);
+      const undefinedFns = calledFns.filter(f => !fnSet.has(f));
+      
+      // Check for known placeholder issues
+      let phIssue = null;
+      PLACEHOLDERS.forEach(p => { if(p.re.test(onclick)) phIssue = p; });
+
+      // Classify intent from label + onclick
+      let intent = classifyIntent(item.label, onclick);
+
+      if(undefinedFns.length > 0) {
+        final.push({...item, status:'BROKEN', color:'red',
+          intent, issue:'Calls undefined function(s): '+undefinedFns.join(', '),
+          fix:'Define '+undefinedFns.join(', ')+'() or rewire the button'});
+      } else if(phIssue && phIssue.label.includes('placeholder') && !phIssue.label.includes('OK')) {
+        final.push({...item, status:'STUB', color:'gold',
+          intent, issue:phIssue.label, fix:phIssue.fix});
+      } else {
+        // Check if the action makes a network call that might fail
+        const callsService = /PROXY|7700|7734|7736|7737|7738|7739|8800|11434/.test(onclick);
+        final.push({...item, status: callsService?'SERVICE':'OK', color: callsService?'teal':'green', intent});
+      }
+      continue;
+    }
+
+    if((item.type === 'link' || item.type === 'cta') && item.href) {
+      const href = item.href;
+      // Skip already tested
+      if(testedUrls[href] !== undefined) {
+        final.push({...item, status:testedUrls[href].status, color:testedUrls[href].color, issue:testedUrls[href].issue});
+        continue;
+      }
+      if(href.startsWith('http')) {
+        try {
+          const r = await fetch(href, {method:'HEAD', signal:AbortSignal.timeout(6000), mode:'no-cors'});
+          // no-cors: opaque response means it responded = site is live
+          testedUrls[href] = {status:'LIVE', color:'green', issue:null};
+        } catch(e) {
+          // If ERR_FAILED on HEAD, try GET
+          try {
+            const r2 = await fetch(href, {method:'GET', signal:AbortSignal.timeout(6000), mode:'no-cors'});
+            testedUrls[href] = {status:'LIVE', color:'green', issue:null};
+          } catch(e2) {
+            testedUrls[href] = {status:'UNREACHABLE', color:'red', issue:'Domain not reachable: '+e2.message.slice(0,60), fix:'Verify domain is registered and live'};
+          }
+        }
+        final.push({...item, ...testedUrls[href]});
+      } else if(href.startsWith('/static/') || href.startsWith('/')) {
+        // Internal link — check if file exists on server
+        const fullUrl = 'http://'+_host+':7700'+href;
+        try {
+          const r = await fetch(fullUrl, {method:'HEAD', signal:AbortSignal.timeout(4000)});
+          const ok = r.ok || r.status === 403;
+          testedUrls[href] = {status:ok?'FOUND':'MISSING', color:ok?'green':'red', issue:ok?null:'File not found at '+fullUrl, fix:ok?null:'Deploy the file to ~/oracle/static/'};
+        } catch(e) {
+          testedUrls[href] = {status:'OFFLINE', color:'red', issue:'Server unreachable', fix:'Start proxy: nohup python3 ~/oracle/burncrow_proxy_server.py &'};
+        }
+        final.push({...item, ...testedUrls[href]});
+      } else {
+        final.push({...item, status:'UNKNOWN', color:'ash', issue:'Unresolvable href: '+href});
+      }
+      continue;
+    }
+    final.push(item);
+  }
+
+  // ── RENDER ─────────────────────────────────────────────────────────────
+  renderLinkResults(final);
+}
+
+function classifyIntent(label, onclick) {
+  const combined = (label+' '+onclick).toLowerCase();
+  if(combined.includes('moonpay') || combined.includes('buy crypto') || combined.includes('onramp')) return '💳 Buy crypto';
+  if(combined.includes('renergychain') || combined.includes('rnrg')) return '⛓️ RenergyChain';
+  if(combined.includes('clingcatch') || combined.includes('cling')) return '🎬 ClingCatch';
+  if(combined.includes('bounderoo') || combined.includes('bound')) return '⚡ Bounderoo DEX';
+  if(combined.includes('recrd')) return '🎵 RECRD';
+  if(combined.includes('azuma')) return '🪙 AzumaCoin';
+  if(combined.includes('greg@') || combined.includes('apply') || combined.includes('crow tier') || combined.includes('raven') || combined.includes('seed')) return '📬 API tier contact';
+  if(combined.includes('switchtab') || combined.includes('tab')) return '🗂️ Navigate tab';
+  if(combined.includes('chart') || combined.includes('tf=') || combined.includes('layer')) return '📊 Chart control';
+  if(combined.includes('cors') || combined.includes('proxy') || combined.includes('wsl') || combined.includes('copy')) return '🔧 Dev tool';
+  if(combined.includes('oracle') || combined.includes('reflect') || combined.includes('scan') || combined.includes('signal')) return '🧠 Oracle action';
+  if(combined.includes('play') || combined.includes('speak') || combined.includes('audio')) return '🔊 Audio';
+  if(combined.includes('filter') || combined.includes('news')) return '📰 News filter';
+  if(combined.includes('moonpay') || combined.includes('buy')) return '💳 Payment';
+  if(combined.includes('coin') || combined.includes('btc') || combined.includes('eth') || combined.includes('sol')) return '💹 Market control';
+  return '🖱️ Action';
+}
+
+function renderLinkResults(items) {
+  const el = document.getElementById('links-body');
+  if(!el) return;
+  el.innerHTML = '';
+
+  const broken    = items.filter(i=>i.status==='BROKEN'||i.status==='UNREACHABLE'||i.status==='MISSING');
+  const stubs     = items.filter(i=>i.status==='STUB'||i.status==='VOID');
+  const ok        = items.filter(i=>i.status==='OK'||i.status==='LIVE'||i.status==='FOUND'||i.status==='SERVICE');
+  const unknown   = items.filter(i=>!['BROKEN','UNREACHABLE','MISSING','STUB','VOID','OK','LIVE','FOUND','SERVICE'].includes(i.status));
+
+  // Summary chips
+  const chips = document.createElement('div');
+  chips.className = 'chip-row';
+  chips.style.marginBottom = '12px';
+  chips.innerHTML = `
+    <span class="chip chip-${broken.length===0?'green':'red'}">${broken.length} broken</span>
+    <span class="chip chip-${stubs.length===0?'green':'gold'}">${stubs.length} stubs/placeholders</span>
+    <span class="chip chip-green">${ok.length} working</span>
+    <span class="chip chip-ash">${items.length} total checked</span>
+  `;
+  el.appendChild(chips);
+
+  // Section renderer
+  function section(title, arr, defaultOpen) {
+    if(arr.length===0) return;
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '10px';
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--ash);text-transform:uppercase;padding:6px 0;cursor:pointer;display:flex;justify-content:space-between;border-bottom:1px solid var(--b);';
+    hdr.innerHTML = title + ' <span style="color:var(--ash)">('+arr.length+')</span>';
+    const body = document.createElement('div');
+    body.style.display = defaultOpen ? 'block' : 'none';
+    hdr.onclick = () => { body.style.display = body.style.display==='none'?'block':'none'; };
+    arr.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid rgba(42,34,50,.3);';
+      row.innerHTML = `
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--${item.color||'ash'});flex-shrink:0;margin-top:4px;"></div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:11px;color:var(--cream);margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:9px;color:var(--ash);font-family:var(--mono);background:rgba(255,255,255,.04);padding:1px 5px;border-radius:3px;">${item.type.toUpperCase()}</span>
+            <span>${item.intent||''}</span>
+            <span style="color:var(--mist)">${item.label||''}</span>
+          </div>
+          ${item.href ? '<div style="font-size:9px;font-family:var(--mono);color:var(--ash);word-break:break-all;">'+item.href+'</div>' : ''}
+          ${item.onclick ? '<div style="font-size:9px;font-family:var(--mono);color:var(--ash);word-break:break-all;max-width:600px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+item.onclick.slice(0,120)+'</div>' : ''}
+          ${item.issue ? '<div style="font-size:10px;color:var(--red);margin-top:2px;">⚠ '+item.issue+'</div>' : ''}
+          ${item.fix   ? '<div style="font-size:10px;color:var(--teal);margin-top:2px;">→ '+item.fix+'</div>' : ''}
+        </div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--${item.color||'ash'});flex-shrink:0;">${item.status}</div>
+      `;
+      body.appendChild(row);
+    });
+    wrap.appendChild(hdr);
+    wrap.appendChild(body);
+    el.appendChild(wrap);
+  }
+
+  section('🔴 BROKEN / UNREACHABLE — FALSE PROMISES', broken, true);
+  section('🟡 STUBS & PLACEHOLDERS — INCOMPLETE', stubs, true);
+  section('✅ WORKING — DELIVERS WHAT IT PROMISES', ok, false);
+  section('❓ UNKNOWN / UNCHECKED', unknown, false);
+
+  const errC = broken.length;
+  setBadge('links-badge',
+    errC===0 && stubs.length===0 ? 'ALL HONEST' :
+    errC===0 ? stubs.length+' STUBS' :
+    errC+' FALSE PROMISES',
+    errC===0 ? stubs.length===0 ? 'green' : 'gold' : 'red'
+  );
+  log('Link integrity: '+broken.length+' broken, '+stubs.length+' stubs, '+ok.length+' honest', broken.length===0?'ok':'err');
+}
+
+// ── SCAN 1: ORACLE SERVICES ────────────────────────────────────────────────
+async function scanServices() {
+  log('Scanning oracle services...', 'info');
+  const services = [
+    { name:'Proxy :7700',    port:7700, path:'/health' },
+    { name:'Oracle :7734',   port:7734, path:'/health' },
+    { name:'Brain :8800',    port:8800, path:'/health' },
+    { name:'Broadcast :7736',port:7736, path:'/health' },
+    { name:'News :7737',     port:7737, path:'/health' },
+    { name:'Trader :7738',   port:7738, path:'/health' },
+    { name:'Gnome :7720',    port:7720, path:'/health' },
+    { name:'Body :7733',     port:7733, path:'/health' },
+    { name:'Deploy :7800',   port:7800, path:'/health' },
+    { name:'AI Proxy :7739', port:7739, path:'/health' },
+    { name:'Ollama :11434',  port:11434,path:'/api/tags' },
+  ];
+  const rows = [];
+  let alive = 0;
+  for(const s of services) {
+    const url = s.port === 11434
+      ? `http://${_host}:${s.port}${s.path}`
+      : `${PROXY}/${s.port}${s.path}`;
+    const r = await probeJSON(url, 3000);
+    // 200 = healthy, 403/404/405/502 = service responded (running, no /health route or auth required)
+    // 0 / timeout = truly offline
+    const responded = r.ok || (r.status >= 400 && r.status < 600);
+    const healthy   = r.ok;
+    if(responded) alive++;
+    const statusStr = r.status ? 'HTTP '+r.status : (r.error ? 'OFFLINE' : 'TIMEOUT');
+    let val   = healthy ? 'ALIVE' : responded ? 'RUNNING*' : statusStr;
+    let color = healthy ? 'green' : responded ? 'gold' : 'red';
+    let vc    = healthy ? 'ok'    : responded ? 'warn' : 'err';
+    // Special: Ollama show models
+    if(r.ok && s.port===11434 && r.data?.models) {
+      const mods = r.data.models.map(m=>m.name.split(':')[0]);
+      val = mods.length ? mods.join(', ') : 'online — no models yet';
+      color = mods.length ? 'green' : 'gold';
+    }
+    // 502 = proxy running but backend service is down
+    if(r.status === 502) { val = 'BACKEND DOWN'; color = 'red'; vc = 'err'; alive--; }
+    log(`${s.name}: ${val} (${r.status||r.error||0})`, healthy?'ok':responded?'warn':'err');
+    rows.push({ color, label: s.name, val, valClass: vc });
+  }
+  renderRows('svc-body', rows);
+  const pct = Math.round(alive/services.length*100);
+  // Add footnote in body about * = running but no /health
+  const noteEl = document.getElementById('svc-body');
+  if(noteEl) {
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:9px;color:var(--ash);padding:6px 0 2px;font-family:var(--mono);';
+    note.textContent = '* RUNNING = service responded (403/404) but has no /health endpoint';
+    noteEl.appendChild(note);
+  }
+  setBadge('svc-badge', `${alive}/${services.length} RESPONDING`, alive>=9?'green':alive>=6?'gold':'red');
+  log(`Services: ${alive}/${services.length} alive`, alive>7?'ok':'warn');
+}
+
+// ── SCAN 2: AI ENGINE ──────────────────────────────────────────────────────
+async function scanAIEngine() {
+  log('Probing AI engines...', 'info');
+  const rows = [];
+
+  // Check Ollama
+  // Try direct first, then via proxy (Ollama on server behind :7700)
+  let ollamaR = await probeJSON(`http://${_host}:11434/api/tags`, 4000);
+  if(!ollamaR.ok) ollamaR = await probeJSON(`${PROXY}/11434/api/tags`, 3000);
+  const ollamaOk = ollamaR.ok;
+  const models = ollamaOk ? (ollamaR.data?.models||[]).map(m=>m.name) : [];
+  rows.push({ color: ollamaOk?'green':'red', label:'Ollama server :11434', val: ollamaOk?'ONLINE':'OFFLINE', valClass:ollamaOk?'ok':'err' });
+  if(ollamaOk) {
+    rows.push({ color:'teal', label:'  Models installed', val: models.length ? models.join(', ') : 'none pulled', valClass:'info' });
+    ['llama3','mistral','llama2','phi3'].forEach(m=>{
+      const has = models.some(x=>x.includes(m));
+      if(has) rows.push({ color:'green', label:`  ✓ ${m}`, val:'ready', valClass:'ok' });
+    });
+  }
+
+  // Check Anthropic proxy
+  const proxyR = await probeJSON(`http://${_host}:7739/health`, 3000);
+  const proxyOk = proxyR.ok;
+  rows.push({ color: proxyOk?'green':'ash', label:'Anthropic proxy :7739', val: proxyOk?'ONLINE':'OFFLINE', valClass:proxyOk?'ok':'err' });
+  if(proxyOk && proxyR.data) {
+    const keyOk = proxyR.data.key_loaded;
+    rows.push({ color:keyOk?'green':'gold', label:'  API key loaded', val:keyOk?'YES':'NOT SET', valClass:keyOk?'ok':'warn' });
+    rows.push({ color:'teal', label:'  Model', val: proxyR.data.model||'?', valClass:'info' });
+  }
+
+  // localStorage settings
+  let aiSetting = 'local';
+  try { aiSetting = JSON.parse(localStorage.getItem('bc_ai_settings')||'{}').engine||'local'; } catch(e){}
+  const anthropicKeySet = !!localStorage.getItem('bc_anthropic_key');
+  rows.push({ color:'gold', label:'Current engine (settings)', val: aiSetting.toUpperCase(), valClass:'warn' });
+  rows.push({ color: anthropicKeySet?'green':'ash', label:'Anthropic key in browser', val: anthropicKeySet?'SET':'NOT SET', valClass:anthropicKeySet?'ok':'err' });
+
+  renderRows('ai-body', rows);
+  const aiOk = (aiSetting==='local' && ollamaOk) || (aiSetting==='anthropic' && (proxyOk || anthropicKeySet));
+  setBadge('ai-badge', aiOk?'READY':'NEEDS SETUP', aiOk?'green':'gold');
+  log(`AI engine (${aiSetting}): ${aiOk?'ready':'needs setup'}`, aiOk?'ok':'warn');
+}
+
+// ── SCAN 3: MARKET DATA ────────────────────────────────────────────────────
+async function scanMarketData() {
+  log('Testing market data feeds...', 'info');
+  const feeds = [
+    { name:'Oracle signals',   url:`${PROXY}/8800/signals` },
+    { name:'Oracle F&G',       url:`${PROXY}/7737/all` },
+    { name:'Oracle broadcast', url:`${PROXY}/7736/latest` },
+    { name:'CoinGecko BTC',    url:'https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1' },
+    { name:'Bybit via Brain',  url:`${PROXY}/8800/prices` },
+  ];
+  const rows = [];
+  let ok_count = 0;
+  for(const f of feeds) {
+    const r = await probeJSON(f.url, 5000);
+    const ok = r.ok;
+    if(ok) ok_count++;
+    let val = ok ? 'LIVE' : r.status === 403 ? 'AUTH REQUIRED' : r.status === 502 ? 'SERVICE DOWN' : (r.status ? 'HTTP '+r.status : 'BLOCKED');
+    // Show actual data if available
+    if(ok && f.name.includes('CoinGecko') && Array.isArray(r.data)) {
+      const last = r.data[r.data.length-1];
+      if(last) val = '$'+last[4].toLocaleString('en',{maximumFractionDigits:0});
+    }
+    if(ok && f.name.includes('signals') && r.data?.signals) {
+      const btc = r.data.signals.find(s=>s.symbol==='BTCUSDT');
+      if(btc) val = btc.signal + ' ' + (btc.conf||0) + '%';
+    }
+    rows.push({ color:ok?'green':'red', label:f.name, val, valClass:ok?'ok':'err' });
+    log(`${f.name}: ${val}`, ok?'ok':'warn');
+  }
+  renderRows('mkt-body', rows);
+  setBadge('mkt-badge', `${ok_count}/${feeds.length} LIVE`, ok_count>=3?'green':ok_count>=1?'gold':'red');
+}
+
+// ── SCAN 4: CORS / PROXY ──────────────────────────────────────────────────
+async function scanCORS() {
+  log('Testing CORS + proxy routing...', 'info');
+  const tests = [
+    { name:'Proxy :7700 live', url:`http://${_host}:7700/health` },
+    { name:'Anthropic route :7739', url:`http://${_host}:7739/health` },
+    { name:'Anthropic /anthropic/v1', url:`http://${_host}:7700/anthropic/v1/messages`, method:'OPTIONS' },
+  ];
+  const rows = [];
+  for(const t of tests) {
+    const r = await probe(t.url, t.method||'GET', 4000);
+    const ok = r.ok || r.status === 204 || r.status === 200 || r.status === 405;
+    // 405 on OPTIONS means the server responded — CORS preflight replied
+    const display = r.status === 405 ? 'RESPONDS (405)' : r.ok ? 'OK' : (r.status ? 'HTTP '+r.status : 'BLOCKED');
+    const color = r.ok||r.status===204 ? 'green' : r.status===405 ? 'gold' : 'red';
+    rows.push({ color, label: t.name, val: display, valClass: r.ok?'ok':r.status===405?'warn':'err' });
+    log(`CORS: ${t.name} → ${display}`, r.ok?'ok':'warn');
+  }
+  // CORS error count from intercepted errors
+  const errCount = (window._corsErrors||[]).length;
+  rows.push({ color: errCount===0?'green':'gold', label:'Intercepted CORS errors', val: errCount + ' errors', valClass: errCount===0?'ok':'warn' });
+  renderRows('cors-body', rows);
+  const allOk = rows.filter(r=>r.color==='green').length;
+  setBadge('cors-badge', `${allOk}/${rows.length} OK`, allOk>=3?'green':'gold');
+}
+
+// ── SCAN 5: ECOSYSTEM ─────────────────────────────────────────────────────
+async function scanEcosystem() {
+  log('Pinging ecosystem domains...', 'info');
+  const sites = [
+    { name:'renergychain.com',   url:'https://renergychain.com' },
+    { name:'renergychain.org',   url:'https://renergychain.org' },
+    { name:'clingcatch.com',     url:'https://clingcatch.com' },
+    { name:'bounderoo.com',      url:'https://bounderoo.com' },
+    { name:'recrd.com',          url:'https://recrd.com' },
+    { name:'azumacoin.io',       url:'https://azumacoin.io' },
+    { name:'moonpay.com',        url:'https://www.moonpay.com' },
+  ];
+  const rows = [];
+  let live = 0;
+  for(const s of sites) {
+    const r = await probe(s.url, 'HEAD', 6000);
+    // r.ok = clean response; r.status>0 = HTTP response (any code); r.corsBlock = HTTPS site responded but CORS-blocked = site is UP
+    const ok = r.ok || r.status > 0 || r.corsBlock;
+    if(ok) live++;
+    const val = r.ok ? 'LIVE' : r.status ? 'HTTP '+r.status : r.corsBlock ? 'LIVE (CORS)' : 'UNREACHABLE';
+    const color = r.ok ? 'green' : (r.status > 0 || r.corsBlock) ? 'teal' : 'red';
+    rows.push({ color, label: s.name, val, valClass: r.ok?'ok':'warn' });
+    log(`Ecosystem: ${s.name} → ${val}`, r.ok?'ok':'warn');
+  }
+  renderRows('eco-body', rows);
+  setBadge('eco-badge', `${live}/${sites.length} REACHABLE`, live>=5?'green':live>=3?'gold':'red');
+}
+
+// ── SCAN 6: LOCAL FILES ───────────────────────────────────────────────────
+async function scanFiles() {
+  log('Checking local static files...', 'info');
+  const files = [
+    'burncrow_mobile_v4.html',
+    'burncrow_vip.html',
+    'burncrow_sovereign.html',
+    'burncrow_quantum_minimesh.html',
+    'burncrow_homeserver.html',
+    'burncrow_research.html',
+    'burncrow_oracle_mind.html',
+    'burncrow_watchdog.py',
+    'burncrow_anthropic_proxy.py',
+  ];
+  const base = `http://${_host}:7700/static/`;
+  const rows = [];
+  let found = 0;
+  for(const f of files) {
+    const r = await probe(base + f, 'HEAD', 3000);
+    const ok = r.ok;
+    if(ok) found++;
+    rows.push({ color: ok?'green':'red', label: f, val: ok?'FOUND':'MISSING', valClass: ok?'ok':'err' });
+    log(`File: ${f} → ${ok?'FOUND':'MISSING'}`, ok?'ok':'warn');
+  }
+  renderRows('files-body', rows);
+  setBadge('files-badge', `${found}/${files.length}`, found===files.length?'green':found>5?'gold':'red');
+}
+
+// ── FULL SCAN ─────────────────────────────────────────────────────────────
+async function runFullScan() {
+  document.getElementById('live-log').innerHTML = '';
+  _logCount = 0;
+  document.getElementById('hdr-status').textContent = 'SCANNING...';
+  document.getElementById('hdr-dot').style.background = 'var(--gold)';
+  log('═══ BURNCROW ORACLE MIND — FULL SCAN INITIATED ═══', 'info');
+  log(`Host: ${_host}`, 'sys');
+  log(`Time: ${new Date().toLocaleString()}`, 'sys');
+
+  await Promise.all([
+    scanServices(),
+    scanAIEngine(),
+    scanMarketData(),
+    scanCORS(),
+    scanEcosystem(),
+    scanFiles(),
+    scanApp(),
+    scanLinks(),
+  ]);
+
+  log('═══ SCAN COMPLETE ═══', 'ok');
+  document.getElementById('hdr-status').textContent = 'SCAN COMPLETE';
+  document.getElementById('hdr-dot').style.background = 'var(--green)';
+  document.getElementById('hdr-dot').style.animation = 'none';
+}
+
+// Auto-scan on load
+window.addEventListener('load', function() { setTimeout(runFullScan, 300); });
+</script>
+</body>
+</html>

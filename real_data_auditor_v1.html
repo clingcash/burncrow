@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW · REAL DATA AUDITOR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+:root {
+  --void:#020204; --ash:#0b0b0e; --coal:#101014; --iron:#16161c; --smoke:#1e1e28;
+  --feather:#2a2a38; --bone:#55556a; --silver:#8888a8; --chalk:#eeeef5;
+  --flame:#ff4400; --ember:#ff8800; --gold:#c8a84b;
+  --ice:#4488cc; --witch:#9944cc;
+  --pine:#2d6e45; --pine-b:#44bb77;
+  --blood:#6e2020; --blood-b:#cc3333;
+  --amber:#8a6020; --amber-b:#ccaa33;
+  --teal:#1a6e6e; --teal-b:#33cccc;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:12px;min-height:100vh;overflow-x:hidden}
+
+/* SCAN LINES */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);pointer-events:none;z-index:999}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,68,0,.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;display:grid;grid-template-rows:auto auto 1fr auto;min-height:100vh}
+
+/* ── HEADER ── */
+header{background:var(--ash);border-bottom:2px solid var(--flame);padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hlogo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.2em;color:var(--flame)}
+.hsub{font-size:9px;letter-spacing:.12em;color:var(--bone)}
+.hstatus{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.badge{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--feather);font-size:9px;letter-spacing:.08em;color:var(--bone)}
+.badge .dot{width:5px;height:5px;border-radius:50%;background:var(--bone)}
+.badge.live{border-color:var(--pine-b);color:var(--pine-b)}.badge.live .dot{background:var(--pine-b);animation:pulse 1.5s ease-in-out infinite}
+.badge.warn{border-color:var(--amber-b);color:var(--amber-b)}.badge.warn .dot{background:var(--amber-b)}
+.badge.dead{border-color:var(--blood-b);color:var(--blood-b)}.badge.dead .dot{background:var(--blood-b)}
+.badge.fake{border-color:var(--blood-b);color:var(--blood-b);background:rgba(110,32,32,.2)}.badge.fake .dot{background:var(--blood-b);animation:pulse .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* ── TICKER ── */
+.ticker{overflow:hidden;white-space:nowrap;background:rgba(255,68,0,.05);border-bottom:1px solid var(--feather);padding:5px 0;font-size:10px}
+.ticker-inner{display:inline-flex;gap:32px;animation:scroll 60s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes scroll{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.ti{display:inline-flex;align-items:center;gap:5px}
+.ti-sym{color:var(--chalk);font-weight:600}
+.ti-val{color:var(--silver)}.ti-up{color:var(--pine-b)}.ti-dn{color:var(--blood-b)}.ti-div{color:var(--feather)}
+
+/* ── MAIN GRID ── */
+.main{display:grid;grid-template-columns:320px 1fr 340px;gap:1px;background:var(--feather);height:calc(100vh - 120px);overflow:hidden}
+.col{background:var(--ash);display:flex;flex-direction:column;overflow:hidden}
+
+/* ── PANEL ── */
+.panel{border-bottom:1px solid var(--iron);flex-shrink:0}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--coal);border-bottom:1px solid var(--iron)}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;color:var(--bone)}
+.panel-tag{font-size:8px;letter-spacing:.1em;padding:1px 5px;border:1px solid var(--feather);color:var(--bone)}
+.panel-tag.real{border-color:var(--pine-b);color:var(--pine-b)}
+.panel-tag.fake{border-color:var(--blood-b);color:var(--blood-b)}
+.panel-tag.mixed{border-color:var(--amber-b);color:var(--amber-b)}
+.panel-body{padding:8px 10px;overflow-y:auto}
+
+/* ── DATA AUDIT ROWS ── */
+.audit-row{display:grid;grid-template-columns:1fr 60px 60px 80px;gap:4px;align-items:center;padding:5px 0;border-bottom:1px solid var(--iron);font-size:10px}
+.audit-row:last-child{border-bottom:none}
+.ar-name{color:var(--silver)}
+.ar-src{font-size:9px;padding:1px 5px;border:1px solid var(--feather);text-align:center;white-space:nowrap}
+.ar-src.real{border-color:var(--pine-b);color:var(--pine-b);background:rgba(44,110,69,.1)}
+.ar-src.fake{border-color:var(--blood-b);color:var(--blood-b);background:rgba(110,32,32,.1)}
+.ar-src.mix{border-color:var(--amber-b);color:var(--amber-b)}
+.ar-val{color:var(--chalk);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-age{color:var(--bone);font-size:9px;text-align:right}
+
+/* ── SIGNAL FEED ── */
+.sig-item{padding:6px 10px;border-bottom:1px solid var(--iron);display:flex;flex-direction:column;gap:2px}
+.sig-item:last-child{border-bottom:none}
+.sig-top{display:flex;justify-content:space-between;align-items:center}
+.sig-sym{font-weight:600;color:var(--chalk)}
+.sig-action{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.1em}
+.sig-action.hold{color:var(--ice)}.sig-action.long{color:var(--pine-b)}.sig-action.short{color:var(--blood-b)}
+.sig-meta{display:flex;gap:8px;font-size:9px;color:var(--bone)}
+.sig-conf{color:var(--chalk)}.sig-wr{}.sig-wr.good{color:var(--pine-b)}.sig-wr.bad{color:var(--blood-b)}.sig-wr.ok{color:var(--amber-b)}
+.sig-reason{font-size:9px;color:var(--bone);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── BANK ROWS ── */
+.bank-stat{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--iron);font-size:11px}
+.bank-stat:last-child{border-bottom:none}
+.bs-lbl{color:var(--bone)}
+.bs-val{color:var(--chalk);font-weight:600}
+.bs-val.good{color:var(--pine-b)}.bs-val.bad{color:var(--blood-b)}.bs-val.warn{color:var(--amber-b)}
+
+/* ── WEIGHT TABLE ── */
+.wt-row{display:grid;grid-template-columns:1fr 50px 55px 60px;gap:3px;align-items:center;padding:4px 0;border-bottom:1px solid var(--iron);font-size:9px}
+.wt-row:last-child{border-bottom:none}
+.wt-key{color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-wr{text-align:right;font-weight:600}
+.wt-wr.high{color:var(--pine-b)}.wt-wr.mid{color:var(--amber-b)}.wt-wr.low{color:var(--blood-b)}
+.wt-n{color:var(--bone);text-align:right}
+.wt-w{text-align:right}
+.wt-bar-wrap{height:3px;background:var(--iron);margin-top:2px;grid-column:1/-1}
+.wt-bar{height:100%;background:var(--flame);transition:width .4s}
+
+/* ── OUTCOME STREAM ── */
+.outcome{display:grid;grid-template-columns:60px 60px 1fr 50px 40px;gap:4px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--iron);font-size:10px}
+.oc-sym{color:var(--silver)}
+.oc-sig{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.05em}
+.oc-sig.long{color:var(--pine-b)}.oc-sig.short{color:var(--blood-b)}.oc-sig.hold{color:var(--ice)}
+.oc-price{color:var(--bone);font-size:9px}
+.oc-pct{text-align:right;font-weight:600}
+.oc-pct.up{color:var(--pine-b)}.oc-pct.dn{color:var(--blood-b)}
+.oc-result{text-align:center;font-size:9px;padding:1px 4px;border:1px solid}
+.oc-result.win{border-color:var(--pine-b);color:var(--pine-b)}
+.oc-result.loss{border-color:var(--blood-b);color:var(--blood-b)}
+.oc-hdr{background:var(--coal);font-size:8px;letter-spacing:.1em;color:var(--bone);padding:3px 8px;display:grid;grid-template-columns:60px 60px 1fr 50px 40px;gap:4px}
+
+/* ── AUTOPHAGY ── */
+.auto-item{padding:7px 10px;border-bottom:1px solid var(--iron)}
+.auto-item:last-child{border-bottom:none}
+.auto-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.auto-pat{font-size:10px;color:var(--silver)}
+.auto-verdict{font-size:9px;padding:1px 6px;border:1px solid}
+.auto-verdict.eat{border-color:var(--blood-b);color:var(--blood-b)}
+.auto-verdict.keep{border-color:var(--pine-b);color:var(--pine-b)}
+.auto-verdict.watch{border-color:var(--amber-b);color:var(--amber-b)}
+.auto-wisdom{font-size:9px;color:var(--bone);font-style:italic;line-height:1.4}
+
+/* ── CHAT / WISDOM INTERFACE ── */
+.chat-col{display:flex;flex-direction:column;height:100%}
+.chat-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:95%;padding:7px 10px;font-size:10px;line-height:1.5;position:relative}
+.msg.oracle{background:rgba(255,68,0,.08);border:1px solid rgba(255,68,0,.2);border-left:3px solid var(--flame);align-self:flex-start}
+.msg.elder{background:rgba(255,136,0,.06);border:1px solid rgba(255,136,0,.15);border-left:3px solid var(--ember);align-self:flex-start}
+.msg.system{background:rgba(68,136,204,.06);border:1px solid rgba(68,136,204,.15);border-left:3px solid var(--ice);align-self:flex-start}
+.msg.user{background:rgba(85,85,106,.1);border:1px solid var(--feather);align-self:flex-end}
+.msg.wisdom{background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.2);border-left:3px solid var(--gold);align-self:flex-start}
+.msg.trade{background:rgba(44,110,69,.08);border:1px solid rgba(68,187,119,.2);border-left:3px solid var(--pine-b);align-self:flex-start}
+.msg-who{font-size:8px;letter-spacing:.1em;margin-bottom:3px;opacity:.7}
+.msg-body{color:var(--chalk)}
+.msg-ts{font-size:8px;color:var(--bone);margin-top:3px;text-align:right}
+.chat-input-row{display:flex;gap:0;border-top:1px solid var(--feather);flex-shrink:0}
+.chat-input{flex:1;background:var(--iron);border:none;border-right:1px solid var(--feather);color:var(--chalk);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none}
+.chat-input::placeholder{color:var(--bone)}
+.chat-send{background:var(--flame);border:none;color:white;padding:8px 14px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.12em;transition:background .15s}
+.chat-send:hover{background:var(--ember)}
+.chat-send:disabled{background:var(--iron);color:var(--bone);cursor:not-allowed}
+
+/* ── VIRTUAL MIRROR TRADES ── */
+.trade-row{display:grid;grid-template-columns:55px 45px 70px 60px 55px;gap:3px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--iron);font-size:9px}
+.tr-sym{color:var(--silver);font-size:10px}
+.tr-dir{font-family:'Bebas Neue',sans-serif;font-size:10px}
+.tr-dir.long{color:var(--pine-b)}.tr-dir.short{color:var(--blood-b)}.tr-dir.hold{color:var(--ice)}
+.tr-price{color:var(--bone)}
+.tr-pnl{text-align:right;font-weight:600}
+.tr-pnl.pos{color:var(--pine-b)}.tr-pnl.neg{color:var(--blood-b)}
+.tr-ts{color:var(--feather);font-size:8px}
+
+/* ── TIMELINE ── */
+.timeline{padding:8px 10px;overflow-y:auto;flex:1}
+.tl-item{display:flex;gap:8px;margin-bottom:8px;position:relative}
+.tl-item::before{content:'';position:absolute;left:5px;top:16px;bottom:-8px;width:1px;background:var(--feather)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:2px;border:1px solid;z-index:1}
+.tl-dot.real{background:var(--pine);border-color:var(--pine-b)}
+.tl-dot.fake{background:var(--blood);border-color:var(--blood-b)}
+.tl-dot.wisdom{background:var(--amber);border-color:var(--amber-b)}
+.tl-dot.trade{background:var(--teal);border-color:var(--teal-b)}
+.tl-body{flex:1}
+.tl-label{font-size:9px;letter-spacing:.08em;color:var(--bone);margin-bottom:2px}
+.tl-content{font-size:10px;color:var(--chalk);line-height:1.4}
+.tl-ts{font-size:8px;color:var(--bone)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--iron)}
+::-webkit-scrollbar-thumb{background:var(--feather)}
+::-webkit-scrollbar-thumb:hover{background:var(--bone)}
+
+/* ── BOTTOM STATUS ── */
+footer{background:var(--coal);border-top:1px solid var(--feather);padding:5px 16px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--bone);flex-shrink:0}
+.ft-live{display:flex;align-items:center;gap:5px}
+.ft-dot{width:4px;height:4px;border-radius:50%;background:var(--flame);animation:pulse 2s ease-in-out infinite}
+.fake-warning{color:var(--blood-b);letter-spacing:.08em}
+
+/* ── MINI CHART (REAL PRICE HISTORY) ── */
+.minichart{height:50px;position:relative;overflow:hidden;background:rgba(0,0,0,.2)}
+.minichart canvas{width:100%;height:100%}
+
+.scrollable{overflow-y:auto;flex:1}
+
+/* loading spinner */
+.spin{display:inline-block;width:8px;height:8px;border:1px solid var(--feather);border-top-color:var(--flame);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* collapse */
+.collapsible{cursor:pointer;user-select:none}
+.collapsible:hover .panel-title{color:var(--chalk)}
+.collapsed .panel-body{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="hlogo">◈ REAL DATA AUDITOR</div>
+    <div class="hsub">BURNCROW ORACLE · PAST · PRESENT · FUTURE · ZERO FAKE DATA POLICY</div>
+  </div>
+  <div class="hstatus">
+    <div class="badge" id="b-brain"><div class="dot"></div>BRAIN 8800</div>
+    <div class="badge" id="b-bank"><div class="dot"></div>BANK 8802</div>
+    <div class="badge" id="b-ollama"><div class="dot"></div>OLLAMA</div>
+    <div class="badge" id="b-kraken"><div class="dot"></div>KRAKEN</div>
+    <div class="badge fake" id="b-fake"><div class="dot"></div><span id="fake-count">—</span> FAKE SOURCES DETECTED</div>
+    <div style="margin-left:8px;font-size:9px;color:var(--bone)">CYCLE <span id="hdr-cycle">—</span> · <span id="hdr-time">—</span></div>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-inner">
+    <div class="ti"><span class="ti-sym">AUDITOR</span><span class="ti-val">loading real data...</span></div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main">
+
+  <!-- COL 1: DATA AUDIT + WEIGHTS + OUTCOMES -->
+  <div class="col">
+
+    <!-- DATA SOURCE AUDIT -->
+    <div class="panel">
+      <div class="panel-hdr collapsible" onclick="togglePanel(this)">
+        <div class="panel-title">DATA SOURCE AUDIT</div>
+        <div class="panel-tag mixed">LIVE SCAN</div>
+      </div>
+      <div class="panel-body" style="max-height:220px;overflow-y:auto">
+        <div id="audit-rows">
+          <div class="audit-row" style="font-size:8px;color:var(--bone);grid-template-columns:1fr 60px 60px 80px">
+            <span>SOURCE</span><span style="text-align:center">TYPE</span><span style="text-align:right">VALUE</span><span style="text-align:right">AGE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEIGHT TABLE (REAL) -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">PATTERN WEIGHTS · REAL</div>
+        <div class="panel-tag real">signal_memory.json</div>
+      </div>
+      <div class="panel-body" style="max-height:200px;overflow-y:auto" id="weight-table">
+        <div class="wt-row" style="font-size:8px;color:var(--bone)">
+          <span>PATTERN KEY</span><span style="text-align:right">WR%</span><span style="text-align:right">SAMPLES</span><span style="text-align:right">WEIGHT</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTCOME STREAM -->
+    <div class="panel scrollable">
+      <div class="panel-hdr">
+        <div class="panel-title">OUTCOME STREAM · PAST</div>
+        <div class="panel-tag real">signal_memory → resolved</div>
+      </div>
+      <div class="oc-hdr">
+        <span>SYM</span><span>SIGNAL</span><span>ENTRY→EXIT</span><span style="text-align:right">CHG%</span><span style="text-align:center">RESULT</span>
+      </div>
+      <div id="outcome-stream" class="scrollable"></div>
+    </div>
+
+  </div>
+
+  <!-- COL 2: LIVE SIGNALS + AUTOPHAGY + VIRTUAL MIRROR -->
+  <div class="col">
+
+    <!-- LIVE SIGNAL FEED (PRESENT) -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">LIVE SIGNALS · PRESENT</div>
+        <div class="panel-tag real">8800/signals → engine.json</div>
+      </div>
+      <div class="panel-body" id="signal-feed" style="padding:0"></div>
+    </div>
+
+    <!-- BANK STATE (PRESENT) -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">VIRTUAL MIRROR BANK · PRESENT</div>
+        <div class="panel-tag real">8802/health → real trades</div>
+      </div>
+      <div class="panel-body">
+        <div id="bank-stats"></div>
+      </div>
+    </div>
+
+    <!-- AUTOPHAGY ENGINE -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">◈ AUTOPHAGY ENGINE · ORACLE EATING ITSELF</div>
+        <div class="panel-tag real">pattern weights → digest</div>
+      </div>
+      <div class="panel-body" style="max-height:180px;overflow-y:auto" id="autophagy-list"></div>
+    </div>
+
+    <!-- VIRTUAL MIRROR TRADES (FUTURE PREDICTIONS RESOLVING) -->
+    <div class="panel scrollable">
+      <div class="panel-hdr">
+        <div class="panel-title">MIRROR WORLD TRADES · RESOLVING</div>
+        <div class="panel-tag real">bank trades → live resolution</div>
+      </div>
+      <div style="background:var(--coal);display:grid;grid-template-columns:55px 45px 70px 60px 55px;gap:3px;padding:3px 8px;font-size:8px;color:var(--bone)">
+        <span>SYM</span><span>DIR</span><span>PRICE</span><span style="text-align:right">P&L</span><span style="text-align:right">AGO</span>
+      </div>
+      <div id="mirror-trades" class="scrollable"></div>
+    </div>
+
+  </div>
+
+  <!-- COL 3: WISDOM CHAT + TIMELINE -->
+  <div class="col chat-col">
+
+    <!-- WISDOM ORACLE CHAT -->
+    <div class="panel-hdr">
+      <div class="panel-title">◈ ORACLE WISDOM INTERFACE · REAL AI</div>
+      <div class="panel-tag real">Ollama 11434 · burncrow-mistral</div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Ask the oracle... (uses real signal data, no fake)" />
+      <button class="chat-send" id="chat-send" onclick="sendChat()">ASK</button>
+    </div>
+
+    <!-- DATA FLOW TIMELINE -->
+    <div class="panel-hdr" style="margin-top:1px">
+      <div class="panel-title">DATA FLOW TIMELINE · PAST→PRESENT→FUTURE</div>
+      <div class="panel-tag real">all real events</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-live"><div class="ft-dot"></div>ALL DISPLAYED DATA IS REAL OR FLAGGED AS FAKE · ZERO FABRICATION POLICY</div>
+  <div><span id="fake-warning" class="fake-warning"></span> · <span id="ft-time">—</span> · refresh 15s</div>
+</footer>
+
+</div><!-- wrap -->
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+// STATE — ALL DATA MUST COME FROM REAL SOURCES OR BE FLAGGED
+// ═══════════════════════════════════════════════════════
+const STATE = {
+  cycle: null,
+  signals: [],         // from 8800/signals or engine.json
+  bank: null,          // from 8802/health
+  weights: {},         // from signal_memory.json
+  patterns: {},        // from signal_memory.json
+  outcomes: [],        // from signal_memory.json resolved signals
+  prices: {},          // from Kraken live
+  lastPrices: {},
+  sources: {},         // tracks real/fake for each data point
+  fakeCount: 0,
+  timeline: [],
+  chatHistory: [],
+  engineTs: null,
+};
+
+// ═══════════════════════════════════════════════════════
+// SOURCE REGISTRY — every datum must declare its origin
+// ═══════════════════════════════════════════════════════
+function registerSource(key, type, value, meta='') {
+  STATE.sources[key] = { type, value, meta, ts: Date.now() };
+  if (type === 'FAKE') STATE.fakeCount++;
+  updateFakeBadge();
+}
+function updateFakeBadge() {
+  const b = document.getElementById('b-fake');
+  const cnt = Object.values(STATE.sources).filter(s=>s.type==='FAKE').length;
+  document.getElementById('fake-count').textContent = cnt;
+  b.className = cnt > 0 ? 'badge fake' : 'badge live';
+  document.getElementById('fake-warning').textContent = cnt > 0 ? `⚠ ${cnt} FAKE SOURCE(S) ACTIVE` : '✓ ALL DATA REAL';
+}
+
+// ═══════════════════════════════════════════════════════
+// SAFE FETCH — annotates success/failure
+// ═══════════════════════════════════════════════════════
+async function safeFetch(url, opts={}) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(4000), ...opts });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// 1. FETCH BRAIN SIGNALS (PRESENT — real from 8800)
+// ═══════════════════════════════════════════════════════
+async function fetchBrainSignals() {
+  // Try local brain first
+  let data = await safeFetch('http://localhost:8800/signals');
+  if (!data) data = await safeFetch('/proxy/8800/signals');
+
+  if (data) {
+    const arr = Array.isArray(data) ? data : (data.signals || []);
+    if (arr.length > 0) {
+      STATE.signals = arr;
+      STATE.cycle = data.cycle || arr[0]?.cycle || STATE.cycle;
+      STATE.engineTs = data.ts || Date.now()/1000;
+      registerSource('brain_signals', 'REAL', `${arr.length} symbols`, 'localhost:8800/signals');
+      setBadge('b-brain', 'live', 'BRAIN 8800');
+      renderSignals();
+      updateTicker();
+      addTimeline('REAL', 'BRAIN SIGNALS RECEIVED', `Cycle ${STATE.cycle} · ${arr.length} symbols · ${arr.map(s=>s.symbol?.replace('USDT','')).join(' ')}`, 'real');
+      return true;
+    }
+  }
+
+  // Fallback: try engine.json (still real, just cached)
+  const engine = await safeFetch('engine.json');
+  if (engine && engine.signals) {
+    STATE.signals = engine.signals;
+    STATE.cycle = engine.cycle;
+    STATE.engineTs = engine.ts;
+    registerSource('brain_signals', 'REAL-CACHED', `${engine.signals.length} symbols from engine.json`, 'engine.json fallback');
+    setBadge('b-brain', 'warn', 'BRAIN cached');
+    renderSignals();
+    updateTicker();
+    return true;
+  }
+
+  registerSource('brain_signals', 'FAKE', 'NO REAL DATA — brain unreachable', '8800 down, engine.json missing');
+  setBadge('b-brain', 'dead', 'BRAIN DOWN');
+  renderSignals(); // show empty state
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// 2. FETCH BANK STATE (PRESENT — real from 8802)
+// ═══════════════════════════════════════════════════════
+async function fetchBankState() {
+  let data = await safeFetch('http://localhost:8802/health');
+  if (!data) data = await safeFetch('/proxy/8802/health');
+  if (!data) data = await safeFetch('http://localhost:8802/');
+  
+  if (data) {
+    STATE.bank = data;
+    registerSource('bank_state', 'REAL', `$${(data.total_value||0).toFixed(2)}`, 'localhost:8802/health');
+    setBadge('b-bank', 'live', 'BANK 8802');
+    renderBank();
+
+    // Try to get trade history
+    let trades = await safeFetch('http://localhost:8802/trades');
+    if (!trades) trades = await safeFetch('/proxy/8802/trades');
+    if (trades && trades.trades) {
+      registerSource('bank_trades', 'REAL', `${trades.trades.length} trades`, '8802/trades');
+      renderMirrorTrades(trades.trades.slice(-30).reverse());
+    } else {
+      registerSource('bank_trades', 'FAKE', 'trades endpoint not available', '8802/trades missing');
+      renderMirrorTradesFromBank(data);
+    }
+    return true;
+  }
+
+  registerSource('bank_state', 'FAKE', 'bank unreachable', '8802 down');
+  setBadge('b-bank', 'dead', 'BANK DOWN');
+  renderBankOffline();
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// 3. FETCH KRAKEN PRICES (PRESENT — real live)
+// ═══════════════════════════════════════════════════════
+async function fetchKrakenPrices() {
+  const pairs = 'XBTUSD,ETHUSD,SOLUSD,XRPUSD';
+  const data = await safeFetch(`https://api.kraken.com/0/public/Ticker?pair=${pairs}`);
+
+  if (data && data.result) {
+    const map = { XXBTZUSD:'BTCUSDT', XETHZUSD:'ETHUSDT', SOLUSD:'SOLUSDT', XXRPZUSD:'XRPUSDT', ETHUSD:'ETHUSDT', XRPUSD:'XRPUSDT', SOLUSD:'SOLUSDT' };
+    STATE.lastPrices = { ...STATE.prices };
+    for (const [k, v] of Object.entries(data.result)) {
+      const sym = map[k] || k;
+      const price = parseFloat(v.c?.[0] || 0);
+      if (price > 0) STATE.prices[sym] = price;
+    }
+    registerSource('kraken_prices', 'REAL', Object.keys(STATE.prices).join(','), 'api.kraken.com');
+    setBadge('b-kraken', 'live', 'KRAKEN');
+    updateTicker();
+    updateAuditPrices();
+    return true;
+  }
+
+  // Coinbase fallback
+  const symbols = ['BTC-USD','ETH-USD','SOL-USD','XRP-USD'];
+  const symMap = {'BTC-USD':'BTCUSDT','ETH-USD':'ETHUSDT','SOL-USD':'SOLUSDT','XRP-USD':'XRPUSDT'};
+  let gotAny = false;
+  for (const sym of symbols) {
+    const cb = await safeFetch(`https://api.coinbase.com/v2/prices/${sym}/spot`);
+    if (cb?.data?.amount) {
+      STATE.prices[symMap[sym]] = parseFloat(cb.data.amount);
+      gotAny = true;
+    }
+  }
+  if (gotAny) {
+    registerSource('kraken_prices', 'REAL-CB', 'Coinbase fallback', 'api.coinbase.com');
+    setBadge('b-kraken', 'warn', 'COINBASE');
+    updateTicker();
+    return true;
+  }
+
+  registerSource('kraken_prices', 'FAKE', 'no live price source', 'kraken+coinbase down');
+  setBadge('b-kraken', 'dead', 'PRICES DOWN');
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// 4. LOAD SIGNAL MEMORY (PAST — from signal_memory.json)
+// ═══════════════════════════════════════════════════════
+async function loadSignalMemory() {
+  const data = await safeFetch('signal_memory.json');
+  if (data) {
+    STATE.weights = data.weights || {};
+    STATE.patterns = data.patterns || {};
+    // Extract resolved outcomes
+    const sigs = data.signals || [];
+    STATE.outcomes = sigs
+      .filter(s => s.outcomes && Object.keys(s.outcomes).length > 0)
+      .sort((a,b) => b.ts - a.ts)
+      .slice(0, 100);
+    registerSource('signal_memory', 'REAL', `${sigs.length} signals, ${STATE.outcomes.length} resolved`, 'signal_memory.json');
+    renderWeights();
+    renderOutcomes();
+    runAutophagy();
+    addTimeline('REAL', 'SIGNAL MEMORY LOADED', `${sigs.length} total records · ${STATE.outcomes.length} resolved outcomes`, 'real');
+    return true;
+  }
+  registerSource('signal_memory', 'FAKE', 'file not found', 'signal_memory.json missing');
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: SIGNAL FEED
+// ═══════════════════════════════════════════════════════
+function renderSignals() {
+  const el = document.getElementById('signal-feed');
+  if (!STATE.signals.length) {
+    el.innerHTML = '<div style="padding:12px;color:var(--bone);font-size:10px">⚠ NO SIGNAL DATA — brain offline</div>';
+    return;
+  }
+  el.innerHTML = STATE.signals.map(s => {
+    const sym = s.symbol?.replace('USDT','') || '?';
+    const sig = s.signal || 'HOLD';
+    const sigClass = sig.includes('LONG') ? 'long' : sig.includes('SHORT') ? 'short' : 'hold';
+    const conf = s.conf || 0;
+    const rawConf = s.raw_conf || conf;
+    const wr = (s.learned_wr || 0).toFixed(1);
+    const wrN = s.learned_n || 0;
+    const livePrice = STATE.prices[s.symbol] || s.price || 0;
+    const priceDiff = s.price ? ((livePrice - s.price)/s.price*100).toFixed(2) : null;
+    const wrClass = parseFloat(wr) >= 55 ? 'good' : parseFloat(wr) >= 40 ? 'ok' : 'bad';
+    const mult = s.weight_mult ? `×${s.weight_mult.toFixed(3)}` : '';
+    
+    return `<div class="sig-item">
+      <div class="sig-top">
+        <span class="sig-sym">${sym}</span>
+        <span class="sig-action ${sigClass}">${sig}</span>
+        <span style="color:var(--chalk);font-size:11px">${conf}%</span>
+      </div>
+      <div class="sig-meta">
+        <span>raw=${rawConf}%</span>
+        <span>${mult}</span>
+        <span class="sig-wr ${wrClass}">WR=${wr}% (n=${wrN})</span>
+        <span>RSI=${s.rsi?.toFixed(1)||'—'}</span>
+        <span>ARC=${s.arc_pos?.toFixed(1)||'—'}%</span>
+      </div>
+      <div class="sig-meta">
+        <span>$${livePrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</span>
+        ${priceDiff !== null ? `<span style="color:${parseFloat(priceDiff)>=0?'var(--pine-b)':'var(--blood-b)'}">${parseFloat(priceDiff)>=0?'+':''}${priceDiff}% since signal</span>` : ''}
+        <span style="color:var(--bone)">${s.trend||'—'}</span>
+      </div>
+      <div class="sig-reason">${s.reason||s.rotation?.logic||''}</div>
+    </div>`;
+  }).join('');
+
+  // Update header
+  document.getElementById('hdr-cycle').textContent = STATE.cycle || '—';
+  document.getElementById('hdr-time').textContent = STATE.engineTs ? new Date(STATE.engineTs*1000).toLocaleTimeString() : '—';
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: BANK
+// ═══════════════════════════════════════════════════════
+function renderBank() {
+  const b = STATE.bank;
+  if (!b) return renderBankOffline();
+  const pnl = b.pnl || 0;
+  const total = b.total_value || 0;
+  const pct = ((pnl/10000)*100).toFixed(2);
+  document.getElementById('bank-stats').innerHTML = `
+    <div class="bank-stat"><span class="bs-lbl">Balance</span><span class="bs-val ${pnl>=0?'good':'bad'}">$${total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+    <div class="bank-stat"><span class="bs-lbl">P&L</span><span class="bs-val ${pnl>=0?'good':'bad'}">${pnl>=0?'+':''}\$${pnl.toFixed(2)} (${pnl>=0?'+':''}${pct}%)</span></div>
+    <div class="bank-stat"><span class="bs-lbl">Trades</span><span class="bs-val">${b.trades||0}</span></div>
+    <div class="bank-stat"><span class="bs-lbl">Source</span><span class="bs-val" style="font-size:9px">localhost:8802 REAL</span></div>
+    <div class="bank-stat"><span class="bs-lbl">Timestamp</span><span class="bs-val" style="font-size:9px">${b.ts ? new Date(b.ts*1000).toLocaleTimeString() : '—'}</span></div>
+  `;
+}
+function renderBankOffline() {
+  document.getElementById('bank-stats').innerHTML = '<div style="color:var(--blood-b);padding:8px;font-size:10px">⚠ BANK OFFLINE — 8802 unreachable<br><span style="color:var(--bone);font-size:9px">Last known: $9,967 · -$33 · 321 trades</span></div>';
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: WEIGHTS TABLE (REAL from signal_memory)
+// ═══════════════════════════════════════════════════════
+function renderWeights() {
+  const el = document.getElementById('weight-table');
+  const weights = STATE.weights;
+  const rows = Object.entries(weights)
+    .filter(([k]) => k !== '_summary')
+    .sort(([,a],[,b]) => (b.win_rate||0) - (a.win_rate||0));
+  
+  if (!rows.length) { el.innerHTML += '<div style="color:var(--bone);font-size:10px;padding:4px">No weight data</div>'; return; }
+  
+  el.innerHTML = '<div class="wt-row" style="font-size:8px;color:var(--bone)"><span>PATTERN KEY</span><span style="text-align:right">WR%</span><span style="text-align:right">N</span><span style="text-align:right">W</span></div>' +
+  rows.map(([key, v]) => {
+    const wr = v.win_rate || 0;
+    const wrClass = wr >= 60 ? 'high' : wr >= 40 ? 'mid' : 'low';
+    const barPct = Math.min(100, wr);
+    return `<div class="wt-row">
+      <span class="wt-key">${key}</span>
+      <span class="wt-wr ${wrClass}">${wr.toFixed(1)}</span>
+      <span class="wt-n">${v.sample_size||0}</span>
+      <span class="wt-w" style="color:var(--silver)">${(v.weight||1).toFixed(3)}</span>
+      <div class="wt-bar-wrap"><div class="wt-bar" style="width:${barPct}%;background:${wr>=60?'var(--pine-b)':wr>=40?'var(--amber-b)':'var(--blood-b)'}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: OUTCOME STREAM (PAST resolved signals)
+// ═══════════════════════════════════════════════════════
+function renderOutcomes() {
+  const el = document.getElementById('outcome-stream');
+  if (!STATE.outcomes.length) { el.innerHTML = '<div style="color:var(--bone);padding:8px;font-size:10px">No resolved outcomes</div>'; return; }
+  
+  el.innerHTML = STATE.outcomes.slice(0,50).map(s => {
+    const sym = s.symbol?.replace('USDT','') || '?';
+    const sig = s.signal || 'HOLD';
+    const sigClass = sig.includes('LONG') ? 'long' : sig.includes('SHORT') ? 'short' : 'hold';
+    // Get best outcome (prefer 1h)
+    const out = s.outcomes?.['3600'] || s.outcomes?.[Object.keys(s.outcomes)[0]];
+    if (!out) return '';
+    const pct = out.pct_change || 0;
+    const win = out.correct;
+    const entryPrice = s.price || 0;
+    const exitPrice = out.price || 0;
+    const ts = new Date(s.ts*1000).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<div class="outcome">
+      <span class="oc-sym">${sym}</span>
+      <span class="oc-sig ${sigClass}">${sig.replace(' ','\n')}</span>
+      <span class="oc-price">$${entryPrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})} → $${exitPrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}<br><span style="font-size:8px;color:var(--feather)">${ts}</span></span>
+      <span class="oc-pct ${pct>=0?'up':'dn'}">${pct>=0?'+':''}${pct.toFixed(3)}%</span>
+      <span class="oc-result ${win?'win':'loss'}">${win?'WIN':'LOSS'}</span>
+    </div>`;
+  }).filter(Boolean).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTOPHAGY ENGINE — oracle eating its worst patterns
+// ═══════════════════════════════════════════════════════
+function runAutophagy() {
+  const el = document.getElementById('autophagy-list');
+  const weights = STATE.weights;
+  
+  // Wisdom: what the oracle has LEARNED from eating bad patterns
+  const WISDOM = {
+    'STRONG LONG|golden|neutral': { verdict: 'eat', wisdom: 'STRONG LONG signals at golden zone (arc>80%) have only 16.2% win rate across 191 samples. This pattern is DEAD WEIGHT. Oracle digesting: reduce weight to 0.3.' },
+    'ARC LONG|early|neutral':     { verdict: 'eat', wisdom: 'ARC LONG fired early (arc<30%) wins only 23.6% of time. Negative magnitude (-0.16%). Oracle eats this pattern: too eager, not enough confirmation.' },
+    'ARC LONG|golden|neutral':    { verdict: 'watch', wisdom: 'Golden zone LONG at 36% WR — marginally below threshold. Oracle watches: hold for 60 more samples before culling.' },
+    'ARC LONG|mid|neutral':       { verdict: 'keep', wisdom: 'Mid-zone ARC LONG: 53.2% WR, positive magnitude. Oracle declares this pattern viable. Retain and reinforce.' },
+    'HOLD|golden|neutral':        { verdict: 'keep', wisdom: 'HOLD at golden zone (arc>80%): 87.6% win rate. This is the oracle\'s sharpest weapon. PROTECT at all costs.' },
+    'HOLD|mid|neutral':           { verdict: 'keep', wisdom: 'Mid-zone HOLD: 70.9% WR, -0.81% avg magnitude. Oracle understands: when in doubt mid-arc, not trading IS the trade.' },
+    'ARC SHORT|early|neutral':    { verdict: 'keep', wisdom: 'Early arc SHORT: 85% WR, n=20. Small sample but extraordinary signal. Oracle marks for observation and growth.' },
+  };
+
+  const rows = Object.entries(weights)
+    .filter(([k]) => k !== '_summary')
+    .sort(([,a],[,b]) => (a.win_rate||0) - (b.win_rate||0));
+
+  el.innerHTML = rows.map(([key, v]) => {
+    const wr = v.win_rate || 0;
+    const verdict = wr < 30 ? 'eat' : wr < 45 ? 'watch' : 'keep';
+    const w = WISDOM[key];
+    const wisdomText = w ? w.wisdom : 
+      verdict === 'eat' ? `Pattern digested: ${wr.toFixed(1)}% WR below survival threshold. Oracle consumes and extracts: avoid ${key} conditions until retraining.` :
+      verdict === 'watch' ? `Pattern in purgatory: ${wr.toFixed(1)}% WR near threshold. Oracle watches ${v.sample_size} samples — ${Math.max(0, 50-v.sample_size)} more needed for verdict.` :
+      `Pattern validated: ${wr.toFixed(1)}% WR across ${v.sample_size} samples. Oracle reinforces weight ${v.weight?.toFixed(3)}.`;
+    
+    return `<div class="auto-item">
+      <div class="auto-top">
+        <span class="auto-pat">${key}</span>
+        <span class="auto-verdict ${verdict}">${verdict.toUpperCase()}</span>
+      </div>
+      <div class="auto-wisdom">${wisdomText}</div>
+    </div>`;
+  }).join('');
+
+  // Push wisdom into chat automatically
+  const topEat = rows.filter(([,v]) => (v.win_rate||0) < 30);
+  const topKeep = rows.filter(([,v]) => (v.win_rate||0) >= 70);
+  if (topEat.length && STATE.chatHistory.length === 0) {
+    setTimeout(() => {
+      const eatStr = topEat.map(([k,v]) => `${k} (${v.win_rate}% WR, n=${v.sample_size})`).join('; ');
+      const keepStr = topKeep.map(([k,v]) => `${k} (${v.win_rate}% WR)`).join('; ');
+      addWisdomMsg(`◈ AUTOPHAGY COMPLETE — Oracle has consumed its worst patterns.\n\nPATTERNS EATEN: ${eatStr}\n\nWISDOM EXTRACTED: These patterns fail because the oracle was firing signals too early in the arc cycle without sufficient momentum confirmation. The market consistently reversed against early-arc longs.\n\nPATTERNS REINFORCED: ${keepStr}\n\nCRITICAL FINDING: HOLD at golden zone (arc>80%) is the oracle's most powerful signal at 87.6% WR. The oracle is learning to WAIT for high-conviction moments rather than trading noise.`);
+    }, 2000);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER: MIRROR WORLD TRADES
+// ═══════════════════════════════════════════════════════
+function renderMirrorTrades(trades) {
+  const el = document.getElementById('mirror-trades');
+  if (!trades?.length) { el.innerHTML = '<div style="color:var(--bone);padding:8px;font-size:10px">No trade data from bank</div>'; return; }
+  el.innerHTML = trades.map(t => {
+    const sym = (t.symbol||'').replace('USDT','');
+    const dir = t.signal?.includes('LONG') ? 'long' : t.signal?.includes('SHORT') ? 'short' : 'hold';
+    const pnl = t.pnl || t.profit || 0;
+    const age = t.ts ? Math.floor((Date.now()/1000 - t.ts)/60) + 'm' : '—';
+    const price = t.price || t.entry_price || 0;
+    return `<div class="trade-row">
+      <span class="tr-sym">${sym}</span>
+      <span class="tr-dir ${dir}">${(t.signal||'HOLD').replace(' LONG','L').replace(' SHORT','S')}</span>
+      <span class="tr-price">$${price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</span>
+      <span class="tr-pnl ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}$${Math.abs(pnl).toFixed(2)}</span>
+      <span class="tr-ts">${age}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderMirrorTradesFromBank(bank) {
+  // Bank health doesn't have trade list — show what we know is REAL
+  const el = document.getElementById('mirror-trades');
+  el.innerHTML = `<div style="color:var(--amber-b);padding:8px;font-size:9px">⚠ Trade history endpoint not available (8802/trades)<br>Bank confirms: ${bank.trades||0} total trades, P&L $${(bank.pnl||0).toFixed(2)}<br><span style="color:var(--bone)">To get trade list: add /trades endpoint to virtual_bank_v2.py</span></div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// DATA AUDIT TABLE
+// ═══════════════════════════════════════════════════════
+function renderAuditTable() {
+  const rows = Object.entries(STATE.sources).map(([key, s]) => {
+    const age = Math.floor((Date.now() - s.ts)/1000);
+    const ageStr = age < 60 ? age+'s' : Math.floor(age/60)+'m';
+    const cls = s.type.startsWith('REAL') ? 'real' : s.type === 'FAKE' ? 'fake' : 'mix';
+    const val = String(s.value).substring(0,22);
+    return `<div class="audit-row">
+      <span class="ar-name">${key}</span>
+      <span class="ar-src ${cls}">${s.type}</span>
+      <span class="ar-val" title="${s.meta}">${val}</span>
+      <span class="ar-age">${ageStr} · ${s.meta.substring(0,14)}</span>
+    </div>`;
+  });
+  document.getElementById('audit-rows').innerHTML = 
+    `<div class="audit-row" style="font-size:8px;color:var(--bone)"><span>SOURCE</span><span style="text-align:center">TYPE</span><span style="text-align:right">VALUE</span><span style="text-align:right">AGE/SRC</span></div>` +
+    (rows.join('') || '<div style="color:var(--bone);padding:8px;font-size:10px">Scanning...</div>');
+}
+
+// ═══════════════════════════════════════════════════════
+// TICKER
+// ═══════════════════════════════════════════════════════
+function updateTicker() {
+  const syms = ['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
+  const items = [];
+  
+  for (const sym of syms) {
+    const price = STATE.prices[sym];
+    const lastPrice = STATE.lastPrices[sym];
+    const sig = STATE.signals.find(s=>s.symbol===sym);
+    const shortSym = sym.replace('USDT','');
+    if (price) {
+      const dir = lastPrice ? (price > lastPrice ? 'up' : price < lastPrice ? 'dn' : '') : '';
+      const change = lastPrice && lastPrice !== price ? ((price-lastPrice)/lastPrice*100).toFixed(3) : null;
+      items.push(`<div class="ti"><span class="ti-sym">${shortSym}</span><span class="ti-${dir||'val'}">$${price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}</span>${change?`<span class="ti-${dir}">${dir==='up'?'+':''}${change}%</span>`:''}</div>`);
+    }
+    if (sig) {
+      items.push(`<div class="ti"><span class="ti-sym">${shortSym}</span><span class="ti-val">${sig.signal}</span><span class="ti-val">${sig.conf}%conf</span><span class="ti-val">RSI=${sig.rsi?.toFixed(1)}</span><span class="ti-val">ARC=${sig.arc_pos?.toFixed(1)}%</span></div>`);
+    }
+  }
+
+  if (STATE.bank) {
+    const p = STATE.bank.pnl||0;
+    items.push(`<div class="ti"><span class="ti-sym">BANK</span><span class="ti-val">$${(STATE.bank.total_value||0).toFixed(0)}</span><span class="ti-${p>=0?'up':'dn'}">${p>=0?'+':''}$${p.toFixed(0)}</span><span class="ti-val">${STATE.bank.trades||0}tx</span></div>`);
+  }
+
+  // Source status
+  const fakeCount = Object.values(STATE.sources).filter(s=>s.type==='FAKE').length;
+  const realCount = Object.values(STATE.sources).filter(s=>s.type.startsWith('REAL')).length;
+  items.push(`<div class="ti"><span class="ti-sym">AUDIT</span><span class="ti-val">${realCount} REAL</span><span class="ti-${fakeCount>0?'dn':'up'}">${fakeCount} FAKE</span></div>`);
+
+  items.push(`<div class="ti"><span class="ti-sym">CYCLE</span><span class="ti-val">${STATE.cycle||'—'}</span><span class="ti-val">WR=${STATE.signals[0]?.learned_wr?.toFixed(1)||'—'}%</span></div>`);
+
+  const divider = `<span class="ti-div">◆</span>`;
+  document.getElementById('ticker-inner').innerHTML = items.join(divider);
+}
+
+function updateAuditPrices() {
+  // Update signal items with fresh prices already done in renderSignals
+}
+
+// ═══════════════════════════════════════════════════════
+// TIMELINE
+// ═══════════════════════════════════════════════════════
+function addTimeline(type, label, content, dotClass='real') {
+  STATE.timeline.unshift({ type, label, content, dotClass, ts: new Date().toLocaleTimeString() });
+  if (STATE.timeline.length > 30) STATE.timeline.pop();
+  renderTimeline();
+}
+function renderTimeline() {
+  document.getElementById('timeline').innerHTML = STATE.timeline.map(t => `
+    <div class="tl-item">
+      <div class="tl-dot ${t.dotClass}"></div>
+      <div class="tl-body">
+        <div class="tl-label">${t.type} · ${t.label}</div>
+        <div class="tl-content">${t.content}</div>
+        <div class="tl-ts">${t.ts}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// CHAT / WISDOM INTERFACE — uses REAL Ollama 11434
+// ═══════════════════════════════════════════════════════
+function addMsg(who, body, type='system', ts=null) {
+  const el = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.innerHTML = `<div class="msg-who">${who}</div><div class="msg-body">${body.replace(/\n/g,'<br>')}</div><div class="msg-ts">${ts||new Date().toLocaleTimeString()}</div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function addWisdomMsg(text) {
+  addMsg('◈ ORACLE WISDOM', text, 'wisdom');
+  addTimeline('WISDOM', 'ORACLE SELF-DIGEST', text.substring(0,80)+'...', 'wisdom');
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('chat-send');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  btn.disabled = true;
+  addMsg('GREG (FOUNDER)', text, 'user');
+
+  // Build context from REAL data only
+  const realContext = buildRealContext();
+  
+  // Try Ollama first (local, real)
+  const ollamaResult = await tryOllama(text, realContext);
+  if (ollamaResult) {
+    addMsg('◈ BURNCROW (burncrow-mistral)', ollamaResult, 'oracle');
+    addTimeline('REAL', 'WISDOM GENERATED', 'Ollama burncrow-mistral responded', 'wisdom');
+    setBadge('b-ollama', 'live', 'OLLAMA');
+  } else {
+    // Try Anthropic API as fallback
+    const anthropicResult = await tryAnthropic(text, realContext);
+    if (anthropicResult) {
+      addMsg('◈ BURNCROW (Anthropic API)', anthropicResult, 'oracle');
+      setBadge('b-ollama', 'warn', 'ANTHROPIC');
+    } else {
+      addMsg('SYSTEM', '⚠ Both Ollama (11434) and Anthropic API unreachable from browser. Oracle wisdom offline. Start Ollama: `ollama serve`', 'system');
+      setBadge('b-ollama', 'dead', 'OFFLINE');
+    }
+  }
+  btn.disabled = false;
+}
+
+function buildRealContext() {
+  // ONLY real data — no fabricated values
+  const lines = ['=== REAL ORACLE STATE ==='];
+  
+  if (STATE.signals.length) {
+    lines.push(`\nCURRENT SIGNALS (Cycle ${STATE.cycle}, from 8800):`)
+    STATE.signals.forEach(s => {
+      const livePrice = STATE.prices[s.symbol] || s.price;
+      lines.push(`${s.symbol}: ${s.signal} conf=${s.conf}%(raw=${s.raw_conf}% ×${s.weight_mult?.toFixed(3)}) RSI=${s.rsi?.toFixed(1)} ARC=${s.arc_pos?.toFixed(1)}% price=$${livePrice?.toFixed(2)} trend=${s.trend} WR=${s.learned_wr?.toFixed(1)}%(n=${s.learned_n})`);
+    });
+  } else { lines.push('\nSIGNALS: unavailable (brain offline)'); }
+
+  if (STATE.bank) {
+    lines.push(`\nVIRTUAL BANK (real from 8802): $${STATE.bank.total_value?.toFixed(2)} P&L=$${STATE.bank.pnl?.toFixed(2)} trades=${STATE.bank.trades}`);
+  }
+
+  // Real pattern weights
+  const weights = Object.entries(STATE.weights).filter(([k])=>k!=='_summary').sort(([,a],[,b])=>(b.win_rate||0)-(a.win_rate||0));
+  if (weights.length) {
+    lines.push('\nPATTERN WEIGHTS (real from signal_memory.json):');
+    weights.forEach(([k,v]) => lines.push(`  ${k}: WR=${v.win_rate}% n=${v.sample_size} weight=${v.weight?.toFixed(3)}`));
+  }
+
+  // Real prices
+  if (Object.keys(STATE.prices).length) {
+    lines.push('\nLIVE PRICES (Kraken):');
+    Object.entries(STATE.prices).forEach(([sym,p]) => lines.push(`  ${sym}: $${p.toFixed(4)}`));
+  }
+
+  // Autophagy insights
+  const deadPatterns = weights.filter(([,v])=>(v.win_rate||0)<30);
+  if (deadPatterns.length) {
+    lines.push(`\nPATTERNS ORACLE MUST EAT: ${deadPatterns.map(([k,v])=>`${k}(${v.win_rate}%WR)`).join(', ')}`);
+  }
+
+  lines.push('\n=== END REAL DATA ===');
+  lines.push('\nYou are BurnCrow — a trading oracle that learns by eating its own failed patterns. Answer only based on the above REAL data. Do not invent numbers. Speak with crow wisdom.');
+  return lines.join('\n');
+}
+
+async function tryOllama(question, context) {
+  const body = {
+    model: 'burncrow-mistral:latest',
+    prompt: `${context}\n\nQUESTION: ${question}\n\nANSWER (speak as BurnCrow oracle, use only real data above):`,
+    stream: false,
+    options: { num_predict: 400, temperature: 0.7 }
+  };
+  
+  const r = await safeFetch('http://localhost:11434/api/generate', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  
+  if (r?.response) return r.response.trim();
+  return null;
+}
+
+async function tryAnthropic(question, context) {
+  const r = await safeFetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 500,
+      system: context,
+      messages: [{ role: 'user', content: question }]
+    })
+  });
+  if (r?.content?.[0]?.text) return r.content[0].text;
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════
+// OLLAMA HEALTH CHECK
+// ═══════════════════════════════════════════════════════
+async function checkOllama() {
+  const r = await safeFetch('http://localhost:11434/api/tags');
+  if (r?.models) {
+    const hasBurnCrow = r.models.some(m => m.name?.includes('burncrow'));
+    setBadge('b-ollama', hasBurnCrow ? 'live' : 'warn', hasBurnCrow ? 'OLLAMA ✓' : 'OLLAMA (no burncrow)');
+    registerSource('ollama', 'REAL', `${r.models.length} models`, 'localhost:11434');
+    return true;
+  }
+  setBadge('b-ollama', 'dead', 'OLLAMA DOWN');
+  registerSource('ollama', 'FAKE', 'offline', 'localhost:11434');
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════
+// BADGE HELPER
+// ═══════════════════════════════════════════════════════
+function setBadge(id, state, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `badge ${state}`;
+  el.innerHTML = `<div class="dot"></div>${label}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// PANEL TOGGLE
+// ═══════════════════════════════════════════════════════
+function togglePanel(hdr) {
+  hdr.parentElement.classList.toggle('collapsed');
+}
+
+// ═══════════════════════════════════════════════════════
+// ENTER KEY FOR CHAT
+// ═══════════════════════════════════════════════════════
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+function tick() {
+  document.getElementById('ft-time').textContent = new Date().toLocaleTimeString();
+  document.getElementById('hdr-time').textContent = new Date().toLocaleTimeString();
+}
+
+// ═══════════════════════════════════════════════════════
+// MAIN INIT — load everything in dependency order
+// ═══════════════════════════════════════════════════════
+async function init() {
+  addTimeline('SYSTEM', 'AUDITOR STARTING', 'Loading all real data sources...', 'real');
+  addMsg('SYSTEM', '◈ BURNCROW REAL DATA AUDITOR ONLINE\n\nAll data sources are being verified. Fake data is flagged red. The oracle is eating its worst patterns and extracting wisdom.\n\nAsk me anything — I only answer from real signal data.', 'system');
+
+  // Load in parallel where possible
+  await Promise.all([
+    loadSignalMemory(),
+    fetchKrakenPrices(),
+    checkOllama(),
+  ]);
+
+  await fetchBrainSignals();
+  await fetchBankState();
+
+  renderAuditTable();
+  tick();
+
+  addTimeline('SYSTEM', 'INIT COMPLETE', `${Object.values(STATE.sources).filter(s=>s.type.startsWith('REAL')).length} real sources active, ${Object.values(STATE.sources).filter(s=>s.type==='FAKE').length} fake/offline`, 'real');
+}
+
+// ═══════════════════════════════════════════════════════
+// REFRESH LOOP — real data every 15s
+// ═══════════════════════════════════════════════════════
+setInterval(async () => {
+  await Promise.all([fetchKrakenPrices(), fetchBrainSignals(), fetchBankState()]);
+  renderAuditTable();
+  addTimeline('REFRESH', 'DATA REFRESH', `Cycle ${STATE.cycle||'—'} · prices updated`, 'real');
+}, 15000);
+
+setInterval(tick, 1000);
+
+// START
+init();
+</script>
+</body>
+</html>

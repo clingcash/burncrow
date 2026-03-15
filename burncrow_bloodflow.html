@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>◈ ORACLE BLOODFLOW v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blood: #00ff9d;
+    --blood-dim: #00ff9d33;
+    --blood-mid: #00ff9d88;
+    --pulse: #ff4d6d;
+    --pulse-dim: #ff4d6d44;
+    --gold: #ffd166;
+    --gold-dim: #ffd16644;
+    --cyan: #00d4ff;
+    --cyan-dim: #00d4ff33;
+    --void: #020c08;
+    --surface: #040f0a;
+    --surface2: #071a10;
+    --surface3: #0a1f14;
+    --text: #a8ffcf;
+    --text-dim: #3d6b52;
+    --warn: #ff9f1c;
+    --dead: #ff2244;
+    --long: #00ff9d;
+    --short: #ff4d6d;
+    --hold: #3d6b52;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #0d3320;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blood), transparent);
+    animation: scanline 4s linear infinite;
+  }
+
+  @keyframes scanline { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--blood);
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px var(--blood);
+  }
+  .logo span { color: var(--text-dim); }
+
+  .header-center {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .body-state {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border: 1px solid var(--blood);
+    color: var(--blood);
+    text-shadow: 0 0 10px var(--blood);
+    box-shadow: 0 0 12px var(--blood-dim);
+    transition: all .5s;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .stat-pill { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  .stat-pill .label { font-size: 8px; color: var(--text-dim); letter-spacing: 2px; }
+  .stat-pill .value { font-size: 15px; font-family: 'Orbitron', monospace; color: var(--gold); }
+  .stat-pill .value.green { color: var(--blood); }
+  .stat-pill .value.red { color: var(--dead); }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    display: none;
+    padding: 8px 24px;
+    background: #1a0a00;
+    border-bottom: 1px solid var(--warn);
+    color: var(--warn);
+    font-size: 11px;
+    letter-spacing: 2px;
+    animation: alertPulse 0.5s ease infinite alternate;
+    flex-shrink: 0;
+  }
+  .alert-banner.visible { display: flex; align-items: center; gap: 12px; }
+  .alert-banner.long { background: #001a0a; border-color: var(--blood); color: var(--blood); }
+  .alert-banner.short { background: #1a000a; border-color: var(--dead); color: var(--dead); }
+  @keyframes alertPulse { 0%{opacity:.7} 100%{opacity:1} }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr 240px;
+    grid-template-rows: 1fr 220px;
+    gap: 1px;
+    flex: 1;
+    overflow: hidden;
+    background: #0a1f14;
+  }
+
+  .panel {
+    background: var(--void);
+    padding: 14px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-title {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .panel-title::before {
+    content: '';
+    width: 4px; height: 4px;
+    background: var(--blood);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--blood);
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    grid-row: 1 / 3;
+    overflow-y: auto;
+  }
+
+  /* Organs */
+  .organ-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #040f0a;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .organ-row:hover { background: #071a10; }
+
+  .organ-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .organ-dot.alive { background: var(--blood); box-shadow: 0 0 6px var(--blood); animation: breathe 2s ease-in-out infinite; }
+  .organ-dot.dead  { background: var(--dead); box-shadow: 0 0 6px var(--dead); }
+  @keyframes breathe { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+  .organ-info { flex: 1; min-width: 0; }
+  .organ-name { font-size: 10px; color: var(--text); }
+  .organ-port { font-size: 8px; color: var(--text-dim); }
+  .organ-status { font-size: 8px; letter-spacing: 1px; }
+  .organ-status.alive { color: var(--blood); }
+  .organ-status.dead  { color: var(--dead); }
+
+  /* Weights */
+  .weight-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid #040f0a;
+  }
+  .weight-key { font-size: 9px; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .weight-bar-wrap { width: 60px; height: 3px; background: #0a2015; border-radius: 2px; overflow: hidden; }
+  .weight-bar { height: 100%; background: var(--blood); transition: width 1s; }
+  .weight-wr { font-size: 9px; color: var(--gold); width: 28px; text-align: right; }
+
+  /* ── CENTER TOP: BLOODFLOW ── */
+  .bloodflow-panel {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  #bloodflow-canvas { width: 100%; height: 100%; display: block; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    grid-row: 1 / 3;
+    overflow-y: auto;
+  }
+
+  /* Signal cards */
+  .signal-card {
+    border: 1px solid #0d3320;
+    padding: 10px;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .3s;
+  }
+  .signal-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+  }
+  .signal-card.long   { border-color: var(--blood); }
+  .signal-card.long::before { background: var(--blood); }
+  .signal-card.short  { border-color: var(--dead); }
+  .signal-card.short::before { background: var(--dead); }
+  .signal-card.hold   { border-color: #0d3320; }
+  .signal-card.hold::before { background: var(--hold); }
+
+  .signal-card.firing {
+    animation: signalFire 1s ease;
+  }
+  @keyframes signalFire {
+    0% { box-shadow: 0 0 0 0 var(--blood); }
+    50% { box-shadow: 0 0 20px 4px var(--blood); }
+    100% { box-shadow: 0 0 0 0 var(--blood); }
+  }
+
+  .signal-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .signal-symbol { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; color: var(--text); }
+  .signal-price  { font-size: 11px; color: var(--gold); }
+  .signal-action { font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700; letter-spacing: 2px; margin-bottom: 4px; }
+  .signal-action.long  { color: var(--blood); }
+  .signal-action.short { color: var(--dead); }
+  .signal-action.hold  { color: var(--hold); }
+
+  .signal-meta { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-dim); margin-bottom: 4px; }
+
+  /* SMC reasoning — full text, expandable */
+  .smc-reason {
+    font-size: 8px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    max-height: 32px;
+    overflow: hidden;
+    transition: max-height .3s;
+    cursor: pointer;
+  }
+  .smc-reason.expanded { max-height: 120px; color: var(--text); }
+
+  .signal-rr {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 9px;
+  }
+  .rr-good { color: var(--blood); }
+  .rr-bad  { color: var(--dead); }
+  .rr-mid  { color: var(--warn); }
+
+  /* SMC Stage badge */
+  .smc-stage {
+    font-size: 7px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border: 1px solid;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .smc-stage.WAITING   { border-color: var(--text-dim); color: var(--text-dim); }
+  .smc-stage.TRIGGERED { border-color: var(--blood); color: var(--blood); }
+  .smc-stage.CONFIRMED { border-color: var(--gold); color: var(--gold); animation: confPulse 1s infinite; }
+  @keyframes confPulse { 0%,100%{box-shadow:0 0 0 0} 50%{box-shadow:0 0 8px var(--gold)} }
+
+  /* EKG */
+  .ekg-strip { height: 36px; background: #020c08; border: 1px solid #0d3320; overflow: hidden; margin-bottom: 8px; }
+  #ekg-canvas { width: 100%; height: 100%; }
+
+  /* Activity feed */
+  .feed-item { padding: 4px 0; border-bottom: 1px solid #040f0a; font-size: 8px; color: var(--text-dim); display: flex; gap: 6px; }
+  .feed-time { color: var(--text-dim); flex-shrink: 0; }
+  .feed-item.event-good .feed-msg { color: var(--blood); }
+  .feed-item.event-warn .feed-msg { color: var(--warn); }
+  .feed-item.event-bad  .feed-msg { color: var(--dead); }
+  .feed-item.event-entry .feed-msg { color: var(--gold); font-weight: bold; }
+
+  /* ── BOTTOM LEFT: NEWS/SENTIMENT ── */
+  .news-panel { overflow: hidden; }
+
+  .sentiment-bar {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .sent-label { font-size: 8px; color: var(--text-dim); width: 28px; letter-spacing: 1px; }
+  .sent-track { flex: 1; height: 6px; background: #0a2015; border-radius: 3px; overflow: hidden; position: relative; }
+  .sent-fill { height: 100%; border-radius: 3px; transition: width 1s; }
+  .sent-fill.bull { background: var(--blood); }
+  .sent-fill.bear { background: var(--dead); }
+  .sent-fill.neut { background: var(--text-dim); }
+  .sent-val { font-size: 8px; color: var(--gold); width: 28px; text-align: right; }
+
+  .news-item {
+    padding: 5px 0;
+    border-bottom: 1px solid #040f0a;
+    cursor: pointer;
+  }
+  .news-headline { font-size: 9px; color: var(--text); line-height: 1.4; }
+  .news-meta { font-size: 8px; color: var(--text-dim); margin-top: 2px; display: flex; gap: 8px; }
+  .news-sent { font-size: 8px; letter-spacing: 1px; }
+  .news-sent.bullish { color: var(--blood); }
+  .news-sent.bearish { color: var(--dead); }
+  .news-sent.neutral { color: var(--text-dim); }
+
+  /* ── BOTTOM CENTER: CHART + ORDER FLOW ── */
+  .bottom-center {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chart-tabs { display: flex; gap: 0; margin-bottom: 8px; flex-shrink: 0; }
+  .chart-tab {
+    font-size: 8px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border: 1px solid #0d3320;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .chart-tab.active { border-color: var(--blood); color: var(--blood); background: var(--blood-dim); }
+  .chart-tab:hover:not(.active) { color: var(--text); border-color: #1a4030; }
+
+  #chart-canvas { flex: 1; min-height: 0; }
+
+  /* Order flow bars */
+  .orderflow-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    border-bottom: 1px solid #040f0a;
+  }
+  .of-sym { font-size: 9px; color: var(--text); width: 32px; }
+  .of-bars { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .of-track { height: 5px; background: #0a2015; border-radius: 2px; overflow: hidden; position: relative; }
+  .of-buy  { height: 100%; background: var(--blood); border-radius: 2px; transition: width .5s; }
+  .of-sell { height: 100%; background: var(--dead); border-radius: 2px; transition: width .5s; }
+  .of-imbalance { font-size: 8px; width: 40px; text-align: right; }
+  .of-imbalance.bull { color: var(--blood); }
+  .of-imbalance.bear { color: var(--dead); }
+
+  /* SSL/BSL pools */
+  .liquidity-pool {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    border: 1px solid #0d3320;
+    margin-bottom: 4px;
+    font-size: 9px;
+  }
+  .liq-label { color: var(--text-dim); font-size: 8px; letter-spacing: 1px; }
+  .liq-price { color: var(--gold); font-family: 'Orbitron', monospace; font-size: 10px; }
+  .liq-dist  { font-size: 8px; }
+  .liq-dist.near { color: var(--warn); animation: nearPulse 1s ease infinite; }
+  .liq-dist.far  { color: var(--text-dim); }
+  @keyframes nearPulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+  /* ── BOTTOM RIGHT: STATS ── */
+  .stats-panel { overflow-y: auto; }
+
+  .cycle-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--blood);
+    text-shadow: 0 0 20px var(--blood-mid);
+    line-height: 1;
+  }
+
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .mini-stat { background: #020c08; border: 1px solid #0d3320; padding: 6px; }
+  .mini-stat .ms-label { font-size: 7px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 2px; }
+  .mini-stat .ms-value { font-size: 12px; font-family: 'Orbitron', monospace; color: var(--gold); }
+
+  .rotation-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #040f0a; font-size: 9px; align-items: center; }
+
+  /* ── LIVE TRADES ── */
+  .trade-card {
+    border: 1px solid #0d3320;
+    background: #020c08;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .trade-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .trade-card.long::before  { background: var(--blood); box-shadow: 0 0 8px var(--blood); }
+  .trade-card.short::before { background: var(--dead);  box-shadow: 0 0 8px var(--dead); }
+  .trade-card.closed::before { background: var(--text-dim); }
+  .tc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .tc-sym { font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; }
+  .tc-sym.long  { color: var(--blood); text-shadow: 0 0 8px var(--blood-mid); }
+  .tc-sym.short { color: var(--dead);  text-shadow: 0 0 8px var(--pulse-dim); }
+  .tc-sym.closed { color: var(--text-dim); }
+  .tc-pnl { font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; }
+  .tc-pnl.green { color: var(--blood); }
+  .tc-pnl.red   { color: var(--dead); }
+  .tc-prices { display: flex; gap: 12px; font-size: 8px; color: var(--text-dim); margin-bottom: 6px; }
+  .tc-prices span { display: flex; flex-direction: column; }
+  .tc-prices .val { font-size: 9px; color: var(--text); font-family: 'Orbitron', monospace; }
+  /* SL/TP range bar */
+  .tc-range { margin: 6px 0; }
+  .tc-range-label { display: flex; justify-content: space-between; font-size: 7px; color: var(--text-dim); margin-bottom: 2px; letter-spacing: 1px; }
+  .tc-range-track { height: 6px; background: #0a2015; border-radius: 3px; position: relative; overflow: visible; }
+  .tc-range-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .tc-range-fill.long  { background: linear-gradient(90deg, var(--dead) 0%, var(--blood) 100%); }
+  .tc-range-fill.short { background: linear-gradient(90deg, var(--blood) 0%, var(--dead) 100%); }
+  .tc-range-cursor {
+    position: absolute; top: -3px;
+    width: 2px; height: 12px;
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold);
+    transform: translateX(-50%);
+    transition: left .5s;
+  }
+  /* WHY panel */
+  .tc-why { font-size: 7px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid #0d3320; padding-top: 5px; margin-top: 4px; }
+  .tc-why .why-item { display: flex; gap: 4px; align-items: flex-start; padding: 1px 0; }
+  .tc-why .why-icon { flex-shrink: 0; color: var(--blood); }
+  .tc-why .why-icon.bad { color: var(--dead); }
+  .tc-why .why-icon.warn { color: var(--warn); }
+  .tc-why .why-text { color: var(--text); }
+  .tc-time { font-size: 7px; color: var(--text-dim); text-align: right; letter-spacing: 1px; }
+  /* No trades state */
+  .no-trades {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; gap: 8px; color: var(--text-dim);
+  }
+  .no-trades-icon { font-size: 28px; opacity: 0.3; }
+  .no-trades-label { font-size: 8px; letter-spacing: 3px; }
+  .no-trades-sub { font-size: 7px; color: var(--text-dim); opacity: 0.6; }
+  /* Trade history rows */
+  .trade-hist-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 0; border-bottom: 1px solid #040f0a; font-size: 8px;
+  }
+  .th-sym  { color: var(--text); width: 36px; }
+  .th-dir  { width: 40px; font-size: 7px; letter-spacing: 1px; }
+  .th-dir.long  { color: var(--blood); }
+  .th-dir.short { color: var(--dead); }
+  .th-entry { color: var(--text-dim); width: 64px; }
+  .th-exit  { color: var(--text); width: 64px; }
+  .th-pnl   { width: 44px; text-align: right; font-family: 'Orbitron', monospace; font-size: 8px; }
+  .th-pnl.green { color: var(--blood); }
+  .th-pnl.red   { color: var(--dead); }
+  .th-reason { flex: 1; color: var(--text-dim); font-size: 7px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80px; }
+
+    padding: 6px 24px;
+    border-top: 1px solid #0d3320;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .hb-dot { width: 5px; height: 5px; background: var(--blood); border-radius: 50%; animation: hb 1s ease-in-out infinite; display: inline-block; margin-right: 5px; }
+  @keyframes hb { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(.4);opacity:.4} }
+
+  /* SMC Detail overlay */
+  .smc-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2,12,8,.95);
+    z-index: 1000;
+    padding: 40px;
+    overflow-y: auto;
+  }
+  .smc-overlay.visible { display: block; }
+  .smc-overlay-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    border: 1px solid var(--blood);
+    padding: 24px;
+  }
+  .smc-overlay-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    color: var(--blood);
+    margin-bottom: 16px;
+  }
+  .smc-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #0d3320;
+    font-size: 11px;
+  }
+  .smc-detail-key { color: var(--text-dim); }
+  .smc-detail-val { color: var(--text); max-width: 350px; text-align: right; }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--blood-dim); border-radius: 2px; }
+
+  .section-sep { margin: 10px 0; border: none; border-top: 1px solid #0a2015; }
+
+  .loading { color: var(--text-dim); font-size: 9px; letter-spacing: 2px; }
+
+  /* Tooltip on organ hover */
+  .organ-tooltip {
+    position: absolute;
+    background: #071a10;
+    border: 1px solid var(--blood);
+    padding: 6px 10px;
+    font-size: 9px;
+    color: var(--text);
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner" id="alert-banner">
+  <span id="alert-icon">⚡</span>
+  <span id="alert-text">ENTRY SIGNAL DETECTED</span>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">◈ BURN<span>CROW</span> ORACLE</div>
+  <div class="header-center">
+    <div class="body-state" id="body-state-badge">INITIALIZING</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">
+      <span class="label">BALANCE</span>
+      <span class="value green" id="hdr-balance">—</span>
+    </div>
+    <div class="stat-pill">
+      <span class="label">P&L</span>
+      <span class="value green" id="hdr-pnl">—</span>
+    </div>
+    <div class="stat-pill">
+      <span class="label">WIN RATE</span>
+      <span class="value" id="hdr-wr">—</span>
+    </div>
+    <div class="stat-pill">
+      <span class="label">DRAWDOWN</span>
+      <span class="value" id="hdr-dd">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- LEFT: ORGANS + WEIGHTS -->
+  <div class="panel left-panel">
+    <div class="panel-title">NERVOUS SYSTEM — 13 ORGANS</div>
+    <div id="organs-list"><div class="loading">AWAITING PULSE...</div></div>
+    <hr class="section-sep">
+    <div class="panel-title">TOP PATTERNS</div>
+    <div id="weights-list"></div>
+    <hr class="section-sep">
+    <div class="panel-title">ACTIVITY</div>
+    <div id="activity-feed" style="overflow-y:auto;flex:1;"></div>
+  </div>
+
+  <!-- CENTER TOP: BLOODFLOW CANVAS -->
+  <div class="panel bloodflow-panel">
+    <canvas id="bloodflow-canvas"></canvas>
+    <div style="position:absolute;top:12px;left:16px;font-size:8px;letter-spacing:3px;color:var(--text-dim);z-index:5;">SIGNAL BLOODFLOW — LIVE</div>
+    <div style="position:absolute;bottom:12px;right:16px;font-size:8px;color:var(--text-dim);z-index:5;" id="last-update">—</div>
+  </div>
+
+  <!-- RIGHT: SIGNALS -->
+  <div class="panel right-panel">
+    <div class="panel-title">ACTIVE SIGNALS</div>
+    <div id="signals-list"><div class="loading">AWAITING SIGNALS...</div></div>
+    <hr class="section-sep">
+    <div class="panel-title">EKG — WIN RATE</div>
+    <div class="ekg-strip"><canvas id="ekg-canvas"></canvas></div>
+  </div>
+
+  <!-- BOTTOM LEFT: MARKET INTEL -->
+  <div class="panel news-panel">
+    <div class="panel-title">MARKET INTELLIGENCE</div>
+
+    <!-- Crypto sentiment bars -->
+    <div id="sentiment-display">
+      <div style="font-size:8px;color:var(--text-dim);margin-bottom:6px;">SENTIMENT — FEAR/GREED PROXY</div>
+      <div class="sentiment-bar">
+        <span class="sent-label">BTC</span>
+        <div class="sent-track"><div class="sent-fill bull" id="sent-btc" style="width:50%"></div></div>
+        <span class="sent-val" id="sent-btc-val">50</span>
+      </div>
+      <div class="sentiment-bar">
+        <span class="sent-label">ETH</span>
+        <div class="sent-track"><div class="sent-fill bull" id="sent-eth" style="width:50%"></div></div>
+        <span class="sent-val" id="sent-eth-val">50</span>
+      </div>
+      <div class="sentiment-bar">
+        <span class="sent-label">SOL</span>
+        <div class="sent-track"><div class="sent-fill bull" id="sent-sol" style="width:50%"></div></div>
+        <span class="sent-val" id="sent-sol-val">50</span>
+      </div>
+      <div class="sentiment-bar">
+        <span class="sent-label">XRP</span>
+        <div class="sent-track"><div class="sent-fill bull" id="sent-xrp" style="width:50%"></div></div>
+        <span class="sent-val" id="sent-xrp-val">50</span>
+      </div>
+    </div>
+
+    <hr class="section-sep">
+    <div style="font-size:8px;color:var(--text-dim);margin-bottom:6px;">MACRO CONTEXT</div>
+    <div id="news-feed" style="overflow-y:auto;flex:1;">
+      <div class="loading">LOADING MARKET CONTEXT...</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CENTER: CHART + ORDER FLOW -->
+  <div class="panel bottom-center">
+    <div class="chart-tabs">
+      <div class="chart-tab active" onclick="setChart('pnl')">P&L HISTORY</div>
+      <div class="chart-tab" onclick="setChart('wr')">WIN RATE</div>
+      <div class="chart-tab" onclick="setChart('trades')">⚡ LIVE TRADES</div>
+      <div class="chart-tab" onclick="setChart('charts')" style="color:var(--gold);border-color:var(--gold-dim);">📈 PRICE CHARTS</div>
+      <div class="chart-tab" onclick="setChart('orderflow')">ORDER FLOW</div>
+      <div class="chart-tab" onclick="setChart('liquidity')">LIQUIDITY</div>
+    </div>
+    <canvas id="chart-canvas" style="flex:1;min-height:0;"></canvas>
+    <div id="orderflow-display" style="display:none;overflow-y:auto;flex:1;"></div>
+    <div id="liquidity-display" style="display:none;overflow-y:auto;flex:1;"></div>
+    <div id="trades-display" style="display:none;overflow-y:auto;flex:1;padding:4px;"></div>
+    <div id="charts-display" style="display:none;flex:1;min-height:0;">
+      <iframe id="price-chart-frame"
+        src="http://192.168.1.18:7700/proxy/7700/static/oracle_agent_chart_v2.html"
+        style="width:100%;height:100%;border:none;background:#020c08;"
+        loading="lazy">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- BOTTOM RIGHT: ENGINE STATS -->
+  <div class="panel stats-panel">
+    <div class="panel-title">ENGINE VITALS</div>
+    <div class="cycle-num" id="cycle-big">—</div>
+    <div style="font-size:8px;color:var(--text-dim);margin-top:2px;letter-spacing:2px;">CYCLES COMPLETED</div>
+    <div id="engine-stats" class="mini-grid"></div>
+    <hr class="section-sep">
+    <div class="panel-title">PORTFOLIO ROTATION</div>
+    <div id="rotation-summary"></div>
+    <hr class="section-sep">
+    <div class="panel-title">HOLDINGS</div>
+    <div id="holdings-display"><div class="loading">NO OPEN POSITIONS</div></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div><span class="hb-dot"></span>AUTONOMIC NERVOUS SYSTEM — ORACLE v3.0</div>
+  <span id="market-hours">—</span>
+  <span id="status-text">ALL SYSTEMS NOMINAL</span>
+</div>
+
+<!-- SMC DETAIL OVERLAY -->
+<div class="smc-overlay" id="smc-overlay" onclick="closeSMC()">
+  <div class="smc-overlay-inner" onclick="event.stopPropagation()">
+    <div class="smc-overlay-title" id="smc-title">SMC ANALYSIS</div>
+    <div id="smc-detail-content"></div>
+    <button onclick="closeSMC()" style="margin-top:20px;background:none;border:1px solid var(--text-dim);color:var(--text-dim);padding:8px 20px;cursor:pointer;font-family:'Share Tech Mono';letter-spacing:2px;">CLOSE</button>
+  </div>
+</div>
+
+<script>
+// ─── PORTS ────────────────────────────────────────────
+const PORTS = {
+  vitals: 7717, brain: 8800, bank: 8802,
+  smc: 7709, soul: 7716, youtube: 8897,
+};
+
+// ─── STATE ────────────────────────────────────────────
+let pnlHistory = [], wrHistory = [];
+let activeChart = 'pnl';
+let activityFeed = [];
+let lastSignals = [];
+let lastBankData = null;
+let tradeHistory = [];  // closed trades accumulator
+let initialized = false;
+let lastCycle = -1;
+let nodeAlive = {};
+let currentSignals = [];
+let orderFlowData = {};
+let audioCtx = null;
+
+// ─── AUDIO ALERT ──────────────────────────────────────
+function playEntryAlert(type = 'long') {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const freqs = type === 'long' ? [440, 554, 659] : [659, 554, 440];
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = f;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.12);
+      gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + i * 0.12 + 0.05);
+      gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + i * 0.12 + 0.2);
+      osc.start(audioCtx.currentTime + i * 0.12);
+      osc.stop(audioCtx.currentTime + i * 0.12 + 0.25);
+    });
+  } catch(e) {}
+}
+
+// ─── FETCH ────────────────────────────────────────────
+async function fetchJSON(url, timeout = 3000) {
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), timeout);
+    const r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+// ─── BLOODFLOW CANVAS ─────────────────────────────────
+const bfCanvas = document.getElementById('bloodflow-canvas');
+const bfCtx = bfCanvas.getContext('2d');
+
+const nodes = [
+  { id: 'spine',   label: 'SPINE',   x: 0.5,  y: 0.10, port: 7700 },
+  { id: 'brain',   label: 'BRAIN',   x: 0.18, y: 0.28, port: 8800 },
+  { id: 'heart',   label: 'HEART',   x: 0.5,  y: 0.48, port: 8802 },
+  { id: 'eyes',    label: 'EYES',    x: 0.82, y: 0.28, port: 7709 },
+  { id: 'soul',    label: 'SOUL',    x: 0.12, y: 0.62, port: 7716 },
+  { id: 'mirror',  label: 'MIRROR',  x: 0.33, y: 0.72, port: 7715 },
+  { id: 'vocal',   label: 'VOCAL',   x: 0.67, y: 0.72, port: 8702 },
+  { id: 'bone',    label: 'MARROW',  x: 0.88, y: 0.62, port: 8545 },
+  { id: 'pnl',     label: 'PNL',     x: 0.42, y: 0.88, port: 7704 },
+  { id: 'pnr',     label: 'PNR',     x: 0.62, y: 0.88, port: 7705 },
+];
+
+const connections = [
+  ['spine','brain'],['spine','eyes'],['spine','heart'],
+  ['brain','heart'],['eyes','heart'],
+  ['heart','soul'],['heart','mirror'],['heart','vocal'],['heart','bone'],
+  ['soul','mirror'],['mirror','pnl'],['vocal','pnr'],['bone','pnr'],
+  ['brain','soul'],['eyes','bone'],
+];
+
+let particles = [];
+let signalBurst = false;
+
+function createParticle(fromId, toId, color='#00ff9d', speed=1) {
+  const from = nodes.find(n=>n.id===fromId);
+  const to   = nodes.find(n=>n.id===toId);
+  if (!from||!to) return;
+  particles.push({
+    fromX:from.x, fromY:from.y, toX:to.x, toY:to.y,
+    t:0, speed:(0.006+Math.random()*0.01)*speed,
+    color, size:2+Math.random()*2, trail:[]
+  });
+}
+
+function spawnBloodflow(burst=false) {
+  const intensity = burst ? 0.8 : 0.25;
+  connections.forEach(([a,b]) => {
+    if (Math.random() < intensity) createParticle(a, b);
+    if (Math.random() < intensity*0.4) createParticle(b, a, '#ffd16666');
+  });
+}
+
+function spawnEntryBurst(sym, type) {
+  const color = type==='long' ? '#00ff9d' : '#ff4d6d';
+  // Flood from brain → heart → all limbs
+  for (let i=0;i<8;i++) setTimeout(()=>{ createParticle('brain','heart',color,2); createParticle('heart','soul',color,2); createParticle('heart','vocal',color,2); createParticle('spine','heart',color,2); }, i*120);
+}
+
+function drawBloodflow() {
+  const W = bfCanvas.width, H = bfCanvas.height;
+  bfCtx.clearRect(0,0,W,H);
+
+  // Grid
+  bfCtx.strokeStyle = '#0a1f14';
+  bfCtx.lineWidth = 0.5;
+  for (let x=0;x<W;x+=50) { bfCtx.beginPath();bfCtx.moveTo(x,0);bfCtx.lineTo(x,H);bfCtx.stroke(); }
+  for (let y=0;y<H;y+=50) { bfCtx.beginPath();bfCtx.moveTo(0,y);bfCtx.lineTo(W,y);bfCtx.stroke(); }
+
+  // Connections (veins)
+  connections.forEach(([aId,bId]) => {
+    const a=nodes.find(n=>n.id===aId), b=nodes.find(n=>n.id===bId);
+    if (!a||!b) return;
+    bfCtx.beginPath();
+    bfCtx.moveTo(a.x*W, a.y*H);
+    const mx=(a.x+b.x)/2*W, my=(a.y+b.y)/2*H;
+    bfCtx.quadraticCurveTo(mx+(Math.random()-0.5)*10, my, b.x*W, b.y*H);
+    const aliveA = nodeAlive[aId]!==false, aliveB = nodeAlive[bId]!==false;
+    bfCtx.strokeStyle = (aliveA&&aliveB) ? '#00ff9d18' : '#ff224418';
+    bfCtx.lineWidth = 1;
+    bfCtx.stroke();
+  });
+
+  // Particles
+  particles = particles.filter(p=>p.t<1);
+  particles.forEach(p => {
+    p.t += p.speed;
+    const x = p.fromX+(p.toX-p.fromX)*p.t;
+    const y = p.fromY+(p.toY-p.fromY)*p.t;
+    p.trail.push({x:x*W, y:y*H});
+    if (p.trail.length>10) p.trail.shift();
+
+    p.trail.forEach((pt,i) => {
+      const alpha = (i/p.trail.length)*0.5;
+      bfCtx.beginPath();
+      bfCtx.arc(pt.x,pt.y,p.size*(i/p.trail.length),0,Math.PI*2);
+      bfCtx.fillStyle = `rgba(0,255,157,${alpha})`;
+      if (p.color.includes('ffd1')) bfCtx.fillStyle=`rgba(255,209,102,${alpha})`;
+      if (p.color.includes('ff4d')) bfCtx.fillStyle=`rgba(255,77,109,${alpha})`;
+      bfCtx.fill();
+    });
+
+    bfCtx.beginPath();
+    bfCtx.arc(x*W, y*H, p.size, 0, Math.PI*2);
+    bfCtx.fillStyle = p.color;
+    bfCtx.shadowColor = p.color;
+    bfCtx.shadowBlur = 8;
+    bfCtx.fill();
+    bfCtx.shadowBlur = 0;
+  });
+
+  // Nodes
+  const t = Date.now()/1000;
+  nodes.forEach(n => {
+    const x=n.x*W, y=n.y*H;
+    const alive = nodeAlive[n.id]!==false;
+    const color = alive ? '#00ff9d' : '#ff2244';
+    const pulse = 1 + 0.15*Math.sin(t*2 + n.x*5);
+
+    bfCtx.beginPath();
+    bfCtx.arc(x,y,20*pulse,0,Math.PI*2);
+    bfCtx.strokeStyle=color+'22'; bfCtx.lineWidth=1; bfCtx.stroke();
+
+    bfCtx.beginPath();
+    bfCtx.arc(x,y,12,0,Math.PI*2);
+    bfCtx.fillStyle=color+'22'; bfCtx.fill();
+    bfCtx.strokeStyle=color; bfCtx.lineWidth=1.5; bfCtx.stroke();
+
+    bfCtx.beginPath();
+    bfCtx.arc(x,y,3.5,0,Math.PI*2);
+    bfCtx.fillStyle=color;
+    bfCtx.shadowColor=color; bfCtx.shadowBlur=12; bfCtx.fill(); bfCtx.shadowBlur=0;
+
+    bfCtx.fillStyle=color;
+    bfCtx.font='7px Share Tech Mono';
+    bfCtx.textAlign='center';
+    bfCtx.fillText(n.label, x, y+28);
+  });
+}
+
+function resizeBloodflow() {
+  const p = bfCanvas.parentElement;
+  bfCanvas.width  = p.clientWidth;
+  bfCanvas.height = p.clientHeight;
+}
+
+// ─── EKG ──────────────────────────────────────────────
+const ekgCanvas = document.getElementById('ekg-canvas');
+const ekgCtx = ekgCanvas.getContext('2d');
+let ekgPoints = Array(120).fill(50);
+
+function drawEKG(wr) {
+  ekgCanvas.width = ekgCanvas.parentElement.clientWidth;
+  ekgCanvas.height = 36;
+  const W=ekgCanvas.width, H=ekgCanvas.height, baseline=H/2;
+  const val = wr ? (baseline-(wr-50)*(H/40)) : baseline;
+  ekgPoints.shift();
+  ekgPoints.push(val+(Math.random()-0.5)*2);
+  ekgCtx.clearRect(0,0,W,H);
+  ekgCtx.beginPath();
+  ekgCtx.strokeStyle='#00ff9d';
+  ekgCtx.lineWidth=1.5;
+  ekgCtx.shadowColor='#00ff9d'; ekgCtx.shadowBlur=3;
+  ekgPoints.forEach((p,i) => {
+    const x=(i/ekgPoints.length)*W;
+    if (i===0) ekgCtx.moveTo(x,p); else ekgCtx.lineTo(x,p);
+  });
+  ekgCtx.stroke(); ekgCtx.shadowBlur=0;
+  ekgCtx.beginPath();
+  ekgCtx.strokeStyle='#00ff9d22'; ekgCtx.lineWidth=0.5; ekgCtx.setLineDash([4,4]);
+  ekgCtx.moveTo(0,baseline); ekgCtx.lineTo(W,baseline); ekgCtx.stroke(); ekgCtx.setLineDash([]);
+}
+
+// ─── CHART ────────────────────────────────────────────
+const chartCanvas = document.getElementById('chart-canvas');
+const chartCtx = chartCanvas.getContext('2d');
+
+function drawChart() {
+  if (activeChart !== 'pnl' && activeChart !== 'wr') return;
+  const data = activeChart==='pnl' ? pnlHistory : wrHistory;
+  const el = document.getElementById('chart-canvas');
+  el.style.display = 'block';
+  document.getElementById('orderflow-display').style.display='none';
+  document.getElementById('liquidity-display').style.display='none';
+  if (!data.length) return;
+
+  const parent = chartCanvas.parentElement;
+  chartCanvas.width  = parent.clientWidth - 2;
+  chartCanvas.height = parent.clientHeight - 40;
+  const W=chartCanvas.width, H=chartCanvas.height;
+  const pad={t:10,b:24,l:44,r:10};
+
+  const vals=data.map(d=>d.v), minV=Math.min(...vals), maxV=Math.max(...vals);
+  const range=maxV-minV||1;
+  const toX=i=>pad.l+(i/(data.length-1||1))*(W-pad.l-pad.r);
+  const toY=v=>H-pad.b-((v-minV)/range)*(H-pad.t-pad.b);
+
+  chartCtx.clearRect(0,0,W,H);
+
+  // Grid
+  for (let i=0;i<=4;i++) {
+    const y=pad.t+(i/4)*(H-pad.t-pad.b);
+    chartCtx.strokeStyle='#0a2015'; chartCtx.lineWidth=0.5;
+    chartCtx.beginPath(); chartCtx.moveTo(pad.l,y); chartCtx.lineTo(W-pad.r,y); chartCtx.stroke();
+    const v=maxV-i*(range/4);
+    chartCtx.fillStyle='#3d6b52'; chartCtx.font='8px Share Tech Mono'; chartCtx.textAlign='right';
+    chartCtx.fillText((activeChart==='pnl'?'+':'')+v.toFixed(1)+(activeChart==='pnl'?'%':'%'), pad.l-4, y+3);
+  }
+
+  // Zero line
+  if (minV<0&&maxV>0) {
+    const zy=toY(0);
+    chartCtx.strokeStyle='#1a4030'; chartCtx.lineWidth=1; chartCtx.setLineDash([4,4]);
+    chartCtx.beginPath(); chartCtx.moveTo(pad.l,zy); chartCtx.lineTo(W-pad.r,zy); chartCtx.stroke(); chartCtx.setLineDash([]);
+  }
+
+  // Fill
+  chartCtx.beginPath();
+  data.forEach((d,i)=>i===0?chartCtx.moveTo(toX(i),toY(d.v)):chartCtx.lineTo(toX(i),toY(d.v)));
+  chartCtx.lineTo(toX(data.length-1),H-pad.b); chartCtx.lineTo(toX(0),H-pad.b); chartCtx.closePath();
+  const grad=chartCtx.createLinearGradient(0,pad.t,0,H-pad.b);
+  const last=data[data.length-1]?.v||0;
+  const col=last>=0?'0,255,157':'255,77,109';
+  grad.addColorStop(0,`rgba(${col},0.3)`); grad.addColorStop(1,`rgba(${col},0)`);
+  chartCtx.fillStyle=grad; chartCtx.fill();
+
+  // Line
+  chartCtx.beginPath();
+  data.forEach((d,i)=>i===0?chartCtx.moveTo(toX(i),toY(d.v)):chartCtx.lineTo(toX(i),toY(d.v)));
+  chartCtx.strokeStyle=last>=0?'#00ff9d':'#ff4d6d'; chartCtx.lineWidth=1.5;
+  chartCtx.shadowColor=last>=0?'#00ff9d':'#ff4d6d'; chartCtx.shadowBlur=4; chartCtx.stroke(); chartCtx.shadowBlur=0;
+
+  // Latest dot
+  if (data.length>0) {
+    const ld=data[data.length-1];
+    chartCtx.beginPath(); chartCtx.arc(toX(data.length-1),toY(ld.v),4,0,Math.PI*2);
+    chartCtx.fillStyle=last>=0?'#00ff9d':'#ff4d6d'; chartCtx.shadowColor=chartCtx.fillStyle; chartCtx.shadowBlur=8; chartCtx.fill(); chartCtx.shadowBlur=0;
+  }
+}
+
+// ─── ORDER FLOW ───────────────────────────────────────
+function renderOrderFlow(signals) {
+  if (activeChart !== 'orderflow') return;
+  document.getElementById('chart-canvas').style.display='none';
+  document.getElementById('liquidity-display').style.display='none';
+  const el = document.getElementById('orderflow-display');
+  el.style.display='block';
+
+  if (!signals||!signals.length) {
+    el.innerHTML='<div class="loading">NO ORDER FLOW DATA</div>';
+    return;
+  }
+
+  el.innerHTML = `<div style="font-size:8px;color:var(--text-dim);margin-bottom:8px;letter-spacing:2px;">BUY / SELL PRESSURE — DERIVED FROM SMC SIGNALS</div>` +
+  signals.map(s => {
+    const sym = (s.symbol||'').replace('USDT','');
+    const rsi = s.rsi || 50;
+    const bullVol = s.bull_vol || 0.5;
+    const buyPct = Math.round(bullVol*100);
+    const sellPct = 100-buyPct;
+    const imb = buyPct-50;
+    const imbClass = imb>5?'bull':imb<-5?'bear':'';
+    const imbText = imb>0?`+${imb}%`:imb<0?`${imb}%`:'BALANCED';
+
+    // Tension and arc position
+    const tension = s.tension||0;
+    const arcPos = s.arc_pos||50;
+    const trend = s.trend||'NEUTRAL';
+
+    return `<div class="orderflow-row">
+      <div class="of-sym">${sym}</div>
+      <div class="of-bars">
+        <div style="display:flex;gap:2px;margin-bottom:2px;">
+          <div class="of-track" style="flex:1;"><div class="of-buy" style="width:${buyPct}%"></div></div>
+          <div style="font-size:7px;color:var(--blood);width:20px;text-align:right;">${buyPct}%</div>
+        </div>
+        <div style="display:flex;gap:2px;">
+          <div class="of-track" style="flex:1;"><div class="of-sell" style="width:${sellPct}%"></div></div>
+          <div style="font-size:7px;color:var(--dead);width:20px;text-align:right;">${sellPct}%</div>
+        </div>
+        <div style="font-size:8px;color:var(--text-dim);margin-top:2px;">RSI:${rsi} ARC:${arcPos.toFixed(0)}% TENSION:${tension.toFixed(2)} TREND:${trend}</div>
+      </div>
+      <div class="of-imbalance ${imbClass}">${imbText}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── LIQUIDITY POOLS ──────────────────────────────────
+function renderLiquidity(signals) {
+  if (activeChart !== 'liquidity') return;
+  document.getElementById('chart-canvas').style.display='none';
+  document.getElementById('orderflow-display').style.display='none';
+  const el = document.getElementById('liquidity-display');
+  el.style.display='block';
+
+  if (!signals||!signals.length) {
+    el.innerHTML='<div class="loading">NO LIQUIDITY DATA</div>';
+    return;
+  }
+
+  el.innerHTML = signals.map(s => {
+    const sym = (s.symbol||'').replace('USDT','');
+    const price = s.price||0;
+    const smcStop = s.smc_stop||0;
+    const smcTp   = s.smc_tp||0;
+    const smcRR   = s.smc_rr||0;
+    const stage   = s.smc_stage||'WAITING';
+    const distS = s.dist_supply||0;
+    const distD = s.dist_demand||0;
+    const arcLevels = s.arc_levels||[];
+
+    const rrClass = smcRR>1?'rr-good':smcRR>0.5?'rr-mid':'rr-bad';
+
+    return `<div style="border:1px solid #0d3320;padding:8px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-family:'Orbitron',monospace;font-size:12px;color:var(--text);">${sym}</span>
+        <span class="smc-stage ${stage}">${stage}</span>
+      </div>
+      <div style="font-size:9px;color:var(--text-dim);margin-bottom:4px;">
+        <div style="display:flex;justify-content:space-between;padding:2px 0;">
+          <span>PRICE</span><span style="color:var(--gold);">$${price.toLocaleString()}</span>
+        </div>
+        ${smcStop?`<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>STOP LOSS</span><span style="color:var(--dead);">$${smcStop.toFixed(2)}</span></div>`:''}
+        ${smcTp?`<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>TAKE PROFIT</span><span style="color:var(--blood);">$${smcTp.toFixed(2)}</span></div>`:''}
+        ${smcRR?`<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>R:R RATIO</span><span class="${rrClass}">${smcRR.toFixed(2)}:1</span></div>`:''}
+        <div style="display:flex;justify-content:space-between;padding:2px 0;"><span>SUPPLY DIST</span><span style="color:${distS<0?'var(--dead)':'var(--text-dim)'};">${distS.toFixed(3)}%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:2px 0;"><span>DEMAND DIST</span><span style="color:${distD<2?'var(--blood)':'var(--text-dim)'};">${distD.toFixed(3)}%</span></div>
+      </div>
+      ${arcLevels.length?`<div style="font-size:8px;color:var(--text-dim);margin-top:4px;">
+        <div style="margin-bottom:2px;letter-spacing:1px;">ARC LEVELS</div>
+        ${arcLevels.map(l=>`<span style="color:var(--gold);margin-right:8px;">$${l.toLocaleString()}</span>`).join('')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+
+// ─── RENDER LIVE TRADES ───────────────────────────────
+function renderTrades(bank, signals) {
+  const el = document.getElementById('trades-display');
+  if (!el) return;
+
+  let holdings = [];
+  if (bank) {
+    const raw = bank.holdings || bank.positions || {};
+    holdings = Array.isArray(raw) ? raw : Object.entries(raw).map(([sym,h])=>({...h,symbol:sym}));
+  }
+
+  const sigMap = {};
+  (signals||[]).forEach(s => { sigMap[s.symbol] = s; });
+  const now = Date.now() / 1000;
+
+  if (!holdings.length) {
+    el.innerHTML = `<div class="no-trades">
+      <div class="no-trades-icon">◎</div>
+      <div class="no-trades-label">NO OPEN POSITIONS</div>
+      <div class="no-trades-sub">Waiting for SMC CONFIRMED — all pairs APPROACHING</div>
+      ${(signals||[]).map(s=>{
+        const stage = s.smc_stage||'—';
+        const rr = (s.smc_rr||0).toFixed(1);
+        const m = (s.smc_reason||'').match(/(\d+\.\d+)% away/);
+        const dist = m ? m[1]+'% to pool' : stage;
+        return '<div style="font-size:7px;color:var(--text-dim);letter-spacing:1px;">'+(s.symbol||'').replace('USDT','')+" — "+stage+" — R:R "+rr+":1 — "+dist+'</div>';
+      }).join('')}
+      ${tradeHistory.length ? '<hr style="border-color:#0d3320;width:100%;margin:8px 0;"><div style="font-size:7px;letter-spacing:2px;color:var(--text-dim);margin-bottom:4px;">RECENT CLOSED</div>'+renderTradeHistoryRows() : ''}
+    </div>`;
+    return;
+  }
+
+  const cards = holdings.map(h => {
+    const sym    = h.symbol||h.sym||'';
+    const short  = (h.sym_short||sym).replace('USDT','');
+    const entry  = h.entry_price||h.avg_entry||h.price||0;
+    const sl     = h.smc_sl||null;
+    const tp     = h.smc_tp||null;
+    const qty    = h.qty||h.quantity||0;
+    const pnlPct = h.pnl_pct||0;
+    const sig    = sigMap[sym]||{};
+    const curPrc = sig.price||entry;
+    const dir    = (h.direction||h.side||(pnlPct>=0?'LONG':'SHORT')).toUpperCase();
+    const isLong = dir==='LONG';
+    const entryTs= h.entry_ts||h.ts||0;
+    const elapsed= entryTs ? Math.floor(now-entryTs) : 0;
+    const elStr  = elapsed>3600 ? Math.floor(elapsed/3600)+'h '+Math.floor((elapsed%3600)/60)+'m'
+                 : elapsed>60   ? Math.floor(elapsed/60)+'m '+(elapsed%60)+'s' : elapsed+'s';
+
+    let cursorPct=50, rangePct=50;
+    if (sl&&tp&&tp!==sl) {
+      const total=Math.abs(tp-sl);
+      const fromSl=isLong?(curPrc-sl):(sl-curPrc);
+      cursorPct=Math.max(0,Math.min(100,(fromSl/total)*100));
+      rangePct=cursorPct;
+    }
+
+    const rawReason=sig.smc_reason||sig.reason||'';
+    const whyParts=rawReason.split('|').map(r=>r.trim()).filter(Boolean);
+    const whyHtml=whyParts.map(r=>{
+      const ok=r.startsWith('✅'); const bad=r.startsWith('❌');
+      const bolt=r.startsWith('⚡'); const eye=r.startsWith('👁');
+      const warn=r.startsWith('⚠')||r.startsWith('⏳');
+      const icon=ok?'<span class="why-icon">✓</span>'
+               :bad?'<span class="why-icon bad">✗</span>'
+               :bolt?'<span class="why-icon" style="color:var(--gold);">⚡</span>'
+               :eye?'<span class="why-icon" style="color:var(--cyan);">👁</span>'
+               :warn?'<span class="why-icon warn">!</span>'
+               :'<span class="why-icon">·</span>';
+      const txt=r.replace(/^[✅❌⚡👁⏳🎯⚠✓]\s*/,'');
+      return '<div class="why-item">'+icon+'<span class="why-text">'+txt+'</span></div>';
+    }).join('');
+
+    const stage=sig.smc_stage||'—';
+    const conf=sig.conf||0;
+    const rr=(sig.smc_rr||0).toFixed(1);
+
+    let html = '<div class="trade-card '+(isLong?'long':'short')+'">';
+    html += '<div class="tc-header"><div>';
+    html += '<span class="tc-sym '+(isLong?'long':'short')+'">'+short+' '+(isLong?'▲ LONG':'▼ SHORT')+'</span>';
+    html += '<span style="font-size:7px;color:var(--text-dim);margin-left:8px;letter-spacing:1px;">'+stage+' · '+conf+'% CONF · R:R '+rr+':1</span>';
+    html += '</div><div class="tc-pnl '+(pnlPct>=0?'green':'red')+'">'+(pnlPct>=0?'+':'')+pnlPct.toFixed(2)+'%</div></div>';
+    html += '<div class="tc-prices">';
+    html += '<span><span>ENTRY</span><span class="val">$'+entry.toLocaleString(undefined,{maximumFractionDigits:4})+'</span></span>';
+    html += '<span><span>NOW</span><span class="val" style="color:'+(pnlPct>=0?'var(--blood)':'var(--dead)')+';">$'+curPrc.toLocaleString(undefined,{maximumFractionDigits:4})+'</span></span>';
+    if(sl) html += '<span><span>STOP</span><span class="val" style="color:var(--dead);">$'+sl.toFixed(4)+'</span></span>';
+    if(tp) html += '<span><span>TARGET</span><span class="val" style="color:var(--blood);">$'+tp.toFixed(4)+'</span></span>';
+    if(qty) html += '<span><span>QTY</span><span class="val">'+qty.toFixed(4)+'</span></span>';
+    html += '</div>';
+    if(sl&&tp) {
+      html += '<div class="tc-range"><div class="tc-range-label">';
+      html += '<span style="color:var(--dead);">SL $'+sl.toFixed(4)+'</span>';
+      html += '<span style="color:var(--text-dim);">— POSITION RANGE —</span>';
+      html += '<span style="color:var(--blood);">TP $'+tp.toFixed(4)+'</span>';
+      html += '</div><div class="tc-range-track">';
+      html += '<div class="tc-range-fill '+(isLong?'long':'short')+'" style="width:'+rangePct+'%;"></div>';
+      html += '<div class="tc-range-cursor" style="left:'+cursorPct+'%;"></div>';
+      html += '</div></div>';
+    }
+    if(whyHtml) html += '<div class="tc-why">'+whyHtml+'</div>';
+    html += '<div class="tc-time">IN TRADE: '+elStr+'</div></div>';
+    return html;
+  }).join('');
+
+  let histSection = '';
+  if (tradeHistory.length) {
+    histSection = '<div style="margin-top:8px;"><div style="font-size:7px;letter-spacing:2px;color:var(--text-dim);margin-bottom:4px;padding:0 2px;">CLOSED TRADES</div>'+renderTradeHistoryRows()+'</div>';
+  }
+
+  el.innerHTML = cards + histSection;
+}
+
+function renderTradeHistoryRows() {
+  return tradeHistory.slice(-10).reverse().map(t=>{
+    const short=(t.symbol||'').replace('USDT','');
+    const isLong=(t.direction||'LONG').toUpperCase()==='LONG';
+    const pnl=t.pnl_pct||t.pnl||0;
+    return '<div class="trade-hist-row">'+
+      '<span class="th-sym">'+short+'</span>'+
+      '<span class="th-dir '+(isLong?'long':'short')+'">'+(isLong?'▲':'▼')+' '+(isLong?'L':'S')+'</span>'+
+      '<span class="th-entry">$'+(t.entry_price||0).toFixed(4)+'</span>'+
+      '<span class="th-exit">$'+(t.exit_price||0).toFixed(4)+'</span>'+
+      '<span class="th-pnl '+(pnl>=0?'green':'red')+'">'+(pnl>=0?'+':'')+pnl.toFixed(2)+'%</span>'+
+      '<span class="th-reason">'+(t.reason||'—')+'</span>'+
+    '</div>';
+  }).join('');
+}
+
+window.setChart = function(type) {
+  activeChart = type;
+  document.querySelectorAll('.chart-tab').forEach(t => {
+    const txt = t.textContent.toLowerCase();
+    const active = (type==='pnl'       && txt.includes('p&l'))     ||
+                   (type==='wr'        && txt.includes('win'))      ||
+                   (type==='trades'    && txt.includes('trade'))    ||
+                   (type==='charts'    && txt.includes('price'))    ||
+                   (type==='orderflow' && txt.includes('order'))    ||
+                   (type==='liquidity' && txt.includes('liq'));
+    t.classList.toggle('active', active);
+  });
+
+  const canvas = document.getElementById('chart-canvas');
+  const ofd    = document.getElementById('orderflow-display');
+  const liqd   = document.getElementById('liquidity-display');
+  const trd    = document.getElementById('trades-display');
+  const chtd   = document.getElementById('charts-display');
+
+  canvas.style.display = (type==='pnl'||type==='wr') ? 'block' : 'none';
+  ofd.style.display    = type==='orderflow' ? 'flex'  : 'none';
+  liqd.style.display   = type==='liquidity' ? 'block' : 'none';
+  trd.style.display    = type==='trades'    ? 'block' : 'none';
+  chtd.style.display   = type==='charts'    ? 'flex'  : 'none';
+
+  if (type==='pnl'||type==='wr')  drawChart();
+  if (type==='orderflow')         renderOrderFlow(lastSignals);
+  if (type==='liquidity')         renderLiquidity(lastSignals);
+  if (type==='trades')            renderTrades(lastBankData, lastSignals);
+};
+
+
+// ─── RENDER ORGANS ────────────────────────────────────
+function renderOrgans(organs) {
+  const list=document.getElementById('organs-list');
+  if (!organs||!organs.length) return;
+  list.innerHTML=organs.map(o=>{
+    const alive=o.alive!==false&&o.alive!==null;
+    const portLabel=o.port?o.port:'file';
+    nodeAlive[o.id?.replace('_','').replace(' ','').toLowerCase()]=alive;
+    return `<div class="organ-row" title="Port: ${portLabel}">
+      <div class="organ-dot ${alive?'alive':'dead'}"></div>
+      <div class="organ-info">
+        <div class="organ-name">${o.name||o.id}</div>
+        <div class="organ-port">${portLabel}</div>
+      </div>
+      <div class="organ-status ${alive?'alive':'dead'}">${alive?'✓':'✗'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER SIGNALS ───────────────────────────────────
+function renderSignals(signals) {
+  if (!signals||!signals.length) return;
+  currentSignals = signals;
+  const list=document.getElementById('signals-list');
+  const sc=s=>{if(!s)return'hold';const u=s.toUpperCase();if(u.includes('LONG')||u.includes('BUY'))return'long';if(u.includes('SHORT')||u.includes('SELL'))return'short';return'hold';};
+
+  list.innerHTML=signals.map((s,idx)=>{
+    const cls=sc(s.signal);
+    const stage=s.smc_stage||'WAITING';
+    const rr=s.smc_rr||0;
+    const rrClass=rr>1?'rr-good':rr>0.5?'rr-mid':'rr-bad';
+    const reason=(s.smc_reason||s.reason||'');
+    return `<div class="signal-card ${cls}" id="sig-${idx}" onclick="openSMC(${idx})">
+      <div class="signal-header">
+        <div class="signal-symbol">${(s.symbol||'').replace('USDT','')}</div>
+        <div class="signal-price">$${(s.price||0).toLocaleString(undefined,{maximumFractionDigits:2})}</div>
+      </div>
+      <div class="signal-action ${cls}">${s.signal||'HOLD'}</div>
+      <div class="signal-meta">
+        <span>CONF: ${s.conf||0}%</span>
+        <span>RSI: ${s.rsi||0}</span>
+        <span>WR: ${(s.learned_wr||0).toFixed?.(0)||0}%</span>
+      </div>
+      <div class="smc-reason" id="reason-${idx}">${reason.substring(0,80)}${reason.length>80?'…':''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <span class="smc-stage ${stage}">${stage}</span>
+        ${rr?`<span class="${rrClass}" style="font-size:8px;">R:R ${rr.toFixed(2)}:1</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SMC DETAIL OVERLAY ───────────────────────────────
+function openSMC(idx) {
+  const s = currentSignals[idx];
+  if (!s) return;
+  document.getElementById('smc-title').textContent = `SMC ANALYSIS — ${(s.symbol||'').replace('USDT','')}`;
+  const fields = [
+    ['Signal', s.signal],
+    ['Price', `$${(s.price||0).toLocaleString()}`],
+    ['SMC Stage', s.smc_stage],
+    ['Confidence', `${s.conf}%`],
+    ['RSI', s.rsi],
+    ['Trend', s.trend],
+    ['Arc Position', `${(s.arc_pos||0).toFixed(1)}%`],
+    ['Bull Volume', `${((s.bull_vol||0)*100).toFixed(0)}%`],
+    ['Tension', (s.tension||0).toFixed(3)],
+    ['Stop Loss', s.smc_stop?`$${s.smc_stop.toFixed(2)}`:'—'],
+    ['Take Profit', s.smc_tp?`$${s.smc_tp.toFixed(2)}`:'—'],
+    ['R:R Ratio', s.smc_rr?`${s.smc_rr.toFixed(2)}:1`:'—'],
+    ['MACD Hist', (s.macd_hist||0).toFixed(3)],
+    ['Dist to Supply', `${(s.dist_supply||0).toFixed(3)}%`],
+    ['Dist to Demand', `${(s.dist_demand||0).toFixed(3)}%`],
+    ['Weight Key', s.wkey],
+    ['Learned Samples', s.learned_n],
+    ['Learned WR', s.learned_wr?`${s.learned_wr.toFixed(1)}%`:'—'],
+    ['Downgraded From', s.smc_downgraded_from||'—'],
+    ['Full Reason', s.smc_reason||s.reason||'—'],
+  ];
+  document.getElementById('smc-detail-content').innerHTML = fields.map(([k,v])=>
+    `<div class="smc-detail-row"><div class="smc-detail-key">${k}</div><div class="smc-detail-val">${v||'—'}</div></div>`
+  ).join('');
+  document.getElementById('smc-overlay').classList.add('visible');
+}
+
+function closeSMC() { document.getElementById('smc-overlay').classList.remove('visible'); }
+
+// ─── RENDER WEIGHTS ───────────────────────────────────
+function renderWeights(weights) {
+  const list=document.getElementById('weights-list');
+  const entries=Object.entries(weights)
+    .filter(([k,v])=>k!=='_summary'&&v.win_rate&&v.sample_size>30)
+    .sort((a,b)=>(b[1].win_rate||0)-(a[1].win_rate||0))
+    .slice(0,8);
+  list.innerHTML=entries.map(([key,w])=>`
+    <div class="weight-row">
+      <div class="weight-key" title="${key}">${key.split('|').slice(0,2).join('|')}</div>
+      <div class="weight-bar-wrap"><div class="weight-bar" style="width:${Math.min(100,w.win_rate||0)}%"></div></div>
+      <div class="weight-wr">${(w.win_rate||0).toFixed(0)}%</div>
+    </div>`).join('');
+}
+
+// ─── ACTIVITY FEED ────────────────────────────────────
+function addActivity(msg, type='') {
+  const now=new Date(), time=now.toTimeString().substring(0,8);
+  activityFeed.unshift({time,msg,type});
+  if (activityFeed.length>30) activityFeed.pop();
+  const feed=document.getElementById('activity-feed');
+  feed.innerHTML=activityFeed.map(e=>`<div class="feed-item event-${e.type}">
+    <span class="feed-time">${e.time}</span>
+    <span class="feed-msg">${e.msg}</span>
+  </div>`).join('');
+}
+
+// ─── ALERT BANNER ────────────────────────────────────
+let alertTimeout = null;
+function showAlert(text, type='warn') {
+  const banner=document.getElementById('alert-banner');
+  document.getElementById('alert-text').textContent=text;
+  document.getElementById('alert-icon').textContent = type==='long'?'📈':type==='short'?'📉':'⚡';
+  banner.className=`alert-banner visible ${type}`;
+  if (alertTimeout) clearTimeout(alertTimeout);
+  alertTimeout=setTimeout(()=>banner.classList.remove('visible'),8000);
+}
+
+// ─── SENTIMENT (derived from signal data) ─────────────
+function updateSentiment(signals) {
+  if (!signals||!signals.length) return;
+  const map = {BTC:'btc',ETH:'eth',SOL:'sol',XRP:'xrp'};
+  signals.forEach(s => {
+    const sym = (s.symbol||'').replace('USDT','');
+    const key = map[sym];
+    if (!key) return;
+    // Derive sentiment from RSI + bull_vol + arc position
+    const rsi = s.rsi||50;
+    const bullVol = (s.bull_vol||0.5)*100;
+    const arcPos = s.arc_pos||50;
+    const sent = Math.round((rsi*0.4 + bullVol*0.4 + arcPos*0.2));
+    const clampd = Math.min(100,Math.max(0,sent));
+    const fill = document.getElementById(`sent-${key}`);
+    const val  = document.getElementById(`sent-${key}-val`);
+    if (fill&&val) {
+      fill.style.width=`${clampd}%`;
+      fill.className=`sent-fill ${clampd>60?'bull':clampd<40?'bear':'neut'}`;
+      val.textContent=clampd;
+    }
+  });
+}
+
+// ─── NEWS FEED (static market context from signal data) ─
+function renderMarketContext(signals) {
+  const el=document.getElementById('news-feed');
+  if (!signals||!signals.length) return;
+
+  const items = signals.map(s => {
+    const sym=(s.symbol||'').replace('USDT','');
+    const stage=s.smc_stage||'WAITING';
+    const rsi=s.rsi||50;
+    const trend=s.trend||'?';
+    const conf=s.conf||0;
+    const reason=(s.smc_reason||s.reason||'');
+
+    // Extract key intel from reason
+    const lines = reason.split('|').map(l=>l.trim()).filter(Boolean).slice(0,3);
+    const sentClass = stage==='CONFIRMED'?'bullish':stage==='TRIGGERED'?'bullish':rsi>70?'bearish':rsi<30?'bullish':'neutral';
+    return {sym,stage,rsi,trend,conf,lines,sentClass};
+  });
+
+  el.innerHTML=items.map(item=>`
+    <div class="news-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-family:'Orbitron',monospace;font-size:10px;color:var(--text);">${item.sym}</span>
+        <span class="news-sent ${item.sentClass}">${item.trend} · RSI ${item.rsi}</span>
+      </div>
+      <div class="news-headline">${item.lines.join(' · ')}</div>
+      <div class="news-meta">
+        <span>${item.stage}</span>
+        <span>CONF ${item.conf}%</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── RENDER ROTATION ─────────────────────────────────
+function renderRotation(signals) {
+  const el=document.getElementById('rotation-summary');
+  if (!signals) return;
+  const colors={HOLD:'#3d6b52',LONG:'#00ff9d',SHORT:'#ff4d6d',BUY:'#00ff9d',SELL:'#ff4d6d',WAIT:'#ffd166'};
+  el.innerHTML=signals.map(s=>{
+    const sym=(s.symbol||'').replace('USDT','');
+    const sig=s.signal||'HOLD';
+    const col=colors[sig]||'#3d6b52';
+    const rot=s.rotation||{};
+    return `<div class="rotation-row">
+      <span style="color:var(--text);">${sym}</span>
+      <span style="color:${col};letter-spacing:1px;">${sig}</span>
+      <span style="color:var(--text-dim);font-size:8px;">${rot.crypto_pct||'—'}% crypto</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── MAIN POLL ────────────────────────────────────────
+let cycleCount = 0;
+
+async function poll() {
+  // Vitals
+  const vitals=await fetchJSON(`http://localhost:${PORTS.vitals}/vitals/body`);
+  if (vitals) {
+    const state=vitals.body_state||'UNKNOWN';
+    const badge=document.getElementById('body-state-badge');
+    badge.textContent=state;
+    badge.style.borderColor=state==='THRIVING'?'var(--blood)':state==='STABLE'?'var(--gold)':'var(--dead)';
+    badge.style.color=state==='THRIVING'?'var(--blood)':state==='STABLE'?'var(--gold)':'var(--dead)';
+    badge.style.textShadow=`0 0 10px ${state==='THRIVING'?'var(--blood)':state==='STABLE'?'var(--gold)':'var(--dead)'}`;
+    if (vitals.organs) renderOrgans(vitals.organs);
+  }
+
+  // Brain signals
+  const brain=await fetchJSON(`http://localhost:${PORTS.brain}/signals`);
+  if (brain) {
+    const sigs=brain.signals||brain||[];
+    if (Array.isArray(sigs)&&sigs.length) {
+      const prevSigs = lastSignals.map(s=>s.signal).join(',');
+      const newSigs  = sigs.map(s=>s.signal).join(',');
+
+      renderSignals(sigs);
+      renderRotation(sigs);
+      updateSentiment(sigs);
+      renderMarketContext(sigs);
+
+      // Update bottom chart if on orderflow/liquidity tab
+      if (activeChart==='orderflow') renderOrderFlow(sigs);
+      if (activeChart==='liquidity') renderLiquidity(sigs);
+
+      const wr=brain.win_rate_1h||sigs[0]?.learned_wr||0;
+      document.getElementById('hdr-wr').textContent=(wr||0).toFixed?.(1)+'%'||'—';
+      cycleCount++;
+      document.getElementById('cycle-big').textContent=brain.cycle||cycleCount||'—';
+
+      // Check for non-HOLD signals → entry alert
+      const entries=sigs.filter(s=>s.signal&&s.signal!=='HOLD'&&s.signal!=='WAIT');
+      if (entries.length>0&&prevSigs!==newSigs) {
+        const e=entries[0];
+        const type=e.signal.includes('LONG')||e.signal.includes('BUY')?'long':'short';
+        showAlert(`${(e.symbol||'').replace('USDT','')} — ${e.signal} (${e.conf}% CONF · R:R ${(e.smc_rr||0).toFixed(2)})`, type);
+        spawnEntryBurst(e.symbol, type);
+        playEntryAlert(type);
+        addActivity(`ENTRY: ${(e.symbol||'').replace('USDT','')} → ${e.signal} ${e.conf}%`, 'entry');
+        // Auto-switch to charts panel so user sees the live trade on the candles
+        setTimeout(() => window.setChart('charts'), 1500);
+      }
+
+      if (wr) {
+        wrHistory.push({v:wr,ts:Date.now()});
+        if (wrHistory.length>120) wrHistory.shift();
+      }
+      drawEKG(wr);
+      lastSignals=sigs;
+    }
+  } else {
+    // Fall back to engine.json
+    const eng=await fetchJSON('/static/burncrow_state.json');
+    if (eng&&eng.signals) {
+      renderSignals(eng.signals);
+      renderRotation(eng.signals);
+      updateSentiment(eng.signals);
+      renderMarketContext(eng.signals);
+      lastSignals=eng.signals;
+    }
+  }
+
+  // Bank
+  const bank=await fetchJSON(`http://localhost:${PORTS.bank}/portfolio`).catch?.(()=>null)
+          || await fetchJSON(`http://localhost:${PORTS.bank}/`);
+  if (bank) {
+    lastBankData = bank;
+
+    // Merge any closed trade history from bank into accumulator
+    const bankHist = bank.trade_history || bank.closed_trades || [];
+    if (bankHist.length) {
+      bankHist.forEach(t => {
+        if (!tradeHistory.find(x => x.entry_ts===t.entry_ts && x.symbol===t.symbol)) {
+          tradeHistory.push(t);
+        }
+      });
+      if (tradeHistory.length > 200) tradeHistory = tradeHistory.slice(-200);
+    }
+
+    if (activeChart==='trades') renderTrades(bank, lastSignals);
+    const bal=bank.total_value||bank.usd_balance||0;
+    const pnl=bank.pnl_pct||0;
+    const dd=bank.drawdown_pct||((bank.peak_value-bal)/(bank.peak_value||1)*100)||0;
+
+    document.getElementById('hdr-balance').textContent='$'+bal.toLocaleString(undefined,{maximumFractionDigits:2});
+    const pnlEl=document.getElementById('hdr-pnl');
+    pnlEl.textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+'%';
+    pnlEl.className='value '+(pnl>=0?'green':'red');
+    const ddEl=document.getElementById('hdr-dd');
+    ddEl.textContent=dd.toFixed(1)+'%';
+    ddEl.className='value '+(dd>10?'red':dd>5?'':'green');
+
+    if (pnl) { pnlHistory.push({v:pnl,ts:Date.now()}); if (pnlHistory.length>120) pnlHistory.shift(); }
+
+    // Holdings: bank returns array [{symbol,sym_short,qty,pnl_pct,...}]
+    const rawHold = bank.holdings || {};
+    const holdArr = Array.isArray(rawHold) ? rawHold
+      : Object.entries(rawHold).map(([k,v])=>({...v, symbol:k}));
+    const holdEl=document.getElementById('holdings-display');
+    holdEl.innerHTML=holdArr.length ? holdArr.map(h=>{
+      const sym=(h.sym_short||h.symbol||'').replace('USDT','');
+      const pct=h.pnl_pct||0;
+      return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:9px;border-bottom:1px solid #040f0a;">
+        <span style="color:var(--text);">${sym}</span>
+        <span style="color:var(--text-dim);">${(h.qty||0).toFixed(4)}</span>
+        <span style="color:${pct>=0?'var(--blood)':'var(--dead)'};">${pct>=0?'+':''}${pct.toFixed(2)}%</span>
+      </div>`;
+    }).join('') : '<div style="color:var(--text-dim);font-size:8px;">NO OPEN POSITIONS</div>';
+
+    document.getElementById('engine-stats').innerHTML=`
+      <div class="mini-stat"><div class="ms-label">BALANCE</div><div class="ms-value">$${(bal/1000).toFixed(2)}k</div></div>
+      <div class="mini-stat"><div class="ms-label">P&L</div><div class="ms-value" style="color:${pnl>=0?'var(--blood)':'var(--dead)'};">${pnl>=0?'+':''}${pnl.toFixed(2)}%</div></div>
+      <div class="mini-stat"><div class="ms-label">DRAWDOWN</div><div class="ms-value" style="color:${dd>10?'var(--dead)':dd>5?'var(--warn)':'var(--blood)'};">${dd.toFixed(1)}%</div></div>
+      <div class="mini-stat"><div class="ms-label">PEAK</div><div class="ms-value">$${((bank.peak_value||bal)/1000).toFixed(2)}k</div></div>`;
+
+    if (activeChart==='pnl') drawChart();
+  }
+
+  // Soul state (once)
+  if (!initialized) {
+    const soul=await fetchJSON(`http://localhost:${PORTS.soul}/state`);
+    if (soul) {
+      if (soul.pnl_history) pnlHistory=soul.pnl_history.slice(-120).map(e=>({v:e.pnl,ts:e.ts*1000}));
+      if (soul.wr_history)  wrHistory =soul.wr_history.slice(-120).map(e=>({v:e.wr, ts:e.ts*1000}));
+      initialized=true;
+      drawChart();
+      addActivity('Soul state loaded', 'good');
+    }
+    const weights=await fetchJSON(`http://localhost:${PORTS.brain}/weights`);
+    if (weights) renderWeights(weights);
+  }
+
+  // Market hours
+  const now=new Date();
+  const utcH=now.getUTCHours();
+  const session=utcH>=13&&utcH<22?'NY SESSION':utcH>=8&&utcH<17?'LONDON SESSION':utcH>=0&&utcH<9?'ASIA SESSION':'OFF-HOURS';
+  document.getElementById('market-hours').textContent=session+' '+now.toTimeString().substring(0,8)+' LOCAL';
+  document.getElementById('last-update').textContent='SYNC '+now.toTimeString().substring(0,8);
+}
+
+// ─── ANIMATION ───────────────────────────────────────
+let frame=0;
+function animate() {
+  frame++;
+  if (frame%4===0) spawnBloodflow();
+  drawBloodflow();
+  requestAnimationFrame(animate);
+}
+
+// ─── INIT ────────────────────────────────────────────
+window.addEventListener('resize',()=>{resizeBloodflow();drawChart();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSMC();});
+
+resizeBloodflow();
+animate();
+poll();
+setInterval(poll, 5000);
+
+// Static file fallbacks
+fetch('/static/learned_weights.json').then(r=>r.json()).then(w=>renderWeights(w)).catch(()=>{});
+fetch('/static/oracle_soul_state.json').then(r=>r.json()).then(s=>{
+  if (!initialized&&s.pnl_history){
+    pnlHistory=s.pnl_history.slice(-120).map(e=>({v:e.pnl,ts:e.ts*1000}));
+    wrHistory=s.wr_history?.slice(-120).map(e=>({v:e.wr,ts:e.ts*1000}))||[];
+    initialized=true; drawChart();
+  }
+}).catch(()=>{});
+fetch('/static/burncrow_state.json').then(r=>r.json()).then(e=>{ if(e.market) Object.assign(e,e.market); if(e.portfolio) Object.assign(e,e.portfolio);
+  if (e.signals) { renderSignals(e.signals); renderRotation(e.signals); updateSentiment(e.signals); renderMarketContext(e.signals); }
+}).catch(()=>{});
+
+// Load trade history from static files on startup so history survives page refresh
+(async()=>{
+  let hist=[];
+  try{ const r=await fetch('http://192.168.1.18:7700/proxy/7700/static/executor_trades.json'); if(r.ok){ const d=await r.json(); hist=Array.isArray(d)?d:(d.trades||[]); } }catch(e){}
+  if(!hist.length){ try{ const r=await fetch('http://192.168.1.18:7700/proxy/7700/static/virtual_bank.json'); if(r.ok){ const d=await r.json(); hist=d.trade_history||d.closed_trades||[]; } }catch(e){} }
+  if(hist.length){
+    hist.forEach(t=>{ if(!tradeHistory.find(x=>x.entry_ts===t.entry_ts&&x.symbol===t.symbol)) tradeHistory.push(t); });
+    addActivity(`Loaded ${hist.length} trade(s) from history`, 'good');
+    if(activeChart==='trades') renderTrades(lastBankData, lastSignals);
+  }
+})();
+
+addActivity('Oracle v3.0 bloodflow initialized', 'good');
+addActivity('Click any signal card for full SMC analysis', '');
+addActivity('ORDER FLOW tab: buy/sell pressure by pair', '');
+addActivity('LIQUIDITY tab: SSL/BSL pools + R:R levels', '');
+</script>
+</body>
+</html>

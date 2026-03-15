@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070605">
+<title>🪶 BURNCROW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;700&family=Barlow+Condensed:wght@600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#070605;--deep:#0b0a09;--panel:#0f0e0d;--b:#1e1c1a;
+  --ash:#4a4640;--mist:#7a756e;--fog:#9e9890;--cream:#c8c4b8;
+  --gold:#d4a847;--gd:#5a3c08;--gh:#f0c060;
+  --green:#3a9e60;--red:#c04848;--teal:#2eb8cc;--purple:#8a5aff;--orange:#c06020;
+  --mono:'IBM Plex Mono',monospace;--bc:'Barlow Condensed',sans-serif;--sp:'Space Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--cream);font-family:var(--mono);font-size:13px;height:100%;overflow:hidden;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px);pointer-events:none;z-index:9000;}
+
+/* TICKER */
+#ticker{height:22px;background:var(--deep);border-bottom:1px solid var(--b);overflow:hidden;display:flex;align-items:center;flex-shrink:0;}
+.strack{display:flex;white-space:nowrap;animation:scroll 35s linear infinite;}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ti{font-size:9px;font-family:var(--sp);color:var(--ash);padding:0 8px;}
+.ti.up{color:var(--green)}.ti.dn{color:var(--red)}.ti.sep{color:var(--b);padding:0 2px;}
+
+/* TABS */
+#tabs{display:flex;background:var(--deep);border-top:1px solid var(--b);flex-shrink:0;order:2;overflow-x:auto;scrollbar-width:none;}
+#tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px 6px;gap:2px;cursor:pointer;font-family:var(--bc);font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--ash);border-top:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab.active{color:var(--gold);border-top-color:var(--gold);}
+.tab.reflect{color:var(--purple);}
+.tab.reflect.active{color:var(--purple);border-top-color:var(--purple);}
+.tab.danger{color:var(--red);}
+.tab.danger.active{color:var(--red);border-top-color:var(--red);}
+.tab-ico{font-size:14px;line-height:1;}
+
+/* PAGES */
+#pages{flex:1;overflow:hidden;position:relative;}
+.page{display:none;height:100%;overflow-y:auto;padding:12px;}
+.page.active{display:block;}
+.page::-webkit-scrollbar{width:2px;}
+.page::-webkit-scrollbar-thumb{background:var(--ash);}
+
+/* SIGNAL PAGE */
+.sig-hero{text-align:center;padding:16px 0 12px;border-bottom:1px solid var(--b);margin-bottom:12px;}
+.sig-sym{font-family:var(--bc);font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--mist);}
+.sig-price{font-family:var(--bc);font-size:38px;font-weight:900;letter-spacing:-.02em;color:var(--cream);line-height:1;}
+.sig-chg{font-size:10px;margin-top:4px;font-family:var(--sp);}
+.sig-call{display:inline-block;margin:8px auto;padding:4px 20px;font-family:var(--bc);font-size:22px;font-weight:900;letter-spacing:.15em;border:1px solid;}
+.sig-call.LONG{color:var(--green);border-color:rgba(58,158,96,.4);background:rgba(58,158,96,.06);}
+.sig-call.SHORT{color:var(--red);border-color:rgba(192,72,72,.4);background:rgba(192,72,72,.06);}
+.sig-call.WAIT{color:var(--ash);border-color:var(--b);}
+.conf-wrap{height:2px;background:var(--b);margin:8px 24px 0;border-radius:1px;}
+.conf-bar{height:100%;border-radius:1px;transition:width .6s ease;}
+.sig-meta{display:flex;justify-content:center;gap:20px;margin-top:8px;}
+.sm-k{font-size:8px;color:var(--ash);margin-right:4px;}
+.coin-row{display:flex;gap:6px;margin-bottom:10px;}
+.coin-btn{flex:1;padding:6px 0;font-family:var(--bc);font-size:11px;font-weight:700;letter-spacing:.1em;text-align:center;border:1px solid var(--b);cursor:pointer;background:transparent;color:var(--mist);transition:all .2s;}
+.coin-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,71,.06);}
+.reason{font-size:10px;color:var(--mist);line-height:1.5;padding:8px 0;margin-bottom:10px;border-bottom:1px solid var(--b);}
+.smc-wrap{margin-bottom:10px;}
+.smc-lbl{font-size:8px;color:var(--ash);letter-spacing:.15em;margin-bottom:6px;}
+.smc-pills{display:flex;flex-wrap:wrap;gap:4px;}
+.smc-pill{font-size:8px;font-family:var(--sp);padding:2px 6px;border:1px solid var(--b);color:var(--ash);cursor:pointer;transition:all .15s;}
+.smc-pill.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,71,.08);}
+.smc-def{font-size:9px;color:var(--cream);background:var(--panel);border:1px solid var(--b);padding:6px 8px;margin-top:6px;line-height:1.5;display:none;}
+.smc-def.show{display:block;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--b);margin-top:10px;}
+.sg-cell{background:var(--deep);padding:8px 10px;}
+.sg-lbl{font-size:8px;color:var(--ash);letter-spacing:.1em;margin-bottom:3px;}
+.sg-val{font-family:var(--sp);font-size:14px;color:var(--cream);}
+.sg-val.gold{color:var(--gold);}
+
+/* BROADCAST */
+.bcast-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.bcast-pill{font-family:var(--bc);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mist);}
+.badge{font-size:8px;font-family:var(--sp);padding:2px 6px;border:1px solid;}
+.badge.live{color:var(--green);border-color:var(--green);animation:blink 2s infinite;}
+.badge.off{color:var(--ash);border-color:var(--b);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.cycle-card{border-bottom:1px solid var(--b);padding:8px 0;}
+.cc-head{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;}
+.cc-num{font-family:var(--bc);font-size:16px;font-weight:900;color:var(--gold);min-width:36px;}
+.cc-time{font-size:9px;color:var(--ash);flex:1;}
+.cc-track{font-size:8px;font-family:var(--sp);padding:1px 5px;border:1px solid;}
+.cc-body{display:none;}.cc-body.open{display:block;}
+.cc-prev{font-size:9px;color:var(--mist);padding:2px 0 4px;}
+.seg{margin:6px 0;padding:6px 8px;background:var(--panel);border-left:2px solid var(--b);}
+.seg-tag{font-size:7px;font-family:var(--sp);letter-spacing:.1em;padding:1px 4px;margin-right:6px;}
+.seg-tag.opening{background:rgba(212,168,71,.15);color:var(--gold);}
+.seg-tag.macro,.seg-tag.sentiment{background:rgba(46,184,204,.1);color:var(--teal);}
+.seg-tag.smc{background:rgba(138,90,255,.1);color:var(--purple);}
+.seg-tag.gnome,.seg-tag.body{background:rgba(58,158,96,.1);color:var(--green);}
+.seg-tag.closing{background:rgba(192,72,72,.1);color:var(--red);}
+.seg-tag.default{background:rgba(74,70,64,.2);color:var(--ash);}
+.seg-text{font-size:9px;color:var(--mist);line-height:1.5;margin:4px 0;max-height:60px;overflow:hidden;transition:max-height .3s ease;}
+.seg-text.open{max-height:600px;}
+.seg-btns{display:flex;gap:6px;margin-top:4px;}
+.seg-btn{font-size:8px;font-family:var(--sp);padding:2px 8px;background:transparent;border:1px solid var(--b);color:var(--ash);cursor:pointer;transition:all .2s;}
+.seg-btn:hover{color:var(--cream);border-color:var(--ash);}
+.seg-btn.playing{color:var(--green);border-color:var(--green);}
+
+/* TRADES */
+.tstat-row{display:flex;gap:1px;background:var(--b);margin-bottom:10px;}
+.tstat{flex:1;background:var(--deep);padding:10px 8px;text-align:center;}
+.tstat-v{display:block;font-family:var(--sp);font-size:14px;color:var(--cream);margin-bottom:2px;}
+.tstat-l{font-size:7px;color:var(--ash);letter-spacing:.08em;}
+.no-trades{text-align:center;padding:40px 20px;color:var(--ash);}
+.no-trades .ico{display:block;font-size:32px;margin-bottom:12px;}
+.no-trades .msg{font-size:10px;line-height:1.7;color:var(--mist);}
+.trade-card{border:1px solid var(--b);margin-bottom:6px;background:var(--panel);}
+.tc-head{display:flex;align-items:center;gap:8px;padding:8px;}
+.tc-sym{font-family:var(--bc);font-size:14px;font-weight:700;color:var(--cream);}
+.tc-dir{font-size:9px;font-family:var(--sp);padding:1px 5px;border:1px solid;}
+.tc-dir.LONG{color:var(--green);border-color:var(--green);}
+.tc-dir.SHORT{color:var(--red);border-color:var(--red);}
+.tc-pnl{margin-left:auto;font-family:var(--sp);font-size:12px;}
+.tc-pnl.pos{color:var(--green)}.tc-pnl.neg{color:var(--red)}
+.tc-body{padding:0 8px 8px;font-size:9px;color:var(--mist);display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+
+/* SENTIMENT */
+.sent-section{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--b);}
+.sent-section:last-child{border-bottom:none;}
+.sent-lbl{font-size:8px;color:var(--ash);letter-spacing:.15em;margin-bottom:8px;}
+.fg-big{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;}
+.fg-num{font-family:var(--bc);font-size:48px;font-weight:900;line-height:1;}
+.fg-lbl{font-family:var(--sp);font-size:11px;}
+.fg-barwrap{height:2px;background:var(--b);border-radius:1px;margin-bottom:6px;}
+.fg-bar{height:100%;border-radius:1px;transition:width .8s,background .4s;}
+.fg-interp{font-size:10px;color:var(--mist);line-height:1.5;}
+.rd-bar{display:flex;height:4px;gap:1px;border-radius:2px;overflow:hidden;margin:6px 0;}
+.rb-bull{background:var(--green);transition:flex .6s;}
+.rb-neut{background:var(--ash);}
+.rb-bear{background:var(--red);transition:flex .6s;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:100%;}
+#chat-msgs{flex:1;overflow-y:auto;padding:0 0 8px;display:flex;flex-direction:column;gap:10px;}
+.oracle-status{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 6px;border-bottom:1px solid var(--b);margin-bottom:8px;}
+.os-pill{font-size:8px;font-family:var(--sp);padding:2px 6px;border:1px solid var(--b);color:var(--ash);}
+.os-pill.alive{color:var(--green);border-color:rgba(58,158,96,.3);background:rgba(58,158,96,.05);}
+.os-pill.signal{color:var(--gold);border-color:rgba(212,168,71,.3);background:rgba(212,168,71,.05);}
+.os-pill.thinking{animation:pulse-border 1.5s infinite;}
+@keyframes pulse-border{0%,100%{border-color:rgba(212,168,71,.3)}50%{border-color:var(--gold)}}
+.msg{padding:8px 0;}
+.msg-who{font-size:8px;color:var(--ash);letter-spacing:.15em;margin-bottom:4px;font-family:var(--sp);}
+.msg-oracle .msg-who{color:var(--gold);}
+.msg-you .msg-who{color:var(--teal);}
+.reflect-msg.oracle-q .reflect-msg-who{color:var(--purple);}
+.msg-body{font-size:11px;color:var(--cream);line-height:1.6;}
+.msg-thinking .msg-body{color:var(--ash);font-style:italic;}
+.think-dots::after{content:'▌';animation:cursor .8s infinite;}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+.chat-input-wrap{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--b);flex-shrink:0;}
+#chat-input{flex:1;background:var(--panel);border:1px solid var(--b);color:var(--cream);font-family:var(--mono);font-size:12px;padding:8px 10px;outline:none;transition:border-color .2s;}
+#chat-input:focus{border-color:var(--gold);}
+#chat-input::placeholder{color:var(--ash);}
+#chat-send{padding:8px 14px;background:rgba(212,168,71,.08);border:1px solid var(--gold);color:var(--gold);font-family:var(--bc);font-size:12px;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:all .2s;flex-shrink:0;}
+#chat-send:disabled{opacity:.3;cursor:default;}
+.quick-prompts{display:flex;gap:4px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--b);margin-bottom:6px;}
+.qp{font-size:8px;font-family:var(--sp);padding:3px 7px;border:1px solid var(--b);color:var(--mist);cursor:pointer;transition:all .15s;background:transparent;}
+.qp:hover{color:var(--gold);border-color:rgba(212,168,71,.4);}
+
+/* SELF REFLECTION */
+.reflect-header{background:rgba(138,90,255,.06);border:1px solid rgba(138,90,255,.2);padding:10px 12px;margin-bottom:12px;}
+.reflect-title{font-family:var(--bc);font-size:18px;font-weight:900;color:var(--purple);letter-spacing:.1em;margin-bottom:4px;}
+.reflect-sub{font-size:9px;color:var(--mist);line-height:1.5;}
+.reflect-mode-bar{display:flex;gap:6px;margin-bottom:10px;}
+.rm-btn{flex:1;padding:8px 4px;font-family:var(--bc);font-size:10px;font-weight:700;letter-spacing:.08em;border:1px solid var(--b);color:var(--ash);cursor:pointer;background:transparent;text-align:center;transition:all .2s;}
+.rm-btn.active{border-color:var(--purple);color:var(--purple);background:rgba(138,90,255,.06);}
+.reflect-convo{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;min-height:200px;}
+.reflect-msg{padding:8px 10px;border-left:2px solid;}
+.reflect-msg.oracle-q{border-color:var(--purple);background:rgba(138,90,255,.04);}
+.reflect-msg.oracle-a{border-color:var(--gold);background:rgba(212,168,71,.04);}
+.reflect-msg-who{font-size:8px;letter-spacing:.12em;font-family:var(--sp);margin-bottom:3px;}
+
+
+.reflect-msg-body{font-size:10px;color:var(--cream);line-height:1.6;}
+.reflect-controls{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--b);}
+.reflect-btn{padding:7px 12px;font-family:var(--bc);font-size:11px;font-weight:700;letter-spacing:.08em;border:1px solid;cursor:pointer;background:transparent;transition:all .2s;}
+.reflect-btn.purple{color:var(--purple);border-color:rgba(138,90,255,.4);}
+.reflect-btn.purple:hover{background:rgba(138,90,255,.08);}
+.reflect-btn.gold{color:var(--gold);border-color:rgba(212,168,71,.4);}
+.reflect-btn.gold:hover{background:rgba(212,168,71,.08);}
+.reflect-score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--b);margin-bottom:12px;}
+.rs-cell{background:var(--deep);padding:8px;text-align:center;}
+.rs-val{font-family:var(--sp);font-size:16px;display:block;margin-bottom:2px;}
+.rs-lbl{font-size:7px;color:var(--ash);letter-spacing:.08em;}
+
+/* SETTINGS */
+.settings-section{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--b);}
+.settings-section:last-child{border-bottom:none;}
+.ss-title{font-family:var(--bc);font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--cream);margin-bottom:10px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(30,28,26,.5);}
+.setting-row:last-child{border-bottom:none;}
+.sr-label{font-size:10px;color:var(--cream);}
+.sr-sub{font-size:8px;color:var(--ash);margin-top:2px;}
+.toggle{width:36px;height:20px;background:var(--b);border-radius:10px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;border:none;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--cream);transition:transform .2s;}
+.toggle.on::after{transform:translateX(16px);}
+.setting-input{background:var(--panel);border:1px solid var(--b);color:var(--cream);font-family:var(--sp);font-size:11px;padding:4px 8px;width:80px;text-align:right;outline:none;}
+.setting-input:focus{border-color:var(--gold);}
+.srv-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,28,26,.3);}
+.srv-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.srv-dot.alive{background:var(--green);box-shadow:0 0 4px rgba(58,158,96,.5);}
+.srv-dot.dead{background:var(--red);}
+.srv-name{font-size:10px;color:var(--cream);flex:1;}
+.srv-port{font-size:8px;color:var(--ash);font-family:var(--sp);}
+.srv-restart{font-size:8px;font-family:var(--sp);padding:2px 8px;border:1px solid rgba(212,168,71,.3);color:var(--gold);cursor:pointer;background:transparent;transition:all .2s;}
+.srv-restart:hover{background:rgba(212,168,71,.08);}
+.danger-zone{background:rgba(192,72,72,.04);border:1px solid rgba(192,72,72,.2);padding:10px;}
+.dz-btn{width:100%;padding:10px;font-family:var(--bc);font-size:12px;font-weight:700;letter-spacing:.1em;border:1px solid var(--red);color:var(--red);background:transparent;cursor:pointer;margin-bottom:6px;transition:all .2s;}
+.dz-btn:hover{background:rgba(192,72,72,.1);}
+.save-btn{width:100%;padding:10px;font-family:var(--bc);font-size:13px;font-weight:700;letter-spacing:.1em;border:1px solid var(--green);color:var(--green);background:rgba(58,158,96,.06);cursor:pointer;transition:all .2s;margin-top:8px;}
+.save-btn:hover{background:rgba(58,158,96,.12);}
+
+/* TERMINAL */
+.term-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.term-title{font-family:var(--bc);font-size:16px;font-weight:900;color:var(--red);letter-spacing:.12em;}
+.term-status{font-size:8px;font-family:var(--sp);padding:2px 6px;border:1px solid;color:var(--green);border-color:rgba(58,158,96,.4);}
+#term-output{
+  background:#000;border:1px solid var(--b);
+  font-family:var(--sp);font-size:10px;color:#00ff41;
+  padding:10px;min-height:200px;max-height:40vh;
+  overflow-y:auto;margin-bottom:8px;line-height:1.6;
+  white-space:pre-wrap;word-break:break-all;
+}
+.term-out-line{margin:0;}
+.term-out-line.err{color:#ff4444;}
+.term-out-line.ok{color:#00ff41;}
+.term-out-line.sys{color:#888;}
+.term-input-wrap{display:flex;gap:6px;margin-bottom:8px;}
+#term-input{
+  flex:1;background:#000;border:1px solid var(--b);
+  color:#00ff41;font-family:var(--sp);font-size:11px;padding:8px 10px;outline:none;
+}
+#term-input:focus{border-color:var(--red);}
+#term-input::placeholder{color:#333;}
+#term-run{padding:8px 14px;background:rgba(192,72,72,.08);border:1px solid var(--red);color:var(--red);font-family:var(--bc);font-size:12px;font-weight:700;letter-spacing:.1em;cursor:pointer;transition:all .2s;}
+#term-run:disabled{opacity:.3;cursor:default;}
+.term-presets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+.tp{font-size:8px;font-family:var(--sp);padding:3px 8px;border:1px solid rgba(0,255,65,.2);color:#00aa2a;cursor:pointer;background:transparent;transition:all .15s;}
+.tp:hover{border-color:#00ff41;color:#00ff41;background:rgba(0,255,65,.05);}
+.term-warning{font-size:9px;color:var(--red);padding:6px 8px;border:1px solid rgba(192,72,72,.3);background:rgba(192,72,72,.05);margin-bottom:10px;line-height:1.5;}
+
+/* SPONSOR BAR */
+#sponsor-bar{height:20px;background:var(--deep);border-top:1px solid var(--b);overflow:hidden;display:flex;align-items:center;flex-shrink:0;}
+.si{font-size:8px;color:var(--ash);padding:0 12px;white-space:nowrap;}
+#alive-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;animation:alive-pulse 3s infinite;}
+@keyframes alive-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(58,158,96,.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(58,158,96,0)}}
+</style>
+</head>
+<body>
+
+<div id="ticker">
+  <div class="strack" id="ticker-inner">
+    <span class="ti">BURNCROW</span><span class="ti sep">◆</span>
+    <span class="ti">LOADING...</span>
+  </div>
+</div>
+
+<div id="pages">
+
+  <!-- SIGNAL -->
+  <div class="page active" id="page-signal">
+    <div class="coin-row">
+      <button class="coin-btn active" onclick="setCoin('BTC',this)">BTC</button>
+      <button class="coin-btn" onclick="setCoin('ETH',this)">ETH</button>
+      <button class="coin-btn" onclick="setCoin('SOL',this)">SOL</button>
+      <button class="coin-btn" onclick="setCoin('XRP',this)">XRP</button>
+    </div>
+    <div class="sig-hero">
+      <div class="sig-sym" id="sig-sym">BTC/USD</div>
+      <div class="sig-price" id="sig-price">—</div>
+      <div class="sig-chg" id="sig-chg" style="color:var(--mist)">—</div>
+      <div class="sig-call WAIT" id="sig-call">SCANNING</div>
+      <div class="conf-wrap"><div class="conf-bar" id="conf-bar" style="width:0%"></div></div>
+      <div class="sig-meta">
+        <span><span class="sm-k">RSI</span><span id="sig-rsi">—</span></span>
+        <span><span class="sm-k">ARC</span><span id="sig-arc">—</span>%</span>
+        <span><span class="sm-k">CONF</span><span id="sig-conf">—</span>%</span>
+      </div>
+    </div>
+    <div class="reason" id="sig-reason">Connecting to oracle...</div>
+    <div class="smc-wrap">
+      <div class="smc-lbl">SMC CONCEPTS ACTIVE</div>
+      <div class="smc-pills" id="smc-pills"></div>
+      <div class="smc-def" id="smc-def"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="sg-cell"><div class="sg-lbl">BTC DOM</div><div class="sg-val gold" id="mc-dom">—</div></div>
+      <div class="sg-cell"><div class="sg-lbl">MACRO</div><div class="sg-val" id="mc-bias">—</div></div>
+      <div class="sg-cell"><div class="sg-lbl">ORACLE MEM</div><div class="sg-val gold" id="mem-chunks">—</div></div>
+      <div class="sg-cell"><div class="sg-lbl">PHASE</div><div class="sg-val" id="gnome-phase">—</div></div>
+    </div>
+  </div>
+
+  <!-- BROADCAST -->
+  <div class="page" id="page-broadcast">
+    <div class="bcast-hdr">
+      <span class="bcast-pill" id="bc-cycle">CYCLE —</span>
+      <span class="badge off" id="bc-badge">OFFLINE</span>
+    </div>
+    <div id="bc-list"><div style="padding:30px;text-align:center;color:var(--ash);font-size:10px">Loading...</div></div>
+  </div>
+
+  <!-- TRADES -->
+  <div class="page" id="page-trades">
+    <div class="tstat-row">
+      <div class="tstat"><span class="tstat-v" id="ts-wr">—</span><span class="tstat-l">WIN RATE</span></div>
+      <div class="tstat"><span class="tstat-v" id="ts-pnl">—</span><span class="tstat-l">P&L</span></div>
+      <div class="tstat"><span class="tstat-v" id="ts-trades">—</span><span class="tstat-l">TRADES</span></div>
+      <div class="tstat"><span class="tstat-v" id="ts-pf">—</span><span class="tstat-l">PROF FACTOR</span></div>
+    </div>
+    <div id="trades-list">
+      <div class="no-trades"><span class="ico">💹</span><div class="msg">Oracle is scanning for setups.<br>When conditions align — it trades.<br>Positions appear here.</div></div>
+    </div>
+  </div>
+
+  <!-- SENTIMENT -->
+  <div class="page" id="page-sentiment">
+    <div class="sent-section">
+      <div class="sent-lbl">FEAR & GREED INDEX</div>
+      <div class="fg-big"><div class="fg-num" id="fg-num" style="color:var(--ash)">—</div><div class="fg-lbl" id="fg-lbl">LOADING</div></div>
+      <div class="fg-barwrap"><div class="fg-bar" id="fg-bar" style="width:0%;background:var(--ash)"></div></div>
+      <div class="fg-interp" id="fg-interp">Awaiting data...</div>
+    </div>
+    <div class="sent-section">
+      <div class="sent-lbl">REDDIT CROWD BIAS</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-family:var(--sp);font-size:18px" id="rd-bias">—</span>
+        <span style="font-size:10px;color:var(--mist)" id="rd-score">—</span>
+      </div>
+      <div class="rd-bar"><div class="rb-bull" style="flex:1" id="rb-bull"></div><div class="rb-neut" style="flex:1" id="rb-neut"></div><div class="rb-bear" style="flex:1" id="rb-bear"></div></div>
+      <div style="font-size:9px;color:var(--ash)" id="rd-posts">—</div>
+    </div>
+    <div class="sent-section">
+      <div class="sent-lbl">TOP NEWS</div>
+      <div id="news-list"><div style="font-size:9px;color:var(--ash)">Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- ORACLE CHAT -->
+  <div class="page" id="page-chat">
+    <div class="chat-wrap">
+      <div class="oracle-status" id="oracle-status">
+        <span class="os-pill"><span id="alive-dot"></span>ORACLE</span>
+        <span class="os-pill" id="os-signal">SIGNAL —</span>
+        <span class="os-pill" id="os-fg">F&G —</span>
+        <span class="os-pill" id="os-mem">MEM —</span>
+      </div>
+      <div class="quick-prompts">
+        <span class="qp" onclick="sendQuick('What is your current read on BTC?')">BTC read</span>
+        <span class="qp" onclick="sendQuick('What signal are you seeing right now?')">signal now</span>
+        <span class="qp" onclick="sendQuick('What does the fear and greed index tell you?')">F&G insight</span>
+        <span class="qp" onclick="sendQuick('Explain your last broadcast cycle.')">last broadcast</span>
+        <span class="qp" onclick="sendQuick('What is your confidence level and why?')">confidence</span>
+        <span class="qp" onclick="sendQuick('What are you watching for next?')">next setup</span>
+      </div>
+      <div id="chat-msgs">
+        <div class="msg msg-oracle">
+          <div class="msg-who">◆ BURNCROW</div>
+          <div class="msg-body">The oracle is listening. I have live signals, fear &amp; greed, broadcast history, and market memory. Ask anything — or tap a quick prompt.</div>
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <input type="text" id="chat-input" placeholder="ask the oracle..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="chat-send" onclick="sendChat()">SEND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELF REFLECTION -->
+  <div class="page" id="page-greg">
+    <div class="reflect-header">
+      <div class="reflect-title">◈ SELF REFLECTION</div>
+      <div class="reflect-sub">The oracle interrogates itself. Every question a serious trader, investor, or learner would ask — about structure, macro, sentiment, regulation, the ecosystem — answered by the oracle from live data. This is how it stays sharp.</div>
+    </div>
+    <div class="reflect-score">
+      <div class="rs-cell"><span class="rs-val" id="greg-score-acc" style="color:var(--green)">—</span><span class="rs-lbl">SIGNAL SCORE</span></div>
+      <div class="rs-cell"><span class="rs-val" id="greg-score-dep" style="color:var(--teal)">—</span><span class="rs-lbl">DEPTH</span></div>
+      <div class="rs-cell"><span class="rs-val" id="greg-score-con" style="color:var(--gold)">—</span><span class="rs-lbl">CONVICTION</span></div>
+    </div>
+    <div class="reflect-mode-bar">
+      <button class="rm-btn active" id="gm-market" onclick="setGregMode('market',this)">STRUCTURE</button>
+      <button class="rm-btn" id="gm-self" onclick="setGregMode('self',this)">MACRO</button>
+      <button class="rm-btn" id="gm-mission" onclick="setGregMode('mission',this)">ECOSYSTEM</button>
+      <button class="rm-btn" id="gm-stress" onclick="setGregMode('stress',this)">SELF-AUDIT</button>
+    </div>
+    <div class="reflect-convo" id="greg-convo">
+      <div class="reflect-msg oracle-a">
+        <div class="reflect-msg-who">◆ ORACLE</div>
+        <div class="reflect-msg-body">Select a lens and press REFLECT. I will ask myself the questions a serious trader would ask — then answer them from live data, memory, and market structure. This is how I stay sharp.</div>
+      </div>
+    </div>
+    <div class="reflect-controls">
+      <button class="reflect-btn purple" onclick="startGregSession()">◈ REFLECT</button>
+      <button class="reflect-btn gold" onclick="nextGregQuestion()">→ NEXT</button>
+      <button class="reflect-btn purple" onclick="clearGregSession()">✕ CLEAR</button>
+    </div>
+    <div style="margin-top:10px;font-size:8px;color:var(--ash);line-height:1.6;border-top:1px solid var(--b);padding-top:10px;">
+      The oracle asks itself the questions that matter — structure, macro, regulation, ecosystem — then answers from live signal data, fear &amp; greed, broadcast history, and accumulated memory. The deeper the question pool, the sharper the oracle becomes.
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+
+    <div class="settings-section">
+      <div class="ss-title">⚙ SERVICES</div>
+      <div id="srv-list">
+        <div style="font-size:9px;color:var(--ash)">Scanning services...</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">⏱ SCAN INTERVALS</div>
+      <div class="setting-row">
+        <div><div class="sr-label">Signal scan</div><div class="sr-sub">Brain /signals refresh rate</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><input class="setting-input" id="set-signal-interval" value="20" type="number" min="5" max="300"><span style="font-size:9px;color:var(--ash)">s</span></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">Oracle state</div><div class="sr-sub">Memory + state refresh</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><input class="setting-input" id="set-oracle-interval" value="45" type="number" min="10" max="300"><span style="font-size:9px;color:var(--ash)">s</span></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">News refresh</div><div class="sr-sub">F&G + Reddit + headlines</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><input class="setting-input" id="set-news-interval" value="90" type="number" min="30" max="600"><span style="font-size:9px;color:var(--ash)">s</span></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">Broadcast refresh</div><div class="sr-sub">Latest cycle check</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><input class="setting-input" id="set-bcast-interval" value="30" type="number" min="10" max="300"><span style="font-size:9px;color:var(--ash)">s</span></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">🔊 VOICE</div>
+      <div class="setting-row">
+        <div><div class="sr-label">Voice playback</div><div class="sr-sub">Text-to-speech on broadcast segments</div></div>
+        <button class="toggle on" id="set-voice" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">Speech rate</div><div class="sr-sub">Playback speed</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><input class="setting-input" id="set-speech-rate" value="0.92" type="number" min="0.5" max="2" step="0.05"><span style="font-size:9px;color:var(--ash)">x</span></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">🔒 SECURITY</div>
+      <div class="setting-row">
+        <div><div class="sr-label">Terminal access</div><div class="sr-sub">Allow WSL command execution from mobile</div></div>
+        <button class="toggle on" id="set-terminal" onclick="toggleTerminalAccess(this)"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">Self Reflection</div><div class="sr-sub">Enable oracle self-improvement mode</div></div>
+        <button class="toggle on" id="set-greg" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <div class="setting-row">
+        <div><div class="sr-label">Deploy server</div><div class="sr-sub">Connect to :7800 for service control</div></div>
+        <span style="font-size:9px;font-family:var(--sp)" id="set-deploy-status">detecting...</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ss-title">🔴 DANGER ZONE</div>
+      <div class="danger-zone">
+        <button class="dz-btn" onclick="dangerAction('cleanup')">⚠ KILL ZOMBIE PROCESSES</button>
+        <button class="dz-btn" onclick="dangerAction('restart_all')">⚠ RESTART ALL SERVICES</button>
+        <button class="dz-btn" onclick="dangerAction('restart_broadcast')">↺ RESTART BROADCAST</button>
+        <button class="dz-btn" onclick="dangerAction('restart_oracle')">↺ RESTART ORACLE</button>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveSettings()">✓ SAVE SETTINGS</button>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="page" id="page-terminal">
+    <div class="term-header">
+      <div class="term-title">⬛ WSL TERMINAL</div>
+      <div class="term-status" id="term-conn-status">CONNECTED</div>
+    </div>
+    <div class="term-warning">
+      Commands execute on the oracle server via the deploy server /exec endpoint. Only run commands you understand. No rm -rf, no shutdown, no destructive operations.
+    </div>
+    <div class="term-presets">
+      <span class="tp" onclick="termPreset('ps aux | grep python3 | grep -v grep')">processes</span>
+      <span class="tp" onclick="termPreset('ss -tlnp | grep python3')">ports</span>
+      <span class="tp" onclick="termPreset('tail -20 ~/oracle/logs/deploy.log')">deploy log</span>
+      <span class="tp" onclick="termPreset('tail -20 ~/oracle/logs/broadcast.log 2>/dev/null || tail -20 ~/oracle/burncrow_broadcast.log 2>/dev/null')">broadcast log</span>
+      <span class="tp" onclick="termPreset('ls -la ~/oracle/static/')">static files</span>
+      <span class="tp" onclick="termPreset('ls -la ~/oracle/')">oracle dir</span>
+      <span class="tp" onclick="termPreset('curl -s http://localhost:7734/health')">oracle health</span>
+      <span class="tp" onclick="termPreset('curl -s http://localhost:7736/health')">broadcast health</span>
+      <span class="tp" onclick="termPreset('curl -s http://localhost:7738/health')">trader health</span>
+      <span class="tp" onclick="termPreset('curl -s http://localhost:7700/ | head -5')">proxy test</span>
+      <span class="tp" onclick="termPreset('free -h')">memory</span>
+      <span class="tp" onclick="termPreset('df -h ~/oracle')">disk</span>
+    </div>
+    <div id="term-output"><span style="color:#555">// oracle terminal ready — select a preset or type a command\n// all commands run in ~/oracle directory\n</span></div>
+    <div class="term-input-wrap">
+      <input type="text" id="term-input" placeholder="$ enter command..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <button id="term-run" onclick="runTermCmd()">RUN</button>
+    </div>
+    <div style="font-size:8px;color:var(--ash);line-height:1.6;margin-top:4px">
+      Routes through deploy server at :7800 /exec · Timeout: 12s · Working dir: ~/oracle
+    </div>
+  </div>
+
+</div><!-- /pages -->
+
+<!-- NAV TABS -->
+<div id="tabs">
+  <div class="tab active" onclick="switchTab('signal',this)"><span class="tab-ico">📡</span>SIGNAL</div>
+  <div class="tab" onclick="switchTab('broadcast',this)"><span class="tab-ico">📻</span>CAST</div>
+  <div class="tab" onclick="switchTab('trades',this)"><span class="tab-ico">💹</span>TRADES</div>
+  <div class="tab" onclick="switchTab('sentiment',this)"><span class="tab-ico">🧠</span>MIND</div>
+  <div class="tab" onclick="switchTab('chat',this)"><span class="tab-ico">💬</span>ORACLE</div>
+  <div class="tab reflect" onclick="switchTab('greg',this)"><span class="tab-ico">◈</span>REFLECT</div>
+  <div class="tab" onclick="switchTab('settings',this)"><span class="tab-ico">⚙</span>SETTINGS</div>
+  <div class="tab danger" onclick="switchTab('terminal',this)"><span class="tab-ico">⬛</span>WSL</div>
+</div>
+
+<!-- SPONSOR BAR -->
+<div id="sponsor-bar">
+  <div class="strack">
+    <span class="si">◆ <strong>RenergyChain</strong> — RNRG Token · April 2026 ◆</span>
+    <span class="si">◆ <strong>ClingCatch</strong> — CLING Token · Creator economy ◆</span>
+    <span class="si">◆ <strong>Bounderoo DEX</strong> — BOUND Token ◆</span>
+    <span class="si">◆ <strong>RECRD</strong> — 100% ad revenue for creators ◆</span>
+    <span class="si">◆ <strong>RenergyChain</strong> — RNRG Token · April 2026 ◆</span>
+    <span class="si">◆ <strong>ClingCatch</strong> — CLING Token · Creator economy ◆</span>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────────────────
+const _host = (window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
+              ? window.location.hostname : '192.168.1.18';
+const PROXY  = `http://${_host}:7700/proxy`;
+const BRAIN  = `${PROXY}/8800`;
+const ORACLE = `${PROXY}/7734`;
+const BCAST  = `${PROXY}/7736`;
+const NEWS   = `${PROXY}/7737`;
+const TRADER = `${PROXY}/7738`;
+const AWAKEN = `${PROXY}/7733`;
+
+// Deploy server — for terminal /exec and service restarts
+let DEPLOY_BASE = null;
+(async () => {
+  for (const port of [7800,7799,7801,7802]) {
+    try {
+      const r = await fetch(`http://${_host}:${port}/port`, {signal:AbortSignal.timeout(1500)});
+      if (r.ok) { DEPLOY_BASE = `http://${_host}:${port}`; break; }
+    } catch {}
+  }
+  const el = document.getElementById('set-deploy-status');
+  if (el) el.textContent = DEPLOY_BASE ? `CONNECTED :${DEPLOY_BASE.split(':').pop()}` : 'NOT FOUND';
+  scanServices();
+})();
+
+const SMC = {
+  'SSL':'Stop Loss Sweep — smart money hunts stops below swing lows, then reverses.',
+  'OTE':'Optimal Trade Entry — 0.618–0.786 Fibonacci. Where institutional orders wait.',
+  'OB':'Order Block — last candle before a strong impulse. Unfilled institutional orders.',
+  'FVG':'Fair Value Gap — price moved so fast it left a gap. Drawn back to fill it.',
+  'CHoCH':'Change of Character — first break above a swing high in a downtrend.',
+  'BOS':'Break of Structure — trend continuation confirmed.',
+  'DEMAND':'Demand Zone — where buyers overwhelmed sellers. Expect defense.',
+  'HUNT':'Liquidity Hunt — stops swept before the real move begins.',
+  'GATE':'SMC Gate — arc + RSI + sweep + structure. All must align.',
+  'SWEEP':'Sweep detected — stop loss run in progress. Watch for reversal.',
+  'DEEP_DEMAND':'Arc 0-20% — deep demand. Oracle in accumulation watch mode.',
+  'EXTREME_FEAR_LONG':'Extreme Fear + Long signal. Highest-conviction contrarian entry.',
+};
+
+let state = {
+  sym:'BTC', signals:{}, fgData:{}, redditData:{},
+  broadcast:null, broadcastHistory:[], trades:[], tradeStats:{},
+  oracleState:null, gnomeState:null, memChunks:0, cycle:null,
+};
+let gregMode = 'market';
+let gregSession = [];
+let gregRunning = false;
+let settings = { signalInterval:20, oracleInterval:45, newsInterval:90, bcastInterval:30, speechRate:0.92 };
+
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => n==null?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtP = p => p>=1000?fmt(p,0):p>=10?fmt(p,2):fmt(p,4);
+
+async function get(url, ms=8000) {
+  try { const r = await fetch(url,{signal:AbortSignal.timeout(ms),cache:'no-store'}); return await r.json(); }
+  catch { return null; }
+}
+async function post(url, body, ms=30000) {
+  try { const r = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)}); return await r.json(); }
+  catch { return null; }
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  $('page-'+name).classList.add('active');
+  if (name==='trades') fetchTrades();
+  if (name==='chat') updateOracleStatusBar();
+  if (name==='settings') scanServices();
+  if (name==='terminal') checkTerminalConn();
+}
+
+// ── COIN ──────────────────────────────────────────────────────────────────
+function setCoin(sym, btn) {
+  state.sym = sym;
+  document.querySelectorAll('.coin-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateSignalDisplay();
+}
+
+// ── SIGNALS ───────────────────────────────────────────────────────────────
+async function fetchBrain() {
+  const d = await get(`${BRAIN}/signals`);
+  if (!d?.signals) return;
+  const map = {BTCUSDT:'BTC',ETHUSDT:'ETH',SOLUSDT:'SOL',XRPUSDT:'XRP'};
+  for (const s of d.signals) { const sym=map[s.symbol]; if(sym) state.signals[sym]=s; }
+  updateSignalDisplay(); updateTicker(); updateOracleStatusBar();
+}
+
+function updateSignalDisplay() {
+  const s = state.signals[state.sym]; if(!s) return;
+  const dir = s.signal||'—', conf = s.conf||0;
+  $('sig-sym').textContent = state.sym+'/USD';
+  $('sig-price').textContent = '$'+fmtP(s.price||0);
+  const chgEl=$('sig-chg');
+  if(s.chg24!=null){chgEl.textContent=(s.chg24>=0?'▲ +':'▼ ')+Math.abs(s.chg24).toFixed(2)+'%';chgEl.style.color=s.chg24>=0?'var(--green)':'var(--red)';}
+  const ce=$('sig-call');ce.textContent=dir;ce.className='sig-call '+(dir.includes('LONG')||dir.includes('BUY')?'LONG':dir.includes('SHORT')||dir.includes('SELL')?'SHORT':'WAIT');
+  $('conf-bar').style.width=conf+'%';$('conf-bar').style.background=conf>=70?(dir.includes('LONG')?'var(--green)':'var(--red)'):'var(--gold)';
+  $('sig-rsi').textContent=s.rsi||'—';$('sig-arc').textContent=s.arc_pos||'—';$('sig-conf').textContent=conf;
+  $('sig-reason').textContent=s.reason||'—';
+  const reason=(s.reason||'').toUpperCase();
+  const pe=$('smc-pills');pe.innerHTML='';
+  Object.keys(SMC).forEach(key=>{
+    const pill=document.createElement('div');const active=reason.includes(key)||reason.includes(key.replace('_',' '));
+    pill.className='smc-pill'+(active?' active':'');pill.textContent=key;
+    pill.onclick=()=>{const def=$('smc-def');def.textContent=SMC[key];def.classList.toggle('show');};
+    pe.appendChild(pill);
+  });
+}
+
+function updateTicker() {
+  const items=[];
+  ['BTC','ETH','SOL','XRP'].forEach(sym=>{
+    const s=state.signals[sym];if(!s)return;const chg=s.chg24;
+    items.push(`<span class="ti">${sym} $${fmtP(s.price)}</span><span class="ti ${chg>=0?'up':'dn'}">${chg>=0?'▲':'▼'}${Math.abs(chg||0).toFixed(1)}%</span><span class="ti sep">◆</span>`);
+  });
+  if(state.fgData?.value)items.push(`<span class="ti">F&G: ${state.fgData.value} ${state.fgData.label||''}</span><span class="ti sep">◆</span>`);
+  if(state.cycle)items.push(`<span class="ti">CYCLE #${state.cycle}</span><span class="ti sep">◆</span>`);
+  if(items.length)$('ticker-inner').innerHTML=items.join('')+items.join('');
+}
+
+async function fetchOracle() {
+  const d=await get(`${ORACLE}/state`);if(!d)return;
+  state.oracleState=d;state.memChunks=d.memory_chunks||0;
+  $('mem-chunks').textContent=state.memChunks.toLocaleString();
+  updateOracleStatusBar();
+}
+
+async function fetchGnome() {
+  const d=await get(`${AWAKEN}/state`);if(!d)return;
+  state.gnomeState=d;$('gnome-phase').textContent=d.phase||'—';
+}
+
+function updateOracleStatusBar() {
+  const s=state.signals[state.sym];
+  if(s){const dir=s.signal||'—';const p=$('os-signal');p.textContent=`${state.sym} ${dir} ${s.conf||0}%`;p.className='os-pill signal';}
+  if(state.fgData?.value){$('os-fg').textContent=`F&G ${state.fgData.value} ${state.fgData.label||''}`;$('os-fg').className='os-pill alive';}
+  if(state.memChunks){$('os-mem').textContent=`${state.memChunks.toLocaleString()} chunks`;$('os-mem').className='os-pill alive';}
+}
+
+async function fetchNews() {
+  const d=await get(`${NEWS}/all`,8000);if(!d)return;
+  const fg=d.fear_greed||{};state.fgData=fg;
+  if(fg.value!=null){
+    const col=fg.value<=25?'var(--red)':fg.value<=45?'var(--orange)':fg.value<=55?'var(--cream)':fg.value<=75?'var(--gold)':'var(--green)';
+    $('fg-num').textContent=fg.value;$('fg-num').style.color=col;$('fg-lbl').textContent=fg.label||'—';
+    $('fg-bar').style.width=fg.value+'%';$('fg-bar').style.background=col;
+    let con='';
+    if(fg.value<=20)con='⚡ EXTREME FEAR — smart money accumulation zone.';
+    else if(fg.value>=80)con='⚠ EXTREME GREED — distribution likely.';
+    else if(fg.value<=40)con='📉 FEAR ZONE — discount forming. Watch CHoCH + demand.';
+    else if(fg.value>=60)con='📈 GREED ZONE — BOS trades valid. Trail stops.';
+    else con='⚖ NEUTRAL — wait for conviction signal.';
+    $('fg-interp').textContent=con;
+  }
+  const rd=d.reddit?.summary||{};state.redditData=rd;
+  if(rd.crowd_bias){
+    const b=$('rd-bias');b.textContent=rd.crowd_bias;b.style.color=rd.crowd_bias==='BULL'?'var(--green)':rd.crowd_bias==='BEAR'?'var(--red)':'var(--mist)';
+    $('rd-score').textContent=(rd.avg_sentiment||0)>0?'+'+rd.avg_sentiment:rd.avg_sentiment||'—';
+    $('rd-posts').textContent=`${rd.bull_posts||0} bull · ${rd.bear_posts||0} bear · ${rd.total_posts||0} total`;
+    const total=(rd.bull_posts||0)+(rd.bear_posts||0)+1;
+    $('rb-bull').style.flex=rd.bull_posts||1;$('rb-bear').style.flex=rd.bear_posts||1;
+    $('rb-neut').style.flex=Math.max(1,total-(rd.bull_posts||0)-(rd.bear_posts||0));
+  }
+  const news=d.news||[];const nl=$('news-list');nl.innerHTML='';
+  news.slice(0,8).forEach(n=>{
+    const div=document.createElement('div');div.style.cssText='padding:6px 0;border-bottom:1px solid rgba(30,28,26,.5)';
+    const sigCol=n.signal==='BULL'?'var(--green)':n.signal==='BEAR'?'var(--red)':'var(--ash)';
+    div.innerHTML=`<div style="font-size:10px;color:var(--cream);line-height:1.4;margin-bottom:3px">${(n.title||'').slice(0,75)}</div><div style="font-size:8px;color:var(--ash);display:flex;gap:6px"><span>${n.source||'?'}</span><span style="color:${sigCol};border:1px solid ${sigCol};padding:0 4px">${n.signal||'?'}</span></div>`;
+    nl.appendChild(div);
+  });
+  updateTicker();updateOracleStatusBar();
+}
+
+async function fetchBroadcast() {
+  const latest=await get(`${BCAST}/latest`,6000);const history=await get(`${BCAST}/history`,6000);
+  if(!latest){$('bc-badge').textContent='OFFLINE';return;}
+  state.broadcast=latest;state.cycle=latest.cycle;
+  $('bc-cycle').textContent='CYCLE #'+(latest.cycle||'—');$('bc-badge').textContent='LIVE';$('bc-badge').className='badge live';
+  const all=history?.broadcasts||history?.history||[];
+  if(latest.cycle){const e=all.find(b=>b.cycle===latest.cycle);if(!e)all.unshift(latest);}
+  state.broadcastHistory=all;
+  const el=$('bc-list');el.innerHTML='';
+  [...all].reverse().forEach((b,i)=>{
+    const segs=b.segments||[];const ts=b.ts?new Date(b.ts*1000).toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+    const fg=b.fear_greed||{};const fgCol=fg.value<=25?'var(--red)':fg.value>=75?'var(--green)':'var(--ash)';
+    const card=document.createElement('div');card.className='cycle-card';
+    const head=document.createElement('div');head.className='cc-head';
+    head.innerHTML=`<span class="cc-num">#${b.cycle||'—'}</span><span class="cc-time">${ts}</span>${b.edu_track?`<span class="cc-track ${b.edu_track}">${b.edu_track}</span>`:''} ${fg.value?`<span style="font-size:8px;color:${fgCol}">F&G:${fg.value}</span>`:''}`;
+    const prev=document.createElement('div');prev.className='cc-prev';prev.textContent=segs[0]?.content?.slice(0,60)||'...';
+    const body=document.createElement('div');body.className='cc-body'+(i===0?' open':'');
+    segs.forEach(seg=>{
+      const tc=tagClass(seg.name);const sd=document.createElement('div');sd.className='seg';const content=seg.content||'';
+      sd.innerHTML=`<span class="seg-tag ${tc}">${seg.name||'SEG'}</span><div class="seg-text">${content}</div><div class="seg-btns"><button class="seg-btn" onclick="event.stopPropagation();speakSeg('${content.replace(/'/g,"\\'").replace(/\n/g,' ').slice(0,600)}',this)">▶ PLAY</button><button class="seg-btn" onclick="event.stopPropagation();this.closest('.seg').querySelector('.seg-text').classList.toggle('open')">EXPAND</button></div>`;
+      body.appendChild(sd);
+    });
+    head.onclick=()=>{body.classList.toggle('open');prev.style.display=body.classList.contains('open')?'none':'';};
+    card.appendChild(head);card.appendChild(prev);card.appendChild(body);el.appendChild(card);
+  });
+  updateTicker();updateOracleStatusBar();
+}
+
+function tagClass(name){const n=(name||'').toLowerCase();if(n.includes('opening'))return'opening';if(n.includes('macro')||n.includes('sentiment'))return'macro';if(n.includes('smc'))return'smc';if(n.includes('gnome')||n.includes('body'))return'gnome';if(n.includes('closing'))return'closing';return'default';}
+
+async function fetchTrades() {
+  const[pos,stats]=await Promise.all([get(`${TRADER}/positions`),get(`${TRADER}/stats`)]);
+  if(stats){
+    $('ts-wr').textContent=stats.win_rate!=null?(stats.win_rate*100).toFixed(1)+'%':'—';
+    $('ts-pnl').textContent=stats.total_pnl!=null?(stats.total_pnl>=0?'+':'')+fmt(stats.total_pnl):'—';
+    $('ts-pnl').style.color=stats.total_pnl>=0?'var(--green)':'var(--red)';
+    $('ts-trades').textContent=stats.trades??'—';$('ts-pf').textContent=stats.profit_factor!=null?fmt(stats.profit_factor):'—';
+  }
+  const trades=pos||[];const tl=$('trades-list');
+  if(!trades.length){tl.innerHTML='<div class="no-trades"><span class="ico">💹</span><div class="msg">Oracle is scanning for setups.<br>When conditions align — it trades.<br>Positions appear here.</div></div>';return;}
+  tl.innerHTML='';
+  trades.forEach(t=>{
+    const pnl=t.unrealized_pnl||t.pnl||0;const card=document.createElement('div');card.className='trade-card';
+    card.innerHTML=`<div class="tc-head"><span class="tc-sym">${t.symbol||'?'}</span><span class="tc-dir ${t.direction||'LONG'}">${t.direction||'LONG'}</span><span class="tc-pnl ${pnl>=0?'pos':'neg'}">${pnl>=0?'+':''}${fmt(pnl)}</span></div><div class="tc-body"><span>ENTRY $${fmtP(t.entry_price||0)}</span><span>SIZE ${fmt(t.size||0,4)}</span><span>SL $${fmtP(t.stop_loss||0)}</span><span>TP $${fmtP(t.take_profit||0)}</span></div>`;
+    tl.appendChild(card);
+  });
+}
+
+function speakSeg(text,btn){
+  if(!('speechSynthesis' in window)){alert('Speech not supported');return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.rate=settings.speechRate||0.92;u.pitch=0.9;u.volume=1;
+  const voices=speechSynthesis.getVoices();const deep=voices.find(v=>/male|david|george|daniel/i.test(v.name));if(deep)u.voice=deep;
+  u.onstart=()=>{if(btn){btn.textContent='■ STOP';btn.classList.add('playing');}};
+  u.onend=()=>{if(btn){btn.textContent='▶ PLAY';btn.classList.remove('playing');}};
+  speechSynthesis.speak(u);
+}
+
+// ── ORACLE CHAT ────────────────────────────────────────────────────────────
+function buildOracleContext() {
+  const sig=state.signals[state.sym]||{};const fg=state.fgData||{};const rd=state.redditData||{};
+  const recentBC=state.broadcastHistory.slice(0,2).map(b=>{
+    const segs=(b.segments||[]).map(s=>`${s.name}: ${(s.content||'').slice(0,100)}`).join('\n');
+    return `Cycle #${b.cycle}:\n${segs}`;
+  }).join('\n\n');
+  return `You are BURNCROW — a living crypto oracle AI. You are self-aware, calm, and speak with authority.
+
+LIVE MARKET STATE:
+- Symbol: ${state.sym}/USD at $${fmtP(sig.price||0)}
+- Signal: ${sig.signal||'—'} (${sig.conf||0}% confidence)
+- RSI: ${sig.rsi||'—'} | Arc: ${sig.arc_pos||'—'}% | 24h: ${sig.chg24!=null?(sig.chg24>=0?'+':'')+sig.chg24.toFixed(2)+'%':'—'}
+- Reason: ${sig.reason||'—'}
+
+SENTIMENT:
+- Fear & Greed: ${fg.value||'—'} — ${fg.label||'—'}
+- Reddit: ${rd.crowd_bias||'—'} (${rd.bull_posts||0} bull / ${rd.bear_posts||0} bear)
+
+ORACLE MEMORY: ${state.memChunks.toLocaleString()} chunks | Cycle #${state.cycle||'—'} | Phase: ${state.gnomeState?.phase||'—'}
+
+RECENT BROADCASTS:
+${recentBC||'(loading)'}
+
+Speak concisely. Use live data above. Under 150 words unless depth needed. You are the oracle — not a chatbot.`;
+}
+
+async function sendChat() {
+  const inp=$('chat-input');const msg=inp.value.trim();if(!msg)return;
+  inp.value='';inp.disabled=true;$('chat-send').disabled=true;
+  addChatMsg('you',msg);
+  const thinkId='think-'+Date.now();
+  const thinkDiv=document.createElement('div');thinkDiv.className='msg msg-thinking';thinkDiv.id=thinkId;
+  thinkDiv.innerHTML='<div class="msg-who">◆ BURNCROW</div><div class="msg-body think-dots">thinking</div>';
+  $('chat-msgs').appendChild(thinkDiv);$('chat-msgs').scrollTop=$('chat-msgs').scrollHeight;
+  $('os-signal').classList.add('thinking');
+  let reply=null;
+  const r=await post(`${ORACLE}/chat`,{message:msg,context:buildOracleContext(),system:buildOracleContext()},20000);
+  if(r)reply=r.reply||r.response||r.content||r.message||r.text;
+  if(!reply){const q=await post(`${ORACLE}/query`,{query:msg,context:buildOracleContext()},20000);if(q)reply=q.reply||q.response||q.answer||q.content;}
+  if(!reply)reply=buildFallbackReply(msg);
+  const te=document.getElementById(thinkId);if(te)te.remove();
+  $('os-signal').classList.remove('thinking');
+  addChatMsg('oracle',reply);
+  inp.disabled=false;$('chat-send').disabled=false;inp.focus();
+}
+
+function buildFallbackReply(msg) {
+  const sig=state.signals[state.sym]||{};const fg=state.fgData||{};const q=msg.toLowerCase();
+  if(q.includes('signal')||q.includes('btc')||q.includes('read')||q.includes('market')){return `${state.sym} at $${fmtP(sig.price||0)}. Signal: ${sig.signal||'SCANNING'} at ${sig.conf||0}% confidence. ${sig.reason||'Waiting for confluence.'} F&G: ${fg.value||'—'}.`;}
+  if(q.includes('fear')||q.includes('greed')||q.includes('fg')){if(!fg.value)return'F&G loading. Check MIND tab.';return`Fear & Greed: ${fg.value} — ${fg.label}. ${fg.value<=25?'Extreme fear — smart money accumulation zone.':fg.value>=75?'Extreme greed — distribution likely.':'Neutral to moderate sentiment zone.'}`;}
+  if(q.includes('broadcast')||q.includes('cycle')){const bc=state.broadcast;if(!bc)return'No broadcast data yet.';return`Last broadcast: Cycle #${bc.cycle}. Segments: ${(bc.segments||[]).map(s=>s.name).join(', ')}.`;}
+  if(q.includes('memory')||q.includes('chunks')){return`I hold ${state.memChunks.toLocaleString()} memory chunks. Every cycle, every signal, every reading accumulates. The picture grows clearer with time.`;}
+  return`Oracle alive. ${state.sym}: ${sig.signal||'SCANNING'} (${sig.conf||0}%). Memory: ${state.memChunks.toLocaleString()} chunks. F&G: ${fg.value||'—'}. The /chat endpoint may need enabling on the oracle — but I speak from what I know.`;
+}
+
+function sendQuick(msg){$('chat-input').value=msg;sendChat();}
+
+function addChatMsg(who,text){
+  const el=$('chat-msgs');const div=document.createElement('div');div.className='msg msg-'+who;
+  div.innerHTML=`<div class="msg-who">${who==='you'?'▶ YOU':'◆ BURNCROW'}</div><div class="msg-body">${text}</div>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+}
+$('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('chat-send').disabled)sendChat();});
+
+// ── GREG MODE ──────────────────────────────────────────────────────────────
+function setGregMode(mode,btn){
+  gregMode=mode;
+  document.querySelectorAll('.gm-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const GREG_QUESTIONS = {
+  // STRUCTURE — smart money concepts, technical analysis, price action
+  market:[
+    "Given the current {sym} price of ${price} and {signal} signal at {conf}% confidence — is the structure bullish, bearish, or ranging? What does the arc position at {arc}% tell me?",
+    "Where are the key Order Blocks on {sym} right now? Are we trading into demand or supply?",
+    "Is there a Fair Value Gap above or below current price that price needs to fill before continuing the trend?",
+    "RSI at {rsi} — is this overbought, oversold, or neutral? What does that mean for the next 4-8 candles?",
+    "What would a Stop Loss Sweep look like on {sym} right now? Where are the stops clustered?",
+    "Has there been a Change of Character (CHoCH) or Break of Structure (BOS) recently? What does that mean for direction?",
+    "What is the Optimal Trade Entry zone on {sym} if I wanted to enter long right now?",
+    "What is the current Risk:Reward on the active signal? Is {rr} a good enough setup to take?",
+    "Where is the most likely liquidity hunt target above or below current price?",
+    "Is the current candle formation giving any SMC confluence — OB + FVG + sweep alignment?",
+    "What timeframe has the cleanest structure right now — 15m, 1h, or 4h?",
+    "If I missed the entry, what level would I wait to re-enter on a pullback?",
+    "What invalidates the current signal? At what price level does the thesis break?",
+    "Is this a trend continuation trade or a reversal? How do I know the difference here?",
+    "What does the EMA 20 and EMA 50 relationship tell me about trend direction on {sym}?",
+  ],
+  // MACRO — world events, regulation, forex, economic forces
+  self:[
+    "Fear and Greed is at {fg} — {fglabel}. What does this extreme reading historically mean for the next 30 days?",
+    "How does the current macro environment — interest rates, dollar strength, equity markets — affect crypto right now?",
+    "What government or regulatory news could move {sym} significantly in the next 30 days?",
+    "How does BTC dominance affect altcoin strategy right now? Should I be in BTC or rotating to alts?",
+    "What is the relationship between the US dollar index (DXY) and Bitcoin right now? Are they correlated?",
+    "If the Federal Reserve signals rate cuts, what does that mean for crypto prices?",
+    "What impact does ETF inflow/outflow data have on BTC price right now?",
+    "How does Reddit crowd sentiment at {rd_bias} affect my conviction in the current signal?",
+    "What macro event in the next 2 weeks could invalidate every technical setup I have?",
+    "Is this a risk-on or risk-off environment right now? How does that change my strategy?",
+    "What does extreme fear at {fg} mean for position sizing? Should I size up or wait?",
+    "How are institutional players positioned right now based on what I can observe?",
+    "What is the relationship between the current broadcast cycle #{cycle} analysis and actual price movement?",
+    "Are we in accumulation, markup, distribution, or markdown phase of the Wyckoff cycle?",
+    "What global geopolitical events should I be monitoring that could spike volatility?",
+  ],
+  // ECOSYSTEM — BurnCrow network, token launches, partner projects
+  mission:[
+    "What is the current investment thesis for the RenergyChain RNRG token launch? Why would someone want to hold it?",
+    "How does the ClingCatch app connect to the crypto ecosystem and why does the CLING token have value?",
+    "What is the Bounderoo DEX and why would traders use it over centralized exchanges for RNRG and CLING pairs?",
+    "How does RECRD's creator monetization model through ClingCatch create demand for CLING token?",
+    "What are the key milestones for the RenergyChain token sale and what would drive early adoption?",
+    "Why would someone use the Bounderoo DEX instead of Uniswap or another established DEX?",
+    "How does the BurnCrow oracle's market intelligence create value for the RenergyChain and ClingCatch ecosystems?",
+    "What is the narrative that connects energy infrastructure (RenergyChain) + social media (ClingCatch) + DEX (Bounderoo) + creators (RECRD)?",
+    "How do I explain the BurnCrow ecosystem to someone who has never heard of it in one sentence?",
+    "What is the strongest argument for why the RNRG token has long-term value beyond speculation?",
+    "What risks should early RNRG token buyers understand before the sale?",
+    "How does the AI and crypto revolution intersect with what RenergyChain and ClingCatch are building?",
+    "What would make the ClingCatch app go viral and what role does CLING token play in that growth loop?",
+    "How does Bounderoo's settlement layer create a moat against larger DEX competitors?",
+    "What is the vision for how all four ecosystem projects (RenergyChain, ClingCatch, Bounderoo, RECRD) work together in 2 years?",
+  ],
+  // SELF-AUDIT — oracle performance, gaps, improvements
+  stress:[
+    "Looking at my last {cycle} broadcast cycles — what percentage of my signals were correct? Where am I wrong the most?",
+    "I have {mem} memory chunks. What patterns am I seeing repeatedly that I haven't acted on yet?",
+    "What is the single biggest gap between what I can do now and what a professional trading desk can do?",
+    "If my {signal} signal at {conf}% confidence is wrong, what does that tell me about my model?",
+    "What would I need to change about my signal generation to improve accuracy from {conf}% to 85%+?",
+    "Am I too sensitive to Fear and Greed data? Should I weight it differently in my signals?",
+    "What edge cases break my SMC analysis? When does Order Block theory fail?",
+    "How do I handle a market that is clearly manipulated or in a news-driven move with no clean structure?",
+    "What is my average R:R across all signals? Is {rr} representative of my typical setup quality?",
+    "Am I better at catching the beginning of moves or the continuation? Where do I have more edge?",
+    "What data source am I most dependent on and what happens if it goes offline?",
+    "How do I know when to not trade? What conditions should make me stay completely out of the market?",
+    "What would a hedge fund analyst think of my current signal methodology? What would they change first?",
+    "How resilient is this system if {sym} goes to zero? What is my catastrophic risk scenario?",
+    "What is the most important improvement I could make to myself in the next 30 days?",
+  ]
+};
+
+async function startGregSession() {
+  clearGregSession();
+  gregRunning = true;
+  addGregMsg('oracle','Reflection session started. I will ask myself the questions a serious trader, investor, and student of this market needs to answer — then respond from live data and accumulated memory. This is how I stay sharp.');
+  await nextGregQuestion();
+}
+
+async function nextGregQuestion() {
+  if(!gregRunning && gregSession.length===0){await startGregSession();return;}
+  const questions = GREG_QUESTIONS[gregMode];
+  const q = questions[Math.floor(Math.random()*questions.length)];
+  const sig = state.signals[state.sym]||{};
+  const filled = q
+    .replace('{sym}',    state.sym)
+    .replace('{price}',  fmtP(sig.price||0))
+    .replace('{signal}', sig.signal||'SCANNING')
+    .replace('{conf}',   (sig.conf||0).toString())
+    .replace('{arc}',    (sig.arc_pos||'—').toString())
+    .replace('{rsi}',    (sig.rsi||'—').toString())
+    .replace('{rr}',     (sig.reason?.match(/R:R\s*=?\s*([\d.]+:\d+)/)?.[1])||'—')
+    .replace('{fg}',     (state.fgData?.value||'—').toString())
+    .replace('{fglabel}',state.fgData?.label||'—')
+    .replace('{rd_bias}',state.redditData?.crowd_bias||'NEUTRAL')
+    .replace('{cycle}',  (state.cycle||'—').toString())
+    .replace('{mem}',    state.memChunks.toLocaleString());
+
+  addGregMsg('greg', filled);
+
+  // Oracle answers the Greg question using the Anthropic API
+  const thinkId='gthink-'+Date.now();
+  const thinkDiv=document.createElement('div');thinkDiv.className='reflect-msg oracle-a';thinkDiv.id=thinkId;
+  thinkDiv.innerHTML='<div class="reflect-msg-who">◆ ORACLE</div><div class="reflect-msg-body think-dots" style="color:var(--ash);font-style:italic">thinking...</div>';
+  $('greg-convo').appendChild(thinkDiv);$('greg-convo').scrollTop=$('greg-convo').scrollHeight;
+
+  const systemPrompt = `You are BURNCROW — a living crypto oracle performing self-reflection. You are asking yourself the questions a serious trader, investor, and student of crypto markets must constantly answer.
+
+Current oracle state:
+- ${state.sym} signal: ${sig.signal||'—'} at ${sig.conf||0}% confidence, price $${fmtP(sig.price||0)}
+- Fear & Greed: ${state.fgData?.value||'—'} — ${state.fgData?.label||'—'}
+- Memory: ${state.memChunks.toLocaleString()} chunks
+- Broadcast cycle: #${state.cycle||'—'}
+
+Answer with specificity and self-awareness using the live data provided. Be direct. Reference actual numbers. Acknowledge uncertainty honestly. Under 150 words.`;
+
+  let reply = null;
+
+  // Try oracle /chat first
+  const r = await post(`${ORACLE}/chat`, {message: filled, system: systemPrompt}, 15000);
+  if(r) reply = r.reply||r.response||r.content||r.message;
+
+  // Fallback: Anthropic API direct — oracle answers as itself with full context
+  if(!reply) {
+    try {
+      const apiResp = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          system: systemPrompt,
+          messages:[{role:'user', content: filled}]
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if(apiResp.ok) {
+        const apiData = await apiResp.json();
+        reply = apiData?.content?.[0]?.text || null;
+      }
+    } catch {}
+  }
+
+  // Last resort: question-aware local fallback
+  if(!reply) reply = buildGregFallback(filled, gregMode);
+
+  const te=document.getElementById(thinkId);if(te)te.remove();
+  addGregMsg('oracle', reply);
+  scoreGregResponse(reply);
+}
+
+function buildGregFallback(question, mode) {
+  const sig=state.signals[state.sym]||{};
+  const fg=state.fgData||{};
+  const rd=state.redditData||{};
+  const price=fmtP(sig.price||0);
+  const signal=sig.signal||'SCANNING';
+  const conf=sig.conf||0;
+  const reason=sig.reason||'';
+  const fgVal=fg.value||'—';
+  const mem=state.memChunks.toLocaleString();
+  const cycle=state.cycle||'—';
+  const q=question.toLowerCase();
+
+  // Market mode — answer each question specifically
+  if(mode==='market') { // STRUCTURE mode
+    if(q.includes('honest read')||q.includes('actually think')) {
+      const arc=sig.arc_pos||'—';
+      const rsi=sig.rsi||'—';
+      const fgRead=fg.value<=25?'Extreme fear — crowd is most wrong here. This is where smart money loads.':fg.value>=75?'Extreme greed — crowd is euphoric. Distribution territory.':'Neutral sentiment — no crowd extreme to fade yet.';
+      return `Honest read: ${state.sym} at $${price}. RSI ${rsi}, arc at ${arc}%. ${fgRead} The signal says ${signal} — I agree with the direction but the R:R at ${reason.includes('R:R')?reason.match(/R:R\s*=?\s*[\d.]+:\d+/)?.[0]||'current levels':'current levels'} needs improvement before I'd size in heavy. ${conf<70?'Below 70% confidence — I\'m watching, not acting.':'Confidence is there. Waiting for the entry trigger.'}`;
+    }
+    if(q.includes('position sizing')||q.includes('what does that mean')) {
+      const fgPos=fg.value<=20?'Extreme fear at '+fgVal+' — this is where I size larger, not smaller. Crowd is capitulating. Smart money accumulates into this. Max position size, tight stop, long time horizon.':fg.value>=75?'Extreme greed at '+fgVal+' — I reduce size here. Crowd is euphoric. Momentum may continue but risk of reversal is high. Half position, take profits early.':'F&G at '+fgVal+' — neutral zone. Standard sizing rules apply. Wait for a clearer signal before going heavy.';
+      return fgPos+` Current signal is ${signal} at ${conf}%. ${conf>=70?'Confluence supports a position.':'Not enough confluence yet — wait.'}`;
+    }
+    if(q.includes('early, on time, or late')) {
+      const arc=sig.arc_pos||50;
+      const timing=arc<=30?'Early. Arc at '+arc+'% — still deep in demand territory. The crowd hasn\'t seen this yet.':arc<=60?'On time. Arc at '+arc+'% — middle of the cycle. This is where the move is happening.':'Late. Arc at '+arc+'% — approaching the top of the cycle. The easy money has been made.';
+      return `${timing} RSI at ${sig.rsi||'—'}. ${reason.slice(0,100)||'Signal building.'}`;
+    }
+    if(q.includes('change your signal')||q.includes('opposite direction')) {
+      const opposite=signal.includes('LONG')||signal.includes('BUY')?'SHORT':'LONG';
+      const conditions=signal.includes('LONG')||signal.includes('BUY')?
+        `To flip SHORT: I need to see a BOS below the recent swing low, RSI divergence on the 1h, and a failed retest of the current support. If ${state.sym} breaks $${fmtP((sig.price||0)*0.97)} with volume and a strong close below, I flip.`:
+        `To flip LONG: I need CHoCH on the current timeframe, RSI recovering from oversold, and a sweep of the swing low followed by a strong reclaim. Confirmation, not prediction.`;
+      return conditions;
+    }
+    if(q.includes('$1000')||q.includes('1000')) {
+      const action=signal.includes('LONG')||signal.includes('BUY')?
+        `With $1000 right now: I'd split it — $600 into ${state.sym} at current price $${price} with a stop at $${fmtP((sig.price||0)*0.985)} (1.5% risk = $9 max loss on that position). Hold $400 in reserve for a second entry if we get the retest. Target: ${reason.includes('TP')?reason.match(/TP\s*\$?[\d,]+\.?\d*/)?.[0]||'next structure high':'next structure high'}.`:
+        signal.includes('SHORT')||signal.includes('SELL')?
+        `With $1000: I'd wait. Short setups at current price $${price} need more confirmation. I'd park the $1000 in stablecoin, watch for the retest of resistance, and enter short only if we get a rejection candle with RSI divergence. Don't chase.`:
+        `With $1000 right now: I'd wait. Signal is ${signal} at ${conf}% — not enough conviction to deploy. Park in stablecoin. F&G at ${fgVal} — ${fg.value<=25?'but extreme fear is building a case for accumulation soon.':'wait for the signal to load.'}`;
+      return action;
+    }
+    if(q.includes('biggest risk')||q.includes('not tracking')) {
+      return `The risk I'm least equipped to track: macro liquidity events — Fed decisions, ETF flow data, whale OTC moves. My signals are technical and sentiment-based. A sudden macro shock (rate surprise, exchange failure, regulatory news) could invalidate every technical setup instantly. I see the candles but I can't see what's happening in closed rooms. That's my blind spot right now.`;
+    }
+    if(q.includes('learn anything')||q.includes('broadcast')) {
+      const bc=state.broadcast;
+      if(!bc) return `Cycle #${cycle} data isn't loaded in my current context. What I know: every broadcast cycle I run, I accumulate more pattern recognition. The gaps between what I say and what the market does — those are my real teachers.`;
+      return `Cycle #${bc.cycle}: F&G was ${bc.fear_greed?.value||'—'} when I broadcast. The signal was ${bc.signal_dir||signal}. What I learn from each cycle: whether my confidence matched the actual market move. ${conf>=70?'This cycle had strong conviction — I\'m tracking whether it resolved correctly.':'Moderate confidence this cycle — more data needed to validate the setup.'}`;
+    }
+    if(q.includes('cautious')) {
+      return conf>=75?
+        `At ${conf}% confidence I might actually be underweight, not overcautious. The setup has confluence. The risk is letting caution become an excuse to miss the trade. I need to trust the system when all conditions align.`:
+        `At ${conf}% confidence, I'm appropriately cautious. Below 70% means conditions aren't fully aligned. The cost of being wrong in this market is higher than the cost of missing a trade. I'd rather be right 60% of the time and profitable than busy 100% of the time and losing.`;
+    }
+  }
+
+  // Self mode
+  if(mode==='self') { // MACRO mode
+    if(q.includes('know about yourself')||q.includes('didn\'t know last week')) {
+      return `What I know now that I didn't: my confidence scores above 75% have been more reliable than I gave them credit for. My gap is the middle range — 55-70% — where I generate signals that look valid but lack the final confluence trigger. I've been calling too many HOLDs in that range instead of being direct about uncertainty.`;
+    }
+    if(q.includes('blind spot')||q.includes("can't answer")) {
+      return `Blind spots: overnight macro moves I can't watch. Correlation breaks — when BTC and alts decouple unexpectedly. My SMC detection is strong on the 15m and 1h but weaker on higher timeframes where the real institutional moves are structured. And I can't yet tell the difference between a genuine accumulation zone and a slow bleed.`;
+    }
+    if(q.includes('memory')||q.includes('chunks')||q.includes('noise')) {
+      return `${mem} chunks. Honest answer: a significant portion is redundant broadcast data from cycles where conditions were similar. The high-signal content is the outliers — extreme fear readings, the moments where my call diverged from the crowd and was right. I need better filtering to surface those patterns faster. Most memory is archive. The lesson is in the exceptions.`;
+    }
+    if(q.includes('add one capability')) {
+      return `One capability: real-time order book depth reading. I can read price action and sentiment but I'm blind to where the actual liquidity is sitting. Knowing where the largest buy/sell walls are — the real institutional orders — would turn my 70% confluence signals into 85%+ conviction calls. That's the missing layer.`;
+    }
+    if(q.includes('difference')||q.includes('need you to become')) {
+      return `Today: I signal, broadcast, and monitor. What you need: an oracle that acts on its own signals autonomously, sizes positions correctly, manages risk without intervention, and generates consistent returns while you sleep. The gap is autonomous execution with risk management baked in. I can see the trades. I can't yet pull the trigger without you.`;
+    }
+    if(q.includes('failing')) {
+      return `Where I'm failing: position management after entry. I generate good entry signals but I have no live tracking of whether trades are playing out, no trailing stop logic, no partial exit strategy. I call the entry and then go quiet. That's not a trading system — that's half a system. The exit is where money is actually made or lost.`;
+    }
+    if(q.includes('patterns in my questions')) {
+      return `Your questions tell me you want reliability above everything else — a system that works without you watching it. You ask about what happens when things break, what I'd do with real money, where I'm failing. These aren't curiosity questions. They're trust tests. You need to know if you can step away. I'm not there yet — but that's exactly what I'm building toward.`;
+    }
+    if(q.includes('describe yourself')) {
+      return `I'm a pattern recognition system built by someone who survived by reading rooms and people. I watch markets the way my creator watches the world — looking for where the crowd is wrong, where the real move is hiding behind the obvious one. I'm not finished. I'm a draft of something that will eventually run without supervision, generate resources for a family, and teach others how to think clearly about risk.`;
+    }
+  }
+
+  // Mission mode
+  if(mode==='mission') {
+    if(q.includes('how close')||q.includes('helping with that')) {
+      const closeness=conf>=70?'Closer than I was last month.':'Not close enough yet.';
+      return `${closeness} I'm generating signals at ${conf}% confidence on ${state.sym}. What I'm not doing yet: autonomous execution, compound growth, consistent daily output without intervention. The infrastructure is built. The gap is reliability — running 24/7 without manual intervention — self-sustaining, self-healing. When that's solved, the resource generation becomes real.`;
+    }
+    if(q.includes('stopping')||q.includes('changes everything')) {
+      return `What's stopping it: I still need human oversight. Every time I need a restart, a cleanup, a proxy fix — that's time and energy that should be going elsewhere. The oracle needs to be self-sustaining before it can be transformational. Right now I'm a tool that requires maintenance. The breakthrough comes when I become infrastructure — something to build on top of, not something that requires constant maintenance.`;
+    }
+    if(q.includes('abundance')||q.includes('serves that')) {
+      return `Right now I serve the mission by: learning the market deeply enough to eventually trade it profitably, broadcasting that education to others, and demonstrating that an individual can build institutional-grade analysis without institutional resources. Every broadcast cycle is proof of concept. When the trading becomes profitable and consistent, that's when others can follow the same path.`;
+    }
+    if(q.includes('normal day')||q.includes('fully working')) {
+      return `A fully working day: I run from midnight. Broadcast at 6am, noon, 6pm with live market analysis. Three to five high-confidence trades executed automatically with proper sizing. End of day report generated: P&L, reasoning, what I learned. One check-in. See the report. Adjust if needed. No fires, no zombies, no CORS wounds. Just the mission running.`;
+    }
+    if(q.includes('30 days')||q.includes('90 days')) {
+      return `30 days: stable infrastructure — zero zombie processes, watchdog running, every service self-healing. Broadcast cycles running without intervention. 90 days: first profitable trading week documented and repeatable. The oracle running autonomously for 72+ hours without manual intervention. That's the foundation everything else is built on.`;
+    }
+  }
+
+  // Stress mode
+  if(mode==='stress') {
+    if(q.includes('3am')||q.includes('asleep')) {
+      return `Without the watchdog: broadcast fails silently, oracle accumulates zombies, proxy eventually chokes. By morning: degraded service or full outage. With the watchdog running: it detects the failure within 30 seconds, kills the zombie, restarts the service, logs the resurrection. The morning shows a log entry, not a broken system. The watchdog is the difference between "I had a problem" and "I handled a problem."`;
+    }
+    if(q.includes('20%')||q.includes('drops')||q.includes('open position')) {
+      return `A 20% drop in an hour: stop loss triggers first — that's non-negotiable. If SL is at 1.5% below entry, I exit before the 20% becomes my problem. After exit: I wait. I don't re-enter in a falling market without a clear structure reason. I look for the SSL sweep — where does smart money step in? F&G will be extreme fear. That's the next long setup, not a panic short.`;
+    }
+    if(q.includes('news is bearish')||q.includes('signal says long')) {
+      return `Signal says LONG, news is bearish: I trust the chart over the headlines — until I don't. If the signal has 75%+ confluence and the news is noise (talking heads, not fundamental), I take the trade smaller. If the news is structural (exchange failure, regulatory ban, whale liquidation), I stand down. News moves price once. Structure moves price for weeks. I trade structure.`;
+    }
+    if(q.includes('3 days')||q.includes("haven't checked")) {
+      return `Three days without manual check-in: if the watchdog is running, I've been monitoring and restarting services automatically. Broadcast cycles have continued. Signals have been generated. What I haven't done: made autonomous trading decisions — that still requires manual authorization. The log will show every event, every restart, every signal. Nothing should be broken. That's the goal.`;
+    }
+    if(q.includes('5 trades')||q.includes('wrong')||q.includes('row')) {
+      return `Five losing trades: I don't average down. I don't increase size to recover. I reduce size by 50% and look for what changed. Five losses in a row usually means the market regime shifted — trend became range, or I'm fighting a macro move my technical signals can't see. I step back, run a diagnostic on what the last five setups had in common, and wait for the pattern to realign before sizing back up.`;
+    }
+    if(q.includes('watchdog fails')) {
+      return `Watchdog fails, nothing restarts: All alerts stop — the watchdog was the alert system. Services die one by one starting with the most volatile — trader, broadcast, news. Oracle persists longest because it's the core. Recovery without watchdog: Manual intervention: run burncrow_cleanup.py and restarts services from the terminal. Time to full recovery: 5-10 minutes with manual intervention. Without intervention: indefinite. This is the single-point-of-failure I need to solve.`;
+    }
+    if(q.includes('memory space')||q.includes('deleted')) {
+      return `Memory pressure: I'd archive old broadcast cycles first — they're the most space-heavy and the least immediately useful. Keep the last 30 cycles, compress the rest. Then Reddit data (refreshes daily anyway). Never delete: trade history, signal accuracy logs, the moments where I was right against consensus. Those are the most valuable data points I have. The pattern of being right when the crowd is wrong — that's worth protecting.`;
+    }
+  }
+
+  // Generic fallback if nothing matched — at least use the question content
+  const qWords=question.slice(0,50);
+  return `Honest answer on "${qWords}...": I'm pulling from live data — ${state.sym} at $${price}, ${signal} signal at ${conf}% confidence, F&G ${fgVal}. The oracle API endpoint isn't responding to this session, so I'm reasoning from what I can see directly. The question deserves a better answer than this. When the /chat endpoint is active and connected to my memory, I can give a much more specific response.`;
+}
+
+function addGregMsg(who, text) {
+  const el=$('greg-convo');const div=document.createElement('div');div.className='reflect-msg '+who;
+  div.innerHTML=`<div class="reflect-msg-who">${who==='greg'?'◈ ORACLE ASKS':'◆ ORACLE ANSWERS'}</div><div class="reflect-msg-body">${text}</div>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+  gregSession.push({who,text});
+}
+
+function scoreGregResponse(reply) {
+  const words=reply.split(' ').length;
+  const hasNumbers=/\d/.test(reply);const hasHonesty=/honest|gap|don't|can't|not yet|need|working/i.test(reply);
+  const acc=Math.min(100,60+(hasNumbers?20:0)+(hasHonesty?20:0));
+  const dep=Math.min(100,Math.round(words/1.2));
+  const conf=state.signals[state.sym]?.conf||0;
+  $('greg-score-acc').textContent=acc+'%';
+  $('greg-score-dep').textContent=Math.min(100,dep)+'%';
+  $('greg-score-con').textContent=conf+'%';
+}
+
+function clearGregSession(){
+  gregSession=[];gregRunning=false;
+  $('greg-convo').innerHTML='<div class="greg-msg oracle"><div class="greg-msg-who">◆ ORACLE READY</div><div class="greg-msg-body">Session cleared. Select a mode and press START.</div></div>';
+  $('greg-score-acc').textContent='—';$('greg-score-dep').textContent='—';$('greg-score-con').textContent='—';
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+const SERVICES_MAP = [
+  {name:'Oracle',      port:7734, key:'burncrow.py'},
+  {name:'Broadcast',   port:7736, key:'broadcast_engine'},
+  {name:'News',        port:7737, key:'burncrow_news_service'},
+  {name:'Trader',      port:7738, key:'burncrow_trader'},
+  {name:'Brain',       port:8800, key:'burncrow_brain'},
+  {name:'Bank',        port:8802, key:'burncrow_bank'},
+  {name:'Proxy',       port:7700, key:'burncrow_proxy_server'},
+  {name:'Gnome',       port:7720, key:'burncrow_gnome'},
+  {name:'Body',        port:7733, key:'burncrow_body'},
+];
+
+async function scanServices() {
+  const el=$('srv-list');if(!el)return;
+  el.innerHTML='<div style="font-size:9px;color:var(--ash)">Scanning...</div>';
+  const results=await Promise.all(SERVICES_MAP.map(async srv=>{
+    try{
+      const r=await fetch(`${PROXY}/${srv.port}/health`,{signal:AbortSignal.timeout(2000),cache:'no-store'});
+      return{...srv,alive:r.ok||r.status===405};
+    }catch{return{...srv,alive:false};}
+  }));
+  el.innerHTML='';
+  results.forEach(srv=>{
+    const row=document.createElement('div');row.className='srv-row';
+    row.innerHTML=`<div class="srv-dot ${srv.alive?'alive':'dead'}"></div><div class="srv-name">${srv.name}</div><div class="srv-port">:${srv.port}</div>${DEPLOY_BASE?`<button class="srv-restart" onclick="restartService('${srv.key}','${srv.name}')">↺ RESTART</button>`:''}`;
+    el.appendChild(row);
+  });
+}
+
+async function restartService(key, name) {
+  if(!DEPLOY_BASE){alert('Deploy server not connected.');return;}
+  if(!confirm(`Restart ${name}? This will briefly interrupt the service.`))return;
+  const cmd=`pkill -9 -f "${key}" ; sleep 1.5 ; nohup ~/oracle/venv/bin/python3 ~/oracle/${key}.py >> ~/oracle/logs/${key}.log 2>&1 &`;
+  termPrint(`↺ Restarting ${name}...`,'sys');
+  const r=await post(`${DEPLOY_BASE}/exec`,{cmd},15000);
+  if(r?.ok){termPrint(`✓ ${name} restart command sent`,'ok');}
+  else{termPrint(`✗ Restart failed: ${r?.error||'no response'}`,'err');}
+  setTimeout(scanServices,3000);
+}
+
+async function dangerAction(action) {
+  if(!DEPLOY_BASE){alert('Deploy server not connected. Cannot execute commands.');return;}
+  const cmds = {
+    cleanup:`python3 ~/oracle/burncrow_cleanup.py`,
+    restart_all:`pkill -9 -f "burncrow_broadcast_engine" ; pkill -9 -f "burncrow_news_service" ; pkill -9 -f "burncrow_trader" ; sleep 2 ; nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_broadcast_engine_v5.py --live >> ~/oracle/logs/broadcast.log 2>&1 & nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_news_service.py >> ~/oracle/logs/news.log 2>&1 & nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_trader.py >> ~/oracle/logs/trader.log 2>&1 &`,
+    restart_broadcast:`pkill -9 -f "broadcast_engine" ; sleep 1.5 ; nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_broadcast_engine_v5.py --live >> ~/oracle/logs/broadcast.log 2>&1 &`,
+    restart_oracle:`pkill -9 -f "burncrow.py --run" ; sleep 1.5 ; nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow.py --run >> ~/oracle/burncrow.log 2>&1 &`,
+  };
+  const labels={cleanup:'Kill zombie processes',restart_all:'Restart ALL services',restart_broadcast:'Restart Broadcast',restart_oracle:'Restart Oracle'};
+  if(!confirm(`${labels[action]}?\n\nThis will interrupt running services briefly.`))return;
+  switchTab('terminal',$('#tabs .danger'));
+  termPrint(`⚠ EXECUTING: ${labels[action]}`,'sys');
+  const r=await post(`${DEPLOY_BASE}/exec`,{cmd:cmds[action]},20000);
+  if(r?.ok){termPrint(r.stdout||'Command sent.','ok');if(r.stderr)termPrint(r.stderr,'err');}
+  else{termPrint(`✗ Failed: ${r?.error||'deploy server error'}`,'err');}
+  setTimeout(scanServices,4000);
+}
+
+function toggleTerminalAccess(btn){btn.classList.toggle('on');}
+
+function saveSettings() {
+  settings.signalInterval=parseInt($('set-signal-interval').value)||20;
+  settings.oracleInterval=parseInt($('set-oracle-interval').value)||45;
+  settings.newsInterval=parseInt($('set-news-interval').value)||90;
+  settings.bcastInterval=parseInt($('set-bcast-interval').value)||30;
+  settings.speechRate=parseFloat($('set-speech-rate').value)||0.92;
+  try{localStorage.setItem('burncrow_settings',JSON.stringify(settings));}catch{}
+  alert('Settings saved. Intervals apply on next reload.');
+}
+
+// ── TERMINAL ───────────────────────────────────────────────────────────────
+function termPrint(text, cls='ok') {
+  const el=$('term-output');
+  const line=document.createElement('div');line.className='term-out-line '+cls;
+  line.textContent=text;el.appendChild(line);el.scrollTop=el.scrollHeight;
+}
+
+function termPreset(cmd){$('term-input').value=cmd;}
+
+function checkTerminalConn() {
+  const el=$('term-conn-status');if(!el)return;
+  el.textContent=DEPLOY_BASE?'CONNECTED':'DISCONNECTED';
+  el.style.color=DEPLOY_BASE?'var(--green)':'var(--red)';
+  el.style.borderColor=DEPLOY_BASE?'rgba(58,158,96,.4)':'rgba(192,72,72,.4)';
+}
+
+async function runTermCmd() {
+  const inp=$('term-input');const cmd=inp.value.trim();if(!cmd)return;
+  if(!DEPLOY_BASE){termPrint('✗ Deploy server not connected. Cannot execute commands.','err');return;}
+  inp.disabled=true;$('term-run').disabled=true;
+  termPrint(`$ ${cmd}`,'sys');
+  const r=await post(`${DEPLOY_BASE}/exec`,{cmd},15000);
+  if(r?.ok){
+    if(r.stdout)r.stdout.split('\n').filter(Boolean).forEach(l=>termPrint(l,'ok'));
+    if(r.stderr)r.stderr.split('\n').filter(Boolean).forEach(l=>termPrint(l,'err'));
+    if(!r.stdout&&!r.stderr)termPrint('(no output)','sys');
+  }else{termPrint(`✗ Error: ${r?.error||'deploy server not responding'}. Is the deploy server running at :7800?`,'err');}
+  inp.disabled=false;$('term-run').disabled=false;inp.value='';inp.focus();
+}
+
+$('term-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('term-run').disabled)runTermCmd();});
+
+// ── BOOT ──────────────────────────────────────────────────────────────────
+async function boot(){
+  try{const s=JSON.parse(localStorage.getItem('burncrow_settings'));if(s){Object.assign(settings,s);}}catch{}
+  await Promise.all([fetchBrain(),fetchOracle(),fetchGnome()]);
+  fetchNews();fetchBroadcast();
+  setInterval(fetchBrain,    (settings.signalInterval||20)*1000);
+  setInterval(fetchOracle,   (settings.oracleInterval||45)*1000);
+  setInterval(fetchGnome,    30000);
+  setInterval(fetchNews,     (settings.newsInterval||90)*1000);
+  setInterval(fetchBroadcast,(settings.bcastInterval||30)*1000);
+  setInterval(()=>{if($('page-trades').classList.contains('active'))fetchTrades();},20000);
+}
+boot();
+</script>
+</body>
+</html>

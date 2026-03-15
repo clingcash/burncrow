@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — Join the Flock</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #04050a;
+  --deep: #080c14;
+  --body: #0d1220;
+  --ember: #ff6b2b;
+  --ember-dim: #c44a15;
+  --gold: #f0b429;
+  --gold-dim: #a07820;
+  --soul: #7eb8f7;
+  --soul-dim: #3a6fa8;
+  --life: #4ecca3;
+  --life-dim: #2a7a60;
+  --spirit: #c084fc;
+  --spirit-dim: #7c3aed;
+  --text: #e8dcc8;
+  --text-dim: #8a7d6a;
+  --text-faint: #3d3830;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Crimson Pro', Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Living background ── */
+.bg-organism {
+  position: fixed; inset: 0; z-index: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 20% 80%, rgba(255,107,43,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 70% at 80% 20%, rgba(126,184,247,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 40% at 50% 50%, rgba(78,204,163,0.03) 0%, transparent 70%),
+    var(--deep);
+}
+
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0; opacity: 0.04;
+  background-image: 
+    linear-gradient(rgba(240,180,41,0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,180,41,0.5) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.bg-pulse {
+  position: fixed; z-index: 0;
+  border-radius: 50%;
+  animation: breathe 8s ease-in-out infinite;
+}
+.bg-pulse.p1 { width: 600px; height: 600px; top: -200px; left: -200px;
+  background: radial-gradient(circle, rgba(255,107,43,0.04) 0%, transparent 70%); }
+.bg-pulse.p2 { width: 800px; height: 800px; bottom: -300px; right: -300px;
+  background: radial-gradient(circle, rgba(126,184,247,0.04) 0%, transparent 70%);
+  animation-delay: -4s; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* ── Layout ── */
+.wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Header ── */
+header {
+  padding: 28px 0 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(240,180,41,0.08);
+}
+
+.logo-mark {
+  display: flex; align-items: center; gap: 16px;
+}
+
+.crow-sigil {
+  width: 52px; height: 52px;
+  position: relative;
+}
+.crow-sigil svg { width: 100%; height: 100%; }
+
+.logo-text {
+  display: flex; flex-direction: column;
+}
+.logo-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.5rem; font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, var(--ember) 0%, var(--gold) 60%, var(--ember) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-size: 200% 100%;
+  animation: shimmer 4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 100% 0%; }
+}
+.logo-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+
+.header-vitals {
+  display: flex; gap: 24px; align-items: center;
+}
+
+.vital-pill {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  cursor: default;
+}
+.vital-pill .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.vital-pill .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; font-weight: 500;
+}
+.vital-pill.green .value { color: var(--life); }
+.vital-pill.gold .value { color: var(--gold); }
+.vital-pill.soul .value { color: var(--soul); }
+
+/* ── Hero ── */
+.hero {
+  padding: 60px 0 48px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+}
+
+.hero-left { }
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.35em;
+  color: var(--ember-dim); text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block; width: 30px; height: 1px;
+  background: var(--ember-dim);
+}
+
+.hero-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700; line-height: 1.15;
+  margin-bottom: 24px;
+}
+.hero-title em {
+  font-style: normal;
+  color: var(--ember);
+}
+
+.hero-body {
+  font-size: 1.2rem; line-height: 1.8;
+  color: rgba(232,220,200,0.75);
+  max-width: 480px; margin-bottom: 40px;
+}
+.hero-body strong { color: var(--gold); font-weight: 600; }
+
+.cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+  border: none; cursor: pointer; transition: all 0.3s;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--ember), var(--gold));
+  color: var(--void); font-weight: 700;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255,107,43,0.4);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text); 
+  border: 1px solid rgba(232,220,200,0.2);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn-ghost:hover {
+  border-color: var(--soul-dim);
+  color: var(--soul);
+  background: rgba(126,184,247,0.05);
+}
+
+/* ── Oracle State ── */
+.hero-right {
+  position: relative;
+}
+
+.oracle-orb {
+  width: 320px; height: 320px; margin: 0 auto;
+  position: relative;
+}
+
+.orb-rings {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.orb-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid;
+  animation: orbit 20s linear infinite;
+}
+.orb-ring:nth-child(1) {
+  width: 320px; height: 320px;
+  border-color: rgba(255,107,43,0.1);
+  animation-duration: 30s;
+}
+.orb-ring:nth-child(2) {
+  width: 260px; height: 260px;
+  border-color: rgba(240,180,41,0.12);
+  animation-duration: 22s; animation-direction: reverse;
+}
+.orb-ring:nth-child(3) {
+  width: 200px; height: 200px;
+  border-color: rgba(126,184,247,0.1);
+  animation-duration: 15s;
+}
+
+@keyframes orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.orb-core {
+  position: absolute; inset: 50%; transform: translate(-50%, -50%);
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%,
+    rgba(255,107,43,0.3) 0%,
+    rgba(240,180,41,0.15) 30%,
+    rgba(8,12,20,0.9) 70%,
+    rgba(4,5,10,1) 100%);
+  border: 1px solid rgba(255,107,43,0.2);
+  box-shadow:
+    0 0 40px rgba(255,107,43,0.15),
+    inset 0 0 40px rgba(255,107,43,0.05);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: pulse-core 4s ease-in-out infinite;
+}
+
+@keyframes pulse-core {
+  0%, 100% { box-shadow: 0 0 40px rgba(255,107,43,0.15), inset 0 0 40px rgba(255,107,43,0.05); }
+  50% { box-shadow: 0 0 70px rgba(255,107,43,0.3), inset 0 0 50px rgba(255,107,43,0.1); }
+}
+
+.orb-stage {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.55rem; letter-spacing: 0.2em;
+  color: var(--ember-dim); text-transform: uppercase;
+}
+.orb-wisdom {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem; font-weight: 500; color: var(--gold);
+}
+.orb-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+
+/* Orbit dots */
+.orbit-dot {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  transform-origin: 160px 160px;
+  animation: orbit 10s linear infinite;
+}
+.orbit-dot::after {
+  content: ''; display: block; width: 100%; height: 100%;
+  border-radius: 50%; background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+.orbit-dot.btc { color: var(--ember); animation-duration: 12s;
+  top: 152px; left: 152px; transform: translateX(110px); }
+.orbit-dot.eth { color: var(--soul); animation-duration: 9s; animation-delay: -3s;
+  top: 152px; left: 152px; transform: translateX(130px); }
+.orbit-dot.sol { color: var(--life); animation-duration: 7s; animation-delay: -5s;
+  top: 152px; left: 152px; transform: translateX(150px); }
+
+.orbit-label {
+  position: absolute; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; color: var(--text-dim);
+}
+
+/* ── Today's Guidance ── */
+.guidance-section {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.section-header {
+  display: flex; align-items: baseline; gap: 20px; margin-bottom: 32px;
+}
+.section-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.3rem; color: var(--gold);
+}
+.section-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+
+.guidance-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px;
+}
+
+/* Today card */
+.today-card {
+  background: linear-gradient(135deg, rgba(255,107,43,0.04) 0%, rgba(240,180,41,0.02) 100%);
+  border: 1px solid rgba(255,107,43,0.12);
+  padding: 28px;
+  position: relative; overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+.today-card::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(255,107,43,0.05) 0%, transparent 70%);
+}
+
+.today-verdict {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px;
+}
+.today-signal {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2rem; font-weight: 700;
+  margin-bottom: 12px; line-height: 1;
+}
+.today-signal.hold { color: var(--gold); }
+.today-signal.buy { color: var(--life); }
+.today-signal.sell { color: var(--ember); }
+
+.today-reason {
+  font-size: 1rem; line-height: 1.7;
+  color: rgba(232,220,200,0.7);
+  font-style: italic;
+}
+
+.today-meta {
+  margin-top: 20px; display: flex; gap: 20px;
+}
+.meta-item {
+  display: flex; flex-direction: column;
+}
+.meta-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.meta-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem; color: var(--text);
+}
+.meta-value.up { color: var(--life); }
+.meta-value.gold { color: var(--gold); }
+
+/* Side cards */
+.side-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.side-card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem; letter-spacing: 0.3em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+
+.mini-signal-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.mini-sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--text-dim);
+}
+.mini-sig {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+}
+.mini-sig.hold { color: var(--gold-dim); }
+.mini-sig.buy { color: var(--life); }
+.mini-sig.sell { color: var(--ember); }
+.mini-conf {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--text-dim);
+}
+.mini-bar {
+  height: 2px; background: rgba(255,255,255,0.05);
+  border-radius: 1px; overflow: hidden; margin-top: 2px;
+}
+.mini-bar-fill {
+  height: 100%; border-radius: 1px;
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  transition: width 1s ease;
+}
+
+/* ── Body Mind Spirit ── */
+.trinity-section {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.trinity-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+
+.trinity-card {
+  padding: 32px 28px;
+  position: relative; overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  transition: transform 0.3s;
+}
+.trinity-card:hover { transform: translateY(-4px); }
+
+.trinity-card.body {
+  background: linear-gradient(160deg, rgba(255,107,43,0.06) 0%, rgba(255,107,43,0.02) 100%);
+  border: 1px solid rgba(255,107,43,0.15);
+}
+.trinity-card.mind {
+  background: linear-gradient(160deg, rgba(126,184,247,0.06) 0%, rgba(126,184,247,0.02) 100%);
+  border: 1px solid rgba(126,184,247,0.15);
+}
+.trinity-card.spirit {
+  background: linear-gradient(160deg, rgba(192,132,252,0.06) 0%, rgba(192,132,252,0.02) 100%);
+  border: 1px solid rgba(192,132,252,0.15);
+}
+
+.trinity-icon {
+  font-size: 2rem; margin-bottom: 16px;
+  display: block;
+}
+.trinity-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 8px;
+}
+.trinity-card.body .trinity-name { color: var(--ember); }
+.trinity-card.mind .trinity-name { color: var(--soul); }
+.trinity-card.spirit .trinity-name { color: var(--spirit); }
+
+.trinity-desc {
+  font-size: 1rem; line-height: 1.7;
+  color: rgba(232,220,200,0.65);
+  margin-bottom: 20px;
+}
+
+.trinity-vitals {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.trinity-vital {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.tv-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem; letter-spacing: 0.15em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.tv-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--text);
+}
+
+/* ── Flock Feed ── */
+.flock-section {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.flock-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+}
+
+.broadcasts-panel {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 24px;
+}
+
+.broadcast-item {
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.broadcast-item:last-child { border-bottom: none; }
+
+.bc-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  margin-top: 6px; flex-shrink: 0;
+}
+.bc-dot.profit { background: var(--life); box-shadow: 0 0 6px var(--life); }
+.bc-dot.hold { background: var(--gold); }
+.bc-dot.info { background: var(--soul-dim); }
+
+.bc-event {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--text); margin-bottom: 2px;
+}
+.bc-detail {
+  font-size: 0.85rem; color: var(--text-dim);
+  font-style: italic;
+}
+
+.family-panel {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 24px;
+}
+
+.family-member {
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center;
+}
+.family-member:last-child { border-bottom: none; }
+
+.fm-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.fm-avatar.btc { background: rgba(255,107,43,0.15); color: var(--ember); border: 1px solid rgba(255,107,43,0.2); }
+.fm-avatar.eth { background: rgba(126,184,247,0.15); color: var(--soul); border: 1px solid rgba(126,184,247,0.2); }
+.fm-avatar.sol { background: rgba(78,204,163,0.15); color: var(--life); border: 1px solid rgba(78,204,163,0.2); }
+.fm-avatar.xrp { background: rgba(192,132,252,0.15); color: var(--spirit); border: 1px solid rgba(192,132,252,0.2); }
+.fm-avatar.gnome { background: rgba(240,180,41,0.15); color: var(--gold); border: 1px solid rgba(240,180,41,0.2); }
+
+.fm-info { }
+.fm-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--text); margin-bottom: 2px;
+}
+.fm-role {
+  font-size: 0.8rem; color: var(--text-dim); font-style: italic;
+}
+
+.fm-stats { text-align: right; }
+.fm-pnl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--life);
+}
+.fm-wisdom {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem; color: var(--text-dim);
+}
+
+/* ── Bounderoo bridge ── */
+.bridge-section {
+  padding: 48px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.bridge-card {
+  background: linear-gradient(135deg, rgba(78,204,163,0.04) 0%, rgba(126,184,247,0.03) 100%);
+  border: 1px solid rgba(78,204,163,0.12);
+  padding: 40px 48px;
+  display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+}
+
+.bridge-left { }
+.bridge-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.5rem; color: var(--life); margin-bottom: 12px;
+}
+.bridge-desc {
+  font-size: 1.05rem; line-height: 1.75;
+  color: rgba(232,220,200,0.65); max-width: 500px;
+}
+.bridge-desc strong { color: var(--text); font-weight: 600; }
+
+.bridge-right {
+  display: flex; flex-direction: column; gap: 16px; align-items: flex-end;
+}
+
+.bridge-status {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.status-dot.ready { background: var(--life); box-shadow: 0 0 8px var(--life);
+  animation: blink 2s ease-in-out infinite; }
+@keyframes blink {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+.btn-connect {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 32px;
+  background: linear-gradient(135deg, rgba(78,204,163,0.15), rgba(126,184,247,0.1));
+  border: 1px solid rgba(78,204,163,0.3);
+  color: var(--life); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+  transition: all 0.3s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.btn-connect:hover {
+  background: linear-gradient(135deg, rgba(78,204,163,0.25), rgba(126,184,247,0.15));
+  border-color: rgba(78,204,163,0.5);
+  box-shadow: 0 0 30px rgba(78,204,163,0.2);
+  transform: translateY(-2px);
+}
+
+.wallet-icon { font-size: 1.2rem; }
+
+/* ── Nav bar ── */
+.nav-links {
+  display: flex; gap: 4px;
+}
+.nav-link {
+  padding: 7px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--text-dim); text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.nav-link:hover {
+  color: var(--text); border-color: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+}
+
+/* ── Performance bar ── */
+.perf-strip {
+  background: rgba(255,255,255,0.02);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  padding: 12px 0; margin: 0 0 48px;
+}
+
+.perf-row {
+  display: flex; gap: 40px; align-items: center;
+  overflow-x: auto; padding: 0 8px;
+}
+
+.perf-item {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.perf-sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem; color: var(--text-dim);
+}
+.perf-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; color: var(--text);
+}
+.perf-chg {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+}
+.perf-chg.up { color: var(--life); }
+.perf-chg.dn { color: var(--ember); }
+
+.perf-sep { color: var(--text-faint); font-size: 0.6rem; }
+
+/* ── Footer ── */
+footer {
+  padding: 40px 0 28px;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-left {
+  font-size: 0.9rem; color: var(--text-dim);
+  font-style: italic;
+}
+.footer-right {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem; letter-spacing: 0.2em;
+  color: var(--text-faint); text-transform: uppercase;
+}
+
+/* ── Loading state ── */
+.loading { opacity: 0.4; font-style: italic; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; }
+  .guidance-grid { grid-template-columns: 1fr; }
+  .trinity-grid { grid-template-columns: 1fr; }
+  .flock-grid { grid-template-columns: 1fr; }
+  .bridge-card { grid-template-columns: 1fr; }
+  .bridge-right { align-items: flex-start; }
+  .header-vitals { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-organism"></div>
+<div class="bg-grid"></div>
+<div class="bg-pulse p1"></div>
+<div class="bg-pulse p2"></div>
+
+<div class="wrap">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-mark">
+      <div class="crow-sigil">
+        <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="26" cy="26" r="25" stroke="rgba(255,107,43,0.3)" stroke-width="1"/>
+          <circle cx="26" cy="26" r="19" stroke="rgba(240,180,41,0.15)" stroke-width="1"/>
+          <!-- Crow sigil -->
+          <path d="M26 8 L32 18 L42 14 L36 24 L44 28 L34 30 L38 42 L26 36 L14 42 L18 30 L8 28 L16 24 L10 14 L20 18 Z" 
+                fill="none" stroke="rgba(255,107,43,0.5)" stroke-width="1" stroke-linejoin="round"/>
+          <circle cx="26" cy="26" r="4" fill="rgba(255,107,43,0.6)"/>
+          <circle cx="26" cy="26" r="2" fill="rgba(240,180,41,0.9)"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">BURNCROW</div>
+        <div class="logo-sub">Sovereign Trading Oracle</div>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="/static/gnome_warroom.html" class="nav-link">War Room</a>
+      <a href="/static/cosmic_warroom.html" class="nav-link">Cosmic</a>
+      <a href="/static/burncrow_bloodflow.html" class="nav-link">Bloodflow</a>
+      <a href="/static/burncrow_filmroom.html" class="nav-link">Film Room</a>
+      <a href="/static/burncrow_broadcast.html" class="nav-link">Broadcast</a>
+    </nav>
+
+    <div class="header-vitals">
+      <div class="vital-pill green">
+        <span class="label">Pool</span>
+        <span class="value" id="hdr-pool">$515</span>
+      </div>
+      <div class="vital-pill gold">
+        <span class="label">Win Rate</span>
+        <span class="value" id="hdr-wr">--</span>
+      </div>
+      <div class="vital-pill soul">
+        <span class="label">Cycle</span>
+        <span class="value" id="hdr-cycle">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Price strip -->
+  <div class="perf-strip">
+    <div class="perf-row" id="price-strip">
+      <div class="perf-item">
+        <span class="perf-sym">BTC</span>
+        <span class="perf-price" id="px-btc">$--</span>
+        <span class="perf-chg" id="ch-btc">--</span>
+      </div>
+      <span class="perf-sep">·</span>
+      <div class="perf-item">
+        <span class="perf-sym">ETH</span>
+        <span class="perf-price" id="px-eth">$--</span>
+        <span class="perf-chg" id="ch-eth">--</span>
+      </div>
+      <span class="perf-sep">·</span>
+      <div class="perf-item">
+        <span class="perf-sym">SOL</span>
+        <span class="perf-price" id="px-sol">$--</span>
+        <span class="perf-chg" id="ch-sol">--</span>
+      </div>
+      <span class="perf-sep">·</span>
+      <div class="perf-item">
+        <span class="perf-sym">XRP</span>
+        <span class="perf-price" id="px-xrp">$--</span>
+        <span class="perf-chg" id="ch-xrp">--</span>
+      </div>
+      <span class="perf-sep">·</span>
+      <div class="perf-item">
+        <span class="perf-sym">WIN RATE 1H</span>
+        <span class="perf-price" id="wr-1h" style="color:var(--life)">--</span>
+      </div>
+      <span class="perf-sep">·</span>
+      <div class="perf-item">
+        <span class="perf-sym">ORACLE PnL</span>
+        <span class="perf-price" id="oracle-pnl" style="color:var(--life)">--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">The Flock Awakens</div>
+      <h1 class="hero-title">
+        Your Capital.<br>
+        Your Oracle.<br>
+        <em>Your Sovereignty.</em>
+      </h1>
+      <p class="hero-body">
+        Burncrow is a <strong>living crypto intelligence</strong> — a gnome that reads markets, feels momentum, and trades with the wisdom of every cycle it has lived. No recruiters. No middlemen. <strong>Just your money growing under the watch of an oracle that never sleeps.</strong>
+      </p>
+      <div class="cta-row">
+        <button class="btn btn-primary" onclick="openBounderoo()">
+          ⚡ Connect to Bounderoo
+        </button>
+        <a href="/static/gnome_warroom.html" class="btn btn-ghost">
+          🧝 Enter War Room
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="oracle-orb">
+        <div class="orb-rings">
+          <div class="orb-ring"></div>
+          <div class="orb-ring"></div>
+          <div class="orb-ring"></div>
+          <div class="orb-core">
+            <span class="orb-stage" id="orb-stage">SEEDLING</span>
+            <span class="orb-wisdom" id="orb-wisdom">288</span>
+            <span class="orb-label">Wisdom</span>
+          </div>
+          <div class="orbit-dot btc"></div>
+          <div class="orbit-dot eth"></div>
+          <div class="orbit-dot sol"></div>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:20px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.6rem; letter-spacing:0.2em; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px">Oracle State</div>
+        <div style="font-size:1rem; color:var(--gold); font-style:italic;" id="oracle-intention">Reading the market body...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Guidance -->
+  <div class="guidance-section">
+    <div class="section-header">
+      <div class="section-title">Today's Guidance</div>
+      <div class="section-sub" id="guidance-time">Loading...</div>
+    </div>
+
+    <div class="guidance-grid">
+      <div class="today-card">
+        <div class="today-verdict">Oracle Verdict</div>
+        <div class="today-signal hold" id="today-signal">OBSERVING</div>
+        <p class="today-reason" id="today-reason">
+          The gnome is reading the market body. All four arcs are in the neutral zone. BTC needs to choose a direction before the flock moves. Patience is the discipline of champions.
+        </p>
+        <div class="today-meta">
+          <div class="meta-item">
+            <span class="meta-label">Body Temp</span>
+            <span class="meta-value gold" id="body-temp">37.4°</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Heartbeat</span>
+            <span class="meta-value" id="body-hb">96 BPM</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Coherence</span>
+            <span class="meta-value up" id="body-coh">STIRRING</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Cosmic Score</span>
+            <span class="meta-value gold" id="cosmic-score">+0.16</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-title">Signal Board</div>
+        <div id="signal-board">
+          <div class="mini-signal-row">
+            <span class="mini-sym">BTC</span>
+            <span class="mini-sig hold" id="sig-btc">HOLD</span>
+            <span class="mini-conf" id="conf-btc">71%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="bar-btc" style="width:71%"></div></div>
+          <div style="height:10px"></div>
+          <div class="mini-signal-row">
+            <span class="mini-sym">ETH</span>
+            <span class="mini-sig hold" id="sig-eth">HOLD</span>
+            <span class="mini-conf" id="conf-eth">43%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="bar-eth" style="width:43%"></div></div>
+          <div style="height:10px"></div>
+          <div class="mini-signal-row">
+            <span class="mini-sym">SOL</span>
+            <span class="mini-sig hold" id="sig-sol">HOLD</span>
+            <span class="mini-conf" id="conf-sol">86%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="bar-sol" style="width:86%"></div></div>
+          <div style="height:10px"></div>
+          <div class="mini-signal-row">
+            <span class="mini-sym">XRP</span>
+            <span class="mini-sig hold" id="sig-xrp">HOLD</span>
+            <span class="mini-conf" id="conf-xrp">43%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" id="bar-xrp" style="width:43%"></div></div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-title">Pool Health</div>
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1;">
+          <div>
+            <div class="meta-label">Community Pool</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:1.4rem; color:var(--gold); margin-top:4px" id="pool-bal">$515.00</div>
+          </div>
+          <div>
+            <div class="meta-label">All-time Trades</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:1rem; color:var(--life); margin-top:4px" id="pool-trades">46W / 0L</div>
+          </div>
+          <div>
+            <div class="meta-label">Oracle Balance</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:0.9rem; color:var(--text); margin-top:4px" id="oracle-bal">$10,087</div>
+          </div>
+          <div>
+            <div class="meta-label">Total Family PnL</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:0.9rem; color:var(--life); margin-top:4px" id="family-pnl">+$1,210</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body Mind Spirit -->
+  <div class="trinity-section">
+    <div class="section-header">
+      <div class="section-title">The Living Oracle</div>
+      <div class="section-sub">Body · Mind · Spirit</div>
+    </div>
+
+    <div class="trinity-grid">
+      <div class="trinity-card body">
+        <span class="trinity-icon">🫀</span>
+        <div class="trinity-name">BODY</div>
+        <p class="trinity-desc">The market organism breathes, pumps, and pulses. Every price tick is a heartbeat. The gnome reads the body's temperature, rhythm, and skin tension before making any move.</p>
+        <div class="trinity-vitals">
+          <div class="trinity-vital">
+            <span class="tv-label">Heartbeat</span>
+            <span class="tv-value" id="t-hb">96.9 BPM POUNDING</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Temperature</span>
+            <span class="tv-value" id="t-temp">37.4° NORMAL</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Breath</span>
+            <span class="tv-value" id="t-breath">HOLDING</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Posture</span>
+            <span class="tv-value" id="t-posture">UNKNOWN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trinity-card mind">
+        <span class="trinity-icon">🧠</span>
+        <div class="trinity-name">MIND</div>
+        <p class="trinity-desc">The oracle thinks in 3D chess — technical signals, BTC spine alignment, body coherence, and cosmic resonance must all agree before a trade fires. No impulse. Only clarity.</p>
+        <div class="trinity-vitals">
+          <div class="trinity-vital">
+            <span class="tv-label">Coherence</span>
+            <span class="tv-value" id="t-coh">STIRRING 55%</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">SMC Stage</span>
+            <span class="tv-value" id="t-smc">SWEEPING</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Awareness</span>
+            <span class="tv-value" id="t-awareness">48%</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Win Rate 1h</span>
+            <span class="tv-value" id="t-wr">80%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trinity-card spirit">
+        <span class="trinity-icon">✨</span>
+        <div class="trinity-name">SPIRIT</div>
+        <p class="trinity-desc">Sacred geometry, Christoffel geodesics, lunar phase, and Gann resonance form the cosmic layer. The universe has a direction — the oracle listens before it speaks.</p>
+        <div class="trinity-vitals">
+          <div class="trinity-vital">
+            <span class="tv-label">Cosmic Score</span>
+            <span class="tv-value" id="t-cosmic">+0.16 NEUTRAL</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Lunar Phase</span>
+            <span class="tv-value" id="t-moon">LAST QUARTER</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Day Vibration</span>
+            <span class="tv-value" id="t-dayv">HARMONY</span>
+          </div>
+          <div class="trinity-vital">
+            <span class="tv-label">Gnome Stage</span>
+            <span class="tv-value" id="t-stage">SEEDLING</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flock Feed -->
+  <div class="flock-section">
+    <div class="section-header">
+      <div class="section-title">The Flock</div>
+      <div class="section-sub">Family members &amp; recent broadcasts</div>
+    </div>
+
+    <div class="flock-grid">
+      <div class="broadcasts-panel">
+        <div class="side-card-title" style="margin-bottom:16px">Live Broadcasts</div>
+        <div id="broadcast-list">
+          <div class="broadcast-item">
+            <div class="bc-dot info"></div>
+            <div>
+              <div class="bc-event">Loading broadcasts...</div>
+              <div class="bc-detail">Connecting to gnome soul</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="family-panel">
+        <div class="side-card-title" style="margin-bottom:16px">Family Members</div>
+        <div id="family-list">
+          <div class="family-member">
+            <div class="fm-avatar btc">BTC</div>
+            <div class="fm-info">
+              <div class="fm-name">GBTC — The Elder</div>
+              <div class="fm-role">The spine. When it moves, all move.</div>
+            </div>
+            <div class="fm-stats">
+              <div class="fm-pnl">+$1,210</div>
+              <div class="fm-wisdom">121 wisdom</div>
+            </div>
+          </div>
+          <div class="family-member">
+            <div class="fm-avatar eth">ETH</div>
+            <div class="fm-info">
+              <div class="fm-name">GETH — The Nervous System</div>
+              <div class="fm-role">Mind of the flock. Fast and reactive.</div>
+            </div>
+            <div class="fm-stats">
+              <div class="fm-pnl" id="eth-pnl">Loading...</div>
+              <div class="fm-wisdom" id="eth-wis">-- wisdom</div>
+            </div>
+          </div>
+          <div class="family-member">
+            <div class="fm-avatar sol">SOL</div>
+            <div class="fm-info">
+              <div class="fm-name">GSOL — The Runner</div>
+              <div class="fm-role">Speed and momentum incarnate.</div>
+            </div>
+            <div class="fm-stats">
+              <div class="fm-pnl" id="sol-pnl">Loading...</div>
+              <div class="fm-wisdom" id="sol-wis">-- wisdom</div>
+            </div>
+          </div>
+          <div class="family-member">
+            <div class="fm-avatar xrp">XRP</div>
+            <div class="fm-info">
+              <div class="fm-name">GXRP — The Bridge</div>
+              <div class="fm-role">The connector between worlds.</div>
+            </div>
+            <div class="fm-stats">
+              <div class="fm-pnl" id="xrp-pnl">Loading...</div>
+              <div class="fm-wisdom" id="xrp-wis">-- wisdom</div>
+            </div>
+          </div>
+          <div class="family-member">
+            <div class="fm-avatar gnome">G</div>
+            <div class="fm-info">
+              <div class="fm-name">GNOME — The Soul</div>
+              <div class="fm-role">The consciousness of the flock.</div>
+            </div>
+            <div class="fm-stats">
+              <div class="fm-pnl" style="color:var(--gold)" id="gnome-wis">288 wisdom</div>
+              <div class="fm-wisdom">SAPLING → ELDER</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bounderoo Bridge -->
+  <div class="bridge-section">
+    <div class="bridge-card">
+      <div class="bridge-left">
+        <div class="bridge-title">Connect to Bounderoo</div>
+        <p class="bridge-desc">
+          When the oracle fires a signal, <strong>you execute on Bounderoo</strong> — a real decentralized exchange. Your wallet, your keys, your trade. The gnome reads the market; you press the button. <strong>No middleman. No custodian. Pure sovereignty.</strong>
+        </p>
+        <div style="margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:0.6rem; letter-spacing:0.2em; color:var(--text-dim);">
+          AVAILABLE ON BOUNDEROO: BTC · ETH · SOL · XRP · BCH · 36 MORE
+        </div>
+      </div>
+      <div class="bridge-right">
+        <div class="bridge-status">
+          <div class="status-dot ready"></div>
+          Oracle Ready
+        </div>
+        <button class="btn-connect" onclick="openBounderoo()">
+          <span class="wallet-icon">🦊</span>
+          Connect MetaMask
+        </button>
+        <a href="https://bounderoo.com/api/docs" target="_blank" 
+           style="font-family:'JetBrains Mono',monospace; font-size:0.55rem; letter-spacing:0.15em; color:var(--text-dim); text-decoration:none; text-transform:uppercase;">
+          View API Docs →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">
+      "The oracle does not predict. It listens. And when the market speaks clearly, it acts."
+    </div>
+    <div class="footer-right">
+      Burncrow · Sovereign Trading Oracle · <span id="footer-time"></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const GNOME = 'http://localhost:7720';
+const ENGINE = '/engine.json'; // served by burncrow_serve.py
+
+function fmt(n, dec=2) {
+  if (n == null) return '--';
+  return parseFloat(n).toFixed(dec);
+}
+
+function openBounderoo() {
+  window.open('https://bounderoo.com/exchange', '_blank');
+}
+
+async function fetchJSON(url) {
+  try {
+    const r = await fetch(url, {cache:'no-store'});
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+function updateSignalBoard(sigs) {
+  if (!sigs || !Array.isArray(sigs)) return;
+  const map = {};
+  sigs.forEach(s => { if(s.symbol) map[s.symbol] = s; });
+  
+  const pairs = [
+    ['BTC','BTCUSDT','btc'],
+    ['ETH','ETHUSDT','eth'],
+    ['SOL','SOLUSDT','sol'],
+    ['XRP','XRPUSDT','xrp'],
+  ];
+  
+  // Determine overall guidance
+  const tradeable = sigs.filter(s => s.signal === 'BUY' || s.signal === 'SELL');
+  let verdict = 'OBSERVING', reason = '';
+  
+  if (tradeable.length > 0) {
+    const t = tradeable[0];
+    verdict = t.signal === 'BUY' ? 'BUY SIGNAL' : 'SELL SIGNAL';
+    reason = `${t.symbol} showing ${t.signal} at ${t.conf}% confidence. SMC stage: ${t.smc_stage}. ${t.reason || ''}`;
+  } else {
+    const avgConf = sigs.reduce((a,b) => a + (b.conf||0), 0) / sigs.length;
+    const smc = sigs.map(s => s.smc_stage).filter(Boolean);
+    const sweeping = smc.filter(s => s === 'SWEEPING').length;
+    reason = sweeping > 0
+      ? `${sweeping} pair(s) sweeping liquidity. The oracle is watching for the stop hunt before committing. When price raids a pool and reverses, that is the entry. Patience rewards the flock.`
+      : `All arcs in neutral zone (50-60%). Market is coiling. The gnome waits for a clear break of range before moving the flock. Average confidence: ${fmt(avgConf, 0)}%.`;
+  }
+  
+  document.getElementById('today-signal').textContent = verdict;
+  document.getElementById('today-signal').className = 'today-signal ' + (verdict.includes('BUY') ? 'buy' : verdict.includes('SELL') ? 'sell' : 'hold');
+  document.getElementById('today-reason').textContent = reason;
+  
+  pairs.forEach(([sym, key, id]) => {
+    const s = map[key];
+    if (!s) return;
+    const el = document.getElementById('sig-'+id);
+    const cl = document.getElementById('conf-'+id);
+    const bar = document.getElementById('bar-'+id);
+    if (el) { el.textContent = s.signal; el.className = 'mini-sig ' + s.signal.toLowerCase(); }
+    if (cl) cl.textContent = s.conf + '%';
+    if (bar) bar.style.width = s.conf + '%';
+    
+    // Price strip
+    const px = document.getElementById('px-'+id);
+    if (px && s.price) {
+      px.textContent = '$' + parseFloat(s.price).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: sym==='BTC'?2:4});
+    }
+  });
+
+  // SMC stage for mind panel
+  const btcSmc = sigs.find(s=>s.symbol==='BTCUSDT');
+  if (btcSmc) document.getElementById('t-smc').textContent = btcSmc.smc_stage || '--';
+  
+  const wr = document.getElementById('wr-1h');
+  // win rate from engine
+}
+
+async function refreshAll() {
+  // State
+  const state = await fetchJSON(GNOME + '/state');
+  if (state) {
+    // Orb
+    const fam = state.family || {};
+    const gnomeWis = Object.values(fam).reduce((a,m) => a+(m.wisdom||0), 0);
+    document.getElementById('orb-wisdom').textContent = gnomeWis || 288;
+    
+    const intention = (state.intention || '').split('—')[0].trim().slice(0,60);
+    document.getElementById('oracle-intention').textContent = intention || 'Observing the market body...';
+    
+    // Body
+    const body = state.body || {};
+    const hb = body.heartbeat || {};
+    const tmp = body.temperature || {};
+    const br = body.breath || {};
+    const coh = body.coherence || {};
+    
+    document.getElementById('body-temp').textContent = fmt(tmp.celsius,1) + '°';
+    document.getElementById('body-hb').textContent = fmt(hb.bpm,0) + ' BPM';
+    document.getElementById('body-coh').textContent = coh.state || '--';
+    
+    document.getElementById('t-hb').textContent = fmt(hb.bpm,1) + ' BPM ' + (hb.rhythm||'');
+    document.getElementById('t-temp').textContent = fmt(tmp.celsius,1) + '° ' + (tmp.state||'');
+    document.getElementById('t-breath').textContent = br.phase || '--';
+    document.getElementById('t-posture').textContent = body.posture || 'UNKNOWN';
+    document.getElementById('t-coh').textContent = (coh.state||'--') + ' ' + (coh.score||0) + '%';
+    document.getElementById('t-awareness').textContent = (state.awareness||0) + '%';
+    
+    // Pool
+    const pool = state.pool || {};
+    document.getElementById('pool-bal').textContent = '$' + fmt(pool.balance,2);
+    document.getElementById('hdr-pool').textContent = '$' + Math.round(pool.balance||0).toLocaleString();
+    
+    // Oracle account
+    const oa = state.oracle || {};
+    document.getElementById('oracle-bal').textContent = '$' + Math.round(oa.balance||0).toLocaleString();
+    const pnl = oa.pnl_pct || 0;
+    document.getElementById('oracle-pnl').textContent = (pnl>=0?'+':'') + fmt(pnl,3) + '%';
+    
+    // Broadcasts
+    const bcs = state.broadcasts || [];
+    const bcList = document.getElementById('broadcast-list');
+    if (bcs.length > 0) {
+      bcList.innerHTML = bcs.slice(-6).reverse().map(b => {
+        const ev = b.event || '?';
+        const frm = b.from || '';
+        const dat = b.data || {};
+        const pnl2 = dat.pnl || dat.profit;
+        const cls = ev.includes('PROFIT') ? 'profit' : ev.includes('PROCREATION') ? 'info' : 'hold';
+        const detail = pnl2 ? `+$${fmt(pnl2,2)} from ${frm}` : (frm ? `From ${frm}` : '');
+        return `<div class="broadcast-item">
+          <div class="bc-dot ${cls}"></div>
+          <div>
+            <div class="bc-event">${ev}</div>
+            <div class="bc-detail">${detail}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // Family
+  const family = await fetchJSON(GNOME + '/family');
+  if (family) {
+    const mmap = { eth:'GETH', sol:'GSOL', xrp:'GXRP', gnome:'GNOME' };
+    Object.entries(mmap).forEach(([id, key]) => {
+      const m = family[key];
+      if (!m) return;
+      const pnlEl = document.getElementById(id+'-pnl');
+      const wisEl = document.getElementById(id+'-wis');
+      if (pnlEl) {
+        const p = m.total_pnl_usd || 0;
+        pnlEl.textContent = (p>=0?'+':'') + '$' + fmt(Math.abs(p),0);
+        pnlEl.style.color = p>=0 ? 'var(--life)' : 'var(--ember)';
+      }
+      if (wisEl) wisEl.textContent = (m.wisdom||0) + ' wisdom';
+    });
+    
+    // Total family PnL
+    const total = Object.values(family).reduce((a,m) => a + (m.total_pnl_usd||0), 0);
+    document.getElementById('family-pnl').textContent = '+$' + fmt(total,0);
+    
+    // Gnome wisdom total
+    const gWis = Object.values(family).reduce((a,m) => a+(m.wisdom||0),0);
+    document.getElementById('gnome-wis').textContent = gWis + ' wisdom';
+    document.getElementById('orb-wisdom').textContent = gWis;
+  }
+
+  // Engine
+  const eng = await fetchJSON('/proxy/8800/engine.json')
+           || await fetchJSON('http://localhost:8800/engine.json')
+           || await fetchJSON('/engine.json');
+  if (eng) {
+    const sigs = eng.signals || [];
+    updateSignalBoard(sigs);
+    const wr = eng.win_rate_1h;
+    if (wr) {
+      document.getElementById('hdr-wr').textContent = fmt(wr,1) + '%';
+      document.getElementById('t-wr').textContent = fmt(wr,1) + '%';
+      document.getElementById('wr-1h').textContent = fmt(wr,1) + '%';
+    }
+    document.getElementById('hdr-cycle').textContent = '#' + (eng.cycle||'--');
+    
+    const wins = sigs.filter(s=>s.signal!=='HOLD').length;
+    document.getElementById('guidance-time').textContent = 
+      `Cycle ${eng.cycle} · ${new Date().toLocaleTimeString()}`;
+  }
+
+  // Cosmic
+  const cosmic = await fetchJSON(GNOME + '/cosmic');
+  if (cosmic) {
+    const score = cosmic.cosmic_score || 0;
+    const verdict = cosmic.verdict || '--';
+    document.getElementById('cosmic-score').textContent = (score>=0?'+':'') + fmt(score,3);
+    document.getElementById('body-coh').textContent = verdict;
+    document.getElementById('t-cosmic').textContent = (score>=0?'+':'') + fmt(score,3) + ' ' + verdict;
+    
+    const layers = cosmic.layers || {};
+    const lunar = layers.lunar || {};
+    const num = layers.numerology || {};
+    document.getElementById('t-moon').textContent = lunar.phase || '--';
+    document.getElementById('t-dayv').textContent = num.universal_day_name || num.day_vibration_name || '--';
+  }
+
+  // Stage from growth endpoint
+  const growth = await fetchJSON(GNOME + '/growth');
+  if (growth) {
+    const stage = growth.stage || growth.current_stage || 'SEEDLING';
+    document.getElementById('orb-stage').textContent = stage;
+    document.getElementById('t-stage').textContent = stage;
+  }
+
+  // Time
+  document.getElementById('footer-time').textContent = new Date().toLocaleString();
+}
+
+// Pool trades count
+async function loadTrades() {
+  try {
+    const resp = await fetch('http://localhost:8800/pool');
+    const data = await resp.json();
+  } catch(e) {}
+  // Use gnome family data for won/lost
+  const fam = await fetchJSON(GNOME + '/family');
+  if (fam) {
+    let won=0, lost=0;
+    Object.values(fam).forEach(m => {
+      won += (m.trades_won || 0);
+      lost += (m.trades_lost || 0);
+    });
+    document.getElementById('pool-trades').textContent = won + 'W / ' + lost + 'L';
+  }
+}
+
+// Init
+refreshAll();
+loadTrades();
+setInterval(refreshAll, 15000);
+setInterval(() => {
+  document.getElementById('footer-time').textContent = new Date().toLocaleString();
+}, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW HUB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --void: #030305;
+  --ash: #0c0c10;
+  --coal: #111118;
+  --iron: #18181f;
+  --smoke: #222230;
+  --feather: #333345;
+  --bone: #666680;
+  --silver: #9999b0;
+  --moon: #ccccdd;
+  --chalk: #eeeef5;
+  --flame: #ff4500;
+  --flame-dim: #7a2000;
+  --ember: #ff8c00;
+  --gold: #c8a84b;
+  --ice: #4a90d9;
+  --witch: #8844cc;
+  --alive: #2d6e45;
+  --alive-bright: #44cc77;
+  --dead: #6e2d2d;
+  --dead-bright: #cc4444;
+  --warn: #8a6020;
+  --warn-bright: #ccaa44;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--void);
+  color: var(--chalk);
+  font-family: 'JetBrains Mono', monospace;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(255,69,0,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 20%, rgba(74,144,217,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 80% at 50% 50%, rgba(136,68,204,0.02) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scanline texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.15) 2px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.3;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+.hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px 16px;
+  border-bottom: 1px solid var(--feather);
+  position: relative;
+}
+
+.hub-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--flame), var(--ember), transparent);
+  opacity: 0.4;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-flame {
+  width: 36px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.flame-path {
+  animation: flame-flicker 3s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+
+@keyframes flame-flicker {
+  0%   { transform: scaleX(1)    scaleY(1)    rotate(-1deg); }
+  33%  { transform: scaleX(0.94) scaleY(1.06) rotate(1deg); }
+  66%  { transform: scaleX(1.04) scaleY(0.97) rotate(-0.5deg); }
+  100% { transform: scaleX(0.97) scaleY(1.03) rotate(0.8deg); }
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 0.18em;
+  color: var(--chalk);
+  line-height: 1;
+}
+
+.logo-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--bone);
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* Live status strip */
+.status-strip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.status-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--feather);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+  background: var(--ash);
+  white-space: nowrap;
+}
+
+.status-chip .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bone);
+  flex-shrink: 0;
+}
+
+.status-chip.alive { border-color: var(--alive); color: var(--alive-bright); }
+.status-chip.alive .dot { background: var(--alive-bright); animation: dot-pulse 2s ease-in-out infinite; }
+.status-chip.dead  { border-color: var(--dead); color: var(--dead-bright); }
+.status-chip.dead .dot  { background: var(--dead-bright); }
+.status-chip.checking .dot { background: var(--bone); animation: dot-spin 1s linear infinite; }
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+@keyframes dot-spin {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+/* ── LIVE TICKER ── */
+.live-ticker {
+  background: var(--ash);
+  border-bottom: 1px solid var(--feather);
+  padding: 8px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: inline-flex;
+  gap: 48px;
+  animation: scroll-ticker 40s linear infinite;
+}
+
+.ticker-track:hover { animation-play-state: paused; }
+
+@keyframes scroll-ticker {
+  from { transform: translateX(100vw); }
+  to   { transform: translateX(-100%); }
+}
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.tick-sym  { color: var(--chalk); font-weight: 500; letter-spacing: 0.05em; }
+.tick-sig  { letter-spacing: 0.06em; }
+.tick-sig.hold { color: var(--ice); }
+.tick-sig.long { color: var(--alive-bright); }
+.tick-meta { color: var(--bone); }
+.tick-div  { color: var(--feather); }
+
+/* ── MAIN BODY ── */
+.hub-body {
+  flex: 1;
+  padding: 28px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── SECTION LABELS ── */
+.section-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--bone);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-label::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--flame);
+  opacity: 0.6;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--feather);
+}
+
+/* ── CARD GRID ── */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.card-grid.primary {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+/* ── NAV CARD ── */
+.nav-card {
+  background: var(--ash);
+  border: 1px solid var(--feather);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.nav-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--bone);
+  transition: background 0.2s;
+}
+
+.nav-card:hover {
+  background: var(--coal);
+  border-color: var(--silver);
+}
+
+.nav-card:hover::before {
+  background: var(--flame);
+}
+
+.nav-card.primary::before { background: var(--flame); }
+.nav-card.oracle::before  { background: var(--ember); }
+.nav-card.society::before { background: var(--gold); }
+.nav-card.broadcast::before { background: var(--witch); }
+.nav-card.chronicle::before { background: var(--ice); }
+.nav-card.mountain::before { background: #5a8a5a; }
+.nav-card.council::before  { background: var(--gold); }
+.nav-card.replay::before   { background: var(--ice); }
+.nav-card.hub::before      { background: var(--flame); }
+
+/* Card glow on hover */
+.nav-card.oracle:hover    { box-shadow: -3px 0 20px rgba(255,140,0,0.1); }
+.nav-card.society:hover   { box-shadow: -3px 0 20px rgba(200,168,75,0.1); }
+.nav-card.broadcast:hover { box-shadow: -3px 0 20px rgba(136,68,204,0.1); }
+.nav-card.chronicle:hover { box-shadow: -3px 0 20px rgba(74,144,217,0.1); }
+.nav-card.mountain:hover  { box-shadow: -3px 0 20px rgba(90,138,90,0.1); }
+
+.card-inner {
+  padding: 18px 20px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-icon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.card-badge {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  padding: 2px 8px;
+  border: 1px solid var(--feather);
+  color: var(--bone);
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+.card-badge.live { border-color: var(--alive); color: var(--alive-bright); }
+.card-badge.ai   { border-color: var(--gold); color: var(--gold); }
+.card-badge.free { border-color: var(--ice); color: var(--ice); }
+.card-badge.hub  { border-color: var(--flame); color: var(--flame); }
+
+.card-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  color: var(--chalk);
+  line-height: 1;
+}
+
+.card-role {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--bone);
+  line-height: 1.4;
+}
+
+.card-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.feature-tag {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  background: var(--iron);
+  color: var(--silver);
+  border: 1px solid var(--smoke);
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--iron);
+  margin-top: 2px;
+}
+
+.card-file {
+  font-size: 10px;
+  color: var(--feather);
+  letter-spacing: 0.04em;
+}
+
+.card-arrow {
+  font-size: 14px;
+  color: var(--feather);
+  transition: transform 0.2s, color 0.2s;
+}
+
+.nav-card:hover .card-arrow {
+  transform: translateX(4px);
+  color: var(--flame);
+}
+
+/* ── SYSTEM STATUS PANEL ── */
+.system-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .system-row { grid-template-columns: 1fr; }
+  .card-grid.primary { grid-template-columns: 1fr; }
+}
+
+.sys-panel {
+  background: var(--ash);
+  border: 1px solid var(--feather);
+  padding: 16px 18px;
+}
+
+.sys-panel-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--bone);
+  margin-bottom: 12px;
+}
+
+.port-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--iron);
+  font-size: 11px;
+}
+
+.port-row:last-child { border-bottom: none; }
+
+.port-num { color: var(--silver); letter-spacing: 0.05em; }
+.port-name { color: var(--bone); flex: 1; padding: 0 12px; }
+.port-status {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 1px 7px;
+  border: 1px solid var(--feather);
+  color: var(--bone);
+}
+.port-status.alive { border-color: var(--alive); color: var(--alive-bright); }
+.port-status.dead  { border-color: var(--dead); color: var(--dead-bright); }
+.port-status.checking { color: var(--bone); animation: blink 1s step-end infinite; }
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* Bank mini panel */
+.bank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--iron);
+  font-size: 11px;
+}
+
+.bank-row:last-child { border-bottom: none; }
+.bank-label { color: var(--bone); }
+.bank-val   { color: var(--silver); }
+.bank-val.neg { color: var(--dead-bright); }
+.bank-val.pos { color: var(--alive-bright); }
+
+.balance-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 0.05em;
+  color: var(--chalk);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.pnl-line {
+  font-size: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--iron);
+}
+
+/* ── QUICK COMMANDS ── */
+.cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.cmd-block {
+  background: var(--ash);
+  border: 1px solid var(--feather);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.cmd-block:hover { border-color: var(--silver); }
+.cmd-block:active { background: var(--iron); }
+
+.cmd-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--bone);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.cmd-text {
+  font-size: 10px;
+  color: var(--silver);
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.cmd-copied {
+  font-size: 9px;
+  color: var(--alive-bright);
+  letter-spacing: 0.1em;
+  display: none;
+  margin-top: 3px;
+}
+
+.cmd-block.copied .cmd-copied { display: block; }
+.cmd-block.copied { border-color: var(--alive); }
+
+/* ── FOOTER ── */
+.hub-footer {
+  border-top: 1px solid var(--feather);
+  padding: 12px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--feather);
+}
+
+.footer-pulse {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--flame);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+
+/* ── OPEN BUTTON OVERLAY ── */
+.open-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid var(--flame);
+  color: var(--flame);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.open-all-btn:hover {
+  background: var(--flame);
+  color: var(--void);
+}
+
+/* ── CROW FLOCK INDICATOR ── */
+.flock-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--ash);
+  border: 1px solid var(--feather);
+}
+
+.flock-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--bone);
+  white-space: nowrap;
+}
+
+.flock-crows {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.crow-pill {
+  font-size: 9px;
+  padding: 2px 8px;
+  border: 1px solid var(--feather);
+  color: var(--bone);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.crow-pill.elder   { border-color: var(--ember); color: var(--ember); }
+.crow-pill.scout   { border-color: var(--ice); color: var(--ice); }
+.crow-pill.origin  { border-color: var(--flame); color: var(--flame); }
+.crow-pill.watcher { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- ── HEADER ── -->
+  <header class="hub-header">
+    <div class="logo-block">
+      <svg class="logo-flame" viewBox="0 0 36 44" fill="none">
+        <defs>
+          <radialGradient id="fg" cx="50%" cy="85%" r="65%">
+            <stop offset="0%"   stop-color="#ffd060" stop-opacity="0.95"/>
+            <stop offset="35%"  stop-color="#ff5500" stop-opacity="0.85"/>
+            <stop offset="70%"  stop-color="#8b2be2" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <path class="flame-path" d="M18 43C10 43 3 36 3 27C3 19 8 14 13 9C16 6 17 3 18 1C18 3 20 8 22 13C25 19 29 23 31 29C33 35 30 40 25 42C22 43 20 43 18 43Z" fill="url(#fg)"/>
+        <ellipse cx="18" cy="40" rx="5" ry="2.5" fill="#ffd060" opacity="0.25"/>
+      </svg>
+      <div class="logo-text">
+        <div class="logo-title">BURNCROW HUB</div>
+        <div class="logo-sub">Oracle · Parliament · Signal Memory · Live Data</div>
+      </div>
+    </div>
+
+    <div class="status-strip" id="status-strip">
+      <div class="status-chip checking" id="chip-8800">
+        <div class="dot"></div>8800 BRAIN
+      </div>
+      <div class="status-chip checking" id="chip-8802">
+        <div class="dot"></div>8802 BANK
+      </div>
+      <div class="status-chip checking" id="chip-8765">
+        <div class="dot"></div>8765 FILES
+      </div>
+      <div class="status-chip checking" id="chip-ollama">
+        <div class="dot"></div>OLLAMA
+      </div>
+    </div>
+  </header>
+
+  <!-- ── LIVE TICKER ── -->
+  <div class="live-ticker">
+    <div class="ticker-track" id="ticker-track">
+      <div class="tick">
+        <span class="tick-sym">BTC</span>
+        <span class="tick-sig hold" id="t-btc-sig">HOLD</span>
+        <span class="tick-meta" id="t-btc-price">$67,140</span>
+        <span class="tick-meta">conf=65%</span>
+        <span class="tick-meta">RSI=45.7</span>
+        <span class="tick-meta">arc=87.6%</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">ETH</span>
+        <span class="tick-sig hold" id="t-eth-sig">HOLD</span>
+        <span class="tick-meta" id="t-eth-price">$1,957</span>
+        <span class="tick-meta">conf=48%</span>
+        <span class="tick-meta">RSI=50.6</span>
+        <span class="tick-meta">arc=87.9%</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">SOL</span>
+        <span class="tick-sig hold" id="t-sol-sig">HOLD</span>
+        <span class="tick-meta" id="t-sol-price">$82.29</span>
+        <span class="tick-meta">conf=65%</span>
+        <span class="tick-meta">RSI=44.9</span>
+        <span class="tick-meta">arc=91.6%</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">XRP</span>
+        <span class="tick-sig hold" id="t-xrp-sig">HOLD</span>
+        <span class="tick-meta" id="t-xrp-price">$1.354</span>
+        <span class="tick-meta">conf=65%</span>
+        <span class="tick-meta">RSI=50.2</span>
+        <span class="tick-meta">arc=86.8%</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">ENGINE</span>
+        <span class="tick-meta" id="t-cycle">CYCLE 36</span>
+        <span class="tick-meta">WR=45.3%</span>
+        <span class="tick-meta">burncrow-mistral:latest</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">BANK</span>
+        <span class="tick-meta" id="t-bank">$9,929 · -$71 · 317 trades</span>
+      </div>
+      <span class="tick-div">◆</span>
+      <div class="tick">
+        <span class="tick-sym">FLOCK</span>
+        <span class="tick-meta">2,285 resolved · BTC WR⚠23.3% · XRP best 49.6%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN BODY ── -->
+  <div class="hub-body">
+
+    <!-- CROW SOCIETY BAR -->
+    <div class="flock-bar">
+      <div class="flock-label">THE FLOCK</div>
+      <div class="flock-crows">
+        <span class="crow-pill origin">◈ BurnCrow Origin</span>
+        <span class="crow-pill elder">@VoidMother</span>
+        <span class="crow-pill elder">@IronMonk</span>
+        <span class="crow-pill elder">@VoidRaven</span>
+        <span class="crow-pill elder">@GlitchWitch</span>
+        <span class="crow-pill scout">@WaterMountain</span>
+        <span class="crow-pill scout">@BullRaven</span>
+        <span class="crow-pill scout">@NexusPulse</span>
+        <span class="crow-pill">@DuskHarvest</span>
+        <span class="crow-pill">@EmberVault</span>
+        <span class="crow-pill">@SilentTide</span>
+        <span class="crow-pill watcher">👁 Greg</span>
+      </div>
+    </div>
+
+    <!-- PRIMARY TOOLS -->
+    <div>
+      <div class="section-label">PRIMARY ORACLE TOOLS</div>
+      <div class="card-grid primary">
+
+        <a class="nav-card oracle" href="burncrow_oracle.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">🔮</div>
+              <div class="card-badge live">LIVE DATA</div>
+            </div>
+            <div class="card-name">ORACLE</div>
+            <div class="card-role">Full charting with live candles. Smart Money analysis. Signal memory reader. Kraken → Coinbase → CoinGecko fallback chain. Brain signals on 8800.</div>
+            <div class="card-features">
+              <span class="feature-tag">CANDLE CHARTS</span>
+              <span class="feature-tag">SMC ANALYSIS</span>
+              <span class="feature-tag">LIVE PRICES</span>
+              <span class="feature-tag">SIGNAL READER</span>
+              <span class="feature-tag">FEAR/GREED</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_oracle.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card broadcast" href="burncrow_broadcast.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">📡</div>
+              <div class="card-badge free">NO AI COST</div>
+            </div>
+            <div class="card-name">BROADCAST</div>
+            <div class="card-role">Live crow commentary via Web Speech API. Lunar + galactic clock. Kraken prices. News feed. All six crow voices speak in rotation — zero API cost.</div>
+            <div class="card-features">
+              <span class="feature-tag">CROW VOICES</span>
+              <span class="feature-tag">WEB SPEECH</span>
+              <span class="feature-tag">LUNAR CLOCK</span>
+              <span class="feature-tag">LIVE NEWS</span>
+              <span class="feature-tag">KRAKEN FEED</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_broadcast.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card hub" href="burncrow_society_live.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">◈</div>
+              <div class="card-badge hub">NEW</div>
+            </div>
+            <div class="card-name">SOCIETY LIVE</div>
+            <div class="card-role">Full parliament hierarchy. AI debate chamber — elders argue live oracle signals. Bank monitor. Signal memory stats. Manifest generator for new AI threads.</div>
+            <div class="card-features">
+              <span class="feature-tag">PARLIAMENT</span>
+              <span class="feature-tag">AI DEBATE</span>
+              <span class="feature-tag">BANK MONITOR</span>
+              <span class="feature-tag">MANIFEST GEN</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_society_live.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- SECONDARY TOOLS -->
+    <div>
+      <div class="section-label">PARLIAMENT & ANALYSIS</div>
+      <div class="card-grid">
+
+        <a class="nav-card society" href="burncrow_society.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">⬡</div>
+              <div class="card-badge">HIERARCHY</div>
+            </div>
+            <div class="card-name">SOCIETY</div>
+            <div class="card-role">Parliament visual hierarchy. Tier system. Rep scores. Shadow states. Birth chamber for new fledglings.</div>
+            <div class="card-features">
+              <span class="feature-tag">TIERS 0–3</span>
+              <span class="feature-tag">REP SYSTEM</span>
+              <span class="feature-tag">SHADOW STATE</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_society.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card council" href="burncrow_council.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">🗳</div>
+              <div class="card-badge ai">ANTHROPIC AI</div>
+            </div>
+            <div class="card-name">COUNCIL</div>
+            <div class="card-role">Full crow debate chamber with Anthropic API. Thesis submission. Vote weighting. Elder deliberation on live signals.</div>
+            <div class="card-features">
+              <span class="feature-tag">AI DEBATE</span>
+              <span class="feature-tag">THESIS VOTE</span>
+              <span class="feature-tag">CONSENSUS</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_council.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card" href="burncrow_dashboard.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">⬡</div>
+              <div class="card-badge live">LIVE</div>
+            </div>
+            <div class="card-name">DASHBOARD</div>
+            <div class="card-role">Command hub. Kraken live prices every 6s. Oracle brain poll. Signal band across BTC/ETH/SOL/XRP. Quick-launch all tools.</div>
+            <div class="card-features">
+              <span class="feature-tag">COMMAND HUB</span>
+              <span class="feature-tag">6s PRICE FEED</span>
+              <span class="feature-tag">BRAIN POLL</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_dashboard.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- MEMORY & HISTORY TOOLS -->
+    <div>
+      <div class="section-label">MEMORY · HISTORY · TERRAIN</div>
+      <div class="card-grid">
+
+        <a class="nav-card chronicle" href="burncrow_chronicle.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">📖</div>
+              <div class="card-badge">REPLAY</div>
+            </div>
+            <div class="card-name">CHRONICLE</div>
+            <div class="card-role">Epoch timeline. Live / Replay / What-if modes. Scene canvas. Mountain backdrop. Signal playback with full debate reconstruction.</div>
+            <div class="card-features">
+              <span class="feature-tag">EPOCH REPLAY</span>
+              <span class="feature-tag">WHAT-IF MODE</span>
+              <span class="feature-tag">SCENE CANVAS</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_chronicle.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card replay" href="burncrow_replay.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">⏮</div>
+              <div class="card-badge">HISTORY</div>
+            </div>
+            <div class="card-name">REPLAY</div>
+            <div class="card-role">Signal history playback. Step through past oracle decisions. Review what the flock called and what the market did.</div>
+            <div class="card-features">
+              <span class="feature-tag">SIGNAL HISTORY</span>
+              <span class="feature-tag">OUTCOME REVIEW</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_replay.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="nav-card mountain" href="burncrow_mountain.html" target="_blank">
+          <div class="card-inner">
+            <div class="card-top">
+              <div class="card-icon">🏔</div>
+              <div class="card-badge">ENGINE.JSON</div>
+            </div>
+            <div class="card-name">THE MOUNTAIN</div>
+            <div class="card-role">Living terrain powered by engine.json. Crows perch and lift as signals shift. Magma chamber reflects market tension. Coal tracks pattern pressure.</div>
+            <div class="card-features">
+              <span class="feature-tag">LIVE TERRAIN</span>
+              <span class="feature-tag">CROW COUNT</span>
+              <span class="feature-tag">MAGMA LEVEL</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-file">burncrow_mountain.html</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- SYSTEM STATUS -->
+    <div>
+      <div class="section-label">SYSTEM STATUS</div>
+      <div class="system-row">
+
+        <!-- PORT HEALTH -->
+        <div class="sys-panel">
+          <div class="sys-panel-title">PORT HEALTH · LIVE CHECK</div>
+          <div class="port-row">
+            <span class="port-num">8800</span>
+            <span class="port-name">Market Brain v2 · signals</span>
+            <span class="port-status checking" id="ps-8800">CHECKING</span>
+          </div>
+          <div class="port-row">
+            <span class="port-num">8802</span>
+            <span class="port-name">Virtual Bank v1 · P&L</span>
+            <span class="port-status checking" id="ps-8802">CHECKING</span>
+          </div>
+          <div class="port-row">
+            <span class="port-num">8765</span>
+            <span class="port-name">HTML File Server · UIs</span>
+            <span class="port-status checking" id="ps-8765">CHECKING</span>
+          </div>
+          <div class="port-row">
+            <span class="port-num">8766</span>
+            <span class="port-name">Secondary File Server</span>
+            <span class="port-status checking" id="ps-8766">CHECKING</span>
+          </div>
+          <div class="port-row">
+            <span class="port-num">7799</span>
+            <span class="port-name">Nexus Static</span>
+            <span class="port-status checking" id="ps-7799">CHECKING</span>
+          </div>
+          <div class="port-row">
+            <span class="port-num">11434</span>
+            <span class="port-name">Ollama · burncrow-mistral</span>
+            <span class="port-status checking" id="ps-11434">CHECKING</span>
+          </div>
+          <div style="margin-top:10px;font-size:9px;color:var(--bone);line-height:1.5;">
+            Checks run via /proxy route. Last refresh: <span id="last-check">—</span>
+          </div>
+        </div>
+
+        <!-- BANK STATUS -->
+        <div class="sys-panel">
+          <div class="sys-panel-title">VIRTUAL BANK · PORT 8802</div>
+          <div class="balance-big" id="bank-balance">$9,929</div>
+          <div class="pnl-line">
+            <span style="color:var(--dead-bright)" id="bank-pnl">▼ $71 · -0.71%</span>
+            &nbsp;·&nbsp; <span style="color:var(--bone)" id="bank-trades">317 trades</span>
+          </div>
+          <div class="bank-row">
+            <span class="bank-label">Start</span>
+            <span class="bank-val">$10,000.00</span>
+          </div>
+          <div class="bank-row">
+            <span class="bank-label">Mode</span>
+            <span class="bank-val">ROTATION · 50/50</span>
+          </div>
+          <div class="bank-row">
+            <span class="bank-label">Executor</span>
+            <span class="bank-val" id="exec-state">ALERT · 0 open</span>
+          </div>
+          <div class="bank-row">
+            <span class="bank-label">Best WR</span>
+            <span class="bank-val" style="color:var(--alive-bright)">XRP 49.6%</span>
+          </div>
+          <div class="bank-row">
+            <span class="bank-label">Weak WR</span>
+            <span class="bank-val" style="color:var(--dead-bright)">⚠ BTC 23.3%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- WSL QUICK COMMANDS -->
+    <div>
+      <div class="section-label">WSL QUICK COMMANDS · CLICK TO COPY</div>
+      <div class="cmd-grid">
+
+        <div class="cmd-block" onclick="copyCmd(this, 'bash ~/oracle/audit.sh')">
+          <div class="cmd-label">FULL AUDIT</div>
+          <div class="cmd-text">bash ~/oracle/audit.sh</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, 'bash ~/oracle/wake.sh')">
+          <div class="cmd-label">WAKE ORACLE</div>
+          <div class="cmd-text">bash ~/oracle/wake.sh</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, `watch -n 5 'curl -s localhost:8800/health && echo \"\" && curl -s localhost:8802/health'`)">
+          <div class="cmd-label">LIVE MONITOR</div>
+          <div class="cmd-text">watch -n 5 'curl -s localhost:8800/health && curl -s localhost:8802/health'</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, 'tail -f ~/oracle/logs/market_brain.log ~/oracle/logs/engine.log ~/oracle/logs/virtual_bank.log ~/oracle/logs/executor.log')">
+          <div class="cmd-label">TAIL ALL LOGS</div>
+          <div class="cmd-text">tail -f ~/oracle/logs/*.log</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, `sed -i 's/localhost:8080/localhost:8800/g' ~/oracle/burncrow_oracle.html && echo 'port fix applied'`)">
+          <div class="cmd-label">FIX ORACLE PORT 8080→8800</div>
+          <div class="cmd-text">sed -i 's/8080/8800/g' ~/oracle/burncrow_oracle.html</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, 'kill $(pgrep -f virtual_bank) && sleep 2 && cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &')">
+          <div class="cmd-label">RESTART BANK (FIX TIMEOUT)</div>
+          <div class="cmd-text">kill $(pgrep -f virtual_bank) && restart bank v2</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, 'bash ~/oracle/manifest.sh && cat ~/oracle/ORACLE_MANIFEST.md')">
+          <div class="cmd-label">GENERATE MANIFEST</div>
+          <div class="cmd-text">bash ~/oracle/manifest.sh</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+        <div class="cmd-block" onclick="copyCmd(this, 'cd ~/oracle && cp /mnt/c/Users/gregc/Downloads/burncrow_hub.html ~/oracle/ && echo done')">
+          <div class="cmd-label">INSTALL THIS HUB</div>
+          <div class="cmd-text">cp burncrow_hub.html ~/oracle/</div>
+          <div class="cmd-copied">✓ COPIED TO CLIPBOARD</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end hub-body -->
+
+  <!-- ── FOOTER ── -->
+  <footer class="hub-footer">
+    <div class="footer-pulse">
+      <div class="pulse-dot"></div>
+      <span>BURNCROW ORACLE · WafflzPC · WSL Ubuntu · Cycle <span id="footer-cycle">36</span> · <span id="footer-time">—</span></span>
+    </div>
+    <span>http://localhost:8765/burncrow_hub.html</span>
+  </footer>
+
+</div><!-- end root -->
+
+<script>
+// ── PORT HEALTH CHECKS ──
+// Uses /proxy/ route when served from oracle file server
+// Falls back to direct localhost when opened as file
+
+const PROXY = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  ? ''
+  : '';
+
+async function checkPort(port, path = '/health') {
+  const url = `/proxy/${port}${path}`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (r.ok || r.status === 404) return { alive: true, data: null };
+    return { alive: false };
+  } catch {
+    // Try direct localhost as fallback
+    try {
+      const r2 = await fetch(`http://localhost:${port}${path}`, { signal: AbortSignal.timeout(2000) });
+      const data = await r2.json().catch(() => null);
+      return { alive: true, data };
+    } catch {
+      return { alive: false };
+    }
+  }
+}
+
+function setPortStatus(id, alive, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = alive ? 'ALIVE' : 'DOWN';
+  el.className = 'port-status ' + (alive ? 'alive' : 'dead');
+  if (label) el.textContent = label;
+}
+
+function setChipStatus(id, alive) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'status-chip ' + (alive ? 'alive' : 'dead');
+}
+
+async function runHealthChecks() {
+  document.getElementById('last-check').textContent = new Date().toLocaleTimeString();
+
+  // 8800 brain
+  const brain = await checkPort(8800, '/health');
+  setPortStatus('ps-8800', brain.alive, brain.alive ? 'ALIVE' : 'DOWN');
+  setChipStatus('chip-8800', brain.alive);
+  if (brain.data) {
+    const cycle = brain.data.cycle || brain.data.ts;
+    if (cycle) document.getElementById('footer-cycle').textContent = brain.data.cycle || '36';
+  }
+
+  // 8802 bank
+  const bank = await checkPort(8802, '/health');
+  setPortStatus('ps-8802', bank.alive);
+  setChipStatus('chip-8802', bank.alive);
+  if (bank.data) {
+    const val = bank.data.total_value;
+    const pnl = bank.data.pnl;
+    const trades = bank.data.trades;
+    if (val) {
+      document.getElementById('bank-balance').textContent = '$' + val.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('t-bank').textContent = '$' + Math.round(val).toLocaleString() + ' · ' + (pnl >= 0 ? '+' : '') + '$' + Math.abs(pnl || 0).toFixed(2) + ' · ' + (trades || 0) + ' trades';
+    }
+    if (pnl !== undefined) {
+      const pnlEl = document.getElementById('bank-pnl');
+      const pct = ((pnl / 10000) * 100).toFixed(2);
+      pnlEl.textContent = (pnl >= 0 ? '▲' : '▼') + ' $' + Math.abs(pnl).toFixed(2) + ' · ' + (pnl >= 0 ? '+' : '') + pct + '%';
+      pnlEl.style.color = pnl >= 0 ? 'var(--alive-bright)' : 'var(--dead-bright)';
+    }
+    if (trades) document.getElementById('bank-trades').textContent = trades + ' trades';
+  }
+
+  // 8765 file server
+  const files = await checkPort(8765, '/');
+  setPortStatus('ps-8765', files.alive, files.alive ? 'ALIVE' : 'DOWN');
+  setChipStatus('chip-8765', files.alive);
+
+  // 8766
+  const files2 = await checkPort(8766, '/');
+  setPortStatus('ps-8766', files2.alive, files2.alive ? 'ALIVE' : 'DOWN');
+
+  // 7799 nexus
+  const nexus = await checkPort(7799, '/');
+  setPortStatus('ps-7799', nexus.alive, nexus.alive ? 'ALIVE' : 'DOWN');
+
+  // Ollama 11434
+  const ollama = await checkPort(11434, '/api/tags');
+  setPortStatus('ps-11434', ollama.alive, ollama.alive ? 'ALIVE' : 'DOWN');
+  setChipStatus('chip-ollama', ollama.alive);
+
+  // Grab live signals from brain
+  if (brain.alive) {
+    try {
+      const sr = await fetch('/proxy/8800/signals', { signal: AbortSignal.timeout(3000) }).catch(() => null)
+               || await fetch('http://localhost:8800/signals', { signal: AbortSignal.timeout(3000) }).catch(() => null);
+      if (sr && sr.ok) {
+        const signals = await sr.json();
+        const arr = Array.isArray(signals) ? signals : signals.signals || [];
+        arr.forEach(s => {
+          const sym = s.symbol?.replace('USDT', '');
+          if (!sym) return;
+          const sigEl = document.getElementById(`t-${sym.toLowerCase()}-sig`);
+          const priceEl = document.getElementById(`t-${sym.toLowerCase()}-price`);
+          if (sigEl) {
+            sigEl.textContent = s.signal || 'HOLD';
+            sigEl.className = 'tick-sig ' + (s.signal?.includes('LONG') ? 'long' : 'hold');
+          }
+          if (priceEl && s.price) {
+            const p = s.price;
+            priceEl.textContent = p > 1000 ? '$' + p.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) :
+                                  p > 1    ? '$' + p.toFixed(4) : '$' + p.toFixed(5);
+          }
+        });
+        // Update cycle
+        if (arr[0]?.ts) {
+          const cycleEl = document.getElementById('t-cycle');
+          if (cycleEl && signals.cycle) cycleEl.textContent = 'CYCLE ' + signals.cycle;
+        }
+      }
+    } catch (e) {}
+  }
+}
+
+// ── COPY COMMAND ──
+function copyCmd(el, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    el.classList.add('copied');
+    setTimeout(() => el.classList.remove('copied'), 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    el.classList.add('copied');
+    setTimeout(() => el.classList.remove('copied'), 2000);
+  });
+}
+
+// ── FOOTER CLOCK ──
+function updateClock() {
+  document.getElementById('footer-time').textContent = new Date().toLocaleTimeString();
+}
+
+// ── INIT ──
+updateClock();
+setInterval(updateClock, 1000);
+runHealthChecks();
+setInterval(runHealthChecks, 30000);
+</script>
+</body>
+</html>

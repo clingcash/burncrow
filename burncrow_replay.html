@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — The Replay</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:   #000008;
+  --coal:   #0a0612;
+  --panel:  rgba(5,2,14,.97);
+  --bdr:    rgba(180,140,60,.10);
+  --bdr2:   rgba(180,140,60,.28);
+  --gold:   #d4a830;
+  --gold2:  #f0c84a;
+  --amber:  #ff9500;
+  --ember:  #ff5a00;
+  --text:   #c4b6d6;
+  --muted:  #4a3c60;
+  --alive:  #00ff9d;
+  --blood:  #ff2244;
+  --soul:   #cc88ff;
+  --ice:    #88ddff;
+  --smoke:  rgba(30,20,50,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--void);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;overflow-x:hidden;}
+
+/* ── Deep space atmosphere ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%,   rgba(255,90,0,.07)  0%,transparent 55%),
+    radial-gradient(ellipse 60%  90% at 0%   50%,  rgba(200,100,255,.04) 0%,transparent 60%),
+    radial-gradient(ellipse 80%  60% at 100% 70%,  rgba(255,150,0,.04)  0%,transparent 60%),
+    radial-gradient(ellipse 50%  50% at 50%  110%, rgba(255,60,0,.06)   0%,transparent 50%);
+}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);
+  opacity:.45;animation:grainshift 12s linear infinite;}
+@keyframes grainshift{0%{transform:translateY(0)}100%{transform:translateY(200px)}}
+#app{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ══ HEADER ══ */
+#crown{
+  display:flex;align-items:center;gap:16px;padding:12px 28px;
+  background:rgba(0,0,8,.98);border-bottom:1px solid var(--bdr2);
+  position:sticky;top:0;z-index:200;backdrop-filter:blur(24px);
+}
+#crown-title{font-family:'Cinzel Decorative',serif;font-size:17px;font-weight:700;letter-spacing:.16em;color:var(--gold);text-shadow:0 0 30px rgba(212,168,48,.4);}
+#crown-sub{font-family:'IM Fell English',serif;font-style:italic;font-size:10px;color:var(--muted);margin-top:2px;}
+.nav-link{font-size:9px;letter-spacing:.12em;color:var(--muted);text-decoration:none;padding:5px 10px;border:1px solid var(--bdr);border-radius:3px;transition:all .2s;margin-left:auto;}
+.nav-link+.nav-link{margin-left:6px;}
+.nav-link:hover{color:var(--gold);border-color:rgba(212,168,48,.4);}
+
+/* ══ EPOCH SCRUBBER ══ */
+#scrubber-section{
+  background:rgba(0,0,8,.96);border-bottom:1px solid var(--bdr);
+  padding:20px 28px;position:sticky;top:57px;z-index:190;
+  backdrop-filter:blur(20px);
+}
+#epoch-track{
+  display:flex;gap:0;align-items:stretch;margin-bottom:16px;
+  border:1px solid var(--bdr);border-radius:4px;overflow:hidden;
+}
+.epoch-tab{
+  flex:1;padding:10px 8px;cursor:pointer;
+  border-right:1px solid var(--bdr);
+  text-align:center;transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.epoch-tab:last-child{border-right:none;}
+.epoch-tab::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;background:var(--tab-color,rgba(212,168,48,.06));}
+.epoch-tab:hover::before,.epoch-tab.active::before{opacity:1;}
+.epoch-tab.active{border-bottom:2px solid var(--tab-color,var(--gold));}
+.et-label{font-family:'Bebas Neue',monospace;font-size:11px;letter-spacing:.15em;color:var(--muted);transition:color .25s;}
+.epoch-tab.active .et-label{color:var(--tab-color,var(--gold));}
+.et-name{font-size:8px;color:var(--muted);margin-top:2px;letter-spacing:.06em;}
+.et-wr{font-family:'Bebas Neue',monospace;font-size:18px;color:var(--tab-color,var(--bdr2));margin-top:3px;transition:color .25s;}
+.epoch-tab.active .et-wr,.epoch-tab:hover .et-wr{color:var(--tab-color,var(--gold2));}
+.et-live{font-size:7px;letter-spacing:.15em;color:var(--alive);animation:livep 1.4s ease-in-out infinite;}
+@keyframes livep{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* ── Playback controls ── */
+#playback{display:flex;align-items:center;gap:12px;}
+.pb-btn{
+  background:transparent;border:1px solid var(--bdr);border-radius:3px;
+  color:var(--muted);font-family:'Bebas Neue',monospace;font-size:11px;
+  letter-spacing:.12em;padding:6px 14px;cursor:pointer;transition:all .2s;
+}
+.pb-btn:hover,.pb-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,48,.06);}
+#pb-timeline{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;cursor:pointer;position:relative;}
+#pb-fill{height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));border-radius:2px;width:0%;transition:width .1s;}
+#pb-head{width:12px;height:12px;border-radius:50%;background:var(--gold);position:absolute;top:50%;transform:translateY(-50%);cursor:grab;box-shadow:0 0 8px var(--amber);transition:left .1s;}
+#pb-time{font-family:'Bebas Neue',monospace;font-size:11px;color:var(--muted);min-width:60px;text-align:right;letter-spacing:.06em;}
+#pb-speed{font-size:9px;color:var(--muted);letter-spacing:.1em;}
+
+/* ══ STAGE: The main replay viewport ══ */
+#stage{position:relative;flex:1;display:flex;gap:0;height:calc(100vh - 140px);min-height:400px;}
+
+/* ── Left: Event feed ── */
+#event-panel{
+  width:360px;flex-shrink:0;border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#event-header{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;}
+.eh-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;color:var(--gold);}
+.eh-count{font-family:'Bebas Neue',monospace;font-size:20px;color:var(--bdr2);margin-left:auto;}
+#event-feed{flex:1;overflow-y:auto;padding:8px 0;}
+.event-item{
+  padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.03);
+  display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+  transition:background .15s;position:relative;
+}
+.event-item:hover{background:rgba(255,255,255,.025);}
+.event-item.win .ei-bar{background:var(--alive);}
+.event-item.loss .ei-bar{background:var(--blood);}
+.event-item.milestone .ei-bar{background:var(--gold);}
+.event-item.active{background:rgba(212,168,48,.05);}
+.ei-bar{position:absolute;left:0;top:0;bottom:0;width:2px;}
+.ei-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.ei-body{flex:1;min-width:0;}
+.ei-label{font-family:'Cinzel',serif;font-size:10px;font-weight:600;margin-bottom:2px;color:var(--text);}
+.ei-label.win{color:var(--alive);}
+.ei-label.loss{color:var(--blood);}
+.ei-label.milestone{color:var(--gold);}
+.ei-desc{font-size:9px;color:var(--muted);line-height:1.5;}
+.ei-time{font-size:7px;color:var(--muted);margin-top:3px;letter-spacing:.06em;}
+.ei-wr{font-family:'Bebas Neue',monospace;font-size:11px;margin-left:auto;flex-shrink:0;margin-top:1px;}
+
+/* ── Right: Animation canvas + stats ── */
+#canvas-panel{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;height:100%;}
+#replay-canvas{width:100%;height:100%;flex:1;display:block;}
+
+/* ── Stats overlay ── */
+#stats-overlay{
+  position:absolute;top:20px;right:20px;
+  background:rgba(0,0,8,.92);border:1px solid var(--bdr);border-radius:4px;
+  padding:16px;min-width:180px;backdrop-filter:blur(12px);
+}
+.so-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.12em;color:var(--gold);margin-bottom:10px;}
+.so-stat{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.so-lbl{font-size:8px;color:var(--muted);}
+.so-val{font-family:'Bebas Neue',monospace;font-size:16px;color:var(--gold2);}
+.so-val.win{color:var(--alive);}
+.so-val.loss{color:var(--blood);}
+.so-bar{height:2px;background:rgba(255,255,255,.06);border-radius:1px;margin-bottom:10px;overflow:hidden;}
+.so-bar-fill{height:100%;background:var(--alive);border-radius:1px;transition:width .6s ease;}
+
+/* ── Epoch caption ── */
+#epoch-caption{
+  position:absolute;bottom:20px;left:20px;right:20px;
+  background:rgba(0,0,8,.88);border:1px solid var(--bdr);border-radius:4px;
+  padding:14px 18px;backdrop-filter:blur(12px);
+}
+.ec-stage{font-family:'Bebas Neue',monospace;font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:4px;}
+.ec-desc{font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:var(--text);line-height:1.5;margin-bottom:8px;}
+.ec-notes{font-size:9px;color:var(--muted);line-height:1.6;}
+
+/* ── Animation overlay canvas ── */
+#anim-canvas{position:absolute;inset:0;pointer-events:none;}
+
+/* ── Crow hatch popup ── */
+.crow-hatch{
+  position:absolute;pointer-events:none;
+  animation:hatchrise 3s ease-out forwards;
+  font-size:0px;
+  text-align:center;
+  z-index:50;
+}
+@keyframes hatchrise{
+  0%  {font-size:8px; opacity:1; transform:translateY(0) scale(.3);}
+  20% {font-size:28px;opacity:1; transform:translateY(-20px) scale(1.1);}
+  50% {font-size:24px;opacity:1; transform:translateY(-60px) scale(1);}
+  80% {font-size:22px;opacity:.7;transform:translateY(-100px) scale(.9);}
+  100%{font-size:16px;opacity:0; transform:translateY(-140px) scale(.7);}
+}
+.egg-burn{
+  position:absolute;pointer-events:none;
+  animation:eggburn 2.5s ease-out forwards;
+  font-size:24px;z-index:50;text-align:center;
+}
+@keyframes eggburn{
+  0%  {opacity:1; transform:scale(1) rotate(0deg);  filter:hue-rotate(0deg);}
+  30% {opacity:1; transform:scale(1.3) rotate(15deg); filter:hue-rotate(30deg) brightness(2);}
+  60% {opacity:.8;transform:scale(.8) rotate(-10deg); filter:hue-rotate(60deg) brightness(1.5);}
+  85% {opacity:.4;transform:scale(.4) rotate(5deg);  filter:hue-rotate(90deg) brightness(.8);}
+  100%{opacity:0; transform:scale(.1) translateY(30px); filter:none;}
+}
+.ember-settle{
+  position:absolute;pointer-events:none;
+  animation:embersettle 2s ease-out forwards;
+  font-size:10px;z-index:49;
+}
+@keyframes embersettle{
+  0%  {opacity:.9;transform:translateY(0) scale(1);}
+  50% {opacity:.6;transform:translateY(20px) scale(.8);}
+  100%{opacity:0; transform:translateY(50px) scale(.3);}
+}
+.milestone-burst{
+  position:absolute;pointer-events:none;
+  animation:mburst 2s ease-out forwards;
+  font-size:20px;z-index:51;
+}
+@keyframes mburst{
+  0%  {opacity:0; transform:scale(0) rotate(-20deg);}
+  25% {opacity:1; transform:scale(1.4) rotate(5deg);}
+  60% {opacity:1; transform:scale(1) rotate(0deg);}
+  100%{opacity:0; transform:scale(1.3) translateY(-30px);}
+}
+
+/* ── Mountain in canvas ── */
+#mountain-mini{width:100%;flex:1;position:relative;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(212,168,48,.15);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+<div id="app">
+
+<!-- ── Header ── -->
+<header id="crown">
+  <div>
+    <div id="crown-title">BURNCROW REPLAY</div>
+    <div id="crown-sub">The organism's memory. Every win, every loss, every birth.</div>
+  </div>
+  <a href="burncrow_broadcast.html" class="nav-link">◀ BROADCAST</a>
+  <a href="burncrow_society.html"   class="nav-link">PARLIAMENT</a>
+  <a href="burncrow_dashboard.html" class="nav-link">DASHBOARD</a>
+</header>
+
+<!-- ── Epoch scrubber ── -->
+<div id="scrubber-section">
+  <div id="epoch-track"></div>
+  <div id="playback">
+    <button class="pb-btn" id="btn-rewind"  onclick="rewind()">⏮ ORIGIN</button>
+    <button class="pb-btn" id="btn-play"    onclick="togglePlay()">▶ PLAY</button>
+    <button class="pb-btn" id="btn-step"    onclick="stepEvent(1)">⏭ NEXT</button>
+    <div id="pb-timeline" onclick="scrubClick(event)">
+      <div id="pb-fill"></div>
+      <div id="pb-head" style="left:0%"></div>
+    </div>
+    <div id="pb-time">0 / 0</div>
+    <select id="pb-speed-sel" class="pb-btn" onchange="setSpeed(this.value)" style="font-family:'Bebas Neue',monospace;">
+      <option value="2000">½×</option>
+      <option value="1000" selected>1×</option>
+      <option value="500">2×</option>
+      <option value="200">5×</option>
+      <option value="80">MAX</option>
+    </select>
+  </div>
+</div>
+
+<!-- ── Stage ── -->
+<div id="stage">
+
+  <!-- Left: event feed -->
+  <div id="event-panel">
+    <div id="event-header">
+      <div class="eh-title">SIGNAL HISTORY</div>
+      <div class="eh-count" id="feed-count">0</div>
+    </div>
+    <div id="event-feed"></div>
+  </div>
+
+  <!-- Right: canvas + stats -->
+  <div id="canvas-panel">
+    <canvas id="replay-canvas"></canvas>
+    <canvas id="anim-canvas"></canvas>
+
+    <!-- Stats overlay -->
+    <div id="stats-overlay">
+      <div class="so-title">◈ LIVE STATS</div>
+      <div class="so-stat"><span class="so-lbl">WIN RATE</span><span class="so-val win" id="s-wr">—</span></div>
+      <div class="so-bar"><div class="so-bar-fill" id="s-wr-bar" style="width:0%"></div></div>
+      <div class="so-stat"><span class="so-lbl">TOTAL SIGNALS</span><span class="so-val" id="s-total">0</span></div>
+      <div class="so-stat"><span class="so-lbl">WINS</span><span class="so-val win" id="s-wins">0</span></div>
+      <div class="so-stat"><span class="so-lbl">LOSSES</span><span class="so-val loss" id="s-losses">0</span></div>
+      <div class="so-stat"><span class="so-lbl">CROWS HATCHED</span><span class="so-val" id="s-crows">0</span></div>
+      <div class="so-stat"><span class="so-lbl">EGGS BURNED</span><span class="so-val loss" id="s-eggs">0</span></div>
+      <div class="so-stat"><span class="so-lbl">EPOCH</span><span class="so-val" id="s-epoch">ORIGIN</span></div>
+    </div>
+
+    <!-- Epoch caption -->
+    <div id="epoch-caption">
+      <div class="ec-stage" id="ec-stage">◈ ORIGIN</div>
+      <div class="ec-desc"  id="ec-desc">The organism before it had memory.</div>
+      <div class="ec-notes" id="ec-notes"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// BURNCROW REPLAY ENGINE
+// ══════════════════════════════════════════════════════════════
+
+// ── Epoch definitions (from real council data) ──
+const EPOCHS = [
+  {
+    n: 0, id: 'origin', label: 'ORIGIN', date: 'Before Epoch 1',
+    color: '#d4a830', tabColor: '#d4a830',
+    stage: '🌑 Origin', desc: 'Before the machine. The idea before the organism.',
+    wr: null, trades: 0, patterns: 0,
+    notes: 'The brncrw/ folder is created. A name. A metaphor. A philosophy. Burn what doesn\'t work. Crow what remains. Before any signal was ever resolved.',
+    events: [
+      { type:'milestone', icon:'📁', label:'brncrw/ created',       desc:'The organism\'s birthplace on disk. A folder. An intention.',  t:0.05 },
+      { type:'milestone', icon:'✍️',  label:'Concept crystallized',  desc:'A crow that learns from the market like a living organism.',    t:0.2  },
+      { type:'milestone', icon:'🎨', label:'BurnCrow named',         desc:'Burn what doesn\'t work. Crow what remains.',                  t:0.4  },
+      { type:'milestone', icon:'🔥', label:'Philosophy locked',      desc:'Pattern memory. No emotion. Sovereignty through data.',        t:0.6  },
+      { type:'milestone', icon:'🐦‍⬛', label:'Flock metaphor born',   desc:'Wins create crows. Losses burn eggs. The mountain grows.',     t:0.85 },
+    ]
+  },
+  {
+    n: 1, id: 'epoch1', label: 'EPOCH I', date: 'Mar 7, 2026 · 9:37 PM',
+    color: '#cc88ff', tabColor: '#cc88ff',
+    stage: '🥚 Conception', desc: 'First code — the organism grew a face but had no heartbeat.',
+    wr: null, trades: 0, patterns: 0,
+    notes: 'Session 1. BurnCrow was born as HTML in Claude. No engine running yet. No signals. No memory. Just the idea made visible.',
+    events: [
+      { type:'milestone', icon:'👁',  label:'Oracle UI born',         desc:'The organism grew a face. Visual identity: galactic purple, IBM Plex Mono.', t:0.1 },
+      { type:'milestone', icon:'🏦',  label:'Vault UI born',          desc:'The organism learned to hold wealth.',                                       t:0.3 },
+      { type:'milestone', icon:'📄',  label:'Organism SVG map',       desc:'BTC = skeleton. ETH = blood. SOL = muscle. Body complete.',                  t:0.55},
+      { type:'milestone', icon:'🗺',  label:'Whitepaper generated',   desc:'The organism began writing its own story.',                                  t:0.75},
+      { type:'milestone', icon:'🌱',  label:'End of Session 1',       desc:'An organism with a body but no brain. Ready to wake.',                       t:0.95},
+    ]
+  },
+  {
+    n: 2, id: 'epoch2', label: 'EPOCH II', date: 'Mar 8, 2026 · All Day',
+    color: '#00ff9d', tabColor: '#00ff9d',
+    stage: '🌱 Adolescence', desc: 'The organism woke up — 695 cycles, 2,355 signals, 30 patterns.',
+    wr: 49.0, trades: 2355, patterns: 30,
+    notes: 'The organism has a brain, a memory, a voice, and a council. Win rate climbing from 46.1% to 49.0%. The path to profitability is visible.',
+    events: generateEpoch2Events()
+  },
+  {
+    n: 3, id: 'epoch3', label: 'EPOCH III', date: 'Future',
+    color: '#ff6b1a', tabColor: '#ff6b1a',
+    stage: '🔥 Maturity', desc: 'Win rate breaks 55%. The organism earns its first sovereign cycle.',
+    wr: null, trades: 0, patterns: 0,
+    notes: 'The next epoch. Win rate target: 55%+. The parliament reaches full strength. The mountain grows a new stratum.',
+    events: [
+      { type:'milestone', icon:'🎯', label:'WR 55% Achieved',        desc:'The organism crosses the profitable threshold.',          t:0.3 },
+      { type:'milestone', icon:'⬡',  label:'Parliament Full Elders', desc:'All four elder seats confirmed. Debate sharpens.',       t:0.5 },
+      { type:'milestone', icon:'🏔', label:'New Mountain Stratum',   desc:'A new layer of bedrock. The organism grows deeper.',     t:0.8 },
+    ]
+  }
+];
+
+function generateEpoch2Events() {
+  // Build a synthetic but data-accurate event stream from real pattern data
+  const patternData = [
+    { key:'HOLD|golden|neutral',    wr:88.4, n:199,  wins:176, losses:23  },
+    { key:'HOLD|golden|oversold',   wr:88.2, n:612,  wins:540, losses:72  },
+    { key:'HOLD|late|oversold',     wr:84.8, n:1026, wins:870, losses:156 },
+    { key:'HOLD|late|neutral',      wr:75.0, n:1871, wins:1403,losses:468 },
+    { key:'WAIT|mid|neutral',       wr:74.3, n:381,  wins:283, losses:98  },
+  ];
+  const events = [
+    { type:'milestone', icon:'🔴', label:'Engine ignites',      desc:'burncrow-mistral:latest — Cycle 1. The brain fires for the first time.', t:0.01 },
+    { type:'milestone', icon:'⚡', label:'Cycle 50 — learning', desc:'Win rate: 46.1%. The organism is still finding its patterns.', t:0.04 },
+  ];
+
+  // Sprinkle wins, losses and milestones across the timeline
+  const totalEvents = 60;
+  for(let i=0;i<totalEvents;i++){
+    const t = 0.04 + (i / totalEvents) * 0.88;
+    const pat = patternData[Math.floor(Math.random()*patternData.length)];
+    const isWin = Math.random() < (pat.wr/100);
+    // Occasional milestones
+    if(i === 10) { events.push({ type:'milestone', icon:'🧠', label:'Pattern 17 discovered',   desc:'HOLD|golden|neutral — 88.4% win rate. The organism\'s most reliable signal.', t }); continue; }
+    if(i === 20) { events.push({ type:'milestone', icon:'🌙', label:'Galactic calendar wired', desc:'Lunar phases integrated. The cosmos and the chart speak together.', t }); continue; }
+    if(i === 28) { events.push({ type:'milestone', icon:'🎙', label:'Voice awakened',          desc:'The oracle begins narrating its own thoughts. The broadcast is born.', t }); continue; }
+    if(i === 38) { events.push({ type:'milestone', icon:'🏛', label:'Council opens',           desc:'The parliament chamber opens. Experienced traders challenge the oracle.', t }); continue; }
+    if(i === 48) { events.push({ type:'milestone', icon:'🗺', label:'Society born',            desc:'The parliament. Four elders. Three scouts. Three fledglings. The flock lives.', t }); continue; }
+
+    const pattern = pat.key.split('|');
+    events.push({
+      type: isWin ? 'win' : 'loss',
+      icon: isWin ? '🪶' : '🥚',
+      label: isWin ? `WIN — ${pattern[0]}` : `LOSS — ${pattern[0]}`,
+      desc: `${pat.key} · WR ${pat.wr}% · Cycle ${Math.floor(100+i*9.5)}`,
+      wr: pat.wr,
+      t,
+      pattern: pat.key
+    });
+  }
+
+  events.push({ type:'milestone', icon:'🐦‍⬛', label:'Cycle 695 — LIVE',  desc:'695 cycles complete. 2,355 signals resolved. Win rate: 49.0%. The organism lives.', t:0.97 });
+  return events.sort((a,b)=>a.t-b.t);
+}
+
+// ── Playback state ──
+let currentEpochIdx = 0;
+let currentEventIdx = -1;
+let playing = false;
+let playInterval = null;
+let playSpeed = 1000;
+let stats = { wins:0, losses:0, crows:0, eggs:0 };
+
+// ── Canvas setup ──
+const canvas = document.getElementById('replay-canvas');
+const actx   = document.getElementById('anim-canvas');
+const ctx    = canvas.getContext('2d');
+const actxC  = actx.getContext('2d');
+
+function resizeCanvas(){
+  const panel = document.getElementById('canvas-panel');
+  const W = panel.clientWidth;
+  const H = panel.clientHeight || window.innerHeight - 180;
+  canvas.width  = actx.width  = W;
+  canvas.height = actx.height = Math.max(H, 320);
+  initClouds(W);
+}
+window.addEventListener('resize', resizeCanvas);
+
+// ── Mountain world state ──
+let mountainParticles = [];
+let crows = [];
+let waterDrops = [];
+let clouds = [];
+let t_anim = 0;
+let animRaf = null;
+
+// Initialize clouds
+function initClouds(W) {
+  clouds = Array.from({length:5}, (_,i) => ({
+    x: W * (i/4),
+    y: 0.08 + Math.random()*0.12,
+    w: 0.12 + Math.random()*0.1,
+    h: 0.04 + Math.random()*0.03,
+    spd: 0.00015 + Math.random()*0.0001,
+    alpha: 0.3 + Math.random()*0.3,
+    rain: Math.random() < 0.4,
+    rainDrops: []
+  }));
+}
+
+// ── Full mountain world draw ──
+function drawMountain(winRate) {
+  const W = canvas.width, H = canvas.height;
+  if(W === 0 || H === 0) return;
+  ctx.clearRect(0,0,W,H);
+  if(clouds.length === 0) initClouds(W);
+
+  const wr = winRate || getCurrentWR() || 46;
+  const wrPct = Math.max(0, Math.min(100, wr)) / 100;
+
+  // ── LAYER 1: Sky ──
+  const skyG = ctx.createLinearGradient(0,0,0,H*0.72);
+  skyG.addColorStop(0,   '#00000a');
+  skyG.addColorStop(0.4, '#040118');
+  skyG.addColorStop(1,   '#0a0528');
+  ctx.fillStyle = skyG;
+  ctx.fillRect(0,0,W,H*0.72);
+
+  // Stars (seeded, not random each frame)
+  for(let i=0;i<60;i++){
+    const sx=(i*137.508)%W, sy=(i*97.31)%(H*0.45);
+    const twinkle = 0.4 + 0.3*Math.sin(t_anim*0.8 + i);
+    ctx.globalAlpha = twinkle * 0.7;
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(sx,sy,i%7===0?1.4:0.6,0,Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // ── LAYER 2: Ocean / base water ──
+  const oceanTop = H * 0.82;
+  const oceanG = ctx.createLinearGradient(0, oceanTop, 0, H);
+  oceanG.addColorStop(0,   'rgba(0,40,80,.85)');
+  oceanG.addColorStop(0.4, 'rgba(0,25,55,.95)');
+  oceanG.addColorStop(1,   'rgba(0,10,30,1)');
+  ctx.fillStyle = oceanG;
+  ctx.fillRect(0, oceanTop, W, H - oceanTop);
+
+  // Ocean waves (animated)
+  ctx.strokeStyle = 'rgba(0,150,220,.18)';
+  ctx.lineWidth = 1.5;
+  for(let w=0;w<3;w++){
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=8){
+      const y = oceanTop + 4 + w*6 + 3*Math.sin((x/W)*Math.PI*6 + t_anim*0.6 + w*1.2);
+      w===0 && x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+
+  // ── LAYER 3: Mountain geometry ──
+  // Peak height driven by win rate (higher WR = taller mountain)
+  const peakY  = H * (0.52 - wrPct * 0.22);   // 0.52 at 0% → 0.30 at 100%
+  const peakX  = W * 0.42;
+
+  // Mountain path
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.92);
+  ctx.bezierCurveTo(W*0.08, H*0.88,  W*0.15, H*0.78,  W*0.22, H*0.72);
+  ctx.bezierCurveTo(W*0.28, H*0.66,  W*0.33, peakY+H*0.12, peakX, peakY);
+  ctx.bezierCurveTo(W*0.52, peakY+H*0.06, W*0.60, H*0.65, W*0.68, H*0.72);
+  ctx.bezierCurveTo(W*0.77, H*0.79,  W*0.88, H*0.85, W, H*0.89);
+  ctx.lineTo(W, H*0.92);
+  ctx.lineTo(0, H*0.92);
+  ctx.closePath();
+
+  const mtnG = ctx.createLinearGradient(0, peakY, 0, H*0.92);
+  mtnG.addColorStop(0,   '#180a2a');
+  mtnG.addColorStop(0.35,'#120820');
+  mtnG.addColorStop(0.7, '#0c0618');
+  mtnG.addColorStop(1,   '#080412');
+  ctx.fillStyle = mtnG;
+  ctx.fill();
+
+  // Mountain edge highlight
+  ctx.strokeStyle = 'rgba(180,140,60,.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // ── LAYER 4: Geological strata (visible inside mountain) ──
+  const strataCount = Math.floor(2 + wrPct * 5);
+  for(let s=0;s<strataCount;s++){
+    const sy = peakY + H*0.08 + s * H*0.06;
+    if(sy > H*0.88) break;
+    ctx.beginPath();
+    const sx1 = W * (0.15 + s*0.02);
+    const sx2 = W * (0.72 - s*0.02);
+    ctx.moveTo(sx1, sy);
+    ctx.bezierCurveTo(sx1+W*0.15, sy+5, sx2-W*0.15, sy-3, sx2, sy);
+    const age = s/strataCount;
+    ctx.strokeStyle = `rgba(${100+s*15},${60+s*8},${180-s*10},${0.08+age*0.06})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // ── LAYER 5: Gold veins ──
+  const veinCount = Math.floor(wrPct * 14);
+  for(let v=0;v<veinCount;v++){
+    const vx = W*(0.2 + (v/veinCount)*0.45);
+    const brightness = 0.08 + (v/veinCount)*0.1;
+    ctx.strokeStyle = `rgba(212,168,48,${brightness})`;
+    ctx.lineWidth = v%3===0 ? 1.5 : 0.8;
+    ctx.beginPath();
+    ctx.moveTo(vx, H*0.88);
+    ctx.bezierCurveTo(
+      vx+10, H*0.75,
+      vx-8,  H*0.6 + v*3,
+      vx+5,  peakY + H*0.15 + v*4
+    );
+    ctx.stroke();
+  }
+
+  // ── LAYER 6: Snow cap (melts as WR rises — higher performance = warmer mountain) ──
+  const snowPct = Math.max(0, 0.85 - wrPct * 1.1);
+  if(snowPct > 0.05){
+    const snowBase = peakY + H * snowPct * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(peakX - W*0.08, snowBase);
+    ctx.bezierCurveTo(peakX-W*0.04, snowBase-H*0.02, peakX, peakY, peakX+W*0.04, snowBase-H*0.01);
+    ctx.bezierCurveTo(peakX+W*0.07, snowBase+H*0.01, peakX+W*0.06, snowBase, peakX+W*0.08, snowBase);
+    ctx.closePath();
+    const snowG = ctx.createRadialGradient(peakX, peakY, 0, peakX, snowBase, H*0.1);
+    snowG.addColorStop(0, `rgba(230,240,255,${0.6*snowPct+0.2})`);
+    snowG.addColorStop(1, 'rgba(200,210,240,0)');
+    ctx.fillStyle = snowG;
+    ctx.fill();
+  }
+
+  // ── LAYER 7: Magma chamber (visible at base, glows with losses) ──
+  const magmaIntensity = Math.min(0.85, 0.1 + stats.eggs * 0.008);
+  const magmaY = H * 0.78;
+  const magmaG = ctx.createRadialGradient(peakX, H, 0, peakX, H, W*0.45);
+  magmaG.addColorStop(0,   `rgba(255,${Math.floor(40+stats.eggs*2)},0,${magmaIntensity})`);
+  magmaG.addColorStop(0.4, `rgba(200,30,0,${magmaIntensity*0.5})`);
+  magmaG.addColorStop(1,   'rgba(100,10,0,0)');
+  ctx.fillStyle = magmaG;
+  ctx.fillRect(0, magmaY, W, H - magmaY);
+
+  // Magma cracks
+  if(stats.eggs > 5){
+    const crackCount = Math.min(8, Math.floor(stats.eggs / 4));
+    for(let c=0;c<crackCount;c++){
+      const cx = W*(0.2+c*0.08);
+      ctx.strokeStyle = `rgba(255,${60+c*10},0,${0.15+c*0.02})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, H);
+      ctx.bezierCurveTo(cx+5,H*0.94, cx-3,H*0.88, cx+2,H*0.82);
+      ctx.stroke();
+    }
+  }
+
+  // ── LAYER 8: Waterfall / stream (right side of mountain) ──
+  const streamX = W*0.62;
+  const streamTopY = peakY + H*0.1;
+  const streamBotY = H*0.82;  // meets ocean
+  ctx.strokeStyle = `rgba(80,180,255,${0.15 + wrPct*0.15})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(streamX, streamTopY);
+  ctx.bezierCurveTo(streamX+8, streamTopY+H*0.1, streamX-5, streamTopY+H*0.2, streamX+3, streamTopY+H*0.3);
+  ctx.bezierCurveTo(streamX+10, streamTopY+H*0.4, streamX-3, streamTopY+H*0.5, streamX+5, streamBotY);
+  ctx.stroke();
+
+  // Stream sparkles (animated)
+  for(let d=0;d<4;d++){
+    const prog = ((t_anim*0.3 + d*0.25) % 1);
+    const sx = streamX + 8*Math.sin(prog*Math.PI*3);
+    const sy = streamTopY + prog*(streamBotY-streamTopY);
+    ctx.globalAlpha = (1-prog)*0.5;
+    ctx.fillStyle = '#88ddff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // ── LAYER 9: Clouds ──
+  const now = t_anim;
+  clouds.forEach((cloud, ci) => {
+    cloud.x += cloud.spd * W;
+    if(cloud.x > W * 1.2) cloud.x = -W * 0.2;
+    const cx = cloud.x, cy = H * cloud.y;
+    const cw = W * cloud.w, ch = H * cloud.h;
+
+    // Cloud body (puffy)
+    ctx.globalAlpha = cloud.alpha * 0.6;
+    const cloudG = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw*0.6);
+    cloudG.addColorStop(0, 'rgba(180,160,220,.9)');
+    cloudG.addColorStop(0.6,'rgba(120,100,160,.4)');
+    cloudG.addColorStop(1,  'rgba(80,60,120,0)');
+    ctx.fillStyle = cloudG;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, cw*0.5, ch*0.7, 0, 0, Math.PI*2);
+    ctx.fill();
+    // Second puff
+    ctx.beginPath();
+    ctx.ellipse(cx+cw*0.25, cy+ch*0.1, cw*0.35, ch*0.5, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx-cw*0.2, cy+ch*0.15, cw*0.3, ch*0.45, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Rain from cloud
+    if(cloud.rain){
+      for(let r=0;r<5;r++){
+        const rdrop = ((now*0.5 + r*0.2 + ci*0.3) % 1);
+        const rx = cx - cw*0.2 + r*(cw*0.1);
+        const ry = cy + ch*0.5 + rdrop * H * 0.2;
+        ctx.globalAlpha = (1-rdrop)*0.4;
+        ctx.strokeStyle = '#aaddff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry); ctx.lineTo(rx-2, ry+8);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  });
+
+  // ── LAYER 10: Vapor / evaporation rising from ocean ──
+  for(let v=0;v<6;v++){
+    const vx = W*(0.05 + v*0.16);
+    const vapProg = ((t_anim*0.18 + v*0.17) % 1);
+    const vy = H*0.82 - vapProg * H*0.35;
+    ctx.globalAlpha = vapProg < 0.5 ? vapProg*0.3 : (1-vapProg)*0.3;
+    ctx.strokeStyle = 'rgba(100,160,220,.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(vx, H*0.82);
+    ctx.bezierCurveTo(vx+8*Math.sin(vapProg*Math.PI*2), vy+H*0.1, vx-6, vy+H*0.05, vx, vy);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // ── LAYER 11: Settled ember coals ──
+  mountainParticles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.alpha * (0.5 + 0.3*Math.sin(t_anim*2 + p.x));
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // ── LAYER 12: Perched crows ──
+  crows.forEach(c => {
+    ctx.save();
+    ctx.font = `${c.size}px serif`;
+    ctx.globalAlpha = c.alpha;
+    ctx.fillText('🐦‍⬛', c.x, c.y);
+    ctx.restore();
+  });
+
+  // ── LABEL: Win rate at peak ──
+  if(wr > 0){
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.fillRect(peakX - 52, peakY - 28, 104, 18);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(212,168,48,.8)';
+    ctx.font = "600 10px 'IBM Plex Mono',monospace";
+    ctx.textAlign = 'center';
+    ctx.fillText(`${wr.toFixed(1)}% WIN RATE · EPOCH ${(EPOCHS[currentEpochIdx]||{}).label||''}`, peakX, peakY - 14);
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  t_anim += 0.016;
+}
+
+// ── Continuous animation loop ──
+function startMountainLoop(){
+  if(animRaf) cancelAnimationFrame(animRaf);
+  function loop(){ drawMountain(getCurrentWR()); animRaf = requestAnimationFrame(loop); }
+  loop();
+}
+
+// ── Render epoch tabs ──
+function renderEpochTabs() {
+  const track = document.getElementById('epoch-track');
+  track.innerHTML = EPOCHS.map((ep, i) => `
+    <div class="epoch-tab ${i===currentEpochIdx?'active':''}"
+         style="--tab-color:${ep.tabColor}"
+         onclick="jumpToEpoch(${i})">
+      <div class="et-label">${ep.label}</div>
+      <div class="et-name">${ep.stage}</div>
+      <div class="et-wr">${ep.wr !== null ? ep.wr+'%' : '—'}</div>
+      ${ep.id==='epoch2'?'<div class="et-live">● LIVE</div>':''}
+    </div>`).join('');
+}
+
+// ── Render event feed ──
+function renderFeed(epochIdx, upToEventIdx) {
+  const ep = EPOCHS[epochIdx];
+  const events = ep.events.slice(0, upToEventIdx + 1);
+  const feed = document.getElementById('event-feed');
+  feed.innerHTML = events.map((ev, i) => `
+    <div class="event-item ${ev.type} ${i===upToEventIdx?'active':''}"
+         onclick="jumpToEvent(${epochIdx},${i})">
+      <div class="ei-bar"></div>
+      <div class="ei-icon">${ev.icon}</div>
+      <div class="ei-body">
+        <div class="ei-label ${ev.type}">${ev.label}</div>
+        <div class="ei-desc">${ev.desc}</div>
+        <div class="ei-time">${ev.type==='win'?'✓ CONFIRMED':ev.type==='loss'?'✗ FAILED':'◈ MILESTONE'} · T=${ev.t.toFixed(2)}</div>
+      </div>
+      ${ev.wr ? `<div class="ei-wr" style="color:${ev.wr>60?'var(--alive)':ev.wr>50?'var(--gold)':'var(--blood)'}">${ev.wr}%</div>` : ''}
+    </div>`).join('');
+  document.getElementById('feed-count').textContent = events.length;
+  // Scroll to bottom
+  feed.scrollTop = feed.scrollHeight;
+}
+
+// ── Spawn win animation (crow hatches from egg) ──
+function animateWin(epochColor) {
+  const panel = document.getElementById('canvas-panel');
+  const W = panel.clientWidth, H = canvas.height;
+
+  // Egg crack → crow rise
+  const x = W * (0.2 + Math.random() * 0.6);
+  const y = H * (0.5 + Math.random() * 0.25);
+
+  // Egg first
+  const egg = document.createElement('div');
+  egg.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:22px;z-index:50;pointer-events:none;animation:eggcrack .4s ease-out;`;
+  egg.textContent = '🥚';
+  panel.appendChild(egg);
+
+  // Then crow hatches
+  setTimeout(() => {
+    egg.remove();
+    const crow = document.createElement('div');
+    crow.className = 'crow-hatch';
+    crow.style.cssText = `left:${x-12}px;top:${y}px;`;
+    crow.innerHTML = `🐦‍⬛<div style="font-size:8px;font-family:'Bebas Neue';color:${epochColor};letter-spacing:.1em;margin-top:-4px;">WIN</div>`;
+    panel.appendChild(crow);
+    setTimeout(() => crow.remove(), 3000);
+
+    // Add perched crow to mountain
+    crows.push({ x: W*(0.15+Math.random()*0.7), y: canvas.height*(0.3+Math.random()*0.35), size: 14+Math.random()*6, alpha: 0.7+Math.random()*.3 });
+    if(crows.length > 30) crows.shift(); // cap
+    drawMountain(getCurrentWR(), EPOCHS[currentEpochIdx].events);
+  }, 400);
+
+  // Spark particles
+  spawnParticles(x, y, epochColor, 'win');
+}
+
+// ── Spawn loss animation (egg burns, ember settles) ──
+function animateLoss() {
+  const panel = document.getElementById('canvas-panel');
+  const W = panel.clientWidth, H = canvas.height;
+  const x = W * (0.2 + Math.random() * 0.6);
+  const y = H * (0.4 + Math.random() * 0.3);
+
+  // Burn egg
+  const egg = document.createElement('div');
+  egg.className = 'egg-burn';
+  egg.style.cssText = `left:${x}px;top:${y}px;`;
+  egg.textContent = '🥚';
+  panel.appendChild(egg);
+  setTimeout(() => egg.remove(), 2500);
+
+  // Ember particles settle
+  const emberCount = 3 + Math.floor(Math.random()*4);
+  for(let i=0;i<emberCount;i++){
+    setTimeout(() => {
+      const em = document.createElement('div');
+      em.className = 'ember-settle';
+      em.style.cssText = `left:${x+(Math.random()-.5)*40}px;top:${y+10}px;`;
+      em.textContent = ['🔥','✦','•'][Math.floor(Math.random()*3)];
+      panel.appendChild(em);
+      setTimeout(()=>em.remove(), 2000);
+    }, i * 200);
+  }
+
+  // Add coal to mountain
+  mountainParticles.push({
+    x: canvas.width * (0.1 + Math.random() * 0.8),
+    y: canvas.height * (0.75 + Math.random() * 0.22),
+    r: 2 + Math.random() * 3,
+    color: `hsl(${15+Math.random()*25},90%,${35+Math.random()*20}%)`,
+    alpha: 0.4 + Math.random() * 0.4
+  });
+  if(mountainParticles.length > 200) mountainParticles.shift();
+  drawMountain(getCurrentWR(), EPOCHS[currentEpochIdx].events);
+}
+
+// ── Milestone animation ──
+function animateMilestone(icon, epochColor) {
+  const panel = document.getElementById('canvas-panel');
+  const W = panel.clientWidth, H = canvas.height;
+  const x = W * (0.3 + Math.random() * 0.4);
+  const y = H * (0.25 + Math.random() * 0.3);
+
+  const burst = document.createElement('div');
+  burst.className = 'milestone-burst';
+  burst.style.cssText = `left:${x}px;top:${y}px;filter:drop-shadow(0 0 12px ${epochColor});`;
+  burst.textContent = icon;
+  panel.appendChild(burst);
+  setTimeout(() => burst.remove(), 2000);
+
+  // Gold ring pulse
+  spawnParticles(x, y, epochColor, 'milestone');
+}
+
+// ── Particle sparks ──
+function spawnParticles(cx, cy, color, type) {
+  const count = type === 'win' ? 14 : type === 'milestone' ? 20 : 8;
+  const W = actx.width, H = actx.height;
+  const particles = Array.from({length:count}, () => {
+    const a = Math.random() * Math.PI * 2;
+    const spd = type==='milestone' ? 4+Math.random()*6 : 2+Math.random()*4;
+    return { x:cx, y:cy, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd-2, life:1, decay:0.025+Math.random()*0.02, color };
+  });
+  let rafId;
+  function draw() {
+    let alive = false;
+    for(const p of particles){
+      if(p.life<=0) continue;
+      alive = true;
+      actxC.save();
+      actxC.globalAlpha = p.life * 0.85;
+      actxC.fillStyle = p.color;
+      actxC.beginPath();
+      actxC.arc(p.x, p.y, 2.5, 0, Math.PI*2);
+      actxC.fill();
+      actxC.restore();
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+      p.life -= p.decay;
+    }
+    if(alive) rafId = requestAnimationFrame(draw);
+    else { actxC.clearRect(0,0,W,H); }
+  }
+  actxC.clearRect(0,0,W,H);
+  draw();
+}
+
+// ── Current WR calculation ──
+function getCurrentWR() {
+  const ep = EPOCHS[currentEpochIdx];
+  // If playing through events, calculate running WR
+  if(currentEventIdx >= 0){
+    const events = ep.events.slice(0, currentEventIdx+1);
+    const wins = events.filter(e=>e.type==='win').length;
+    const total = events.filter(e=>e.type==='win'||e.type==='loss').length;
+    if(total > 0) return (wins/total)*100;
+  }
+  return ep.wr || 46;
+}
+
+// ── Update stats panel ──
+function updateStats() {
+  const ep = EPOCHS[currentEpochIdx];
+  const events = ep.events.slice(0, currentEventIdx+1);
+  const wins   = events.filter(e=>e.type==='win').length;
+  const losses = events.filter(e=>e.type==='loss').length;
+  const total  = wins + losses;
+  const wr     = total > 0 ? (wins/total*100) : 0;
+
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-wins').textContent  = wins;
+  document.getElementById('s-losses').textContent = losses;
+  document.getElementById('s-crows').textContent = stats.crows;
+  document.getElementById('s-eggs').textContent  = stats.eggs;
+  document.getElementById('s-epoch').textContent = ep.label;
+  document.getElementById('s-wr').textContent    = total > 0 ? wr.toFixed(1)+'%' : '—';
+  document.getElementById('s-wr-bar').style.width = wr+'%';
+
+  // Timeline scrubber
+  const allEvents = ep.events.length;
+  const pct = allEvents > 0 ? ((currentEventIdx+1)/allEvents)*100 : 0;
+  document.getElementById('pb-fill').style.width = pct+'%';
+  document.getElementById('pb-head').style.left  = pct+'%';
+  document.getElementById('pb-time').textContent = `${currentEventIdx+1} / ${allEvents}`;
+}
+
+// ── Update epoch caption ──
+function updateCaption() {
+  const ep = EPOCHS[currentEpochIdx];
+  const ev = ep.events[currentEventIdx];
+  document.getElementById('ec-stage').textContent = ep.stage + ' — ' + ep.date;
+  document.getElementById('ec-desc').textContent  = ev ? ev.label + ': ' + ev.desc : ep.desc;
+  document.getElementById('ec-notes').textContent = ep.notes;
+}
+
+// ── Play one event ──
+function playEvent(epochIdx, eventIdx) {
+  currentEpochIdx = epochIdx;
+  currentEventIdx = eventIdx;
+  const ep = EPOCHS[epochIdx];
+  const ev = ep.events[eventIdx];
+  if(!ev) return;
+
+  if(ev.type === 'win')       { stats.crows++; animateWin(ep.color); }
+  else if(ev.type === 'loss') { stats.eggs++;  animateLoss(); }
+  else                        { animateMilestone(ev.icon, ep.color); }
+
+  renderFeed(epochIdx, eventIdx);
+  updateStats();
+  updateCaption();
+  renderEpochTabs();
+  drawMountain(getCurrentWR());
+}
+
+// ── Step forward ──
+function stepEvent(dir) {
+  const ep = EPOCHS[currentEpochIdx];
+  const newIdx = currentEventIdx + dir;
+  if(newIdx >= 0 && newIdx < ep.events.length){
+    playEvent(currentEpochIdx, newIdx);
+  } else if(dir > 0 && currentEpochIdx < EPOCHS.length - 1){
+    // advance to next epoch
+    jumpToEpoch(currentEpochIdx + 1);
+  }
+}
+
+// ── Toggle play ──
+function togglePlay() {
+  playing = !playing;
+  const btn = document.getElementById('btn-play');
+  if(playing){
+    btn.textContent = '⏸ PAUSE'; btn.classList.add('active');
+    playInterval = setInterval(()=>{
+      const ep = EPOCHS[currentEpochIdx];
+      if(currentEventIdx + 1 < ep.events.length){
+        stepEvent(1);
+      } else if(currentEpochIdx < EPOCHS.length - 1){
+        jumpToEpoch(currentEpochIdx + 1);
+      } else {
+        togglePlay(); // end of all epochs
+      }
+    }, playSpeed);
+  } else {
+    btn.textContent = '▶ PLAY'; btn.classList.remove('active');
+    clearInterval(playInterval);
+  }
+}
+
+// ── Jump to epoch ──
+function jumpToEpoch(idx) {
+  if(playing) togglePlay();
+  currentEpochIdx = idx;
+  currentEventIdx = -1;
+  stats = { wins:0, losses:0, crows:0, eggs:0 };
+  crows = [];
+  mountainParticles = [];
+  renderEpochTabs();
+  renderFeed(idx, -1);
+  updateStats();
+  updateCaption();
+  drawMountain(EPOCHS[idx].wr || 46);
+}
+
+// ── Jump to specific event ──
+function jumpToEvent(epochIdx, eventIdx) {
+  if(playing) togglePlay();
+  // Replay all events up to this point
+  stats = { wins:0, losses:0, crows:0, eggs:0 };
+  crows = [];
+  mountainParticles = [];
+  const ep = EPOCHS[epochIdx];
+  for(let i=0;i<=eventIdx;i++){
+    const ev = ep.events[i];
+    if(ev.type==='win')  { stats.crows++; crows.push({ x:canvas.width*(0.15+Math.random()*0.7), y:canvas.height*(0.3+Math.random()*0.35), size:14+Math.random()*6, alpha:0.6+Math.random()*.4 }); }
+    if(ev.type==='loss') { stats.eggs++;  mountainParticles.push({ x:canvas.width*(0.1+Math.random()*0.8), y:canvas.height*(0.75+Math.random()*0.22), r:2+Math.random()*3, color:`hsl(${20+Math.random()*20},80%,${35+Math.random()*20}%)`, alpha:0.35+Math.random()*0.4 }); }
+  }
+  currentEpochIdx = epochIdx;
+  currentEventIdx = eventIdx;
+  renderEpochTabs();
+  renderFeed(epochIdx, eventIdx);
+  updateStats();
+  updateCaption();
+  drawMountain(getCurrentWR());
+}
+
+// ── Rewind ──
+function rewind() {
+  if(playing) togglePlay();
+  jumpToEpoch(0);
+}
+
+// ── Scrub click ──
+function scrubClick(e) {
+  const bar = document.getElementById('pb-timeline');
+  const rect = bar.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const ep = EPOCHS[currentEpochIdx];
+  const targetIdx = Math.floor(pct * ep.events.length);
+  jumpToEvent(currentEpochIdx, Math.min(targetIdx, ep.events.length-1));
+}
+
+// ── Speed ──
+function setSpeed(v) {
+  playSpeed = parseInt(v);
+  if(playing){ clearInterval(playInterval); togglePlay(); togglePlay(); }
+}
+
+// ── CSS egg crack ──
+const s = document.createElement('style');
+s.textContent = `@keyframes eggcrack{0%{transform:scale(1) rotate(0)}25%{transform:scale(1.2) rotate(-10deg)}50%{transform:scale(.9) rotate(12deg)}75%{transform:scale(1.1) rotate(-6deg)}100%{transform:scale(0) rotate(20deg);opacity:0;}}`;
+document.head.appendChild(s);
+
+// ── Init ──
+resizeCanvas();
+renderEpochTabs();
+jumpToEpoch(0);
+startMountainLoop();
+setTimeout(() => { jumpToEpoch(2); }, 400);
+</script>
+</body>
+</html>

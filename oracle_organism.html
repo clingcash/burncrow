@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle Organism · State Monitor v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:  #010608;
+  --deep:  #030d12;
+  --dark:  #061520;
+  --mid:   #0a2030;
+  --rim:   #0f3448;
+  --text:  #9cc8d8;
+  --dim:   #2a5060;
+  --muted: #4a7080;
+
+  --rest:        #0088cc;
+  --alert:       #ddaa00;
+  --active:      #00ff9d;
+  --recovery:    #ff7700;
+  --resilience:  #aa66ff;
+
+  --cortisol:    #ff4444;
+  --dopamine:    #44aaff;
+  --adrenaline:  #ffaa00;
+  --serotonin:   #44ff88;
+
+  --cascade-long:    #00ff9d;
+  --cascade-short:   #ff4444;
+  --cascade-neutral: #4a7080;
+  --cascade-peak:    #ffaa00;
+
+  --r: 3px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--void); color: var(--text);
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0,136,204,0.03) 0%, transparent 60%),
+    linear-gradient(rgba(10,32,48,.6) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10,32,48,.6) 1px, transparent 1px);
+  background-size: 100% 100%, 60px 60px, 60px 60px;
+  pointer-events:none; z-index:0;
+  animation: breathe 8s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+.frame {
+  position:relative; z-index:1;
+  display:grid; grid-template-rows: 56px 1fr 48px;
+  min-height:100vh;
+}
+
+/* ── Header ── */
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px;
+  border-bottom:1px solid var(--rim);
+  background:rgba(3,13,18,0.92); backdrop-filter:blur(8px);
+}
+.logo {
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px; font-weight:300; letter-spacing:6px;
+  color:#fff; text-transform:uppercase;
+}
+.logo em { font-style:italic; color:var(--muted); }
+.state-badge {
+  display:flex; align-items:center; gap:10px;
+  font-size:10px; letter-spacing:3px; font-weight:700;
+  text-transform:uppercase; padding:5px 14px; border-radius:2px;
+  border:1px solid currentColor; transition:all 1s ease;
+}
+.state-glyph { font-size:16px; animation:pulse-glyph 3s ease-in-out infinite; }
+@keyframes pulse-glyph { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
+.htime { color:var(--muted); font-size:9px; }
+
+/* ── 5-column grid ── */
+.body {
+  display:grid;
+  grid-template-columns: 240px 1fr 180px 1fr 240px;
+  gap:1px; background:var(--rim); overflow:hidden;
+}
+
+/* ── Panels ── */
+.panel {
+  background:var(--deep); display:flex; flex-direction:column; overflow:hidden;
+}
+.panel-head {
+  padding:7px 14px; border-bottom:1px solid var(--mid);
+  font-size:8px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--muted); display:flex; justify-content:space-between;
+  align-items:center; flex-shrink:0;
+}
+.panel-head .accent { color:var(--text); }
+.panel-body { padding:10px 14px; overflow-y:auto; flex:1; }
+
+/* ── Vitals ── */
+.vital-row {
+  display:flex; align-items:center; padding:6px 0;
+  border-bottom:1px solid rgba(15,52,72,.4); gap:8px;
+}
+.vital-row:last-child { border:none; }
+.vital-label { font-size:8px; letter-spacing:2px; color:var(--muted);
+               text-transform:uppercase; width:72px; flex-shrink:0; }
+.vital-bar   { flex:1; height:3px; background:var(--mid); border-radius:2px; overflow:hidden; }
+.vital-fill  { height:100%; border-radius:2px; transition:width 2s cubic-bezier(.4,0,.2,1); }
+.vital-val   { font-size:11px; font-weight:700; width:38px; text-align:right; }
+
+/* ── Hormones ── */
+.hormone-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:10px 14px; }
+.hormone-cell {
+  background:var(--dark); border:1px solid var(--mid); border-radius:var(--r);
+  padding:8px 10px; position:relative; overflow:hidden;
+}
+.hormone-cell::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.h-cortisol::before   { background:var(--cortisol); }
+.h-dopamine::before   { background:var(--dopamine); }
+.h-adrenaline::before { background:var(--adrenaline); }
+.h-serotonin::before  { background:var(--serotonin); }
+.hormone-name { font-size:7px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+.hormone-val  {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-weight:300; color:#fff; margin-top:3px; transition:all 1s;
+}
+
+/* ── Center: organism ring ── */
+.center { background:var(--deep); display:flex; flex-direction:column; }
+.organism-viz {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:16px; min-height:240px; position:relative;
+}
+.state-ring {
+  width:150px; height:150px; border-radius:50%;
+  position:relative; display:flex; align-items:center; justify-content:center;
+  transition:all 2s ease;
+}
+.state-ring::before {
+  content:''; position:absolute; inset:-2px; border-radius:50%;
+  border:1px solid currentColor; opacity:.3;
+  animation:ring-breathe 4s ease-in-out infinite;
+}
+.state-ring::after {
+  content:''; position:absolute; inset:-8px; border-radius:50%;
+  border:1px solid currentColor; opacity:.1;
+  animation:ring-breathe 4s ease-in-out infinite 1s;
+}
+@keyframes ring-breathe {
+  0%,100%{transform:scale(1);opacity:.15} 50%{transform:scale(1.04);opacity:.3}
+}
+.state-core {
+  width:100%; height:100%; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border:1px solid currentColor; transition:all 2s ease;
+}
+.state-symbol {
+  font-family:'Cormorant Garamond',serif;
+  font-size:44px; font-weight:300; line-height:1; transition:all 1s;
+}
+.state-name { font-size:8px; letter-spacing:4px; text-transform:uppercase;
+              font-weight:700; margin-top:6px; transition:all 1s; }
+.state-age  { font-size:8px; color:var(--muted); margin-top:3px; }
+.state-desc {
+  text-align:center; font-size:9px; color:var(--muted); line-height:1.6;
+  margin-top:12px; max-width:200px;
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+}
+
+/* ── Signal matrix ── */
+.signal-matrix { display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:10px 14px; }
+.signal-cell {
+  background:var(--dark); border:1px solid var(--mid);
+  border-radius:var(--r); padding:7px 9px; position:relative; overflow:hidden;
+}
+.signal-cell::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px; transition:all 1s;
+}
+.signal-cell.s-ARCLONG::after   { background:var(--active); }
+.signal-cell.s-ARCSHORT::after  { background:var(--alert); }
+.signal-cell.s-WAIT::after      { background:var(--dopamine); }
+.signal-cell.s-HOLD::after      { background:var(--dim); }
+.sig-sym  { font-size:11px; font-weight:700; color:#fff; }
+.sig-type { font-size:8px; letter-spacing:1px; margin-top:2px; }
+.sig-type.ARCLONG   { color:var(--active); }
+.sig-type.ARCSHORT  { color:var(--alert); }
+.sig-type.WAIT      { color:var(--dopamine); }
+.sig-type.HOLD      { color:var(--muted); }
+.sig-conf { font-size:9px; color:var(--muted); margin-top:3px; }
+
+/* ── Cascade panel (center-right) ── */
+.cascade-panel { background:var(--deep); display:flex; flex-direction:column; overflow:hidden; }
+.cascade-ring-wrap {
+  display:flex; flex-direction:column; align-items:center; padding:14px 10px 8px;
+}
+.cascade-donut {
+  position:relative; width:100px; height:100px;
+}
+.cascade-donut svg { transform:rotate(-90deg); }
+.cascade-track  { fill:none; stroke:var(--mid); stroke-width:8; }
+.cascade-fill   { fill:none; stroke-width:8; stroke-linecap:round;
+                  transition:stroke-dashoffset 2s ease, stroke 1s ease; }
+.cascade-label {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.cascade-pct  { font-size:18px; font-weight:700; font-family:'Cormorant Garamond',serif; }
+.cascade-dir  { font-size:7px; letter-spacing:2px; text-transform:uppercase; margin-top:1px; }
+.cascade-stage-badge {
+  margin-top:8px; font-size:8px; letter-spacing:3px; text-transform:uppercase;
+  padding:3px 10px; border-radius:2px; border:1px solid currentColor;
+}
+.cascade-narrative {
+  font-size:9px; color:var(--muted); line-height:1.6; padding:8px 14px;
+  font-family:'Cormorant Garamond',serif; font-style:italic; text-align:center;
+  border-top:1px solid var(--mid);
+}
+.cascade-currencies { padding:6px 14px; }
+.ccy-row { display:flex; align-items:center; gap:6px; padding:4px 0; }
+.ccy-organ { font-size:7px; color:var(--dim); width:44px; }
+.ccy-bar   { flex:1; height:2px; background:var(--mid); border-radius:1px; overflow:hidden; position:relative; }
+.ccy-fill  { position:absolute; height:100%; top:0; left:50%; transform:translateX(-50%);
+             border-radius:1px; transition:width 1.5s ease; }
+.ccy-score { font-size:9px; font-weight:700; width:36px; text-align:right; }
+.go-signal-banner {
+  margin:8px 14px; padding:8px; border-radius:var(--r);
+  text-align:center; font-size:8px; letter-spacing:2px; text-transform:uppercase;
+  transition:all 1s;
+}
+.go-signal-banner.go  { background:rgba(0,255,157,.1); border:1px solid var(--active); color:var(--active); }
+.go-signal-banner.wait{ background:rgba(74,112,128,.1); border:1px solid var(--dim); color:var(--muted); }
+.lag-pill {
+  display:inline-block; margin:0 auto 6px; padding:2px 10px;
+  border-radius:10px; background:rgba(255,170,0,.1);
+  border:1px solid rgba(255,170,0,.3); font-size:8px; color:var(--adrenaline);
+}
+
+/* ── Right panels: positions + memory ── */
+.position-card {
+  background:var(--dark); border:1px solid var(--mid); border-radius:var(--r);
+  padding:10px; margin-bottom:7px; border-left:2px solid var(--active);
+}
+.pos-sym   { font-size:12px; font-weight:700; color:#fff; }
+.pos-entry { font-size:8px; color:var(--muted); margin-top:2px; }
+.pos-pnl   { font-size:11px; font-weight:700; margin-top:4px; transition:color .5s; }
+.pos-pnl.pos { color:var(--active); }
+.pos-pnl.neg { color:var(--cortisol); }
+.pos-signal { font-size:7px; color:var(--dim); margin-top:2px; }
+.no-positions { text-align:center; padding:24px 0; color:var(--dim);
+                font-size:9px; line-height:2; }
+.no-positions .glyph { font-size:24px; display:block; margin-bottom:6px;
+                        color:var(--muted); opacity:.4; }
+
+/* Memory / identity panel */
+.identity-stat {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 0; border-bottom:1px solid rgba(15,52,72,.3);
+  font-size:9px;
+}
+.identity-stat:last-child { border:none; }
+.id-label { color:var(--muted); letter-spacing:1px; }
+.id-val   { color:var(--text); font-weight:700; }
+.id-val.green { color:var(--active); }
+.id-val.purple{ color:var(--resilience); }
+
+.scar-item {
+  background:rgba(170,102,255,0.08); border:1px solid rgba(170,102,255,0.2);
+  border-radius:var(--r); padding:6px 9px; margin-bottom:4px;
+}
+.scar-key  { font-size:8px; color:#b088ff; font-weight:700; }
+.scar-meta { font-size:7px; color:var(--muted); margin-top:2px; line-height:1.5; }
+.scar-source { font-size:7px; }
+.scar-source.lived  { color:var(--active); }
+.scar-source.engine { color:var(--dopamine); }
+
+/* Portfolio */
+.portfolio-val {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-weight:300; color:#fff;
+}
+.portfolio-pnl { font-size:10px; margin-top:3px; }
+
+/* Modifier rows */
+.mod-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:4px 0; border-bottom:1px solid rgba(15,52,72,.3); font-size:9px;
+}
+.mod-row:last-child { border:none; }
+.mod-label  { color:var(--muted); letter-spacing:1px; }
+.mod-val    { color:var(--text); font-weight:700; }
+.mod-val.boost    { color:var(--active); }
+.mod-val.suppress { color:var(--cortisol); }
+
+/* Footer */
+footer {
+  border-top:1px solid var(--rim); background:rgba(3,13,18,0.9);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px; font-size:9px; color:var(--dim);
+}
+.foot-status  { display:flex; align-items:center; gap:6px; }
+.foot-dot     { width:5px; height:5px; border-radius:50%; }
+.foot-dot.ok  { background:var(--active); animation:pulse-dot 2s ease-in-out infinite; }
+.foot-dot.err { background:var(--cortisol); }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+.service-dots { display:flex; gap:10px; }
+.svc { display:flex; align-items:center; gap:4px; font-size:8px; }
+.svc-dot { width:4px; height:4px; border-radius:50%; background:var(--dim); }
+.svc-dot.up { background:var(--active); }
+
+.loading { display:flex; align-items:center; justify-content:center;
+           height:60px; color:var(--dim); font-size:9px; letter-spacing:3px; }
+::-webkit-scrollbar { width:2px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--mid); border-radius:1px; }
+</style>
+</head>
+<body>
+<div class="frame">
+
+<header>
+  <div class="logo">Oracle <em>Organism</em> · <em>v2</em></div>
+  <div class="state-badge" id="hdr-badge">
+    <span class="state-glyph" id="hdr-glyph">◌</span>
+    <span id="hdr-state">READING</span>
+  </div>
+  <div class="service-dots" id="svc-dots">
+    <div class="svc"><div class="svc-dot" id="dot-phys"></div><span>phys</span></div>
+    <div class="svc"><div class="svc-dot" id="dot-mem"></div><span>mem</span></div>
+    <div class="svc"><div class="svc-dot" id="dot-casc"></div><span>casc</span></div>
+  </div>
+  <div class="htime" id="hdr-time">—</div>
+</header>
+
+<div class="body">
+
+  <!-- COL 1: Vitals + Hormones + Modifiers -->
+  <div class="panel">
+    <div class="panel-head">
+      <span>Vitals</span>
+      <span class="accent" id="vitals-ts">—</span>
+    </div>
+    <div class="panel-body" id="vitals-body"><div class="loading">SCANNING</div></div>
+
+    <div class="panel-head" style="margin-top:1px">
+      <span>Hormonal State</span>
+      <span class="accent" id="cycles-lbl">—</span>
+    </div>
+    <div class="hormone-grid" id="hormones-body">
+      <div class="hormone-cell h-cortisol"><div class="hormone-name">Cortisol</div><div class="hormone-val" id="h-cortisol">—</div></div>
+      <div class="hormone-cell h-dopamine"><div class="hormone-name">Dopamine</div><div class="hormone-val" id="h-dopamine">—</div></div>
+      <div class="hormone-cell h-adrenaline"><div class="hormone-name">Adrenaline</div><div class="hormone-val" id="h-adrenaline">—</div></div>
+      <div class="hormone-cell h-serotonin"><div class="hormone-name">Serotonin</div><div class="hormone-val" id="h-serotonin">—</div></div>
+    </div>
+
+    <div class="panel-head" style="margin-top:1px">
+      <span>Agent Modifiers</span>
+    </div>
+    <div class="panel-body" id="mods-body"><div class="loading">—</div></div>
+  </div>
+
+  <!-- COL 2: Organism state + Signal matrix + Scar tissue -->
+  <div class="center">
+    <div class="panel-head">
+      <span>Physiological State</span>
+      <span class="accent" id="state-cycles">cycle —</span>
+    </div>
+
+    <div class="organism-viz">
+      <div class="state-ring" id="state-ring">
+        <div class="state-core" id="state-core">
+          <div class="state-symbol" id="state-glyph-big">◌</div>
+          <div class="state-name"  id="state-name-big">READING</div>
+          <div class="state-age"   id="state-age-big">—</div>
+        </div>
+      </div>
+      <div class="state-desc" id="state-desc">Connecting to organism…</div>
+    </div>
+
+    <div class="panel-head" style="border-top:1px solid var(--mid)">
+      <span>Signal Matrix</span>
+      <span class="accent" id="engine-ts">—</span>
+    </div>
+    <div class="signal-matrix" id="signal-matrix">
+      <div class="loading" style="grid-column:1/-1">READING ENGINE</div>
+    </div>
+
+    <div class="panel-head" style="border-top:1px solid var(--mid)">
+      <span>Scar Tissue · Pattern Memory</span>
+      <span class="accent" id="scar-cnt">—</span>
+    </div>
+    <div class="panel-body" id="scar-body" style="max-height:160px">
+      <div class="loading">—</div>
+    </div>
+  </div>
+
+  <!-- COL 3: Cascade (sixth vital sign) -->
+  <div class="cascade-panel">
+    <div class="panel-head">
+      <span>Cascade</span>
+      <span class="accent" id="casc-ts">—</span>
+    </div>
+
+    <div class="cascade-ring-wrap">
+      <div class="cascade-donut" id="casc-donut">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle class="cascade-track" cx="50" cy="50" r="38"/>
+          <circle class="cascade-fill" id="casc-fill" cx="50" cy="50" r="38"
+                  stroke-dasharray="239" stroke-dashoffset="239" stroke="var(--cascade-neutral)"/>
+        </svg>
+        <div class="cascade-label">
+          <div class="cascade-pct" id="casc-pct">—</div>
+          <div class="cascade-dir" id="casc-dir" style="color:var(--muted)">—</div>
+        </div>
+      </div>
+      <div class="cascade-stage-badge" id="casc-stage" style="color:var(--muted)">NEUTRAL</div>
+    </div>
+
+    <div class="go-signal-banner wait" id="go-banner">waiting</div>
+
+    <div id="lag-wrap" style="text-align:center; display:none">
+      <span class="lag-pill" id="lag-pill">—</span>
+    </div>
+
+    <div class="cascade-currencies" id="casc-currencies">
+      <div class="loading">—</div>
+    </div>
+
+    <div class="cascade-narrative" id="casc-narrative">Connecting to cascade detector…</div>
+  </div>
+
+  <!-- COL 4: Positions + Portfolio + Identity memory -->
+  <div class="center">
+    <div class="panel-head">
+      <span>Open Positions</span>
+      <span class="accent" id="pos-cnt">—</span>
+    </div>
+    <div class="panel-body" id="pos-body" style="max-height:180px">
+      <div class="loading">SCANNING</div>
+    </div>
+
+    <div class="panel-head" style="margin-top:1px">
+      <span>Portfolio</span>
+    </div>
+    <div class="panel-body" id="port-body"><div class="loading">—</div></div>
+
+    <div class="panel-head" style="margin-top:1px">
+      <span>Lived Experience</span>
+      <span class="accent" id="mem-age">—</span>
+    </div>
+    <div class="panel-body" id="identity-body"><div class="loading">READING MEMORY</div></div>
+  </div>
+
+  <!-- COL 5: Consensus + Society -->
+  <div class="panel">
+    <div class="panel-head">
+      <span>Society Consensus</span>
+      <span class="accent" id="con-ts">—</span>
+    </div>
+    <div class="panel-body" id="con-body"><div class="loading">DELIBERATING</div></div>
+
+    <div class="panel-head" style="margin-top:1px">
+      <span>Memory · Signal WR</span>
+    </div>
+    <div class="panel-body" id="own-mem-body"><div class="loading">—</div></div>
+  </div>
+
+</div><!-- /body -->
+
+<footer>
+  <div class="foot-status">
+    <div class="foot-dot" id="foot-dot"></div>
+    <span id="foot-msg">connecting…</span>
+  </div>
+  <span>WaterMountain · Oracle Society · Discovery History v2</span>
+  <span id="foot-timer">refresh in 15s</span>
+</footer>
+
+</div><!-- /frame -->
+
+<script>
+// Port map (v2 — all nervous system servers)
+const PHYS = 'http://localhost:7706';
+const MEM  = 'http://localhost:7707';
+const CASC = 'http://localhost:7708';
+const BODY = 'http://localhost:8809';
+const BANK = 'http://localhost:8802';
+const CON  = 'http://localhost:8803';
+
+const STATE_COLORS = {
+  REST:'#0088cc', ALERT:'#ddaa00', ACTIVE:'#00ff9d',
+  RECOVERY:'#ff7700', RESILIENCE:'#aa66ff'
+};
+const STATE_GLYPHS = {
+  REST:'◌', ALERT:'◎', ACTIVE:'●', RECOVERY:'◐', RESILIENCE:'◉'
+};
+const CASCADE_COLORS = {
+  LONG:'#00ff9d', SHORT:'#ff4444', NEUTRAL:'#4a7080'
+};
+const STAGE_COLORS = {
+  PEAK:'#ffaa00', BUILDING:'#00ff9d', FORMING:'#4a7080',
+  FADING:'#ff7700', NEUTRAL:'#2a5060'
+};
+const ORGAN = {BTCUSDT:'skeleton',ETHUSDT:'blood',SOLUSDT:'muscle',XRPUSDT:'nerves'};
+
+function g(id) { return document.getElementById(id); }
+function fmt(n) { return (!n && n!==0)?'—':(n*100).toFixed(1)+'%'; }
+function fmtAge(s) {
+  if (!s) return '—';
+  if (s < 60) return s+'s';
+  if (s < 3600) return Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
+  return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m';
+}
+function fmtTime(ts) {
+  if (!ts) return '—';
+  return new Date(ts*1000).toLocaleTimeString('en-US',{hour12:false});
+}
+function fmtUSD(n) {
+  if (!n && n!==0) return '—';
+  return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtEth(n) {
+  if (!n && n!==0) return '—';
+  return (n >= 0 ? '+' : '')+n.toFixed(4)+' ETH';
+}
+
+// ── Service dot ping ──────────────────────────────────────────────────────────
+async function pingService(url, dotId) {
+  try {
+    const r = await fetch(url+'/health', {signal: AbortSignal.timeout(2000)});
+    if (r.ok) { g(dotId).className = 'svc-dot up'; return true; }
+  } catch(_) {}
+  g(dotId).className = 'svc-dot';
+  return false;
+}
+
+// ── State ring ────────────────────────────────────────────────────────────────
+function applyState(state) {
+  const color = STATE_COLORS[state]||'#9cc8d8';
+  const glyph = STATE_GLYPHS[state]||'◌';
+  const badge = g('hdr-badge');
+  badge.style.color = color; badge.style.borderColor = color;
+  badge.style.background = color+'18';
+  g('hdr-glyph').textContent = glyph;
+  g('hdr-state').textContent = state;
+  const ring = g('state-ring'); const core = g('state-core');
+  ring.style.color = color; core.style.borderColor = color;
+  core.style.background = `radial-gradient(circle, ${color}0a 0%, transparent 70%)`;
+  g('state-glyph-big').style.color = color;
+  g('state-glyph-big').textContent = glyph;
+  g('state-name-big').textContent = state;
+  g('state-name-big').style.color = color;
+}
+
+// ── Vitals ────────────────────────────────────────────────────────────────────
+function renderVitals(d) {
+  const vitals = [
+    {label:'tension',    color:'#ff4444', val:d.tension},
+    {label:'confluence', color:'#44ff88', val:d.confluence},
+    {label:'momentum',   color:'#44aaff', val:Math.abs(d.momentum||0),
+     display:(d.momentum>=0?'+':'')+fmt(d.momentum)},
+    {label:'vitality',   color:'#aa66ff', val:d.vitality},
+    {label:'scar mem',   color:'#b088ff', val:d.scar_activation},
+  ];
+  g('vitals-ts').textContent = fmtTime(d.ts);
+  g('vitals-body').innerHTML = vitals.map(v => `
+    <div class="vital-row">
+      <div class="vital-label">${v.label}</div>
+      <div class="vital-bar"><div class="vital-fill" style="width:${Math.min((v.val||0)*100,100)}%;background:${v.color}"></div></div>
+      <div class="vital-val" style="color:${v.color}">${v.display||fmt(v.val)}</div>
+    </div>`).join('');
+}
+
+// ── Hormones ──────────────────────────────────────────────────────────────────
+function renderHormones(h) {
+  [['cortisol','h-cortisol'],['dopamine','h-dopamine'],
+   ['adrenaline','h-adrenaline'],['serotonin','h-serotonin']].forEach(([k,id]) => {
+    const el = g(id); if (el) el.textContent = fmt(h[k]||0);
+  });
+}
+
+// ── Modifiers ─────────────────────────────────────────────────────────────────
+function renderModifiers(mods, state) {
+  if (!mods) return;
+  const items = [
+    {label:'risk mult',   val:mods.risk_mult,        unit:'x'},
+    {label:'conf floor',  val:mods.confidence_floor,  unit:'%'},
+    {label:'hold bias',   val:mods.hold_bias,          unit:''},
+  ];
+  g('mods-body').innerHTML = items.map(m => {
+    const neutral = (m.label==='risk mult')?1.0:0;
+    const cls = m.val>neutral?'boost':(m.val<neutral?'suppress':'');
+    const disp = m.unit==='x'?m.val+'x':(m.unit==='%'?m.val+'%':(m.val>0?'+'+m.val:m.val));
+    return `<div class="mod-row"><div class="mod-label">${m.label}</div><div class="mod-val ${cls}">${disp}</div></div>`;
+  }).join('') +
+  `<div style="margin-top:8px;font-size:8px;color:var(--dim);line-height:1.7">
+    State = chemistry.<br>Every agent reads this.
+  </div>`;
+}
+
+// ── Signals ───────────────────────────────────────────────────────────────────
+function renderSignals(signals) {
+  if (!signals||!signals.length) return;
+  const latest = {}; signals.forEach(s => { latest[s.symbol] = s; });
+  g('engine-ts').textContent = signals[0]?.ts ? fmtTime(signals[0].ts) : '—';
+  g('signal-matrix').innerHTML = Object.values(latest).map(s => {
+    const sig = (s.signal||'').replace(' ','');
+    return `
+    <div class="signal-cell s-${sig}">
+      <div class="sig-sym">${(s.symbol||'').replace('USDT','')}</div>
+      <div class="sig-type ${sig}">${s.signal||'—'}</div>
+      <div class="sig-conf">conf ${s.conf||0}% · arc ${(s.arc_pos||0).toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Scar tissue ───────────────────────────────────────────────────────────────
+function renderScarTissue(recognized, scarCount) {
+  g('scar-cnt').textContent = 'scars: '+(scarCount||0);
+  if (!recognized||!recognized.length) {
+    g('scar-body').innerHTML = `<div style="color:var(--dim);font-size:9px;padding:8px 0;line-height:1.8">No patterns activated.<br>Organism learning from each cycle.</div>`;
+    return;
+  }
+  g('scar-body').innerHTML = recognized.map(r => `
+    <div class="scar-item">
+      <div class="scar-key">${r.wkey}</div>
+      <div class="scar-meta">WR ${(r.wr||0).toFixed(1)}% · ${r.n} samples · strength ${((r.strength||0)*100).toFixed(0)}%</div>
+      <div class="scar-source ${r.source||'engine'}">${r.source==='lived_experience'?'▸ lived experience':'▸ engine population'}</div>
+    </div>`).join('');
+}
+
+// ── Cascade ───────────────────────────────────────────────────────────────────
+function renderCascade(c) {
+  if (!c) return;
+  const alignment = c.cascade_alignment||0;
+  const dir       = c.cascade_direction||'NEUTRAL';
+  const stage     = c.cascade_stage||'NEUTRAL';
+  const dirColor  = CASCADE_COLORS[dir]||'#4a7080';
+  const stgColor  = STAGE_COLORS[stage]||'#2a5060';
+
+  // Donut ring
+  const circumference = 239;
+  const offset = circumference * (1 - alignment);
+  const fill = g('casc-fill');
+  fill.style.strokeDashoffset = offset;
+  fill.style.stroke = dirColor;
+
+  g('casc-pct').textContent = (alignment*100).toFixed(0)+'%';
+  g('casc-pct').style.color = dirColor;
+  g('casc-dir').textContent = dir;
+  g('casc-dir').style.color = dirColor;
+  g('casc-ts').textContent  = fmtTime(c.ts);
+
+  const stageBadge = g('casc-stage');
+  stageBadge.textContent = stage;
+  stageBadge.style.color = stgColor;
+  stageBadge.style.borderColor = stgColor;
+
+  // Go signal banner
+  const go = c.go_signal||{};
+  const banner = g('go-banner');
+  if (go.ready) {
+    banner.className = 'go-signal-banner go';
+    banner.textContent = '>>> GO <<<';
+  } else {
+    banner.className = 'go-signal-banner wait';
+    banner.textContent = go.reason||'waiting';
+  }
+
+  // Lead-lag pill
+  if (c.lead_lag_minutes) {
+    g('lag-wrap').style.display = 'block';
+    g('lag-pill').textContent = `BTC leads by ~${c.lead_lag_minutes}m`;
+  } else {
+    g('lag-wrap').style.display = 'none';
+  }
+
+  // Per-currency scores
+  const scores = c.currency_scores||{};
+  const symbols = ['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT'];
+  g('casc-currencies').innerHTML = symbols.map(sym => {
+    const sc = scores[sym]||{};
+    const score = sc.score||0;
+    const pct   = Math.min(Math.abs(score)*100, 50); // ±50% bar width
+    const col   = score>0.1 ? 'var(--active)' : score<-0.1 ? 'var(--cortisol)' : 'var(--muted)';
+    const label = sym.replace('USDT','');
+    const organ = ORGAN[sym]||'';
+    return `
+    <div class="ccy-row">
+      <div class="ccy-organ">${label}<br><span style="font-size:6px">${organ}</span></div>
+      <div class="ccy-bar">
+        <div class="ccy-fill" style="width:${pct*2}%;background:${col}"></div>
+      </div>
+      <div class="ccy-score" style="color:${col}">${score>=0?'+':''}${(score*100).toFixed(0)}</div>
+    </div>`;
+  }).join('');
+
+  g('casc-narrative').textContent = c.narrative||'Reading cascade…';
+}
+
+// ── Positions ─────────────────────────────────────────────────────────────────
+function renderPositions(positions) {
+  const entries = Object.entries(positions||{});
+  g('pos-cnt').textContent = entries.length ? entries.length+' open' : 'none';
+  if (!entries.length) {
+    g('pos-body').innerHTML = `<div class="no-positions"><span class="glyph">◌</span>No open positions.<br>Organism at rest.</div>`;
+    return;
+  }
+  g('pos-body').innerHTML = entries.map(([sym,pos]) => `
+    <div class="position-card">
+      <div class="pos-sym">${sym.replace('USDT','')}</div>
+      <div class="pos-entry">entry ${fmtUSD(pos.entry_price)} · ${pos.entry_signal||'—'}</div>
+      <div class="pos-signal">${(pos.collateral_eth||0).toFixed(2)} ETH collateral</div>
+    </div>`).join('');
+}
+
+// ── Portfolio ─────────────────────────────────────────────────────────────────
+function renderPortfolio(bank) {
+  if (!bank) return;
+  const tv    = bank.total_value||bank.total_usdt||0;
+  const pnl   = bank.total_pnl||bank.pnl||0;
+  const pnlPct= bank.pnl_pct||0;
+  const dd    = bank.drawdown_pct||0;
+  const col   = pnl>=0?'var(--active)':'var(--cortisol)';
+  const sign  = pnl>=0?'+':'';
+  g('port-body').innerHTML = `
+    <div style="padding:6px 0;border-bottom:1px solid var(--mid)">
+      <div class="portfolio-val">${fmtUSD(tv)}</div>
+      <div class="portfolio-pnl" style="color:${col}">${sign}${fmtUSD(pnl)} (${sign}${pnlPct.toFixed(2)}%)</div>
+    </div>
+    <div style="padding:8px 0;font-size:9px;color:var(--muted)">
+      Drawdown: <span style="color:${dd>5?'var(--cortisol)':'var(--muted)'}">${dd.toFixed(2)}%</span>
+    </div>
+    <div style="font-size:8px;color:var(--dim);line-height:1.8">Starting: $10,000<br>Trades: ${bank.total_trades||0}</div>`;
+}
+
+// ── Identity / lived experience ───────────────────────────────────────────────
+function renderIdentity(identity) {
+  if (!identity) return;
+  const lt = identity.lifetime||{};
+  g('mem-age').textContent = identity.age_days ? identity.age_days.toFixed(1)+'d old' : '—';
+  g('identity-body').innerHTML = [
+    {label:'total trades', val:lt.total_trades||0, cls:''},
+    {label:'own win rate', val:(lt.win_rate||0)+'%', cls:lt.win_rate>70?'green':''},
+    {label:'total PnL',    val:fmtEth(lt.total_pnl_eth||0), cls:lt.total_pnl_eth>0?'green':''},
+    {label:'scars formed', val:lt.scars_formed||0, cls:lt.scars_formed>0?'purple':''},
+    {label:'memories',     val:identity.total_memories||0, cls:''},
+  ].map(s => `
+    <div class="identity-stat">
+      <div class="id-label">${s.label}</div>
+      <div class="id-val ${s.cls}">${s.val}</div>
+    </div>`).join('');
+}
+
+// ── Own signal memory (right panel) ──────────────────────────────────────────
+function renderOwnMemory(own_signal_memory) {
+  if (!own_signal_memory||!Object.keys(own_signal_memory).length) {
+    g('own-mem-body').innerHTML = `<div style="color:var(--dim);font-size:9px;line-height:1.8;padding:8px 0">No signal memory yet.<br>Each trade builds the record.</div>`;
+    return;
+  }
+  const entries = Object.entries(own_signal_memory)
+    .sort((a,b) => b[1].total_trades - a[1].total_trades);
+  g('own-mem-body').innerHTML = entries.map(([key, v]) => {
+    const wr  = v.win_rate||0;
+    const col = wr>=80?'var(--active)':wr>=60?'var(--text)':'var(--cortisol)';
+    return `
+    <div class="scar-item">
+      <div class="scar-key">${key}</div>
+      <div class="scar-meta">WR <span style="color:${col};font-weight:700">${wr}%</span> · ${v.total_trades} trades · ${fmtEth(v.total_pnl||0)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Consensus ─────────────────────────────────────────────────────────────────
+function renderConsensus(con) {
+  const sigs = con?.signals||{};
+  const entries = Object.entries(sigs);
+  if (!entries.length) { g('con-body').innerHTML = '<div class="loading">DELIBERATING</div>'; return; }
+  g('con-ts').textContent = fmtTime(con.last_update);
+  g('con-body').innerHTML = entries.map(([sym, v]) => {
+    const t = v.tallies||{}; const tot = Object.values(t).reduce((a,b)=>a+b,0)||1;
+    const buy=Math.round(((t.BUY||0)/tot)*100), sell=Math.round(((t.SELL||0)/tot)*100),
+          hold=Math.round(((t.HOLD||0)/tot)*100);
+    const col = v.signal==='BUY'?'var(--active)':v.signal==='SELL'?'var(--cortisol)':'var(--muted)';
+    return `
+    <div style="padding:5px 0;border-bottom:1px solid rgba(15,52,72,.3)">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+        <div style="font-size:10px;font-weight:700;color:var(--text);width:30px">${sym.replace('USDT','')}</div>
+        <div style="font-size:8px;font-weight:700;color:${col};width:40px">${v.signal||'—'}</div>
+        <div style="flex:1;height:2px;background:var(--mid);border-radius:1px;overflow:hidden">
+          <div style="height:100%;width:${buy}%;background:var(--active);border-radius:1px"></div>
+        </div>
+        <div style="font-size:8px;color:var(--muted)">${buy}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Main refresh loop ─────────────────────────────────────────────────────────
+let countdown = 15;
+
+async function refresh() {
+  countdown = 15;
+
+  // Ping all services
+  const physUp = await pingService(PHYS, 'dot-phys');
+  const memUp  = await pingService(MEM,  'dot-mem');
+  const cascUp = await pingService(CASC, 'dot-casc');
+
+  try {
+    // Physiology (primary data source)
+    let phys = null;
+    if (physUp) {
+      try {
+        const r = await fetch(PHYS+'/state', {signal: AbortSignal.timeout(4000)});
+        phys = await r.json();
+      } catch(_) {}
+    }
+    // Fallback to body state
+    if (!phys) {
+      try {
+        const r = await fetch(BODY+'/state', {signal: AbortSignal.timeout(3000)});
+        const bs = await r.json();
+        phys = {state:'REST', tension:0.05, confluence:0.8, momentum:0,
+                vitality:0.9, scar_activation:0, recognized_patterns:[], scar_count:0,
+                cycles:0, age_s:0, ts:Date.now()/1000,
+                state_meta:{glyph:'◌', desc:'Body connected. Physiology starting…'},
+                hormones:{cortisol:.05,dopamine:.3,adrenaline:.05,serotonin:.85},
+                agent_modifiers:{risk_mult:.6,confidence_floor:0,hold_bias:.3},
+                portfolio:{total_value:10000,pnl:0}, positions:{},
+                own_memory:{total_trades:0,own_win_rate:0}};
+        if (bs.signals?.symbols) {
+          phys._signals = Object.entries(bs.signals.symbols).map(([sym,s])=>({
+            symbol:sym, signal:s.signal||s.sig||'HOLD', conf:s.conf||0, arc_pos:s.arc_pos||0, wkey:''
+          }));
+        }
+      } catch(_) {}
+    }
+
+    if (!phys) throw new Error('No physiology data available');
+
+    g('foot-dot').className = 'foot-dot ok';
+    g('foot-msg').textContent = '⚡ organism online · '+fmtTime(phys.ts);
+    g('hdr-time').textContent = fmtTime(phys.ts);
+
+    applyState(phys.state);
+    g('state-glyph-big').textContent = (phys.state_meta?.glyph)||'◌';
+    g('state-age-big').textContent   = fmtAge(phys.age_s);
+    g('state-desc').textContent      = (phys.state_meta?.desc)||'';
+    g('state-cycles').textContent    = 'cycle '+(phys.cycles||0);
+    g('cycles-lbl').textContent      = 'scars: '+(phys.scar_count||0);
+
+    renderVitals(phys);
+    renderHormones(phys.hormones||{});
+    renderModifiers(phys.agent_modifiers, phys.state);
+    renderScarTissue(phys.recognized_patterns, phys.scar_count);
+    renderPositions(phys.positions||{});
+    if (phys.portfolio) renderPortfolio(phys.portfolio);
+    if (phys.own_memory) {
+      // This is just the summary — full signal memory comes from memory server
+    }
+
+    // Signals
+    if (phys._signals) {
+      renderSignals(phys._signals);
+    } else {
+      try {
+        const r = await fetch(BODY+'/state', {signal: AbortSignal.timeout(3000)});
+        const bs = await r.json();
+        if (bs.signals?.symbols) {
+          renderSignals(Object.entries(bs.signals.symbols).map(([sym,s])=>({
+            symbol:sym, signal:s.signal||'HOLD', conf:s.conf||0, arc_pos:s.arc_pos||0
+          })));
+        }
+      } catch(_) {}
+    }
+
+    // Cascade (sixth vital sign)
+    if (cascUp) {
+      try {
+        const r = await fetch(CASC+'/cascade', {signal: AbortSignal.timeout(4000)});
+        renderCascade(await r.json());
+      } catch(_) {}
+    }
+
+    // Memory / identity (lived experience)
+    if (memUp) {
+      try {
+        const r = await fetch(MEM+'/identity', {signal: AbortSignal.timeout(4000)});
+        const identity = await r.json();
+        renderIdentity(identity);
+        renderOwnMemory(identity.own_signal_memory||{});
+      } catch(_) {}
+    } else if (phys.own_memory) {
+      renderIdentity({lifetime:{
+        total_trades: phys.own_memory.total_trades,
+        win_rate: phys.own_memory.own_win_rate,
+        total_pnl_eth: phys.own_memory.total_pnl_eth,
+        scars_formed: phys.own_memory.scars_formed,
+      }, age_days: phys.own_memory.age_days, total_memories: 0});
+    }
+
+    // Consensus
+    try {
+      const r = await fetch(CON+'/consensus', {signal: AbortSignal.timeout(3000)});
+      renderConsensus(await r.json());
+    } catch(_) {
+      try {
+        const r = await fetch(BODY+'/state', {signal: AbortSignal.timeout(3000)});
+        const bs = await r.json();
+        renderConsensus(bs.consensus);
+      } catch(_) {}
+    }
+
+    // Bank / portfolio
+    try {
+      const r = await fetch(BANK+'/portfolio', {signal: AbortSignal.timeout(3000)});
+      renderPortfolio(await r.json());
+    } catch(_) {}
+
+  } catch(e) {
+    g('foot-dot').className = 'foot-dot err';
+    g('foot-msg').textContent = '✗ offline — run: bash ~/oracle/start.sh';
+  }
+}
+
+refresh();
+setInterval(refresh, 15000);
+setInterval(() => {
+  countdown = Math.max(0, countdown - 1);
+  g('foot-timer').textContent = 'refresh in '+countdown+'s';
+}, 1000);
+</script>
+</body>
+</html>

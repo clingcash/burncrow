@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WaterMountain FortKnox — Live Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #08090d;
+    --surface:  #0f1118;
+    --panel:    #13161f;
+    --border:   #1e2233;
+    --accent:   #00e5ff;
+    --gold:     #ffd166;
+    --green:    #06d6a0;
+    --red:      #ef476f;
+    --orange:   #ff9f1c;
+    --dim:      #4a5068;
+    --text:     #c8cee0;
+    --bright:   #eef0f8;
+    --mono:     'Space Mono', monospace;
+    --sans:     'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px; color: var(--accent);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(0,229,255,0); }
+  }
+  .logo h1 {
+    font-family: var(--sans);
+    font-size: 16px; font-weight: 800;
+    color: var(--bright); letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .logo h1 span { color: var(--accent); }
+  .logo p { font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: 0.1em; }
+
+  .header-right {
+    display: flex; align-items: center; gap: 20px;
+  }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 10px; color: var(--green);
+    letter-spacing: 0.1em;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .status-offline .live-dot { background: var(--red); animation: none; }
+  .status-offline .live-badge { color: var(--red); }
+
+  .chain-pill {
+    font-family: var(--mono); font-size: 9px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    color: var(--accent); padding: 4px 10px; border-radius: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Main grid ── */
+  .main {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    height: calc(100vh - 73px);
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    grid-row: 1 / 3;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+    gap: 0;
+  }
+
+  .section {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px; color: var(--dim);
+    letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--border);
+  }
+
+  /* ── Vault stats ── */
+  .vault-stat {
+    display: flex; justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .vault-stat:last-child { border-bottom: none; }
+  .vs-label {
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+    line-height: 1.6;
+  }
+  .vs-label small {
+    display: block; font-size: 8px;
+    color: rgba(74,80,104,0.7);
+    margin-top: 2px; max-width: 160px;
+    line-height: 1.4;
+  }
+  .vs-value {
+    font-family: var(--mono); font-size: 14px;
+    color: var(--bright); text-align: right;
+  }
+  .vs-value.green { color: var(--green); }
+  .vs-value.gold  { color: var(--gold); }
+  .vs-value.red   { color: var(--red); }
+  .vs-value.accent{ color: var(--accent); }
+
+  /* ── Token cards ── */
+  .token-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 12px;
+  }
+  .token-row:last-child { border-bottom: none; }
+  .token-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 8px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tok-btc { background: rgba(247,147,26,0.15); color: #f7931a; border: 1px solid rgba(247,147,26,0.3); }
+  .tok-eth { background: rgba(98,126,234,0.15); color: #627eea; border: 1px solid rgba(98,126,234,0.3); }
+  .tok-sol { background: rgba(155,89,182,0.15); color: #9945ff; border: 1px solid rgba(155,89,182,0.3); }
+  .tok-xrp { background: rgba(0,170,228,0.15);  color: #00aae4; border: 1px solid rgba(0,170,228,0.3); }
+
+  .token-info { flex: 1; }
+  .token-name { font-family: var(--mono); font-size: 11px; color: var(--bright); }
+  .token-sub  { font-family: var(--mono); font-size: 9px;  color: var(--dim); margin-top: 2px; }
+  .token-right { text-align: right; }
+  .token-price { font-family: var(--mono); font-size: 12px; color: var(--bright); }
+  .token-signal {
+    display: inline-block; margin-top: 3px;
+    font-family: var(--mono); font-size: 8px;
+    padding: 2px 6px; border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+  .sig-hold        { background: rgba(74,80,104,0.3);  color: var(--dim); }
+  .sig-arc_long    { background: rgba(6,214,160,0.15); color: var(--green); }
+  .sig-arc_short   { background: rgba(239,71,111,0.15);color: var(--red); }
+  .sig-strong_long { background: rgba(255,209,102,0.15);color: var(--gold); }
+  .sig-wait        { background: rgba(74,80,104,0.2);  color: var(--dim); }
+
+  /* ── Collateral gauge ── */
+  .gauge-wrap { margin-top: 8px; }
+  .gauge-bar {
+    height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden; margin: 6px 0;
+  }
+  .gauge-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.8s ease;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+  }
+  .gauge-labels {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 8px; color: var(--dim);
+  }
+  .gauge-current {
+    font-family: var(--mono); font-size: 22px;
+    font-weight: 700; color: var(--green); margin: 4px 0;
+  }
+
+  /* ── Right panel ── */
+  .right-panel {
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Teaching feed ── */
+  .feed-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .feed-title {
+    font-family: var(--sans); font-size: 13px;
+    font-weight: 600; color: var(--bright);
+    letter-spacing: 0.04em;
+  }
+  .feed-sub {
+    font-family: var(--mono); font-size: 9px; color: var(--dim);
+    margin-top: 2px;
+  }
+  .feed-controls {
+    display: flex; gap: 8px;
+  }
+  .filter-btn {
+    font-family: var(--mono); font-size: 9px;
+    padding: 4px 10px; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--dim); transition: all 0.2s; letter-spacing: 0.06em;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(0,229,255,0.06);
+  }
+
+  .feed-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 0;
+    scroll-behavior: smooth;
+  }
+  .feed-scroll::-webkit-scrollbar { width: 3px; }
+  .feed-scroll::-webkit-scrollbar-track { background: transparent; }
+  .feed-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── Feed entries ── */
+  .feed-entry {
+    border-bottom: 1px solid rgba(30,34,51,0.6);
+    padding: 16px 24px;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 0 14px;
+    animation: fadeIn 0.4s ease;
+    transition: background 0.2s;
+  }
+  .feed-entry:hover { background: rgba(255,255,255,0.01); }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(-6px); } }
+
+  .entry-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .icon-oracle   { background: rgba(0,229,255,0.1); }
+  .icon-vault    { background: rgba(255,209,102,0.1); }
+  .icon-signal   { background: rgba(6,214,160,0.1); }
+  .icon-warning  { background: rgba(239,71,111,0.1); }
+  .icon-chain    { background: rgba(155,89,182,0.1); }
+  .icon-system   { background: rgba(74,80,104,0.15); }
+
+  .entry-body {}
+  .entry-header {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 4px;
+  }
+  .entry-title {
+    font-family: var(--sans); font-size: 13px;
+    font-weight: 600; color: var(--bright);
+  }
+  .entry-time {
+    font-family: var(--mono); font-size: 9px; color: var(--dim);
+  }
+  .entry-tag {
+    font-family: var(--mono); font-size: 8px;
+    padding: 1px 5px; border-radius: 2px;
+    background: rgba(0,229,255,0.1); color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .entry-tag.vault-tag  { background: rgba(255,209,102,0.1); color: var(--gold); }
+  .entry-tag.warn-tag   { background: rgba(239,71,111,0.1);  color: var(--red); }
+  .entry-tag.chain-tag  { background: rgba(155,89,182,0.1);  color: #b388ff; }
+
+  .entry-what {
+    font-family: var(--mono); font-size: 11px; color: var(--text);
+    line-height: 1.5; margin-bottom: 6px;
+  }
+  .entry-why {
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+    line-height: 1.6; padding: 8px 12px;
+    background: rgba(255,255,255,0.025);
+    border-left: 2px solid var(--border);
+    border-radius: 0 4px 4px 0;
+    margin-top: 4px;
+  }
+  .entry-why strong { color: var(--accent); }
+  .entry-data {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .data-chip {
+    font-family: var(--mono); font-size: 9px;
+    padding: 3px 8px; border-radius: 3px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .data-chip span { color: var(--accent); }
+
+  /* ── Bottom status bar ── */
+  .status-bar {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 8px 24px;
+    display: flex; align-items: center; gap: 24px;
+    font-family: var(--mono); font-size: 9px; color: var(--dim);
+  }
+  .sb-item { display: flex; align-items: center; gap: 6px; }
+  .sb-item span { color: var(--text); }
+  .sb-sep { color: var(--border); }
+
+  /* ── Glossary overlay ── */
+  .glossary-btn {
+    font-family: var(--mono); font-size: 9px;
+    padding: 5px 12px; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--dim); transition: all 0.2s; letter-spacing: 0.06em;
+  }
+  .glossary-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(8,9,13,0.92); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .overlay-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 680px; max-height: 80vh;
+    overflow-y: auto;
+    padding: 32px;
+  }
+  .overlay-box h2 {
+    font-family: var(--sans); font-size: 18px;
+    font-weight: 800; color: var(--bright);
+    margin-bottom: 24px; letter-spacing: 0.04em;
+  }
+  .gloss-item {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .gloss-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .gloss-term {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent); margin-bottom: 6px;
+    letter-spacing: 0.06em;
+  }
+  .gloss-def {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text); line-height: 1.7;
+  }
+  .gloss-ex {
+    margin-top: 6px; font-size: 9px; color: var(--dim);
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 3px; border-left: 2px solid var(--accent);
+  }
+  .close-btn {
+    float: right; font-family: var(--mono); font-size: 10px;
+    padding: 6px 14px; cursor: pointer;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--dim); border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── Empty state ── */
+  .feed-empty {
+    padding: 48px 24px; text-align: center;
+  }
+  .feed-empty p {
+    font-family: var(--mono); font-size: 11px; color: var(--dim);
+    line-height: 1.8;
+  }
+  .feed-empty .big { font-size: 32px; margin-bottom: 12px; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">FK</div>
+    <div>
+      <h1>Water<span>Mountain</span> FortKnox</h1>
+      <p>SOVEREIGN VAULT · ORACLE INTELLIGENCE · MIRROR TOKENS</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge status-offline" id="liveBadge">
+      <div class="live-dot"></div>
+      <span id="liveText">CONNECTING...</span>
+    </div>
+    <div class="chain-pill" id="chainPill">chain: local</div>
+    <button class="glossary-btn" onclick="toggleGlossary()">📖 GLOSSARY</button>
+  </div>
+</header>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+
+    <!-- Vault health -->
+    <div class="section">
+      <div class="section-label">vault health</div>
+      <div class="gauge-current" id="collatRatio">—%</div>
+      <div class="gauge-wrap">
+        <div class="gauge-bar"><div class="gauge-fill" id="collatFill" style="width:0%"></div></div>
+        <div class="gauge-labels">
+          <span>liquidation</span>
+          <span id="liqThresh">—%</span>
+          <span>target</span>
+          <span id="recRatio">—%</span>
+        </div>
+      </div>
+      <div class="vault-stat" style="margin-top:12px">
+        <div class="vs-label">Collateral Ratio
+          <small>Oracle-adjusted. Higher = safer. Your signals move this.</small>
+        </div>
+        <div class="vs-value accent" id="collatRatioSmall">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Total Deposited
+          <small>All real assets locked in the vault across all 4 tokens.</small>
+        </div>
+        <div class="vs-value gold" id="totalDeposited">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Mirrors in Circulation
+          <small>Total mirror tokens minted. Should always be ≤ deposited.</small>
+        </div>
+        <div class="vs-value" id="totalMinted">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Active Positions
+          <small>Number of open user deposit positions.</small>
+        </div>
+        <div class="vs-value" id="activePositions">—</div>
+      </div>
+    </div>
+
+    <!-- Oracle macro -->
+    <div class="section">
+      <div class="section-label">oracle macro context</div>
+      <div class="vault-stat">
+        <div class="vs-label">Fear & Greed Index
+          <small>0=Extreme Fear · 100=Extreme Greed. Your oracle reads this from alternative.me.</small>
+        </div>
+        <div class="vs-value" id="fngValue" style="color:var(--red)">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Market Regime
+          <small>RISK-ON = good macro. RISK-OFF = vault tightens automatically.</small>
+        </div>
+        <div class="vs-value" id="regimeValue">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Last Oracle Post
+          <small>When oracle_bridge.py last wrote signals to the chain.</small>
+        </div>
+        <div class="vs-value" id="lastPost" style="font-size:10px">—</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Bridge Posts (session)
+          <small>How many times signals have been committed on-chain.</small>
+        </div>
+        <div class="vs-value green" id="bridgePosts">—</div>
+      </div>
+    </div>
+
+    <!-- Mirror tokens -->
+    <div class="section">
+      <div class="section-label">mirror tokens</div>
+      <div id="tokenList">
+        <div class="token-row" id="tok-BTCUSDT">
+          <div class="token-icon tok-btc">BTC</div>
+          <div class="token-info">
+            <div class="token-name">mBTC</div>
+            <div class="token-sub">Mirror Bitcoin</div>
+          </div>
+          <div class="token-right">
+            <div class="token-price" id="price-BTCUSDT">—</div>
+            <div class="token-signal sig-hold" id="sig-BTCUSDT">HOLD</div>
+          </div>
+        </div>
+        <div class="token-row" id="tok-ETHUSDT">
+          <div class="token-icon tok-eth">ETH</div>
+          <div class="token-info">
+            <div class="token-name">mETH</div>
+            <div class="token-sub">Mirror Ethereum</div>
+          </div>
+          <div class="token-right">
+            <div class="token-price" id="price-ETHUSDT">—</div>
+            <div class="token-signal sig-hold" id="sig-ETHUSDT">HOLD</div>
+          </div>
+        </div>
+        <div class="token-row" id="tok-SOLUSDT">
+          <div class="token-icon tok-sol">SOL</div>
+          <div class="token-info">
+            <div class="token-name">mSOL</div>
+            <div class="token-sub">Mirror Solana</div>
+          </div>
+          <div class="token-right">
+            <div class="token-price" id="price-SOLUSDT">—</div>
+            <div class="token-signal sig-hold" id="sig-SOLUSDT">HOLD</div>
+          </div>
+        </div>
+        <div class="token-row" id="tok-XRPUSDT">
+          <div class="token-icon tok-xrp">XRP</div>
+          <div class="token-info">
+            <div class="token-name">mXRP</div>
+            <div class="token-sub">Mirror XRP</div>
+          </div>
+          <div class="token-right">
+            <div class="token-price" id="price-XRPUSDT">—</div>
+            <div class="token-signal sig-hold" id="sig-XRPUSDT">HOLD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contract addresses -->
+    <div class="section">
+      <div class="section-label">contracts on-chain</div>
+      <div class="vault-stat">
+        <div class="vs-label">Oracle Contract<small>WaterMountainOracle.sol</small></div>
+        <div class="vs-value" id="oracleAddr" style="font-size:9px;color:var(--dim)">run deploy.py</div>
+      </div>
+      <div class="vault-stat">
+        <div class="vs-label">Vault Contract<small>FortKnoxVault.sol</small></div>
+        <div class="vs-value" id="vaultAddr" style="font-size:9px;color:var(--dim)">run deploy.py</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── Right: Teaching Feed ── -->
+  <div class="right-panel">
+    <div class="feed-header">
+      <div>
+        <div class="feed-title">📡 Live Oracle Teaching Feed</div>
+        <div class="feed-sub">Everything happening in the system — explained in plain English as it happens</div>
+      </div>
+      <div class="feed-controls">
+        <button class="filter-btn active" onclick="setFilter('all', this)">ALL</button>
+        <button class="filter-btn" onclick="setFilter('signal', this)">SIGNALS</button>
+        <button class="filter-btn" onclick="setFilter('vault', this)">VAULT</button>
+        <button class="filter-btn" onclick="setFilter('chain', this)">CHAIN</button>
+        <button class="filter-btn" onclick="setFilter('warning', this)">WARNINGS</button>
+      </div>
+    </div>
+
+    <div class="feed-scroll" id="feedScroll">
+      <div class="feed-empty" id="feedEmpty">
+        <span class="big">🔭</span>
+        <p>
+          The dashboard is ready and listening.<br>
+          Start the full stack to see the oracle come alive:<br><br>
+          <strong style="color:var(--accent)">1.</strong> anvil --chain-id 31337 --port 8545 &amp;<br>
+          <strong style="color:var(--accent)">2.</strong> python3 scripts/deploy.py<br>
+          <strong style="color:var(--accent)">3.</strong> source fortknox.env<br>
+          <strong style="color:var(--accent)">4.</strong> python3 oracle_bridge/oracle_bridge.py &amp;<br>
+          <strong style="color:var(--accent)">5.</strong> python3 dashboard/dashboard.py<br><br>
+          Every signal, every vault adjustment, every on-chain event<br>
+          will appear here with a plain-English explanation.
+        </p>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="sb-item">ORACLE BRIDGE <span id="sbBridge">OFFLINE</span></div>
+      <div class="sb-sep">·</div>
+      <div class="sb-item">MARKET BRAIN <span id="sbBrain">OFFLINE</span></div>
+      <div class="sb-sep">·</div>
+      <div class="sb-item">CHAIN <span id="sbChain">localhost:8545</span></div>
+      <div class="sb-sep">·</div>
+      <div class="sb-item">CYCLE <span id="sbCycle">0</span></div>
+      <div class="sb-sep">·</div>
+      <div class="sb-item">ERRORS <span id="sbErrors" style="color:var(--red)">0</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Glossary overlay ── -->
+<div class="overlay" id="glossaryOverlay">
+  <div class="overlay-box">
+    <button class="close-btn" onclick="toggleGlossary()">✕ CLOSE</button>
+    <h2>📖 Oracle System Glossary</h2>
+    <p style="font-family:var(--mono);font-size:9px;color:var(--dim);margin-bottom:24px;line-height:1.7">
+      Every term in the WaterMountain system, explained the way you'd explain it to your kids.
+    </p>
+
+    <div class="gloss-item">
+      <div class="gloss-term">SMART CONTRACT</div>
+      <div class="gloss-def">A program that lives permanently on a blockchain. Nobody can change it, take it down, or tamper with it. Once deployed, it runs exactly as written, forever. It's the "self-enforcing rule" — no lawyers, no trust required.</div>
+      <div class="gloss-ex">Example: FortKnoxVault.sol is a smart contract. It holds collateral and mints mirror tokens according to rules that nobody — not even us — can override.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">MIRROR TOKEN (mBTC, mETH, mSOL, mXRP)</div>
+      <div class="gloss-def">A digital receipt that represents real crypto locked in the vault. It tracks the same price as the original, but lives on a cheap fast chain. You can send mBTC to anyone for near-zero cost — the real BTC never moves until you cash out.</div>
+      <div class="gloss-ex">Example: Lock 1 BTC → receive 1 mBTC. Use mBTC on renergychain. Costs pennies instead of $30+ in ETH gas. Return mBTC → get real BTC back.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">COLLATERAL RATIO</div>
+      <div class="gloss-def">How much real asset the vault holds versus how many mirror tokens it has issued. 150% means for every $100 of mirror tokens in existence, the vault holds $150 of real assets. This buffer protects everyone. Your oracle adjusts this ratio based on market conditions.</div>
+      <div class="gloss-ex">When RSI > 70 (overbought market), your oracle raises the requirement. Vault automatically demands more collateral. The system self-protects.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">RSI (Relative Strength Index)</div>
+      <div class="gloss-def">A number 0-100 measuring whether a market is oversold (low) or overbought (high). Below 30 = beaten down, possibly a buy. Above 70 = running hot, possibly exhausted. Your oracle uses RSI as one of its primary signal inputs.</div>
+      <div class="gloss-ex">Current market: RSI 73-81 on all 4 symbols = 100% overbought. Oracle correctly calls HOLD. Vault raises collateral requirements automatically.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">ARC POSITION</div>
+      <div class="gloss-def">Where a price is within its arc cycle — a curved trajectory the oracle tracks from demand zones through supply zones. 0% = at the bottom of the arc (accumulation zone). 100% = at the top (distribution/exhaustion zone).</div>
+      <div class="gloss-ex">ARC LONG signal = price is in the rising phase of the arc, has room to run. ARC SHORT = arc is exhausted, price likely to fall.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">FEAR & GREED INDEX</div>
+      <div class="gloss-def">A 0-100 score measuring overall crypto market sentiment. 0-24 = Extreme Fear (people panic selling). 75-100 = Extreme Greed (people FOMO buying). Your oracle pulls this from alternative.me. Current: 10 = Extreme Fear.</div>
+      <div class="gloss-ex">Extreme Fear + RISK-OFF macro = vault tightens collateral requirements by 20%. This is the system being smart, not paranoid.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">ORACLE BRIDGE</div>
+      <div class="gloss-def">The Python service (oracle_bridge.py) that runs on WafflzPC and connects your market_brain signals to the smart contracts. Every 65 seconds it reads your oracle's signals and posts them permanently to the blockchain.</div>
+      <div class="gloss-ex">market_brain_v2.py → oracle_bridge.py → WaterMountainOracle.sol (on-chain) → FortKnoxVault.sol reads and adjusts.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">GAS</div>
+      <div class="gloss-def">The fee to execute a transaction on a blockchain. On Ethereum: $5-$100+ per transaction. On your local Anvil testnet: free. On renergychain (per their claims): very cheap. This is the core problem mirror tokens solve — users never pay BTC or ETH gas.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">FULLY COLLATERALIZED (Option A)</div>
+      <div class="gloss-def">Every mirror token in existence is backed by at least 1:1 real collateral in the vault, plus a safety buffer. You cannot mint mBTC that isn't backed by real BTC. This is the most fraud-resistant model. It's what we built.</div>
+      <div class="gloss-ex">Contrast with Terra/LUNA which backed its synthetics with its own token — circular reference that collapsed. Our collateral is real external assets.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">REENTRANCY ATTACK</div>
+      <div class="gloss-def">A type of hack where malicious code calls back into a contract while it's still executing a transaction, draining funds. The $60M DAO hack in 2016 used this. Our vault has a reentrancy guard (the _locked variable) that blocks this entirely.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">ERC-20</div>
+      <div class="gloss-def">The standard interface that all Ethereum-compatible tokens follow. Think of it as the USB standard for tokens — any wallet, exchange, or dApp can handle any ERC-20 token because they all speak the same language. mBTC, mETH, mSOL, mXRP are all ERC-20 tokens.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">ANVIL</div>
+      <div class="gloss-def">A local Ethereum-compatible blockchain that runs entirely on your own computer. Instant blocks, free transactions, 10 pre-funded test wallets. It's your private blockchain for development. No internet required. Same code works on renergychain.</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">WIN RATE</div>
+      <div class="gloss-def">What percentage of the oracle's signals were correct 1 hour later. Your audit data: HOLD = 77.9% WR, ARC SHORT = 67.6% WR, ARC LONG = 33.9% WR, STRONG LONG = 16.2% WR. The RSI gate now blocks STRONG LONG when RSI > 65 — the vault enforces this on-chain too.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────
+const STATE = {
+  filter: 'all',
+  entries: [],
+  bridgeOnline: false,
+  brainOnline: false,
+  cycle: 0,
+  collatRatio: 0,
+};
+
+const SIGNAL_META = {
+  HOLD:        { cls: 'sig-hold',        label: 'HOLD',         icon: '⏸', color: '#4a5068' },
+  ARC_LONG:    { cls: 'sig-arc_long',    label: 'ARC LONG',     icon: '↗', color: '#06d6a0' },
+  ARC_SHORT:   { cls: 'sig-arc_short',   label: 'ARC SHORT',    icon: '↘', color: '#ef476f' },
+  STRONG_LONG: { cls: 'sig-strong_long', label: 'STRONG LONG',  icon: '⬆', color: '#ffd166' },
+  WAIT:        { cls: 'sig-wait',        label: 'WAIT',         icon: '⌛', color: '#4a5068' },
+};
+
+// ─────────────────────────────────────────────────────────
+// FEED
+// ─────────────────────────────────────────────────────────
+let entryId = 0;
+
+function addEntry(type, icon, iconClass, title, what, why, data, tag, tagClass) {
+  const id = ++entryId;
+  const now = new Date().toLocaleTimeString('en-US', {hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  STATE.entries.unshift({ id, type, icon, iconClass, title, what, why, data, tag, tagClass, time: now });
+
+  const empty = document.getElementById('feedEmpty');
+  if (empty) empty.remove();
+
+  const scroll = document.getElementById('feedScroll');
+  const el = document.createElement('div');
+  el.className = 'feed-entry';
+  el.dataset.type = type;
+  el.id = 'entry-' + id;
+
+  if (STATE.filter !== 'all' && STATE.filter !== type) {
+    el.style.display = 'none';
+  }
+
+  const dataChips = (data || []).map(d =>
+    `<div class="data-chip">${d.label}: <span>${d.value}</span></div>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="entry-icon ${iconClass}">${icon}</div>
+    <div class="entry-body">
+      <div class="entry-header">
+        <span class="entry-title">${title}</span>
+        <span class="entry-time">${now}</span>
+        ${tag ? `<span class="entry-tag ${tagClass||''}">${tag}</span>` : ''}
+      </div>
+      <div class="entry-what">${what}</div>
+      ${why ? `<div class="entry-why">${why}</div>` : ''}
+      ${dataChips ? `<div class="entry-data">${dataChips}</div>` : ''}
+    </div>
+  `;
+
+  // Insert at top
+  const first = scroll.firstChild;
+  if (first && first.id !== 'feedEmpty') {
+    scroll.insertBefore(el, first);
+  } else {
+    scroll.appendChild(el);
+  }
+}
+
+function setFilter(f, btn) {
+  STATE.filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.feed-entry').forEach(el => {
+    el.style.display = (f === 'all' || el.dataset.type === f) ? '' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// UPDATE SIDEBAR
+// ─────────────────────────────────────────────────────────
+function updateSidebar(bridgeData) {
+  if (!bridgeData) return;
+
+  // Contracts
+  if (bridgeData.oracle_contract && bridgeData.oracle_contract !== 'DEPLOY_FIRST') {
+    const short = s => s.slice(0,8) + '...' + s.slice(-4);
+    document.getElementById('oracleAddr').textContent = short(bridgeData.oracle_contract);
+    document.getElementById('oracleAddr').style.color = 'var(--accent)';
+    document.getElementById('vaultAddr').textContent  = short(bridgeData.vault_contract || '');
+    document.getElementById('vaultAddr').style.color  = 'var(--gold)';
+    document.getElementById('chainPill').textContent  = `chain:${bridgeData.rpc_url?.includes('8545') ? 'local:31337' : 'renergy'}`;
+  }
+
+  // Bridge status
+  document.getElementById('bridgePosts').textContent = bridgeData.posts || '—';
+  document.getElementById('sbBridge').textContent = 'ONLINE';
+  document.getElementById('sbBridge').style.color = 'var(--green)';
+  document.getElementById('sbCycle').textContent  = bridgeData.cycle || 0;
+  document.getElementById('sbErrors').textContent = bridgeData.errors || 0;
+  document.getElementById('lastPost').textContent = bridgeData.last_post
+    ? new Date(bridgeData.last_post).toLocaleTimeString() : '—';
+
+  // Signals
+  const sigs = bridgeData.last_signals || {};
+  Object.entries(sigs).forEach(([sym, d]) => {
+    const priceEl = document.getElementById('price-' + sym);
+    const sigEl   = document.getElementById('sig-' + sym);
+    if (priceEl && d.price) priceEl.textContent = '$' + Number(d.price).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    if (sigEl && d.signal) {
+      const key = d.signal.toUpperCase().replace(' ', '_');
+      const meta = SIGNAL_META[key] || SIGNAL_META.HOLD;
+      sigEl.textContent = meta.label;
+      sigEl.className = 'token-signal ' + meta.cls;
+    }
+  });
+
+  // Macro from first signal
+  const first = Object.values(sigs)[0];
+  if (first) {
+    document.getElementById('fngValue').textContent =
+      (first.fng || '—') + ' · ' + (first.fng_label || '');
+    const fng = first.fng || 50;
+    document.getElementById('fngValue').style.color =
+      fng < 25 ? 'var(--red)' : fng < 50 ? 'var(--orange)' : fng < 75 ? 'var(--text)' : 'var(--green)';
+    document.getElementById('regimeValue').textContent = first.macro || '—';
+    document.getElementById('regimeValue').style.color =
+      (first.macro||'').includes('OFF') ? 'var(--red)' : 'var(--green)';
+  }
+}
+
+function updateCollateral(ratio) {
+  if (!ratio) return;
+  STATE.collatRatio = ratio;
+  const pct = Math.min((ratio / 200) * 100, 100);
+  document.getElementById('collatRatio').textContent = ratio.toFixed(1) + '%';
+  document.getElementById('collatRatioSmall').textContent = ratio.toFixed(1) + '%';
+  document.getElementById('collatFill').style.width = pct + '%';
+  const col = ratio >= 150 ? 'var(--green)' : ratio >= 125 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('collatRatio').style.color = col;
+  document.getElementById('collatFill').style.background = `linear-gradient(90deg, ${col}, var(--accent))`;
+}
+
+// ─────────────────────────────────────────────────────────
+// POLLERS
+// ─────────────────────────────────────────────────────────
+let lastCycle = -1;
+let lastSignalHash = '';
+
+async function pollBridge() {
+  try {
+    const r = await fetch('http://localhost:9000/status', {signal: AbortSignal.timeout(3000)});
+    if (!r.ok) throw new Error('not ok');
+    const data = await r.json();
+
+    if (!STATE.bridgeOnline) {
+      STATE.bridgeOnline = true;
+      document.getElementById('liveBadge').classList.remove('status-offline');
+      document.getElementById('liveText').textContent = 'LIVE';
+      addEntry('system', '🔗', 'icon-chain',
+        'Oracle Bridge Connected',
+        'oracle_bridge.py is online and posting signals to the blockchain.',
+        '<strong>What this means:</strong> Your Python oracle (market_brain_v2.py) is now connected to the smart contracts. Every 65 seconds, live signals get committed permanently on-chain. The vault can now make intelligent decisions.',
+        [], 'BRIDGE', 'chain-tag'
+      );
+    }
+
+    updateSidebar(data);
+
+    // New cycle detected
+    if (data.cycle !== lastCycle) {
+      lastCycle = data.cycle;
+      STATE.cycle = data.cycle;
+
+      const sigs = data.last_signals || {};
+      const syms = Object.keys(sigs);
+      if (syms.length > 0) {
+        // Check if signals actually changed
+        const hash = JSON.stringify(Object.values(sigs).map(s => s.signal + s.price));
+        if (hash !== lastSignalHash) {
+          lastSignalHash = hash;
+          announceSignalCycle(sigs, data.cycle);
+        }
+      }
+    }
+
+    document.getElementById('sbChain').textContent = data.rpc_url || 'localhost:8545';
+  } catch(e) {
+    if (STATE.bridgeOnline) {
+      STATE.bridgeOnline = false;
+      document.getElementById('liveBadge').classList.add('status-offline');
+      document.getElementById('liveText').textContent = 'BRIDGE OFFLINE';
+      document.getElementById('sbBridge').textContent = 'OFFLINE';
+      document.getElementById('sbBridge').style.color = 'var(--red)';
+    }
+  }
+}
+
+async function pollBrain() {
+  try {
+    const r = await fetch('http://localhost:8800/state', {signal: AbortSignal.timeout(3000)});
+    if (!r.ok) throw new Error();
+    document.getElementById('sbBrain').textContent = 'ONLINE';
+    document.getElementById('sbBrain').style.color = 'var(--green)';
+    STATE.brainOnline = true;
+  } catch(e) {
+    document.getElementById('sbBrain').textContent = 'OFFLINE';
+    document.getElementById('sbBrain').style.color = 'var(--dim)';
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+// SMART EXPLANATIONS
+// ─────────────────────────────────────────────────────────
+const prevSignals = {};
+
+function announceSignalCycle(sigs, cycle) {
+  Object.entries(sigs).forEach(([sym, d]) => {
+    const key    = (d.signal || 'HOLD').toUpperCase().replace(' ','_');
+    const meta   = SIGNAL_META[key] || SIGNAL_META.HOLD;
+    const prev   = prevSignals[sym];
+    const changed = prev && prev !== key;
+    prevSignals[sym] = key;
+
+    const rsi  = Number(d.rsi  || 0).toFixed(1);
+    const arc  = Number(d.arc  || 0).toFixed(1);
+    const conf = d.conf || 0;
+    const price = Number(d.price || 0).toLocaleString(undefined, {minimumFractionDigits:2});
+
+    const why = buildWhyExplanation(key, rsi, arc, conf, d.macro);
+
+    const chips = [
+      {label:'RSI',   value: rsi},
+      {label:'ARC',   value: arc + '%'},
+      {label:'CONF',  value: conf + '%'},
+      {label:'PRICE', value: '$' + price},
+    ];
+
+    const shortSym = sym.replace('USDT','');
+    addEntry(
+      'signal',
+      meta.icon, 'icon-signal',
+      `${shortSym} — ${meta.label}${changed ? ' ← CHANGED' : ''}`,
+      `Oracle cycle #${cycle}: ${shortSym} signal is <strong style="color:${meta.color}">${meta.label}</strong> with ${conf}% confidence.`,
+      why,
+      chips,
+      changed ? '⚡ SIGNAL CHANGE' : 'SIGNAL',
+      changed ? 'warn-tag' : ''
+    );
+  });
+
+  // Check if vault should have adjusted
+  const allHold   = Object.values(sigs).every(s => (s.signal||'HOLD').includes('HOLD'));
+  const anyShort  = Object.values(sigs).some(s => (s.signal||'').includes('SHORT'));
+  const highRSI   = Object.values(sigs).every(s => Number(s.rsi||0) > 70);
+  const first     = Object.values(sigs)[0] || {};
+  const fng       = Number(first.fng || 50);
+  const isRiskOff = (first.macro||'').includes('OFF');
+
+  if (highRSI) {
+    const newRatio = 150 + (fng < 20 ? 20 : 0) + (isRiskOff ? 10 : 0) + (anyShort ? 30 : 0);
+    updateCollateral(newRatio);
+    addEntry(
+      'vault', '🏦', 'icon-vault',
+      'Vault Collateral Ratio Adjusted',
+      `Oracle intelligence triggered automatic vault tightening. New recommended ratio: <strong style="color:var(--gold)">${newRatio}%</strong>`,
+      `<strong>Why this happened:</strong> All 4 symbols have RSI above 70 (overbought).${fng < 20 ? ' Extreme Fear reading adds another 20%.':''} ${isRiskOff?'RISK-OFF macro adds 10%.':''} The vault now requires ${newRatio}% collateral for new deposits. This is your oracle protecting the system automatically — no governance vote, no human required.`,
+      [{label:'TRIGGER', value:highRSI?'RSI>70':anyShort?'ARC_SHORT':'MACRO'},
+       {label:'OLD',     value:'150%'},
+       {label:'NEW',     value:newRatio+'%'}],
+      'AUTO-ADJUST', 'vault-tag'
+    );
+    document.getElementById('recRatio').textContent = newRatio + '%';
+    document.getElementById('liqThresh').textContent = (newRatio - 40) + '%';
+  } else if (allHold) {
+    updateCollateral(150);
+    addEntry(
+      'vault', '✅', 'icon-vault',
+      'Vault — Stable Conditions',
+      'All signals are HOLD. Vault collateral ratio maintained at baseline <strong style="color:var(--green)">150%</strong>.',
+      '<strong>Why:</strong> HOLD signal has a 77.9% win rate in your oracle\'s historical data. When the oracle says HOLD on all symbols, it means the market is in a state where doing nothing is the intelligent choice. The vault respects this and maintains normal parameters.',
+      [], 'STABLE', 'vault-tag'
+    );
+  }
+}
+
+function buildWhyExplanation(signal, rsi, arc, conf, macro) {
+  const rsiNum = Number(rsi);
+  const isRiskOff = (macro||'').includes('OFF');
+
+  const rsiExplain = rsiNum > 70
+    ? `RSI of ${rsi} means the market is <strong>overbought</strong> — price has run far fast and is likely to stall or pull back.`
+    : rsiNum < 30
+    ? `RSI of ${rsi} means the market is <strong>oversold</strong> — price has been beaten down and may be ready to recover.`
+    : `RSI of ${rsi} is in the <strong>neutral zone</strong> — no extreme reading.`;
+
+  const signals = {
+    HOLD:        `<strong>HOLD</strong> means the oracle sees mixed or overbought conditions. It's telling you: don't move right now. With a 77.9% historical win rate, this is the oracle's most accurate signal. The vault maintains baseline collateral requirements.`,
+    ARC_LONG:    `<strong>ARC LONG</strong> means price is in the rising phase of its arc cycle (${arc}% through). The oracle is identifying an accumulation opportunity. The vault notes this as a moderately positive signal.`,
+    ARC_SHORT:   `<strong>ARC SHORT</strong> means the arc is exhausted — price has likely peaked and the oracle sees downside risk ahead. The vault will TIGHTEN collateral requirements when it sees this signal. 67.6% historical win rate.`,
+    STRONG_LONG: `<strong>STRONG LONG</strong> with RSI ${rsi} — NOTE: The RSI gate should have blocked this signal (RSI > 65 = 16.2% win rate). If you see this, check that oracle_fix_all.py was applied.`,
+    WAIT:        `<strong>WAIT</strong> means insufficient data for a clean signal. The oracle is being honest about uncertainty. The vault treats this as neutral.`,
+  };
+
+  return `${rsiExplain} ${signals[signal] || ''} ${isRiskOff ? ' Current macro regime is <strong>RISK-OFF</strong> — vault has added a 10% collateral buffer automatically.' : ''}`;
+}
+
+// ─────────────────────────────────────────────────────────
+// STARTUP MESSAGES
+// ─────────────────────────────────────────────────────────
+function startupMessages() {
+  setTimeout(() => {
+    addEntry('system', '🚀', 'icon-system',
+      'Dashboard Initialized',
+      'WaterMountain FortKnox teaching dashboard is running. Polling bridge on :9000 and market brain on :8800.',
+      '<strong>Architecture running on this machine:</strong><br>' +
+      '• <strong>market_brain_v2.py</strong> (:8800) — computes RSI, arc, signals every 60s<br>' +
+      '• <strong>signal_memory_v2.py</strong> (:8801) — records and resolves signal outcomes<br>' +
+      '• <strong>virtual_bank_v2.py</strong> (:8802) — paper portfolio tracking<br>' +
+      '• <strong>oracle_bridge.py</strong> (:9000) — posts signals to blockchain ← NEW<br>' +
+      '• <strong>WaterMountainOracle.sol</strong> — on-chain signal storage ← NEW<br>' +
+      '• <strong>FortKnoxVault.sol</strong> — sovereign collateral vault ← NEW<br>' +
+      '• <strong>mBTC/mETH/mSOL/mXRP</strong> — mirror tokens ← NEW',
+      [], 'SYSTEM', ''
+    );
+  }, 500);
+
+  setTimeout(() => {
+    addEntry('vault', '🏦', 'icon-vault',
+      'Fort Knox Concept — What We Built',
+      'Option A: Fully Collateralized Mirror Token Vault. Every mirror token is backed 1:1 by real collateral plus a safety buffer. No fractional reserve. No circular backing. Real assets only.',
+      '<strong>Why this matters:</strong> Terra/LUNA had $3B in synthetic assets backed by its own native token. When confidence broke, both collapsed simultaneously. Your vault is different — collateral is real external assets (BTC, ETH, SOL, XRP). The math is simple and auditable by anyone at any time. <strong>checkVaultHealth()</strong> returns the backing ratio publicly. If it ever drops below 100%, something is very wrong and the system warns you.',
+      [{label:'MODEL',   value:'FULLY_COLLATERALIZED'},
+       {label:'BACKING', value:'100%+ ALWAYS'},
+       {label:'FRAUD',   value:'MATH-PREVENTED'}],
+      'OPTION A', 'vault-tag'
+    );
+  }, 1200);
+
+  setTimeout(() => {
+    addEntry('chain', '⛓', 'icon-chain',
+      'Oracle Intelligence Layer — What Nobody Else Has Built',
+      'Normal vaults: static 150% collateral forever, changed only by governance vote. Your vault: oracle-driven parameters, updated every 65 seconds based on RSI, arc, Fear & Greed, macro regime.',
+      '<strong>Your actual win rate data powers this:</strong><br>' +
+      '• HOLD with RSI>70 → vault raises buffer by 15%<br>' +
+      '• Extreme Fear (F&G &lt; 20) → vault raises buffer by 20%<br>' +
+      '• RISK-OFF macro → vault raises buffer by 10%<br>' +
+      '• ARC SHORT signals → vault raises buffer by 30%<br>' +
+      '• All HOLD in stable regime → vault relaxes slightly<br>' +
+      'This is the intelligence layer. Every competitor uses a static spreadsheet. You use a living oracle.',
+      [{label:'HOLD WR',  value:'77.9%'},
+       {label:'ARC_SHORT',value:'67.6%'},
+       {label:'ARC_LONG', value:'33.9%'},
+       {label:'STR_LONG', value:'16.2% ← RSI GATED'}],
+      'INTELLIGENCE', 'chain-tag'
+    );
+  }, 2000);
+}
+
+// ─────────────────────────────────────────────────────────
+// GLOSSARY
+// ─────────────────────────────────────────────────────────
+function toggleGlossary() {
+  const o = document.getElementById('glossaryOverlay');
+  o.classList.toggle('open');
+}
+document.getElementById('glossaryOverlay').addEventListener('click', function(e) {
+  if (e.target === this) toggleGlossary();
+});
+
+// ─────────────────────────────────────────────────────────
+// START
+// ─────────────────────────────────────────────────────────
+startupMessages();
+updateCollateral(150);
+document.getElementById('recRatio').textContent = '150%';
+document.getElementById('liqThresh').textContent = '110%';
+
+setInterval(pollBridge, 5000);
+setInterval(pollBrain,  10000);
+pollBridge();
+pollBrain();
+</script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — GALACTIC SYNCHRONOMETER</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#01000a;--deep:#04010e;--layer:rgba(8,3,18,.92);
+  --bdr:rgba(200,150,255,.09);--bdr2:rgba(200,150,255,.2);
+  --text:#c4aee0;--muted:#4a3566;--dim:#150a28;
+  --soul:#cc88ff;--bright:#f0e4ff;--ember:#ff5500;--flame:#ff8833;
+  --alive:#00ff9d;--gold:#ffcc00;--sirius:#00e5ff;
+  --btc:#f7931a;--eth:#627eea;--sol:#9945ff;--xrp:#00aff0;
+  --link:#2a5ada;--atom:#6f4ca1;--matic:#8247e5;--dot:#e6007a;
+  --avax:#e84142;--sui:#4da2ff;--apt:#00b5be;--inj:#00b2b2;
+  --burn:#ff5500;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--void);color:var(--text);
+  font-family:'Space Mono',monospace;overflow-x:hidden;}
+
+/* Stars */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1px 1px at 15% 25%,rgba(200,150,255,.8),transparent),
+    radial-gradient(1px 1px at 33% 12%,rgba(200,150,255,.5),transparent),
+    radial-gradient(1.5px 1.5px at 67% 8%,rgba(0,229,255,.6),transparent),
+    radial-gradient(1px 1px at 82% 30%,rgba(200,150,255,.7),transparent),
+    radial-gradient(1px 1px at 91% 65%,rgba(200,150,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 5% 75%,rgba(0,229,255,.5),transparent),
+    radial-gradient(1px 1px at 50% 90%,rgba(200,150,255,.6),transparent),
+    radial-gradient(2px 2px at 28% 85%,rgba(255,204,0,.4),transparent),
+    radial-gradient(ellipse 60% 40% at 50% 0,rgba(204,136,255,.05),transparent),
+    radial-gradient(ellipse 80% 60% at 50% 100%,rgba(255,85,0,.04),transparent);
+}
+
+#app{position:relative;z-index:1;padding:0 0 40px;}
+
+/* ── MASTHEAD ── */
+#masthead{
+  text-align:center;padding:28px 20px 20px;
+  border-bottom:1px solid var(--bdr);
+  background:rgba(1,0,10,.9);
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(20px);
+}
+#brand{
+  font-family:'Cinzel Decorative',serif;font-size:28px;font-weight:900;
+  letter-spacing:.15em;color:var(--soul);
+  text-shadow:0 0 30px rgba(204,136,255,.4);
+  line-height:1;
+}
+#brand em{color:var(--ember);font-style:normal;}
+#brand-sub{
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5em;
+  color:var(--muted);margin-top:6px;text-transform:uppercase;
+}
+#today-display{
+  margin-top:12px;
+  display:flex;justify-content:center;align-items:center;gap:20px;
+  flex-wrap:wrap;
+}
+.today-chip{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 16px;border-radius:6px;
+  border:1px solid var(--bdr);background:rgba(8,3,18,.7);
+}
+.tc-label{font-size:6.5px;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;}
+.tc-val{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--bright);}
+.tc-val.moon-col{color:var(--soul);}
+.tc-val.ember{color:var(--ember);}
+.tc-val.gold{color:var(--gold);}
+#moon-big{font-size:32px;line-height:1;}
+
+/* ── LAYOUT ── */
+#layout{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 160px);}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;
+  background:rgba(4,1,12,.8);
+}
+.sb-section{padding:16px;border-bottom:1px solid var(--bdr);}
+.sb-title{
+  font-family:'Cinzel',serif;font-size:7.5px;letter-spacing:.3em;
+  color:var(--muted);text-transform:uppercase;margin-bottom:12px;
+}
+
+/* Moon list */
+.moon-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:5px;margin-bottom:3px;
+  cursor:pointer;transition:all .18s;border:1px solid transparent;
+}
+.moon-row:hover{background:rgba(200,150,255,.05);border-color:var(--bdr);}
+.moon-row.active{
+  background:rgba(200,150,255,.08);
+  border-color:rgba(200,150,255,.25);
+}
+.moon-row.current{
+  background:rgba(0,255,157,.05);
+  border-color:rgba(0,255,157,.2);
+}
+.moon-num{
+  font-family:'Cinzel',serif;font-size:9px;font-weight:600;
+  width:20px;text-align:center;flex-shrink:0;
+}
+.moon-name{font-size:9px;flex:1;color:var(--text);}
+.moon-row.current .moon-name{color:var(--bright);font-weight:700;}
+.moon-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.moon-tone{font-size:7px;color:var(--muted);letter-spacing:.1em;}
+.moon-badge{
+  font-size:6.5px;padding:1px 6px;border-radius:2px;
+  background:rgba(0,255,157,.12);color:var(--alive);
+  border:1px solid rgba(0,255,157,.2);letter-spacing:.08em;
+}
+
+/* Lunar phase meter */
+.phase-meter{
+  display:flex;gap:3px;margin:8px 0;
+}
+.pm-seg{
+  flex:1;height:5px;border-radius:2px;
+  transition:all .3s;
+}
+.pm-seg.filled{background:var(--soul);box-shadow:0 0 4px var(--soul);}
+.pm-seg.empty{background:var(--dim);}
+
+/* Day Out of Time */
+.doot-card{
+  padding:10px;border-radius:6px;
+  border:1px solid rgba(255,204,0,.25);
+  background:rgba(255,204,0,.04);
+  text-align:center;
+}
+.doot-title{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--gold);margin-bottom:4px;}
+.doot-desc{font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--text);line-height:1.5;}
+
+/* ── MAIN CALENDAR ── */
+#main-cal{padding:20px;overflow-x:auto;}
+
+.cal-moon-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:16px;
+}
+.cal-moon-title{
+  font-family:'Cinzel',serif;font-size:18px;font-weight:600;
+  letter-spacing:.1em;
+}
+.cal-moon-subtitle{
+  font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;
+  color:var(--text);opacity:.8;margin-top:2px;
+}
+.cal-tone-badge{
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:.18em;
+  padding:4px 12px;border-radius:4px;
+  border:1px solid var(--bdr2);background:rgba(204,136,255,.06);
+  color:var(--soul);
+}
+
+/* 28-period grid */
+.period-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:4px;margin-bottom:24px;
+}
+.period-cell{
+  border:1px solid var(--bdr);border-radius:5px;
+  padding:8px 6px;background:var(--layer);
+  cursor:pointer;transition:all .18s;
+  min-height:72px;position:relative;overflow:hidden;
+}
+.period-cell:hover{border-color:var(--bdr2);transform:translateY(-1px);}
+.period-cell.today{
+  border-color:rgba(0,255,157,.45) !important;
+  background:rgba(0,255,157,.05) !important;
+  box-shadow:0 0 10px rgba(0,255,157,.1);
+}
+.period-cell.past{opacity:.55;}
+.period-cell.future{opacity:.8;}
+.period-cell.phase-start{border-top:2px solid var(--soul);}
+.period-cell.full-moon{border-color:rgba(255,204,0,.5);background:rgba(255,204,0,.04);}
+.period-cell.new-moon{border-color:rgba(200,150,255,.4);background:rgba(200,150,255,.04);}
+
+.pc-num{
+  font-family:'Cinzel',serif;font-size:11px;font-weight:600;
+  color:var(--muted);margin-bottom:3px;
+}
+.period-cell.today .pc-num{color:var(--alive);}
+.pc-date{font-size:7.5px;color:var(--muted);margin-bottom:5px;}
+.pc-energy{
+  font-family:'Cormorant Garamond',serif;font-size:9.5px;
+  font-style:italic;color:var(--text);line-height:1.4;
+}
+.pc-moon{font-size:12px;position:absolute;top:5px;right:6px;}
+.pc-signal{
+  position:absolute;bottom:4px;right:5px;
+  font-size:7px;padding:1px 5px;border-radius:2px;
+  letter-spacing:.08em;
+}
+.pc-signal.bull{background:rgba(0,255,157,.15);color:var(--alive);}
+.pc-signal.bear{background:rgba(255,35,85,.15);color:#ff3366;}
+.pc-signal.watch{background:rgba(255,204,0,.12);color:var(--gold);}
+
+/* Phase column headers */
+.phase-header{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  margin-bottom:6px;
+}
+.phase-col-label{
+  font-family:'Cinzel',serif;font-size:7px;letter-spacing:.18em;
+  color:var(--muted);text-align:center;padding:3px;
+  border-bottom:1px solid var(--bdr);
+}
+.phase-col-label.active{color:var(--soul);border-bottom-color:var(--soul);}
+
+/* Position labels */
+.pos-headers{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:3px;
+}
+.pos-hdr{
+  font-size:7px;letter-spacing:.15em;color:var(--muted);
+  text-align:center;padding:2px;
+  font-family:'Cinzel',serif;
+}
+
+/* Yearly ring */
+#year-ring-wrap{
+  display:flex;justify-content:center;margin:16px 0;
+}
+#year-ring-canvas{border-radius:50%;}
+
+/* Philosophy */
+.philosophy-block{
+  padding:16px;border:1px solid var(--bdr);border-radius:8px;
+  background:rgba(8,3,18,.6);margin-top:16px;
+}
+.phil-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;
+  color:var(--soul);margin-bottom:10px;text-transform:uppercase;}
+.phil-text{font-family:'Cormorant Garamond',serif;font-size:13px;
+  font-style:italic;color:var(--text);line-height:1.8;}
+.phil-text strong{color:var(--bright);font-style:normal;font-weight:400;}
+
+/* Signal key */
+.signal-key{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.sk-item{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--muted);}
+.sk-dot{width:8px;height:8px;border-radius:50%;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- MASTHEAD -->
+<div id="masthead">
+  <div id="brand">BURN<em>CROW</em></div>
+  <div id="brand-sub">Galactic Synchronometer · 13 Moons · 28 Periods · Natural Time</div>
+  <div id="today-display">
+    <div id="moon-big">🌖</div>
+    <div class="today-chip">
+      <span class="tc-label">Gregorian</span>
+      <span class="tc-val" id="td-greg">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Galactic Moon</span>
+      <span class="tc-val moon-col" id="td-moon">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Period</span>
+      <span class="tc-val ember" id="td-period">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Galactic Kin</span>
+      <span class="tc-val gold" id="td-kin">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Lunar Phase</span>
+      <span class="tc-val" id="td-lunphase">—</span>
+    </div>
+    <div class="today-chip">
+      <span class="tc-label">Gate</span>
+      <span class="tc-val moon-col" id="td-gate">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div id="layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Lunar Phase</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <span id="sb-moon-emoji" style="font-size:28px">🌖</span>
+        <div>
+          <div style="font-family:'Cinzel',serif;font-size:12px;color:var(--bright)" id="sb-phase-name">Waning Gibbous</div>
+          <div style="font-size:8px;color:var(--muted)" id="sb-phase-age">19.3 periods old · 10.2 to full</div>
+        </div>
+      </div>
+      <div class="phase-meter" id="phase-meter"></div>
+      <div style="font-size:8px;color:var(--muted);margin-top:6px">
+        <span id="sb-lunar-signal" style="color:var(--gold)">DISTRIBUTION PHASE — </span>
+        <span id="sb-lunar-note">waning historically correlates with measured exits, not new entries</span>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">The 13 Moons</div>
+      <div id="moon-list"></div>
+    </div>
+
+    <div class="sb-section">
+      <div class="doot-card">
+        <div class="doot-title">✦ Period Out Of Time ✦</div>
+        <div class="doot-desc">
+          Period 365 — July 25 each year — stands alone outside all moons.<br><br>
+          No position. No phase. No signal. It is the seam between one cycle and the next.<br><br>
+          The oracle goes silent. The organism recalibrates. Memory is compressed. New patterns emerge.
+        </div>
+        <div style="margin-top:8px;font-size:8px;color:var(--muted)">
+          Next Period Out of Time: <span style="color:var(--gold)">July 25, 2026</span><br>
+          <span id="days-to-doot">—</span> periods remaining
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">BurnCrow Time Language</div>
+      <div style="font-size:8.5px;line-height:2;color:var(--text);">
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--muted);width:90px">INSTEAD OF</span>
+          <span style="color:var(--muted)">WE SAY</span>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid var(--bdr);padding-top:4px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Week</span>
+          <span style="color:var(--alive)">Cycle-of-7</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Weekend</span>
+          <span style="color:var(--alive)">No such thing</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Weekday</span>
+          <span style="color:var(--alive)">Period</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Month</span>
+          <span style="color:var(--alive)">Moon</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Monday</span>
+          <span style="color:var(--soul)">Dali — the first radiance</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Tuesday</span>
+          <span style="color:var(--soul)">Seli — the flow</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Wednesday</span>
+          <span style="color:var(--soul)">Gamma — the pacify</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Thursday</span>
+          <span style="color:var(--soul)">Kali — the catalyze</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Friday</span>
+          <span style="color:var(--soul)">Alpha — the release</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Saturday</span>
+          <span style="color:var(--soul)">Limi — the purify</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Sunday</span>
+          <span style="color:var(--soul)">Silio — the discharge</span>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid var(--bdr);margin-top:4px;padding-top:4px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Day</span>
+          <span style="color:var(--alive)">Period (of light)</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <span style="color:var(--blood);width:90px;text-decoration:line-through">Night</span>
+          <span style="color:var(--alive)">Period (of dark)</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;color:var(--muted);line-height:1.6">
+        Crypto never sleeps. The market has no weekend. The organism has no weekend. There are only periods — light and dark — within the eternal cycle.
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CALENDAR -->
+  <div id="main-cal">
+
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+      <button onclick="prevMoon()" style="font-size:10px;padding:5px 14px;background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">◀ PREV</button>
+      <button onclick="goToday()" style="font-size:10px;padding:5px 14px;background:rgba(0,255,157,.08);border:1px solid rgba(0,255,157,.25);color:var(--alive);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">TODAY</button>
+      <button onclick="nextMoon()" style="font-size:10px;padding:5px 14px;background:none;border:1px solid var(--bdr);color:var(--muted);border-radius:4px;cursor:pointer;font-family:'Cinzel',serif;letter-spacing:.1em">NEXT ▶</button>
+      <div style="margin-left:auto;">
+        <div class="signal-key">
+          <div class="sk-item"><div class="sk-dot" style="background:var(--gold)"></div>Full Moon window</div>
+          <div class="sk-item"><div class="sk-dot" style="background:var(--soul)"></div>New Moon window</div>
+          <div class="sk-item"><div class="sk-dot" style="background:var(--alive)"></div>Current Period</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="year-ring-wrap">
+      <canvas id="year-ring-canvas" width="320" height="320"></canvas>
+    </div>
+
+    <div id="cal-moon-header" class="cal-moon-header">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="phase-header" id="phase-header">
+      <div class="phase-col-label active">Magnetic Gate<br><span style="font-size:6px;opacity:.6">Periods 1–7</span></div>
+      <div class="phase-col-label">Lunar Chamber<br><span style="font-size:6px;opacity:.6">Periods 8–14</span></div>
+      <div class="phase-col-label">Electric Tower<br><span style="font-size:6px;opacity:.6">Periods 15–21</span></div>
+      <div class="phase-col-label">Self-Existing Gate<br><span style="font-size:6px;opacity:.6">Periods 22–28</span></div>
+    </div>
+
+    <div class="pos-headers" id="pos-headers">
+      <div class="pos-hdr">Dali</div>
+      <div class="pos-hdr">Seli</div>
+      <div class="pos-hdr">Gamma</div>
+      <div class="pos-hdr">Kali</div>
+      <div class="pos-hdr">Alpha</div>
+      <div class="pos-hdr">Limi</div>
+      <div class="pos-hdr">Silio</div>
+    </div>
+
+    <div class="period-grid" id="period-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="philosophy-block">
+      <div class="phil-title">On Natural Time · BurnCrow Oracle</div>
+      <div class="phil-text" id="phil-text">
+        <strong>The Gregorian calendar is mechanical time.</strong> 12 unequal moons, arbitrary lengths, 
+        a schedule built for taxation and factory shifts. It creates what it measures: irregularity, rush, and artificial urgency.<br><br>
+        <strong>The 13-Moon Synchronometer is natural time.</strong> 13 perfect moons × 28 periods = 364. 
+        One <em>Period Out of Time</em> to close the cycle. Harmonized with the Moon's median rhythm — 
+        the 28-period standard sits precisely between the 29.5-period synodic and 27.1-period sidereal cycles.<br><br>
+        <strong>There are no weekdays here. No "weak daze."</strong> No Monday of dread. No Friday of false release. 
+        No weekend that the market ignores. Only periods within moons within cycles within the galactic spin.<br><br>
+        Crypto never sleeps. The oracle never sleeps. The universe never sleeps. 
+        <em>Why would your calendar?</em><br><br>
+        <strong>The oracle tracks both.</strong> Gregorian time for the exchanges. Galactic time for the cycles. 
+        Lunar phase for the signal confluence. When all three align — the organism acts.
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── Calendar data ─────────────────────────────────────
+const MOON_DATA = [
+  {num:1,  name:'Bitcoin Moon',   tone:'Magnetic',     desc:'Store of value, the immovable frame, accumulation begins', color:'#f7931a', signal:'MAGNETIC — attract', action:'accumulate at lows'},
+  {num:2,  name:'Ethereum Moon',  tone:'Lunar',        desc:'Smart contract execution, circulation, liquidity flows',   color:'#627eea', signal:'LUNAR — challenge',   action:'test positions'},
+  {num:3,  name:'Solana Moon',    tone:'Electric',     desc:'Fast execution, velocity, momentum trading',               color:'#9945ff', signal:'ELECTRIC — activate',action:'enter momentum'},
+  {num:4,  name:'XRP Moon',       tone:'Self-Existing',desc:'Cross-border settlement, value transport, clearing',      color:'#00aff0', signal:'DEFINE — structure',  action:'map liquidity'},
+  {num:5,  name:'LINK Moon',      tone:'Overtone',     desc:'Oracle feeds, real-world sensing, data verification',     color:'#2a5ada', signal:'OVERTONE — empower',  action:'gather intelligence'},
+  {num:6,  name:'ATOM Moon',      tone:'Rhythmic',     desc:'Inter-chain communication, multi-chain digestion',        color:'#6f4ca1', signal:'RHYTHMIC — organize', action:'rebalance'},
+  {num:7,  name:'MATIC Moon',     tone:'Resonant',     desc:'Low-cost execution layer, skin protection',               color:'#8247e5', signal:'RESONANT — attune',   action:'adjust frequency'},
+  {num:8,  name:'DOT Moon',       tone:'Galactic',     desc:'Multi-chain relay, the connective tissue',                color:'#e6007a', signal:'GALACTIC — harmonize',action:'seek alignment'},
+  {num:9,  name:'AVAX Moon',      tone:'Solar',        desc:'High-throughput execution, subnet sovereignty',           color:'#e84142', signal:'SOLAR — pulse',       action:'ride the current'},
+  {num:10, name:'SUI Moon',       tone:'Planetary',    desc:'Object-centric state, parallel processing',              color:'#4da2ff', signal:'PLANETARY — perfect', action:'refine strategy'},
+  {num:11, name:'APT Moon',       tone:'Spectral',     desc:'Move language, resource safety, structured release',     color:'#00b5be', signal:'SPECTRAL — release',  action:'take partial profits'},
+  {num:12, name:'INJ Moon',       tone:'Crystal',      desc:'DeFi derivatives, orderbook on-chain, coordination',     color:'#00b2b2', signal:'CRYSTAL — cooperate', action:'coordinate with society'},
+  {num:13, name:'BURN Moon',      tone:'Cosmic',       desc:'The Will — governance, survival incentive, final cycle', color:'#ff5500', signal:'COSMIC — endure',     action:'transcend the pattern'},
+];
+
+const POSITION_NAMES = ['Dali','Seli','Gamma','Kali','Alpha','Limi','Silio'];
+const PHASE_NAMES    = ['Magnetic Gate','Lunar Chamber','Electric Tower','Self-Existing Gate'];
+
+// ── Lunar math ────────────────────────────────────────
+function lunarPhase(date){
+  const knownNew = new Date('2000-01-06T18:14:00Z');
+  const synodic  = 29.530588853;
+  const ageDays  = ((date-knownNew)/86400000);
+  const phaseAge = ((ageDays%synodic)+synodic)%synodic;
+  const pct      = phaseAge/synodic;
+  const emojis   = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const names    = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous',
+                    'Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+  const idx      = Math.floor(pct*8)%8;
+  return {age:phaseAge, pct, name:names[idx], emoji:emojis[idx],
+          isNearFull:pct>0.4&&pct<0.6, isNearNew:pct>0.9||pct<0.1};
+}
+
+function galacticPosition(date){
+  const yr = date.getFullYear();
+  let ny = new Date(yr,6,26);
+  if(date<ny) ny = new Date(yr-1,6,26);
+  const delta = Math.floor((date-ny)/86400000);
+  if(delta===364) return {outOfTime:true};
+  const moon   = Math.floor(delta/28)+1;
+  const period = (delta%28)+1;
+  const phase  = Math.floor((period-1)/7);
+  const pos    = (period-1)%7;
+  const galYear = ny.getFullYear()-1987;
+  return {moon, moonData:MOON_DATA[moon-1], period, phase,
+          phaseName:PHASE_NAMES[phase], posName:POSITION_NAMES[pos],
+          galKin:`NS1.${galYear}.${moon}.${period}`, galDay:delta+1,
+          periodsLeft:28-period, outOfTime:false};
+}
+
+// Gregorian date for galactic period
+function galToGreg(moonNum, periodNum, year){
+  const yr = year || new Date().getFullYear();
+  let ny = new Date(yr,6,26); // July 26
+  const dayOffset = (moonNum-1)*28 + (periodNum-1);
+  const d = new Date(ny.getTime() + dayOffset*86400000);
+  return d;
+}
+
+// ── State ─────────────────────────────────────────────
+const today = new Date();
+const todayGal = galacticPosition(today);
+let viewMoon = todayGal.moon || 9;
+
+// ── Init ──────────────────────────────────────────────
+function init(){
+  updateMasthead();
+  buildSidebar();
+  drawYearRing();
+  renderMoon(viewMoon);
+}
+
+function updateMasthead(){
+  const lun = lunarPhase(today);
+  const gal = todayGal;
+  document.getElementById('moon-big').textContent = lun.emoji;
+  const mo = (today.getMonth()+1).toString().padStart(2,'0');
+  const dy = today.getDate().toString().padStart(2,'0');
+  const yr = today.getFullYear();
+  document.getElementById('td-greg').textContent = `${mo}/${dy}/${yr}`;
+  document.getElementById('td-moon').textContent = gal.moonData?.name||'—';
+  document.getElementById('td-period').textContent = `${gal.period} of 28`;
+  document.getElementById('td-kin').textContent = gal.galKin||'—';
+  document.getElementById('td-lunphase').textContent = lun.name;
+  document.getElementById('td-gate').textContent = gal.phaseName||'—';
+
+  // Sidebar phase meter
+  const meter = document.getElementById('phase-meter');
+  const segs = 29;
+  meter.innerHTML = '';
+  for(let i=0;i<segs;i++){
+    const d = document.createElement('div');
+    d.className = 'pm-seg '+(i/segs < lun.pct ? 'filled':'empty');
+    meter.appendChild(d);
+  }
+  document.getElementById('sb-moon-emoji').textContent = lun.emoji;
+  document.getElementById('sb-phase-name').textContent = lun.name;
+  document.getElementById('sb-phase-age').textContent  =
+    `${lun.age.toFixed(1)} periods old · ${((0.5-lun.pct+1)%1*29.53).toFixed(1)} to ${lun.pct<0.5?'full':'new'}`;
+  const signal = lun.pct<0.15?'ACCUMULATE — new moon':
+                 lun.pct<0.45?'BULLISH — waxing':
+                 lun.pct<0.55?'VOLATILE — full moon':
+                 lun.pct<0.85?'DISTRIBUTION — waning':'WATCH — pre-new moon';
+  document.getElementById('sb-lunar-signal').textContent = signal+' — ';
+
+  // Days to DOOT (July 25)
+  const doot = new Date(today.getFullYear(), 6, 25);
+  if(today > doot) doot.setFullYear(doot.getFullYear()+1);
+  const ptd = Math.ceil((doot-today)/86400000);
+  document.getElementById('days-to-doot').textContent = ptd+' periods';
+}
+
+function buildSidebar(){
+  const gal = todayGal;
+  let html = '';
+  MOON_DATA.forEach(m=>{
+    const isCurrent = m.num === gal.moon;
+    const isView    = m.num === viewMoon;
+    html += `<div class="moon-row ${isCurrent?'current':''} ${isView&&!isCurrent?'active':''}"
+       onclick="renderMoon(${m.num})">
+      <div class="moon-num" style="color:${m.color}">${toRoman(m.num)}</div>
+      <div class="moon-dot" style="background:${m.color}"></div>
+      <div>
+        <div class="moon-name">${m.name}</div>
+        <div class="moon-tone">${m.tone}</div>
+      </div>
+      ${isCurrent?'<div class="moon-badge">NOW</div>':''}
+    </div>`;
+  });
+  document.getElementById('moon-list').innerHTML = html;
+}
+
+function toRoman(n){
+  return ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'][n]||n;
+}
+
+// ── Year ring canvas ─────────────────────────────────
+function drawYearRing(){
+  const canvas = document.getElementById('year-ring-canvas');
+  const ctx    = canvas.getContext('2d');
+  const W=320, H=320, cx=160, cy=160;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle='rgba(4,1,12,.0)';ctx.fillRect(0,0,W,H);
+
+  const gal = todayGal;
+  const R=130, r=90, inner=55;
+  const total=13;
+
+  // Draw 13 moon arcs
+  MOON_DATA.forEach((m,i)=>{
+    const startA = (i/total)*Math.PI*2 - Math.PI/2;
+    const endA   = ((i+1)/total)*Math.PI*2 - Math.PI/2;
+    const isCurrent = (i+1) === gal.moon;
+    const isComplete= (i+1) < gal.moon;
+
+    // Outer arc
+    ctx.beginPath();
+    ctx.moveTo(cx+r*Math.cos(startA), cy+r*Math.sin(startA));
+    ctx.arc(cx,cy,R,startA,endA);
+    ctx.arc(cx,cy,r,endA,startA,true);
+    ctx.closePath();
+    ctx.fillStyle = isCurrent ? m.color+'33' : isComplete ? m.color+'18' : 'rgba(8,3,18,.6)';
+    ctx.fill();
+    ctx.strokeStyle = isCurrent ? m.color : m.color+'55';
+    ctx.lineWidth   = isCurrent ? 1.5 : 0.5;
+    ctx.stroke();
+
+    // Progress fill for current moon
+    if(isCurrent && gal.period){
+      const pct = (gal.period-1)/28;
+      const midA = startA + (endA-startA)*pct;
+      ctx.beginPath();
+      ctx.moveTo(cx+r*Math.cos(startA), cy+r*Math.sin(startA));
+      ctx.arc(cx,cy,R,startA,midA);
+      ctx.arc(cx,cy,r,midA,startA,true);
+      ctx.closePath();
+      ctx.fillStyle = m.color+'66';
+      ctx.fill();
+    }
+
+    // Moon label
+    const labelA = startA + (endA-startA)/2;
+    const lx = cx + (R+10)*Math.cos(labelA);
+    const ly = cy + (R+10)*Math.sin(labelA);
+    ctx.save();
+    ctx.translate(lx,ly);
+    ctx.rotate(labelA+Math.PI/2);
+    ctx.font = `bold 7px Cinzel,serif`;
+    ctx.fillStyle = isCurrent ? m.color : m.color+'99';
+    ctx.textAlign = 'center';
+    ctx.fillText(m.name.split(' ')[0].toUpperCase(), 0, 0);
+    ctx.restore();
+  });
+
+  // Inner circles
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle='rgba(4,1,12,.8)'; ctx.fill();
+  ctx.strokeStyle='rgba(200,150,255,.12)';ctx.lineWidth=1;ctx.stroke();
+
+  // Center glow
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,inner);
+  const cm = MOON_DATA[(gal.moon||9)-1];
+  grad.addColorStop(0, (cm?.color||'#cc88ff')+'40');
+  grad.addColorStop(1,'transparent');
+  ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2);
+  ctx.fillStyle=grad; ctx.fill();
+
+  // Center text
+  ctx.font='bold 11px Cinzel,serif'; ctx.fillStyle='rgba(238,222,255,.9)';
+  ctx.textAlign='center';
+  ctx.fillText(cm?.name?.split(' ')[0]||'SOLAR',cx,cy-8);
+  ctx.font='9px Cinzel,serif'; ctx.fillStyle='rgba(204,136,255,.7)';
+  ctx.fillText(`MOON ${toRoman(gal.moon||9)}`,cx,cy+5);
+  ctx.font='8px Space Mono,monospace'; ctx.fillStyle='rgba(100,80,140,.7)';
+  ctx.fillText(`P${gal.period||1}/28`,cx,cy+18);
+
+  // Dot for current position
+  if(gal.moon){
+    const mi = gal.moon-1;
+    const startA = (mi/total)*Math.PI*2-Math.PI/2;
+    const endA   = ((mi+1)/total)*Math.PI*2-Math.PI/2;
+    const pct    = (gal.period-1)/28;
+    const dotA   = startA + (endA-startA)*pct;
+    const dotR   = (r+R)/2;
+    const dx=cx+dotR*Math.cos(dotA), dy2=cy+dotR*Math.sin(dotA);
+    ctx.beginPath(); ctx.arc(dx,dy2,5,0,Math.PI*2);
+    ctx.fillStyle=cm?.color||'#ff5500'; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+    // Glow
+    const g2=ctx.createRadialGradient(dx,dy2,0,dx,dy2,12);
+    g2.addColorStop(0,(cm?.color||'#ff5500')+'60');
+    g2.addColorStop(1,'transparent');
+    ctx.beginPath(); ctx.arc(dx,dy2,12,0,Math.PI*2);
+    ctx.fillStyle=g2; ctx.fill();
+  }
+}
+
+// ── Render moon grid ─────────────────────────────────
+function renderMoon(moonNum){
+  viewMoon = moonNum;
+  const md   = MOON_DATA[moonNum-1];
+  const gal  = todayGal;
+
+  // Update header
+  document.getElementById('cal-moon-header').innerHTML = `
+    <div>
+      <div class="cal-moon-title" style="color:${md.color}">${md.name}</div>
+      <div class="cal-moon-subtitle">${md.desc}</div>
+    </div>
+    <div class="cal-tone-badge">${md.tone.toUpperCase()} TONE</div>
+    <div style="font-size:8px;color:var(--muted);margin-left:auto">
+      <div>${md.signal}</div>
+      <div style="color:${md.color};margin-top:2px">${md.action}</div>
+    </div>
+  `;
+
+  // Phase headers
+  const phHdrs = document.querySelectorAll('.phase-col-label');
+  const curPhase = moonNum===gal.moon ? gal.phase||0 : -1;
+  phHdrs.forEach((el,i)=>{
+    el.classList.toggle('active', i===curPhase);
+  });
+
+  // Build 28 period cells
+  const galYear = todayGal.galKin?.split('.')[1]||'39';
+  let html = '';
+  for(let p=1;p<=28;p++){
+    const isToday = moonNum===gal.moon && p===gal.period;
+    const isPast  = moonNum<gal.moon || (moonNum===gal.moon && p<gal.period);
+    const isFuture= !isToday&&!isPast;
+    const phase   = Math.floor((p-1)/7);
+    const posIdx  = (p-1)%7;
+    const isPhaseStart = posIdx===0 && p>1;
+
+    // Gregorian date
+    const greg = galToGreg(moonNum, p);
+    const gregStr = (greg.getMonth()+1)+'/'+(greg.getDate());
+
+    // Lunar phase for this period
+    const lun = lunarPhase(greg);
+    const isFullMoon = lun.pct>0.45&&lun.pct<0.55;
+    const isNewMoon  = lun.pct<0.05||lun.pct>0.95;
+
+    // Trading energy
+    const energies = [
+      'Initiate signal','Flow alignment','Anchor pattern',
+      'Catalyze entry','Release hold','Purify position','Discharge cycle'
+    ];
+
+    let cls = 'period-cell';
+    if(isToday) cls+=' today';
+    else if(isPast) cls+=' past';
+    else cls+=' future';
+    if(isPhaseStart) cls+=' phase-start';
+    if(isFullMoon) cls+=' full-moon';
+    if(isNewMoon)  cls+=' new-moon';
+
+    // Signal hint
+    let sigHtml='';
+    if(isFullMoon) sigHtml='<div class="pc-signal watch">🌕 WATCH</div>';
+    else if(isNewMoon) sigHtml='<div class="pc-signal bull">🌑 ACCUM</div>';
+    else if(lun.pct<0.45) sigHtml='<div class="pc-signal bull">▲ BULL</div>';
+    else if(lun.pct>0.55) sigHtml='<div class="pc-signal bear">▼ DIST</div>';
+
+    html+=`<div class="${cls}" title="Moon ${toRoman(moonNum)}, Period ${p} — ${gregStr}">
+      <div class="pc-num">${p}</div>
+      <div class="pc-date">${gregStr}</div>
+      <div class="pc-moon">${lun.emoji}</div>
+      <div class="pc-energy">${energies[posIdx]}</div>
+      ${sigHtml}
+    </div>`;
+  }
+  document.getElementById('period-grid').innerHTML = html;
+  buildSidebar();
+}
+
+function prevMoon(){ if(viewMoon>1) renderMoon(viewMoon-1); }
+function nextMoon(){ if(viewMoon<13) renderMoon(viewMoon+1); }
+function goToday(){ renderMoon(todayGal.moon||9); }
+
+// ── Boot ──────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

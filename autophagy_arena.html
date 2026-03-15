@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUTOPHAGY ARENA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+:root {
+  --bg:      #06070a;
+  --surface: #0c0e14;
+  --border:  rgba(255,255,255,.06);
+  --a:       #ff6b35;      /* Agent A — fire orange */
+  --b:       #4ecdc4;      /* Agent B — teal */
+  --gold:    #ffd166;
+  --dim:     rgba(255,255,255,.25);
+  --text:    rgba(255,255,255,.82);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0;
+}
+
+.layout {
+  position: relative; z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+.title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  letter-spacing: 4px;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--a) 0%, var(--gold) 50%, var(--b) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  margin-left: auto;
+  animation: pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 8px #4ade80;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; } 50% { opacity: .35; }
+}
+
+/* Arena scoreboard */
+.arena {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+  align-items: center;
+}
+.agent-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.agent-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.agent-card.a::before { background: var(--a); }
+.agent-card.b::before { background: var(--b); }
+.agent-card.leader {
+  border-color: rgba(255,209,102,.2);
+  box-shadow: 0 0 20px rgba(255,209,102,.05);
+}
+.agent-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  margin-bottom: 2px;
+}
+.agent-card.a .agent-name { color: var(--a); }
+.agent-card.b .agent-name { color: var(--b); }
+.agent-mode {
+  font-size: 9px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 14px;
+}
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.score-label { color: var(--dim); font-size: 9px; letter-spacing: .1em; }
+.score-bar {
+  width: 80px;
+  height: 3px;
+  background: rgba(255,255,255,.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.score-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .6s ease;
+}
+.a .score-fill { background: var(--a); }
+.b .score-fill { background: var(--b); }
+.score-val {
+  font-size: 10px;
+  min-width: 32px;
+  text-align: right;
+}
+
+.composite {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 44px;
+  text-align: center;
+  margin-top: 10px;
+  line-height: 1;
+}
+.agent-card.a .composite { color: var(--a); }
+.agent-card.b .composite { color: var(--b); }
+
+.vs-col {
+  text-align: center;
+}
+.vs-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--dim);
+}
+.leader-badge {
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 4px;
+  display: block;
+}
+.margin-text {
+  font-size: 9px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+/* Grid layout for panels */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.grid.full  { grid-template-columns: 1fr; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.panel-header {
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-header .badge {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 8px;
+  letter-spacing: .1em;
+}
+.badge.a  { background: rgba(255,107,53,.12); color: var(--a);  border: 1px solid rgba(255,107,53,.2); }
+.badge.b  { background: rgba(78,205,196,.12); color: var(--b);  border: 1px solid rgba(78,205,196,.2); }
+.badge.ok { background: rgba(74,222,128,.12); color: #4ade80; border: 1px solid rgba(74,222,128,.2); }
+.badge.warn { background: rgba(255,209,102,.12); color: var(--gold); border: 1px solid rgba(255,209,102,.2); }
+
+/* Review queue */
+.review-item {
+  background: rgba(255,255,255,.02);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  transition: border-color .2s;
+}
+.review-item:hover { border-color: rgba(78,205,196,.2); }
+.cloud-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--b);
+  margin-bottom: 4px;
+}
+.cloud-essence {
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+.cloud-reasons {
+  font-size: 9px;
+  color: rgba(255,107,53,.6);
+  margin-bottom: 10px;
+}
+.fitness-bar {
+  height: 2px;
+  background: rgba(255,255,255,.06);
+  border-radius: 1px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.fitness-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--a), var(--gold));
+  border-radius: 1px;
+}
+.review-actions {
+  display: flex;
+  gap: 6px;
+}
+.btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .18s;
+}
+.btn:hover { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.04); }
+.btn.recycle { border-color: rgba(255,107,53,.3); color: var(--a); }
+.btn.recycle:hover { background: rgba(255,107,53,.08); border-color: var(--a); }
+.btn.keep    { border-color: rgba(74,222,128,.3);  color: #4ade80; }
+.btn.keep:hover    { background: rgba(74,222,128,.08); border-color: #4ade80; }
+.btn.permanent { border-color: rgba(255,209,102,.3); color: var(--gold); }
+.btn.permanent:hover { background: rgba(255,209,102,.08); border-color: var(--gold); }
+
+.empty-state {
+  color: var(--dim);
+  font-size: 10px;
+  text-align: center;
+  padding: 20px;
+  font-style: italic;
+}
+
+/* Log entries */
+.log-entry {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.log-ts    { color: var(--dim); min-width: 56px; font-size: 9px; }
+.log-action {
+  min-width: 60px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.log-action.recycle  { color: var(--a); }
+.log-action.keep     { color: #4ade80; }
+.log-action.permanent { color: var(--gold); }
+.log-cloud { color: var(--dim); flex: 1; }
+
+/* Stats grid */
+.stat-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stat-item:last-child { border-bottom: none; }
+.stat-label { color: var(--dim); font-size: 9px; letter-spacing: .1em; margin-bottom: 2px; }
+.stat-value { font-size: 18px; font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+.stat-value.a { color: var(--a); }
+.stat-value.b { color: var(--b); }
+.stat-value.gold { color: var(--gold); }
+
+/* Feedback buttons */
+.feedback-strip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+.feedback-label { color: var(--dim); font-size: 9px; letter-spacing: .1em; flex: 1; }
+.thumb-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.thumb-btn:hover { background: rgba(255,255,255,.06); transform: scale(1.1); }
+.thumb-btn.active-up   { border-color: #4ade80; background: rgba(74,222,128,.1); }
+.thumb-btn.active-down { border-color: var(--a); background: rgba(255,107,53,.1); }
+
+/* Digest */
+.digest-verdict {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+/* Action buttons */
+.action-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.action-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--dim);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .18s;
+}
+.action-btn:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+.action-btn.a { border-color: rgba(255,107,53,.3); color: var(--a); }
+.action-btn.a:hover { background: rgba(255,107,53,.08); }
+.action-btn.b { border-color: rgba(78,205,196,.3);  color: var(--b); }
+.action-btn.b:hover { background: rgba(78,205,196,.08); }
+
+.ts-footer { color: var(--dim); font-size: 9px; margin-top: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="title">AUTOPHAGY ARENA</div>
+      <div class="subtitle">digital cell renewal · watermountain mesh</div>
+    </div>
+    <div class="live-dot" title="live"></div>
+  </div>
+
+  <!-- Arena Scoreboard -->
+  <div class="arena">
+    <div class="agent-card a" id="card-a">
+      <div class="agent-name">AGENT A</div>
+      <div class="agent-mode">autonomous · unsentimental · fast</div>
+      <div class="score-row">
+        <span class="score-label">quality</span>
+        <div class="score-bar"><div class="score-fill" id="a-qual-bar" style="width:0%"></div></div>
+        <span class="score-val" id="a-qual-val">—</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">efficiency</span>
+        <div class="score-bar"><div class="score-fill" id="a-eff-bar" style="width:0%"></div></div>
+        <span class="score-val" id="a-eff-val">—</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">feedback</span>
+        <div class="score-bar"><div class="score-fill" id="a-feed-bar" style="width:0%"></div></div>
+        <span class="score-val" id="a-feed-val">—</span>
+      </div>
+      <div class="composite" id="a-composite">—</div>
+    </div>
+
+    <div class="vs-col">
+      <div class="vs-text">VS</div>
+      <span class="leader-badge" id="leader-badge">—</span>
+      <div class="margin-text" id="margin-text">—</div>
+    </div>
+
+    <div class="agent-card b" id="card-b">
+      <div class="agent-name">AGENT B</div>
+      <div class="agent-mode">collaborative · patient · yours</div>
+      <div class="score-row">
+        <span class="score-label">quality</span>
+        <div class="score-bar"><div class="score-fill" id="b-qual-bar" style="width:0%"></div></div>
+        <span class="score-val" id="b-qual-val">—</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">efficiency</span>
+        <div class="score-bar"><div class="score-fill" id="b-eff-bar" style="width:0%"></div></div>
+        <span class="score-val" id="b-eff-val">—</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">feedback</span>
+        <div class="score-bar"><div class="score-fill" id="b-feed-bar" style="width:0%"></div></div>
+        <span class="score-val" id="b-feed-val">—</span>
+      </div>
+      <div class="composite" id="b-composite">—</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="grid">
+
+    <!-- Agent B Review Queue -->
+    <div class="panel">
+      <div class="panel-header">
+        Agent B · Review Queue
+        <span class="badge b" id="queue-count-badge">0 pending</span>
+      </div>
+      <div id="review-queue">
+        <div class="empty-state">No candidates pending review.<br>Agent B scans every 4h.</div>
+      </div>
+      <div class="action-row">
+        <button class="action-btn b" onclick="triggerBScan()">▸ scan now</button>
+        <button class="action-btn" onclick="fetchArena()">↻ refresh</button>
+      </div>
+    </div>
+
+    <!-- Agent A Activity Log -->
+    <div class="panel">
+      <div class="panel-header">
+        Agent A · Autonomous Log
+        <span class="badge a">auto</span>
+      </div>
+      <div id="a-log">
+        <div class="empty-state">Waiting for first cycle (30s warmup).</div>
+      </div>
+
+      <!-- Stats -->
+      <div style="margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="stat-item">
+          <div class="stat-label">cycles run</div>
+          <div class="stat-value a" id="a-cycles">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">recycled</div>
+          <div class="stat-value a" id="a-recycled">0</div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="action-btn a" onclick="triggerACycle()">▸ run cycle now</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom grid -->
+  <div class="grid three">
+
+    <!-- Oracle Feedback -->
+    <div class="panel">
+      <div class="panel-header">Oracle Feedback
+        <span class="badge ok">live scoring</span>
+      </div>
+      <div style="color:var(--dim); font-size:10px; line-height:1.7; margin-bottom:12px;">
+        Rate the oracle's last response.<br>
+        Scores both agents simultaneously.
+      </div>
+      <div id="last-prompt" style="font-style:italic; color:var(--dim); font-size:10px; min-height:32px; margin-bottom:8px;">—</div>
+      <div class="feedback-strip">
+        <span class="feedback-label">did it feel true?</span>
+        <button class="thumb-btn" id="thumb-up"   onclick="submitFeedback(1)">👍</button>
+        <button class="thumb-btn" id="thumb-down" onclick="submitFeedback(-1)">👎</button>
+      </div>
+    </div>
+
+    <!-- B Stats -->
+    <div class="panel">
+      <div class="panel-header">Agent B · Stats
+        <span class="badge b">collaborative</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="stat-item">
+          <div class="stat-label">reviewed</div>
+          <div class="stat-value b" id="b-reviewed">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">preserved</div>
+          <div class="stat-value b" id="b-preserved">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">recycled</div>
+          <div class="stat-value b" id="b-recycled">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">permanent</div>
+          <div class="stat-value gold" id="b-permanent">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Digest -->
+    <div class="panel">
+      <div class="panel-header">Daily Digest
+        <span class="badge warn">3am</span>
+      </div>
+      <div class="digest-verdict" id="digest-verdict">Loading...</div>
+      <div id="digest-body" style="color:var(--dim); font-size:10px; line-height:1.7;"></div>
+      <div class="action-row">
+        <button class="action-btn" onclick="fetchDigest()">↻ generate now</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ts-footer" id="last-updated">—</div>
+
+</div>
+
+<script>
+const AUTOPHAGY_URL = `http://${location.hostname}:7707`;
+let lastCallId = null;
+
+// ── Fetch arena state ─────────────────────────────────────────────
+async function fetchArena() {
+  try {
+    const d = await fetch(`${AUTOPHAGY_URL}/arena`, {signal: AbortSignal.timeout(4000)}).then(r=>r.json());
+    renderArena(d);
+    document.getElementById('last-updated').textContent =
+      `last updated ${new Date().toLocaleTimeString()}`;
+  } catch(e) {
+    console.warn('[arena] fetch error:', e);
+  }
+}
+
+function renderArena(d) {
+  const sb = d.scoreboard || {};
+  const a  = sb.A || {};
+  const b  = sb.B || {};
+
+  // Scores
+  setScore('a', a);
+  setScore('b', b);
+
+  // Leader
+  const leader = sb.leader || 'tied';
+  document.getElementById('leader-badge').textContent =
+    leader === 'tied' ? '← tied →' : `Agent ${leader} leads`;
+  document.getElementById('margin-text').textContent =
+    sb.margin ? `margin: ${sb.margin}` : 'not enough data';
+
+  // Leader highlight
+  document.getElementById('card-a').classList.toggle('leader', leader === 'A');
+  document.getElementById('card-b').classList.toggle('leader', leader === 'B');
+
+  // Agent A stats + log
+  const aa = d.agent_a || {};
+  document.getElementById('a-cycles').textContent   = aa.cycles_run || 0;
+  document.getElementById('a-recycled').textContent = aa.recycled_total || 0;
+  renderLog('a-log', aa.recent_log || []);
+
+  // Agent B stats + queue
+  const bb = d.agent_b || {};
+  document.getElementById('b-reviewed').textContent  = bb.reviewed_total || 0;
+  document.getElementById('b-preserved').textContent = bb.preserved_total || 0;
+  document.getElementById('b-recycled').textContent  = bb.recycled_total || 0;
+  document.getElementById('b-permanent').textContent = bb.permanent_count || 0;
+  renderQueue(bb.queue || []);
+}
+
+function setScore(agent, scores) {
+  const qual = scores.quality    || 0;
+  const eff  = scores.efficiency || 0;
+  const feed = ((scores.feedback || 0) + 1) / 2;
+  const comp = scores.composite  || 0;
+
+  const q  = (qual * 100).toFixed(0) + '%';
+  const e  = (eff  * 100).toFixed(0) + '%';
+  const f  = (feed * 100).toFixed(0) + '%';
+  const c  = comp.toFixed(3);
+
+  document.getElementById(`${agent}-qual-bar`).style.width  = q;
+  document.getElementById(`${agent}-eff-bar`).style.width   = e;
+  document.getElementById(`${agent}-feed-bar`).style.width  = f;
+  document.getElementById(`${agent}-qual-val`).textContent  = q;
+  document.getElementById(`${agent}-eff-val`).textContent   = e;
+  document.getElementById(`${agent}-feed-val`).textContent  = f;
+  document.getElementById(`${agent}-composite`).textContent = c;
+}
+
+function renderLog(elId, logs) {
+  const el = document.getElementById(elId);
+  if (!logs || !logs.length) {
+    el.innerHTML = '<div class="empty-state">No activity yet.</div>';
+    return;
+  }
+  el.innerHTML = logs.slice(-8).reverse().map(l => `
+    <div class="log-entry">
+      <span class="log-ts">${fmtTime(l.ts)}</span>
+      <span class="log-action ${l.action}">${l.action}</span>
+      <span class="log-cloud">${esc(l.cloud || '')} ${l.reason ? `· ${l.reason}` : ''} ${l.note ? `· ${l.note}` : ''}</span>
+    </div>
+  `).join('');
+}
+
+function renderQueue(queue) {
+  const el    = document.getElementById('review-queue');
+  const badge = document.getElementById('queue-count-badge');
+  badge.textContent = `${queue.length} pending`;
+
+  if (!queue.length) {
+    el.innerHTML = '<div class="empty-state">Queue clear. Agent B will surface<br>candidates on next scan.</div>';
+    return;
+  }
+
+  el.innerHTML = queue.map(item => {
+    const cloud   = item.cloud || {};
+    const label   = cloud.label || item.cloud_id || '?';
+    const essence = cloud.essence || '';
+    const fitness = item.fitness || 0;
+    const reasons = (item.reasons || []).join(' · ');
+    return `
+      <div class="review-item" id="ri-${item.id}">
+        <div class="cloud-label">${esc(label)}</div>
+        <div class="cloud-essence">${esc(essence.slice(0,100))}</div>
+        <div class="cloud-reasons">${esc(reasons)}</div>
+        <div class="fitness-bar"><div class="fitness-fill" style="width:${(fitness*100).toFixed(0)}%"></div></div>
+        <div class="review-actions">
+          <button class="btn recycle" onclick="review('${item.id}','recycle')">recycle</button>
+          <button class="btn keep"    onclick="review('${item.id}','keep')">keep</button>
+          <button class="btn permanent" onclick="review('${item.id}','permanent')">permanent ★</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Review action ─────────────────────────────────────────────────
+async function review(itemId, decision) {
+  const note = decision === 'permanent'
+    ? (prompt('Why permanent? (optional)') || '')
+    : '';
+  try {
+    const r = await fetch(`${AUTOPHAGY_URL}/review`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({item_id: itemId, decision, note})
+    }).then(r=>r.json());
+    if (r.ok) {
+      const el = document.getElementById(`ri-${itemId}`);
+      if (el) {
+        el.style.opacity = '0.3';
+        el.style.pointerEvents = 'none';
+        setTimeout(() => { el.remove(); fetchArena(); }, 600);
+      }
+    }
+  } catch(e) { console.error('[review]', e); }
+}
+
+// ── Feedback ──────────────────────────────────────────────────────
+async function submitFeedback(thumbs) {
+  document.getElementById('thumb-up').classList.toggle('active-up',   thumbs > 0);
+  document.getElementById('thumb-down').classList.toggle('active-down', thumbs < 0);
+  try {
+    await fetch(`${AUTOPHAGY_URL}/feedback/quick`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({thumbs, context: document.getElementById('last-prompt').textContent})
+    });
+    setTimeout(() => {
+      document.getElementById('thumb-up').classList.remove('active-up');
+      document.getElementById('thumb-down').classList.remove('active-down');
+    }, 1500);
+  } catch(e) {}
+}
+
+// ── Manual triggers ───────────────────────────────────────────────
+async function triggerACycle() {
+  const btn = event.target;
+  btn.textContent = '▸ running...';
+  try {
+    const r = await fetch(`${AUTOPHAGY_URL}/agent_a/run`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+    }).then(r=>r.json());
+    btn.textContent = `▸ done · recycled ${r.result?.recycled||0}`;
+    setTimeout(() => { btn.textContent = '▸ run cycle now'; fetchArena(); }, 2000);
+  } catch(e) { btn.textContent = '▸ run cycle now'; }
+}
+
+async function triggerBScan() {
+  const btn = event.target;
+  btn.textContent = '▸ scanning...';
+  try {
+    const r = await fetch(`${AUTOPHAGY_URL}/agent_b/scan`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+    }).then(r=>r.json());
+    btn.textContent = `▸ found ${r.candidates||0}`;
+    setTimeout(() => { btn.textContent = '▸ scan now'; fetchArena(); }, 2000);
+  } catch(e) { btn.textContent = '▸ scan now'; }
+}
+
+// ── Digest ────────────────────────────────────────────────────────
+async function fetchDigest() {
+  try {
+    const d = await fetch(`${AUTOPHAGY_URL}/digest`).then(r=>r.json());
+    document.getElementById('digest-verdict').textContent = d.verdict || '—';
+    const body = document.getElementById('digest-body');
+    const needs = d.needs_review || 0;
+    const aR = d.agent_a?.recycled || 0;
+    const bR = d.agent_b?.recycled || 0;
+    const bP = d.agent_b?.preserved || 0;
+    body.innerHTML = `
+      A recycled ${aR} clouds autonomously.<br>
+      B recycled ${bR}, preserved ${bP}.<br>
+      ${needs > 0 ? `<span style="color:var(--gold)">${needs} clouds await your review.</span>` : 'Review queue clear.'}
+    `;
+  } catch(e) {
+    document.getElementById('digest-verdict').textContent = 'Engine offline';
+  }
+}
+
+// ── Utilities ─────────────────────────────────────────────────────
+function fmtTime(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+fetchArena();
+fetchDigest();
+setInterval(fetchArena,  10000);
+setInterval(fetchDigest, 60000);
+
+console.log('[arena] Autophagy Arena loaded →', AUTOPHAGY_URL);
+</script>
+</body>
+</html>

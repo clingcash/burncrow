@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<title>BurnCrow // Nervous System</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #02020a;
+  --card: #07071a;
+  --border: #12122a;
+  --long: #00ff88;
+  --short: #ff3c00;
+  --hold: #ffd700;
+  --mind: #00c8ff;
+  --spirit: #c084fc;
+  --dim: #252545;
+  --text: #8888bb;
+  --bright: #dddeff;
+  --mono: 'Share Tech Mono', monospace;
+  --display: 'Orbitron', sans-serif;
+  --body: 'Rajdhani', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--body); min-height: 100vh; overflow-x: hidden; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 4px);
+  pointer-events: none; z-index: 1000;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding: 16px 12px 60px; position: relative; z-index: 1; }
+
+/* ── HEADER ── */
+.header { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+.logo { font-family: var(--display); font-size: clamp(16px, 4vw, 24px); font-weight: 900; color: var(--bright); letter-spacing: 0.12em; }
+.logo span { color: var(--short); }
+.logo-sub { font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: 0.3em; margin-top: 2px; }
+.heartbeat { font-family: var(--mono); font-size: 10px; color: var(--long); letter-spacing: 0.2em; display: flex; align-items: center; gap: 8px; }
+.hb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--long); box-shadow: 0 0 10px var(--long); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+
+/* ── TICKER ── */
+.ticker-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+@media(max-width:500px) { .ticker-bar { grid-template-columns: repeat(2,1fr); } }
+
+.ticker-card { background: var(--card); border: 1px solid var(--border); padding: 12px; position: relative; overflow: hidden; }
+.ticker-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ticker-card.long::before { background: var(--long); }
+.ticker-card.short::before { background: var(--short); }
+.ticker-card.hold::before { background: var(--hold); }
+.ticker-card.flat::before { background: var(--dim); }
+
+.ticker-sym { font-family: var(--display); font-size: 13px; font-weight: 700; color: var(--bright); letter-spacing: 0.1em; }
+.ticker-price { font-family: var(--mono); font-size: 12px; color: var(--text); margin: 4px 0; }
+.ticker-sig { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; }
+.ticker-sig.long { color: var(--long); }
+.ticker-sig.short { color: var(--short); }
+.ticker-sig.hold { color: var(--hold); }
+.conf-bar { height: 3px; background: var(--border); margin-top: 8px; border-radius: 1px; overflow: hidden; }
+.conf-fill { height: 100%; border-radius: 1px; transition: width 0.5s; }
+.long .conf-fill { background: var(--long); }
+.short .conf-fill { background: var(--short); }
+.hold .conf-fill { background: var(--hold); }
+
+/* ── MAIN GRID ── */
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+@media(max-width:600px) { .main-grid { grid-template-columns: 1fr; } }
+
+/* ── PANEL ── */
+.panel { background: var(--card); border: 1px solid var(--border); padding: 14px; }
+.panel-title { font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: 0.3em; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.panel-title span { color: var(--short); }
+
+/* ── PORTFOLIO ── */
+.pf-balance { font-family: var(--display); font-size: clamp(22px, 5vw, 36px); font-weight: 700; color: var(--bright); letter-spacing: 0.05em; }
+.pf-pnl { font-family: var(--mono); font-size: 13px; margin-top: 6px; }
+.pf-pnl.pos { color: var(--long); }
+.pf-pnl.neg { color: var(--short); }
+.pf-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pf-meta-item { background: rgba(255,255,255,0.02); padding: 8px; }
+.pf-meta-label { font-family: var(--mono); font-size: 8px; color: var(--dim); letter-spacing: 0.2em; margin-bottom: 3px; }
+.pf-meta-val { font-family: var(--mono); font-size: 13px; color: var(--bright); }
+
+/* ── ORACLE BRAIN ── */
+.brain-output { font-family: var(--mono); font-size: 11px; color: var(--mind); line-height: 1.7; background: rgba(0,200,255,0.04); border-left: 2px solid rgba(0,200,255,0.3); padding: 10px 12px; min-height: 80px; }
+.brain-thinking { color: var(--dim); font-style: italic; }
+
+/* ── CONTEXT ── */
+.context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ctx-item { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: rgba(255,255,255,0.02); }
+.ctx-label { font-family: var(--mono); font-size: 8px; color: var(--dim); letter-spacing: 0.2em; }
+.ctx-val { font-family: var(--mono); font-size: 12px; color: var(--bright); }
+.ctx-val.fear { color: var(--short); }
+.ctx-val.greed { color: var(--long); }
+.ctx-val.neutral { color: var(--hold); }
+.ctx-val.risk-off { color: var(--short); }
+.ctx-val.risk-on { color: var(--long); }
+
+/* ── LIVE LOG ── */
+.log-panel { background: var(--card); border: 1px solid var(--border); padding: 14px; margin-bottom: 16px; }
+.log-stream { font-family: var(--mono); font-size: 10px; line-height: 1.9; max-height: 260px; overflow-y: auto; }
+.log-line { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+.log-time { color: var(--dim); flex-shrink: 0; }
+.log-msg { color: var(--text); flex: 1; word-break: break-word; }
+.log-msg.trade { color: var(--long); font-weight: bold; }
+.log-msg.signal { color: var(--hold); }
+.log-msg.brain { color: var(--mind); }
+.log-msg.warn { color: var(--short); }
+.log-msg.cycle { color: var(--spirit); }
+
+/* ── SERVICES ── */
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+@media(max-width:480px) { .services-grid { grid-template-columns: repeat(2,1fr); } }
+
+.svc { background: var(--card); border: 1px solid var(--border); padding: 10px; display: flex; align-items: center; gap: 8px; }
+.svc-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.svc-dot.live { background: var(--long); box-shadow: 0 0 6px var(--long); animation: pulse 2s infinite; }
+.svc-dot.dead { background: var(--short); }
+.svc-dot.warn { background: var(--hold); }
+.svc-name { font-family: var(--mono); font-size: 9px; color: var(--text); letter-spacing: 0.1em; }
+
+/* ── TRADE HISTORY ── */
+.trades-panel { background: var(--card); border: 1px solid var(--border); padding: 14px; margin-bottom: 16px; }
+.trade-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 10px; }
+.trade-row:last-child { border-bottom: none; }
+.trade-dir { padding: 2px 8px; font-size: 8px; letter-spacing: 0.2em; flex-shrink: 0; }
+.trade-dir.buy { background: rgba(0,255,136,0.1); color: var(--long); border: 1px solid rgba(0,255,136,0.3); }
+.trade-dir.sell { background: rgba(255,60,0,0.1); color: var(--short); border: 1px solid rgba(255,60,0,0.3); }
+.trade-sym { color: var(--bright); width: 40px; flex-shrink: 0; }
+.trade-info { color: var(--text); flex: 1; }
+.trade-val { color: var(--hold); flex-shrink: 0; }
+
+/* ── CYCLE COUNTER ── */
+.cycle-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); padding: 10px 14px; margin-bottom: 16px; }
+.cycle-num { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--spirit); }
+.cycle-label { font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: 0.3em; }
+.next-cycle { font-family: var(--mono); font-size: 11px; color: var(--text); }
+.progress-wrap { flex: 1; margin: 0 16px; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--spirit), var(--mind)); border-radius: 2px; transition: width 1s linear; }
+
+/* ── FOOTER ── */
+.footer { text-align: center; font-family: var(--mono); font-size: 9px; color: var(--dim); letter-spacing: 0.3em; padding-top: 20px; border-top: 1px solid var(--border); }
+
+/* animations */
+@keyframes fadein { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.panel, .ticker-card, .log-panel, .trades-panel { animation: fadein 0.4s ease both; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="logo">BURN<span>CROW</span></div>
+      <div class="logo-sub">// NERVOUS SYSTEM — LIVE</div>
+    </div>
+    <div class="heartbeat">
+      <div class="hb-dot" id="hb-dot"></div>
+      <span id="hb-status">CONNECTING...</span>
+    </div>
+  </div>
+
+  <!-- Cycle bar -->
+  <div class="cycle-bar">
+    <div>
+      <div class="cycle-label">CYCLE</div>
+      <div class="cycle-num" id="cycle-num">—</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="next-cycle" id="next-cycle">next in —s</div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-bar" id="ticker-bar">
+    <div class="ticker-card flat"><div class="ticker-sym">BTC</div><div class="ticker-price">loading...</div></div>
+    <div class="ticker-card flat"><div class="ticker-sym">ETH</div><div class="ticker-price">loading...</div></div>
+    <div class="ticker-card flat"><div class="ticker-sym">SOL</div><div class="ticker-price">loading...</div></div>
+    <div class="ticker-card flat"><div class="ticker-sym">XRP</div><div class="ticker-price">loading...</div></div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="main-grid">
+
+    <!-- Portfolio -->
+    <div class="panel">
+      <div class="panel-title">// PORTFOLIO <span id="pf-time">--:--</span></div>
+      <div class="pf-balance" id="pf-balance">$—</div>
+      <div class="pf-pnl" id="pf-pnl">P&L: loading...</div>
+      <div class="pf-meta">
+        <div class="pf-meta-item">
+          <div class="pf-meta-label">DRAWDOWN</div>
+          <div class="pf-meta-val" id="pf-dd">—%</div>
+        </div>
+        <div class="pf-meta-item">
+          <div class="pf-meta-label">WIN RATE 1H</div>
+          <div class="pf-meta-val" id="pf-wr">—%</div>
+        </div>
+        <div class="pf-meta-item">
+          <div class="pf-meta-label">TRADES</div>
+          <div class="pf-meta-val" id="pf-trades">—</div>
+        </div>
+        <div class="pf-meta-item">
+          <div class="pf-meta-label">SIGNALS</div>
+          <div class="pf-meta-val" id="pf-signals">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Oracle Brain -->
+    <div class="panel">
+      <div class="panel-title">// ORACLE BRAIN <span>burncrow-mistral</span></div>
+      <div class="brain-output" id="brain-output">
+        <span class="brain-thinking">awaiting oracle synthesis...</span>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="panel-title">// MARKET CONTEXT</div>
+        <div class="context-grid" id="ctx-grid">
+          <div class="ctx-item"><div class="ctx-label">FEAR & GREED</div><div class="ctx-val" id="ctx-fng">—</div></div>
+          <div class="ctx-item"><div class="ctx-label">MACRO</div><div class="ctx-val" id="ctx-macro">—</div></div>
+          <div class="ctx-item"><div class="ctx-label">DXY</div><div class="ctx-val" id="ctx-dxy">—</div></div>
+          <div class="ctx-item"><div class="ctx-label">NEWS SENTIMENT</div><div class="ctx-val" id="ctx-news">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live log -->
+  <div class="log-panel">
+    <div class="panel-title" style="margin-bottom:8px;">// LIVE ORACLE LOG <span id="log-count">0 lines</span></div>
+    <div class="log-stream" id="log-stream">
+      <div class="log-line"><span class="log-msg brain">connecting to oracle...</span></div>
+    </div>
+  </div>
+
+  <!-- Recent trades -->
+  <div class="trades-panel">
+    <div class="panel-title" style="margin-bottom:8px;">// RECENT TRADES</div>
+    <div id="trades-list">
+      <div class="trade-row"><span class="log-msg brain">awaiting trade data...</span></div>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <div class="panel-title" style="margin-bottom:8px;">// SYSTEM SERVICES</div>
+  <div class="services-grid">
+    <div class="svc"><div class="svc-dot" id="svc-oracle"></div><div class="svc-name">ORACLE ENGINE</div></div>
+    <div class="svc"><div class="svc-dot" id="svc-ollama"></div><div class="svc-name">BURNCROW-MISTRAL</div></div>
+    <div class="svc"><div class="svc-dot" id="svc-proxy"></div><div class="svc-name">PROXY SERVER</div></div>
+    <div class="svc"><div class="svc-dot" id="svc-vscode"></div><div class="svc-name">VS CODE</div></div>
+    <div class="svc"><div class="svc-dot" id="svc-terminal"></div><div class="svc-name">TERMINAL</div></div>
+    <div class="svc"><div class="svc-dot" id="svc-redis"></div><div class="svc-name">REDIS</div></div>
+  </div>
+
+  <div class="footer" style="margin-top:16px;">
+    BURNCROW ORACLE // WAFFLZPC // AUTO-REFRESH 10s
+  </div>
+</div>
+
+<script>
+const BASE = '';  // same origin
+let cycleTimer = 0;
+let lastCycle = 0;
+let logLines = [];
+
+// ── Parse log line ──
+function classifyLine(msg) {
+  if (msg.includes('TRADE')) return 'trade';
+  if (msg.includes('SIG') || msg.includes('SIGNAL')) return 'signal';
+  if (msg.includes('Oracle (') || msg.includes('🧠')) return 'brain';
+  if (msg.includes('⚠') || msg.includes('ERROR')) return 'warn';
+  if (msg.includes('CYCLE')) return 'cycle';
+  return '';
+}
+
+function parseTime(line) {
+  const m = line.match(/\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]/);
+  return m ? m[1].split(' ')[1] : '';
+}
+
+function parseMsg(line) {
+  return line.replace(/\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\]\s*/, '').trim();
+}
+
+// ── Parse state JSON ──
+async function loadState() {
+  try {
+    const r = await fetch('/burncrow_state.json?t=' + Date.now());
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+// ── Load log tail ──
+async function loadLog() {
+  try {
+    const r = await fetch('/burncrow_log_tail?t=' + Date.now());
+    if (!r.ok) return null;
+    return await r.text();
+  } catch { return null; }
+}
+
+// ── Update ticker cards ──
+function updateTickers(signals) {
+  const bar = document.getElementById('ticker-bar');
+  if (!signals || !signals.length) return;
+  bar.innerHTML = '';
+  signals.forEach(s => {
+    const dir = (s.direction||'').toLowerCase().includes('long') ? 'long' :
+                (s.direction||'').toLowerCase().includes('short') ? 'short' : 'hold';
+    const conf = s.confidence || 0;
+    const card = document.createElement('div');
+    card.className = `ticker-card ${dir}`;
+    card.innerHTML = `
+      <div class="ticker-sym">${s.symbol||'—'}</div>
+      <div class="ticker-price">$${s.price ? Number(s.price).toLocaleString() : '—'}</div>
+      <div class="ticker-sig ${dir}">${(s.direction||'—').toUpperCase()} ${conf}%</div>
+      <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+    `;
+    bar.appendChild(card);
+  });
+}
+
+// ── Update portfolio ──
+function updatePortfolio(state) {
+  if (!state) return;
+  const bal = state.portfolio_value || state.balance || 10000;
+  const pnl = bal - 10000;
+  const pnlPct = ((pnl / 10000) * 100).toFixed(2);
+  document.getElementById('pf-balance').textContent = '$' + Number(bal).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const pnlEl = document.getElementById('pf-pnl');
+  pnlEl.textContent = `P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pnlPct}%)`;
+  pnlEl.className = 'pf-pnl ' + (pnl >= 0 ? 'pos' : 'neg');
+  document.getElementById('pf-dd').textContent = (state.max_drawdown_pct || 0).toFixed(1) + '%';
+  document.getElementById('pf-wr').textContent = (state.win_rate_1h || 0).toFixed(0) + '%';
+  document.getElementById('pf-trades').textContent = state.total_trades || 0;
+  document.getElementById('pf-signals').textContent = state.signals_total || 0;
+  document.getElementById('pf-time').textContent = new Date().toLocaleTimeString('en-US', {hour12:false});
+
+  // Context
+  const fng = state.fear_greed || 0;
+  const fngEl = document.getElementById('ctx-fng');
+  fngEl.textContent = `${fng} — ${state.fear_greed_label || ''}`;
+  fngEl.className = 'ctx-val ' + (fng < 25 ? 'fear' : fng > 75 ? 'greed' : 'neutral');
+  const macroEl = document.getElementById('ctx-macro');
+  macroEl.textContent = state.macro_regime || '—';
+  macroEl.className = 'ctx-val ' + ((state.macro_regime||'').includes('OFF') ? 'risk-off' : 'risk-on');
+  document.getElementById('ctx-dxy').textContent = state.dxy_change ? (state.dxy_change > 0 ? '+' : '') + state.dxy_change.toFixed(2) + '%' : '—';
+  document.getElementById('ctx-news').textContent = state.news_sentiment !== undefined ? state.news_sentiment : '—';
+
+  // Brain
+  if (state.oracle_brief) {
+    document.getElementById('brain-output').textContent = state.oracle_brief;
+  }
+
+  // Cycle
+  const cycle = state.cycle_count || 0;
+  document.getElementById('cycle-num').textContent = cycle;
+  if (cycle !== lastCycle) { lastCycle = cycle; cycleTimer = 60; }
+
+  // Signals → tickers
+  if (state.current_signals) updateTickers(state.current_signals);
+
+  // Recent trades
+  if (state.recent_trades && state.recent_trades.length) {
+    const list = document.getElementById('trades-list');
+    list.innerHTML = '';
+    state.recent_trades.slice(-8).reverse().forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'trade-row';
+      const dir = (t.side||t.direction||'buy').toLowerCase();
+      row.innerHTML = `
+        <span class="trade-dir ${dir}">${dir.toUpperCase()}</span>
+        <span class="trade-sym">${t.symbol||''}</span>
+        <span class="trade-info">qty=${t.qty||'—'} @ $${Number(t.price||0).toLocaleString()}</span>
+        <span class="trade-val">$${Number(t.value||t.usd||0).toFixed(2)}</span>
+      `;
+      list.appendChild(row);
+    });
+  }
+}
+
+// ── Parse and render log lines from state ──
+function updateLogFromState(state) {
+  if (!state || !state.log_tail) return;
+  const lines = state.log_tail;
+  const stream = document.getElementById('log-stream');
+  stream.innerHTML = '';
+  lines.slice(-40).forEach(line => {
+    const msg = parseMsg(line);
+    const t = parseTime(line);
+    const cls = classifyLine(msg);
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="log-time">${t}</span><span class="log-msg ${cls}">${msg}</span>`;
+    stream.appendChild(div);
+  });
+  stream.scrollTop = stream.scrollHeight;
+  document.getElementById('log-count').textContent = lines.length + ' lines';
+}
+
+// ── Ping services ──
+async function pingServices() {
+  const checks = [
+    { id: 'svc-proxy', url: 'http://192.168.1.18:7700/' },
+    { id: 'svc-vscode', url: 'http://192.168.1.18:7787/' },
+    { id: 'svc-terminal', url: 'http://192.168.1.18:7788/' },
+    { id: 'svc-ollama', url: 'http://192.168.1.18:11434/' },
+  ];
+  for (const c of checks) {
+    try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 3000);
+      await fetch(c.url, { mode: 'no-cors', signal: ctrl.signal });
+      document.getElementById(c.id).className = 'svc-dot live';
+    } catch {
+      document.getElementById(c.id).className = 'svc-dot dead';
+    }
+  }
+}
+
+// ── Cycle countdown ──
+function tickCycle() {
+  cycleTimer = Math.max(0, cycleTimer - 1);
+  const pct = ((60 - cycleTimer) / 60 * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('next-cycle').textContent = `next in ${cycleTimer}s`;
+}
+
+// ── Main refresh ──
+async function refresh() {
+  const state = await loadState();
+  if (state) {
+    document.getElementById('hb-dot').style.background = 'var(--long)';
+    document.getElementById('hb-status').textContent = 'ORACLE LIVE';
+    document.getElementById('hb-status').style.color = 'var(--long)';
+    document.getElementById('svc-oracle').className = 'svc-dot live';
+    document.getElementById('svc-redis').className = 'svc-dot live';
+    updatePortfolio(state);
+    updateLogFromState(state);
+  } else {
+    document.getElementById('hb-dot').style.background = 'var(--short)';
+    document.getElementById('hb-dot').style.boxShadow = '0 0 10px var(--short)';
+    document.getElementById('hb-status').textContent = 'NO STATE';
+    document.getElementById('hb-status').style.color = 'var(--short)';
+    document.getElementById('svc-oracle').className = 'svc-dot dead';
+
+    // Try to load log directly
+    const logText = await loadLog();
+    if (logText) {
+      const lines = logText.split('\n').filter(Boolean);
+      const stream = document.getElementById('log-stream');
+      stream.innerHTML = '';
+      lines.slice(-40).forEach(line => {
+        const msg = parseMsg(line);
+        const t = parseTime(line);
+        const cls = classifyLine(msg);
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.innerHTML = `<span class="log-time">${t}</span><span class="log-msg ${cls}">${msg}</span>`;
+        stream.appendChild(div);
+      });
+      stream.scrollTop = stream.scrollHeight;
+    }
+  }
+}
+
+// ── Init ──
+refresh();
+pingServices();
+setInterval(refresh, 10000);
+setInterval(pingServices, 30000);
+setInterval(tickCycle, 1000);
+</script>
+</body>
+</html>

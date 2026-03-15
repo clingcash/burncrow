@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BurnCrow // Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #020207;
+  --sf: #06060e;
+  --bd: #111128;
+  --bd2: #1e1e3a;
+  --fire: #ff3c00;
+  --ember: #ff7a00;
+  --gold: #ffb700;
+  --cyan: #00ffe0;
+  --spirit: #b96cff;
+  --green: #00ff88;
+  --red: #ff2255;
+  --dim: #252545;
+  --muted: #555580;
+  --text: #9090bb;
+  --bright: #e0e0ff;
+  --mono: "Share Tech Mono", monospace;
+  --head: "Orbitron", sans-serif;
+  --body: "Rajdhani", sans-serif;
+  --panel-w: 380px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--body); height: 100vh; overflow: hidden; user-select: none; }
+
+/* Scanline overlay */
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.04) 3px, rgba(0,0,0,.04) 4px);
+  pointer-events: none; z-index: 9999;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 20px;
+  background: linear-gradient(90deg, #06060e 0%, #09090f 100%);
+  border-bottom: 1px solid var(--bd2);
+  position: relative; z-index: 100; flex-shrink: 0;
+}
+.logo { display: flex; flex-direction: column; gap: 1px; }
+.logo-main { font-family: var(--head); font-size: 15px; font-weight: 900; color: var(--bright); letter-spacing: .2em; }
+.logo-main span { color: var(--fire); text-shadow: 0 0 20px rgba(255,60,0,.6); }
+.logo-sub { font-family: var(--mono); font-size: 7px; color: var(--muted); letter-spacing: .5em; }
+
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .2em;
+  color: var(--muted); background: transparent;
+  border: 1px solid var(--bd); padding: 6px 14px; cursor: pointer;
+  transition: all .15s;
+}
+.nav-tab:hover { color: var(--text); border-color: var(--bd2); }
+.nav-tab.active { color: var(--fire); border-color: rgba(255,60,0,.4); background: rgba(255,60,0,.05); }
+
+.status-bar { display: flex; align-items: center; gap: 16px; }
+.status-pill { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .15em; cursor: default; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex-shrink: 0; }
+.dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+.dot.warn { background: var(--ember); box-shadow: 0 0 6px var(--ember); }
+.dot.dead { background: var(--red); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+#clock { font-family: var(--mono); font-size: 11px; color: var(--fire); letter-spacing: .2em; min-width: 80px; text-align: right; }
+
+/* ── WORKSPACE ── */
+.workspace {
+  display: flex; height: calc(100vh - 48px);
+  position: relative; overflow: hidden;
+}
+
+/* ── PANEL BASE ── */
+.panel {
+  position: absolute;
+  background: var(--sf);
+  border: 1px solid var(--bd2);
+  box-shadow: 0 0 40px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.03);
+  display: flex; flex-direction: column;
+  min-width: 280px; min-height: 200px;
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.panel.dragging { box-shadow: 0 0 60px rgba(255,60,0,.2), 0 20px 60px rgba(0,0,0,.9); z-index: 50 !important; }
+.panel.focused { border-color: rgba(255,60,0,.25); }
+
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 34px; padding: 0 12px;
+  background: rgba(0,0,0,.4);
+  border-bottom: 1px solid var(--bd);
+  cursor: grab; flex-shrink: 0;
+}
+.panel-header:active { cursor: grabbing; }
+.panel-title { display: flex; align-items: center; gap: 8px; }
+.panel-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .3em; }
+.panel-label span { color: var(--fire); }
+.panel-badge {
+  font-family: var(--mono); font-size: 7px; letter-spacing: .2em;
+  padding: 2px 6px; border: 1px solid; border-radius: 0;
+}
+.badge-fire { color: var(--fire); border-color: rgba(255,60,0,.4); background: rgba(255,60,0,.06); }
+.badge-cyan { color: var(--cyan); border-color: rgba(0,255,224,.3); background: rgba(0,255,224,.04); }
+.badge-spirit { color: var(--spirit); border-color: rgba(185,108,255,.3); background: rgba(185,108,255,.04); }
+.badge-green { color: var(--green); border-color: rgba(0,255,136,.3); background: rgba(0,255,136,.04); }
+
+.panel-controls { display: flex; gap: 4px; }
+.pctrl {
+  width: 20px; height: 20px; border-radius: 0;
+  background: transparent; border: 1px solid var(--bd);
+  cursor: pointer; font-size: 9px; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.pctrl:hover { border-color: var(--fire); color: var(--fire); }
+
+.resize-handle {
+  position: absolute; bottom: 0; right: 0;
+  width: 14px; height: 14px; cursor: se-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--bd2) 50%);
+}
+
+/* ── CHIPS ROW ── */
+.chips-row {
+  display: flex; gap: 5px; padding: 6px 10px;
+  border-bottom: 1px solid var(--bd);
+  background: rgba(0,0,0,.3); flex-shrink: 0;
+  overflow-x: auto; flex-wrap: nowrap;
+}
+.chips-row::-webkit-scrollbar { height: 2px; }
+.chips-row::-webkit-scrollbar-thumb { background: var(--bd2); }
+.chip {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+  padding: 3px 8px; border: 1px solid var(--bd2); color: var(--muted);
+  white-space: nowrap; flex-shrink: 0;
+}
+.chip.live { color: var(--green); border-color: rgba(0,255,136,.3); background: rgba(0,255,136,.04); }
+.chip.warn { color: var(--ember); border-color: rgba(255,122,0,.3); background: rgba(255,122,0,.04); }
+.chip.dead { color: var(--red); border-color: rgba(255,34,85,.3); background: rgba(255,34,85,.04); }
+.chip.spirit { color: var(--spirit); border-color: rgba(185,108,255,.3); }
+
+/* ── MIND PANEL ── */
+#panel-mind .msgs {
+  flex: 1; overflow-y: auto; padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  scroll-behavior: smooth;
+}
+#panel-mind .msgs::-webkit-scrollbar { width: 3px; }
+#panel-mind .msgs::-webkit-scrollbar-thumb { background: var(--bd2); }
+.msg { display: flex; flex-direction: column; gap: 3px; animation: msgIn .2s ease both; }
+@keyframes msgIn { from { opacity:0; transform: translateY(5px); } to { opacity:1; transform: translateY(0); } }
+.msg-meta { font-family: var(--mono); font-size: 7px; letter-spacing: .3em; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.msg-who { }
+.msg-who.you { color: var(--ember); }
+.msg-who.bc { color: var(--spirit); }
+.msg-who.sys { color: var(--cyan); }
+.msg-body {
+  padding: 8px 10px; font-family: var(--mono); font-size: 10.5px;
+  line-height: 1.7; word-break: break-word; white-space: pre-wrap;
+  border-left: 2px solid transparent;
+}
+.msg.you .msg-body { background: rgba(255,122,0,.05); border-left-color: rgba(255,122,0,.4); color: var(--text); }
+.msg.bc .msg-body { background: rgba(185,108,255,.04); border-left-color: rgba(185,108,255,.5); color: var(--bright); }
+.msg.sys .msg-body { background: rgba(0,255,224,.03); border-left-color: rgba(0,255,224,.3); color: var(--cyan); font-size: 9.5px; }
+.thinking-dots { display: flex; align-items: center; gap: 4px; padding: 8px 10px; color: var(--spirit); font-family: var(--mono); font-size: 10px; letter-spacing: .2em; background: rgba(185,108,255,.04); border-left: 2px solid rgba(185,108,255,.5); }
+.thinking-dots span { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--spirit); animation: blink 1.2s infinite; }
+.thinking-dots span:nth-child(2){animation-delay:.2s}.thinking-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+.quick-btns { display: flex; gap: 4px; padding: 6px 8px; flex-wrap: wrap; border-top: 1px solid var(--bd); background: rgba(0,0,0,.2); flex-shrink: 0; }
+.qbtn {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .1em;
+  color: var(--muted); background: transparent; border: 1px solid var(--bd2);
+  padding: 4px 8px; cursor: pointer; white-space: nowrap; transition: all .15s;
+}
+.qbtn:hover { color: var(--bright); border-color: rgba(185,108,255,.4); }
+
+.input-row { display: flex; border-top: 1px solid var(--bd); flex-shrink: 0; }
+.mind-input {
+  flex: 1; background: var(--bg); border: none; color: var(--bright);
+  font-family: var(--mono); font-size: 11px; padding: 10px 12px;
+  resize: none; outline: none; height: 48px; line-height: 1.5;
+}
+.mind-input::placeholder { color: var(--dim); }
+.send-btn {
+  font-family: var(--head); font-size: 9px; font-weight: 700; letter-spacing: .25em;
+  color: var(--bg); background: var(--fire); border: none;
+  padding: 0 16px; cursor: pointer; transition: background .15s;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: var(--ember); }
+.send-btn:disabled { background: var(--dim); cursor: not-allowed; }
+
+/* ── BODY PANEL ── */
+.body-grid { flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.body-grid::-webkit-scrollbar { width: 3px; }
+.stat-card {
+  background: rgba(0,0,0,.4); border: 1px solid var(--bd);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.stat-label { font-family: var(--mono); font-size: 8px; letter-spacing: .3em; color: var(--muted); }
+.stat-value { font-family: var(--mono); font-size: 18px; color: var(--bright); letter-spacing: .05em; line-height: 1; }
+.stat-value.pos { color: var(--green); }
+.stat-value.neg { color: var(--red); }
+.stat-value.fire { color: var(--fire); }
+.stat-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.stat-card.full { grid-column: 1 / -1; }
+.signals-list { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.sig-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 10px; background: rgba(0,0,0,.3); border: 1px solid var(--bd);
+  font-family: var(--mono); font-size: 10px;
+}
+.sig-sym { color: var(--bright); letter-spacing: .1em; font-size: 11px; }
+.sig-dir { padding: 2px 7px; font-size: 8px; letter-spacing: .15em; }
+.sig-long { color: var(--green); border: 1px solid rgba(0,255,136,.3); background: rgba(0,255,136,.06); }
+.sig-short { color: var(--red); border: 1px solid rgba(255,34,85,.3); background: rgba(255,34,85,.06); }
+.sig-flat { color: var(--muted); border: 1px solid var(--bd); }
+.sig-conf { color: var(--muted); font-size: 9px; }
+.conf-bar { height: 2px; background: var(--bd); margin-top: 8px; }
+.conf-fill { height: 100%; background: var(--fire); transition: width .5s; }
+
+/* ── SPIRIT PANEL ── */
+.spirit-content { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.spirit-content::-webkit-scrollbar { width: 3px; }
+.oracle-eye {
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; flex-direction: column; gap: 12px;
+}
+.eye-ring {
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 2px solid rgba(185,108,255,.4);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  animation: eyePulse 4s infinite;
+}
+@keyframes eyePulse { 0%,100%{box-shadow:0 0 20px rgba(185,108,255,.2)} 50%{box-shadow:0 0 40px rgba(185,108,255,.5),0 0 80px rgba(185,108,255,.2)} }
+.eye-inner {
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 1px solid rgba(185,108,255,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--head); font-size: 10px; color: var(--spirit);
+  letter-spacing: .1em;
+}
+.oracle-cycle { font-family: var(--mono); font-size: 11px; color: var(--spirit); letter-spacing: .3em; }
+
+.spirit-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: rgba(0,0,0,.3); border: 1px solid var(--bd); }
+.spirit-key { font-family: var(--mono); font-size: 8px; letter-spacing: .3em; color: var(--muted); }
+.spirit-val { font-family: var(--mono); font-size: 13px; color: var(--spirit); letter-spacing: .1em; }
+.spirit-meter { height: 3px; background: var(--bd); margin-top: 6px; }
+.spirit-meter-fill { height: 100%; transition: width .8s; }
+
+/* ── TERMINAL PANEL ── */
+#panel-terminal .term-frame { flex: 1; border: none; background: #000; display: block; width: 100%; }
+.cmd-inject {
+  display: flex; border-top: 1px solid var(--bd); flex-shrink: 0; background: rgba(0,0,0,.4);
+}
+.cmd-inject textarea {
+  flex: 1; background: #010109; border: none; border-right: 1px solid var(--bd);
+  color: var(--green); font-family: var(--mono); font-size: 11px;
+  padding: 7px 12px; resize: none; outline: none; height: 36px; line-height: 1.4;
+}
+.cmd-inject textarea::placeholder { color: #1a1a30; }
+.inj-btn {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .15em;
+  background: rgba(0,255,136,.06); border: none; border-left: 1px solid rgba(0,255,136,.2);
+  color: var(--green); padding: 0 12px; cursor: pointer; white-space: nowrap;
+}
+.inj-btn:hover { background: rgba(0,255,136,.12); }
+.relay-row {
+  display: flex; border-top: 1px solid var(--bd); flex-shrink: 0;
+}
+.relay-row textarea {
+  flex: 1; background: var(--bg); border: none; border-right: 1px solid var(--bd);
+  color: var(--cyan); font-family: var(--mono); font-size: 10px;
+  padding: 7px 12px; resize: none; outline: none; height: 44px; line-height: 1.6;
+}
+.relay-row textarea::placeholder { color: var(--dim); }
+.relay-btn {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .12em;
+  color: var(--fire); background: rgba(255,60,0,.06); border: none;
+  border-left: 1px solid rgba(255,60,0,.2); padding: 0 12px; cursor: pointer; white-space: nowrap;
+}
+
+/* ── LAYOUT BUTTONS ── */
+.layout-row { display: flex; gap: 4px; }
+.layout-btn {
+  font-family: var(--mono); font-size: 8px; letter-spacing: .1em;
+  color: var(--muted); background: transparent; border: 1px solid var(--bd);
+  padding: 4px 10px; cursor: pointer; transition: all .15s;
+}
+.layout-btn:hover { color: var(--cyan); border-color: rgba(0,255,224,.3); }
+
+/* ── MODEL SWITCHER ── */
+.model-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-bottom: 1px solid var(--bd);
+  background: rgba(0,0,0,.2); flex-shrink: 0;
+}
+.model-label { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: .2em; }
+select.model-select {
+  background: var(--bg); border: 1px solid var(--bd2); color: var(--text);
+  font-family: var(--mono); font-size: 9px; padding: 3px 8px; outline: none; cursor: pointer;
+  letter-spacing: .1em;
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-main">BURN<span>CROW</span></div>
+    <div class="logo-sub">// COMMAND CENTER — WAFFLZPC</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setLayout('quad',this)">QUAD</button>
+    <button class="nav-tab" onclick="setLayout('mind',this)">MIND</button>
+    <button class="nav-tab" onclick="setLayout('body',this)">BODY</button>
+    <button class="nav-tab" onclick="setLayout('terminal',this)">TERMINAL</button>
+    <button class="nav-tab" onclick="resetPanels()">RESET</button>
+  </div>
+  <div class="status-bar">
+    <div class="status-pill"><div class="dot" id="d-oracle"></div><span id="l-oracle">ORACLE</span></div>
+    <div class="status-pill"><div class="dot" id="d-mind"></div><span id="l-mind">MISTRAL</span></div>
+    <div class="status-pill"><div class="dot live"></div><span id="clock">--:--:--</span></div>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace" id="ws">
+
+  <!-- MIND PANEL -->
+  <div class="panel" id="panel-mind" style="left:4px;top:4px;width:420px;height:calc(100% - 8px);z-index:10">
+    <div class="panel-header" id="hdr-mind">
+      <div class="panel-title">
+        <span class="panel-label">// <span>MIND</span></span>
+        <span class="panel-badge badge-spirit">BURNCROW-MISTRAL</span>
+      </div>
+      <div class="panel-controls">
+        <div class="model-row" style="border:none;padding:0;background:none">
+          <select class="model-select" id="model-sel">
+            <option value="burncrow-mistral">burncrow-mistral</option>
+            <option value="mistral">mistral</option>
+            <option value="llama3.2">llama3.2</option>
+            <option value="qwen2.5:7b">qwen2.5:7b</option>
+            <option value="deepseek-r1:1.5b">deepseek-r1</option>
+          </select>
+        </div>
+        <button class="pctrl" onclick="clearMsgs()">✕</button>
+      </div>
+    </div>
+    <div class="chips-row" id="mind-chips">
+      <div class="chip" id="cc">CYC --</div>
+      <div class="chip" id="cwr">WR --</div>
+      <div class="chip" id="cpnl">P&L --</div>
+      <div class="chip" id="cfng">FNG --</div>
+      <div class="chip" id="cmacro">MACRO --</div>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="msg sys">
+        <div class="msg-meta"><span class="msg-who sys">SYSTEM</span><span id="init-time"></span></div>
+        <div class="msg-body">BurnCrow Command Center online.\n\nMIND → burncrow-mistral via Ollama\nBODY → live portfolio from engine.json\nSPIRIT → oracle consciousness\nTERMINAL → ttyd WebSocket injector\n\nAll panels are draggable and resizable.</div>
+      </div>
+    </div>
+    <div class="quick-btns">
+      <button class="qbtn" onclick="q('What signals is the oracle running right now? BTC ETH SOL XRP confidence levels?')">SIGNALS</button>
+      <button class="qbtn" onclick="q('Analyze my portfolio performance and tell me what to do next.')">PORTFOLIO</button>
+      <button class="qbtn" onclick="q('What should I build next to get BCUSD deployed and earning real yield?')">NEXT BUILD</button>
+      <button class="qbtn" onclick="q('Full system health — what is online, offline, and needs fixing?')">HEALTH</button>
+      <button class="qbtn" onclick="pullOracleState()">ORACLE DUMP</button>
+    </div>
+    <div class="input-row">
+      <div style="display:flex;gap:6px;padding:4px 6px;background:rgba(0,255,100,.04);border-bottom:1px solid rgba(0,255,100,.12);flex-shrink:0">
+  <input id="task-in" placeholder="⚙ Task the oracle (Shift+Enter)..." 
+    style="flex:1;background:#060612;color:#00ff64;font-family:var(--mono);font-size:11px;padding:5px 8px;border:1px solid rgba(0,255,100,.3);outline:none"/>
+  <button onclick="runTask()" 
+    style="background:rgba(0,255,100,.15);color:#00ff64;font-family:var(--mono);font-size:10px;padding:5px 10px;border:1px solid rgba(0,255,100,.3);cursor:pointer;letter-spacing:.1em">TASK ↵</button>
+</div>
+<textarea class="mind-input" id="mind-in" placeholder="Ask burncrow-mistral… (Enter=send)" onkeydown="onMindKey(event)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMsg()">SEND</button><button class="send-btn" id="agent-btn" onclick="agentLoop()" style="background:rgba(185,108,255,.15);border:1px solid var(--spirit);margin-left:6px">AGENT ⟳</button>
+    </div>
+    <div class="resize-handle" data-target="panel-mind"></div>
+  </div>
+
+  <!-- BODY PANEL -->
+  <div class="panel" id="panel-body" style="left:432px;top:4px;width:340px;height:320px;z-index:10">
+    <div class="panel-header" id="hdr-body">
+      <div class="panel-title">
+        <span class="panel-label">// <span>BODY</span></span>
+        <span class="panel-badge badge-green">PORTFOLIO</span>
+      </div>
+      <div class="panel-controls">
+        <button class="pctrl" onclick="pollEngine()">↺</button>
+      </div>
+    </div>
+    <div class="body-grid" id="body-grid">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL VALUE</div>
+        <div class="stat-value" id="sv-total">$--</div>
+        <div class="stat-sub" id="sv-trades">-- trades</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">P&L</div>
+        <div class="stat-value" id="sv-pnl">--</div>
+        <div class="stat-sub" id="sv-pnlpct">-- %</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">WIN RATE</div>
+        <div class="stat-value fire" id="sv-wr">--%</div>
+        <div class="stat-sub" id="sv-fees">fees $--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CASH</div>
+        <div class="stat-value" id="sv-cash">$--</div>
+        <div class="stat-sub" id="sv-peak">peak $--</div>
+      </div>
+      <div class="stat-card full">
+        <div class="stat-label">LIVE SIGNALS</div>
+        <div class="signals-list" id="sigs-list">
+          <div style="color:var(--muted);font-family:var(--mono);font-size:10px;padding:4px 0">Loading signals…</div>
+        </div>
+      </div>
+    </div>
+    <div class="resize-handle" data-target="panel-body"></div>
+  </div>
+
+  <!-- SPIRIT PANEL -->
+  <div class="panel" id="panel-spirit" style="left:432px;top:332px;width:340px;height:calc(100% - 340px);z-index:10">
+    <div class="panel-header" id="hdr-spirit">
+      <div class="panel-title">
+        <span class="panel-label">// <span>SPIRIT</span></span>
+        <span class="panel-badge badge-spirit">CONSCIOUSNESS</span>
+      </div>
+      <div class="panel-controls"></div>
+    </div>
+    <div class="spirit-content" id="spirit-content">
+      <div class="oracle-eye">
+        <div class="eye-ring">
+          <div class="eye-inner" id="eye-cycle">---</div>
+        </div>
+        <div class="oracle-cycle" id="oracle-cycle-txt">AWAITING SIGNAL</div>
+      </div>
+      <div class="spirit-row">
+        <div class="spirit-key">FEAR &amp; GREED</div>
+        <div class="spirit-val" id="sp-fng">-- <span style="font-size:10px;color:var(--muted)">LOADING</span></div>
+        <div class="spirit-meter"><div class="spirit-meter-fill" id="sp-fng-fill" style="width:50%;background:var(--spirit)"></div></div>
+      </div>
+      <div class="spirit-row">
+        <div class="spirit-key">MACRO REGIME</div>
+        <div class="spirit-val" id="sp-macro">--</div>
+      </div>
+      <div class="spirit-row">
+        <div class="spirit-key">BTC DOMINANCE</div>
+        <div class="spirit-val" id="sp-btcdom">--%</div>
+        <div class="spirit-meter"><div class="spirit-meter-fill" id="sp-dom-fill" style="width:50%;background:var(--gold)"></div></div>
+      </div>
+      <div class="spirit-row">
+        <div class="spirit-key">ORACLE UPTIME</div>
+        <div class="spirit-val" id="sp-cycle">CYCLE --</div>
+      </div>
+      <div class="spirit-row">
+        <div class="spirit-key">LAST UPDATE</div>
+        <div class="spirit-val" id="sp-ts" style="font-size:10px">--</div>
+      </div>
+    </div>
+    <div class="resize-handle" data-target="panel-spirit"></div>
+  </div>
+
+  <!-- TERMINAL PANEL -->
+  <div class="panel" id="panel-terminal" style="right:4px;top:4px;width:calc(100% - 780px);min-width:300px;height:calc(100% - 8px);z-index:10">
+    <div class="panel-header" id="hdr-terminal">
+      <div class="panel-title">
+        <span class="panel-label">// <span>TERMINAL</span></span>
+        <span class="panel-badge badge-cyan">PORT 7788</span>
+      </div>
+      <div class="panel-controls">
+        <button class="pctrl" onclick="document.getElementById('term-frame').src=document.getElementById('term-frame').src">↺</button>
+      </div>
+    </div>
+    <iframe class="term-frame" id="term-frame" src="http://192.168.1.18:7700/proxy/7788" allow="clipboard-read; clipboard-write"></iframe>
+    <div class="cmd-inject">
+      <textarea id="cmd-in" placeholder="▶ Type command + Enter to inject into terminal…" onkeydown="onCmdKey(event)"></textarea>
+      <button class="inj-btn" id="paste-btn" style="color:var(--spirit);background:rgba(185,108,255,.12);border-left-color:rgba(185,108,255,.4)" onclick="showPasteOverlay()">PASTE</button><button class="inj-btn" onclick="injectCmd()">RUN ↵</button>
+      <button class="inj-btn" style="color:var(--cyan);background:rgba(0,255,224,.06);border-left-color:rgba(0,255,224,.2)" onclick="captureOutput()">CAPTURE</button>
+    </div>
+    <div class="relay-row">
+      <textarea id="relay-in" placeholder="Paste output here → Enter to relay to MIND panel…" onkeydown="onRelayKey(event)"></textarea>
+      <button class="relay-btn" onclick="relayOutput()">→ MIND</button>
+    </div>
+    <div class="resize-handle" data-target="panel-terminal"></div>
+  </div>
+
+</div><!-- /workspace -->
+
+<script>
+const OL = "/proxy/11434";
+const EJ = "http://192.168.1.18:7700/static/burncrow_state.json";
+const AGENT = "http://192.168.1.18:7700/proxy/7790";
+const PANELS = ["panel-mind","panel-body","panel-spirit","panel-terminal"];
+
+let eng = null, hist = [], busy = false, lastOut = "", ws = null;
+const el = id => document.getElementById(id);
+
+// ── CLOCK ──
+function tick(){ el("clock").textContent = new Date().toLocaleTimeString("en-US",{hour12:false}); }
+tick(); setInterval(tick, 1000);
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey||e.metaKey) && e.key==='v' && document.activeElement===el('cmd-in')){
+    // already handled by browser
+  }
+});
+el('cmd-in').addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); injectCmd(); }
+});
+el("init-time").textContent = new Date().toLocaleTimeString("en-US",{hour12:false});
+
+// ── PANEL DRAGGING ──
+(function(){
+  let dragging=null, ox=0, oy=0, px=0, py=0;
+  PANELS.forEach(id=>{
+    const p=el(id), h=el("hdr-"+id.replace("panel-",""));
+    if(!h) return;
+    h.addEventListener("mousedown",e=>{
+      if(e.target.closest("button,select,textarea,input")) return;
+      dragging=p; ox=e.clientX-p.offsetLeft; oy=e.clientY-p.offsetTop;
+      p.style.transition="none"; p.classList.add("dragging");
+      e.preventDefault();
+    });
+  });
+  document.addEventListener("mousemove",e=>{
+    if(!dragging) return;
+    const ws=document.getElementById("ws");
+    const nx=Math.max(0,Math.min(e.clientX-ox, ws.offsetWidth-dragging.offsetWidth));
+    const ny=Math.max(0,Math.min(e.clientY-oy, ws.offsetHeight-dragging.offsetHeight));
+    dragging.style.left=nx+"px"; dragging.style.top=ny+"px";
+    dragging.style.right="auto";
+  });
+  document.addEventListener("mouseup",()=>{ if(dragging){dragging.classList.remove("dragging");dragging=null;} });
+})();
+
+// ── PANEL RESIZING ──
+(function(){
+  let resizing=null, sx=0, sy=0, sw=0, sh=0;
+  document.querySelectorAll(".resize-handle").forEach(h=>{
+    h.addEventListener("mousedown",e=>{
+      const p=el(h.dataset.target);
+      resizing=p; sx=e.clientX; sy=e.clientY;
+      sw=p.offsetWidth; sh=p.offsetHeight;
+      e.preventDefault(); e.stopPropagation();
+    });
+  });
+  document.addEventListener("mousemove",e=>{
+    if(!resizing) return;
+    const nw=Math.max(280,sw+(e.clientX-sx));
+    const nh=Math.max(200,sh+(e.clientY-sy));
+    resizing.style.width=nw+"px"; resizing.style.height=nh+"px";
+  });
+  document.addEventListener("mouseup",()=>{ resizing=null; });
+})();
+
+// ── TTY WEBSOCKET ──
+function connectTTY(){
+  try{
+    ws=new WebSocket("ws://192.168.1.18:7788/ws");
+    ws.binaryType="arraybuffer";
+    ws.onopen=()=>{ addMsg("sys","TTY connected to port 7788."); };
+    ws.onmessage=e=>{
+      const t=typeof e.data==="string"?e.data:new TextDecoder().decode(e.data);
+      lastOut+=t; if(lastOut.length>16000) lastOut=lastOut.slice(-16000);
+    };
+    ws.onclose=()=>{ ws=null; setTimeout(connectTTY,3000); };
+    ws.onerror=()=>{};
+  }catch{}
+}
+connectTTY();
+
+function injectCmd(){
+  const inp=el("cmd-in"), cmd=inp.value.trim(); if(!cmd) return; inp.value="";
+  if(ws && ws.readyState===1){
+    const enc=new TextEncoder(), pre=enc.encode("0"), dat=enc.encode(cmd+"\n");
+    const buf=new Uint8Array(pre.length+dat.length); buf.set(pre); buf.set(dat,pre.length);
+    ws.send(buf.buffer);
+  } else {
+    navigator.clipboard.writeText(cmd).catch(()=>{});
+    addMsg("sys","TTY offline — copied to clipboard:\n"+cmd);
+  }
+}
+function captureOutput(){
+  const clean=lastOut.replace(/\x1b\[[\d;]*[a-zA-Z]/g,"").replace(/\r/g,"").replace(/\x00/g,"");
+  const lines=clean.split("\n").filter(l=>l.trim()).slice(-80).join("\n");
+  if(!lines.trim()){addMsg("sys","Nothing captured yet — run a command first");return;}
+  addMsg("oracle","TERMINAL OUTPUT:\n"+lines);
+  navigator.clipboard.writeText(lines).catch(()=>{});
+  lastOut="";
+}
+
+function onCmdKey(e){ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();injectCmd();} }
+function onRelayKey(e){ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();relayOutput();} }
+function relayOutput(){
+  const ri=el("relay-in"), t=ri.value.trim(); if(!t) return; ri.value="";
+  sendMsg("Terminal output:\n```\n"+t+"\n```\nAnalyze and tell me what to do next.");
+}
+
+// ── ENGINE.JSON POLLING ──
+async function pollEngine(){
+  try{
+    const r=await fetch(EJ+"?t="+Date.now());
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    eng=await r.json();
+    const p=eng.portfolio||{}, m=eng.market||{}, sigs=eng.signals||[];
+
+    // Chips
+    const wr = eng.win_rate_1h!=null ? eng.win_rate_1h : (p.win_rate||0);
+    el("cc").textContent="CYC "+eng.cycle; el("cc").className="chip live";
+    el("cwr").textContent="WR "+wr.toFixed(1)+"%";
+    el("cwr").className="chip "+(wr>=60?"live":wr>=40?"warn":"dead");
+    const pnl=p.pnl||0;
+    el("cpnl").textContent="P&L "+(pnl>=0?"+":"")+pnl.toFixed(0);
+    el("cpnl").className="chip "+(pnl>=0?"live":"warn");
+    el("cfng").textContent="FNG "+(m.fng||"--");
+    el("cfng").className="chip "+(m.fng<30?"warn":m.fng>60?"dead":"spirit");
+    el("cmacro").textContent=(m.macro||"MACRO --").substring(0,12);
+
+    // Body stats
+    el("sv-total").textContent="$"+(p.total||0).toFixed(0);
+    el("sv-trades").textContent=(p.trades||0)+" trades";
+    const pnlEl=el("sv-pnl"); pnlEl.textContent=(pnl>=0?"+":"")+pnl.toFixed(2);
+    pnlEl.className="stat-value "+(pnl>=0?"pos":"neg");
+    el("sv-pnlpct").textContent=(p.pnl_pct||0).toFixed(2)+"%";
+    el("sv-wr").textContent=wr.toFixed(1)+"%";
+    el("sv-fees").textContent="fees $"+(p.fees||0).toFixed(2);
+    el("sv-cash").textContent="$"+(p.cash||0).toFixed(0);
+    el("sv-peak").textContent="peak $"+(p.peak||0).toFixed(0);
+
+    // Signals
+    const sl=el("sigs-list"); sl.innerHTML="";
+    sigs.forEach(s=>{
+      const sig=(s.signal||"").replace("ARC ","");
+      const cls=sig.includes("LONG")?"sig-long":sig.includes("SHORT")?"sig-short":"sig-flat";
+      const conf=s.conf||0;
+      sl.innerHTML+=`<div class="sig-row">
+        <span class="sig-sym">${s.symbol||"--"}</span>
+        <span class="sig-dir ${cls}">${sig||"FLAT"}</span>
+        <span class="sig-conf">${conf}%</span>
+      </div>
+      <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>`;
+    });
+    if(!sigs.length) sl.innerHTML='<div style="color:var(--muted);font-family:var(--mono);font-size:10px">No signals in engine.json</div>';
+
+    // Spirit
+    el("eye-cycle").textContent="C"+eng.cycle;
+    el("oracle-cycle-txt").textContent="CYCLE "+eng.cycle+" ACTIVE";
+    el("sp-fng").innerHTML=`${m.fng||"--"} <span style="font-size:10px;color:var(--muted)">${(m.fng_label||"").toUpperCase()}</span>`;
+    const fngPct=((m.fng||50)/100)*100;
+    el("sp-fng-fill").style.width=fngPct+"%";
+    el("sp-fng-fill").style.background=m.fng<30?"var(--green)":m.fng>70?"var(--red)":"var(--spirit)";
+    el("sp-macro").textContent=(m.macro||"--").toUpperCase();
+    el("sp-btcdom").textContent=(m.btc_dom||"--")+"%";
+    if(m.btc_dom) el("sp-dom-fill").style.width=m.btc_dom+"%";
+    el("sp-cycle").textContent="CYCLE "+eng.cycle;
+    el("sp-ts").textContent=eng.ts_human||"--";
+
+    el("d-oracle").className="dot live"; el("l-oracle").textContent="ORACLE";
+  }catch(e){
+    el("d-oracle").className="dot dead"; el("l-oracle").textContent="OFFLINE";
+  }
+}
+
+async function fetchPonderStatus(){
+  try {
+    const r = await fetch("http://192.168.1.18:7700/proxy/7718/status",
+                          {signal:AbortSignal.timeout(3000)});
+    const d = await r.json();
+    const statusEl = document.getElementById('ponder-status');
+    if(statusEl){
+      const icons = {reflecting:"🔍",wondering:"💭",evolving:"🧬",idle:"🌙"};
+      statusEl.textContent = (icons[d.status]||"◌") + " " + (d.thought||d.status||"idle");
+    }
+  } catch(e){}
+}
+async function fetchObserver(){
+  fetch("http://192.168.1.18:7700/proxy/7725/reflection")
+    .then(r=>r.json()).then(d=>{
+      const el = document.getElementById('observer-reflection');
+      if(el && d.reflection){
+        el.innerHTML = d.reflection.replace(/\n/g,'<br>');
+        el.dataset.ts = d.ts_human || '';
+      }
+      const ts = document.getElementById('observer-ts');
+      if(ts && d.ts_human) ts.textContent = new Date(d.ts_human).toLocaleTimeString();
+    }).catch(()=>{});
+}
+function pingMistral(){
+  try{
+    const r=await fetch(OL+"/api/tags",{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    const ok=(d.models||[]).some(m=>m.name.includes("burncrow")||m.name.includes("mistral"));
+    el("d-mind").className="dot "+(ok?"live":"warn");
+    el("l-mind").textContent=ok?"MISTRAL":"NO MODEL";
+    // Also ping agent for ORACLE dot
+    fetch("http://192.168.1.18:7700/proxy/7790/status",{signal:AbortSignal.timeout(3000)})
+      .then(r=>r.json()).then(d=>{
+        el("d-oracle").className="dot live"; el("l-oracle").textContent="ORACLE";
+      }).catch(()=>{
+        el("d-oracle").className="dot dead"; el("l-oracle").textContent="OFFLINE";
+      });
+  }catch{
+    el("d-mind").className="dot dead"; el("l-mind").textContent="OLLAMA?";
+  }
+  // Ping agent for ORACLE dot
+  fetch("http://192.168.1.18:7700/proxy/7790/status",{signal:AbortSignal.timeout(3000)})
+    .then(r=>r.json()).then(()=>{
+      el("d-oracle").className="dot live"; el("l-oracle").textContent="ORACLE";
+    }).catch(()=>{
+      el("d-oracle").className="dot dead"; el("l-oracle").textContent="OFFLINE";
+    });
+}
+
+pollEngine(); pingMistral(); setInterval(fetchPonderStatus, 15000); fetchPonderStatus();
+setInterval(pollEngine, 15000); setInterval(pingMistral, 30000); fetchObserver(); setInterval(fetchObserver, 90000);
+window.addEventListener("load", ()=>{ setLayout("quad"); });
+
+// ── CHAT ──
+function sysPrompt(){
+  const e=eng||{}, p=e.portfolio||{}, m=e.market||{};
+  const wr=e.win_rate_1h!=null?e.win_rate_1h:(p.win_rate||0);
+  return `You are burncrow-mistral, the embedded AI brain of the BurnCrow trading oracle running on WafflzPC (192.168.1.18).
+
+Current state:
+- Oracle cycle: ${e.cycle||"unknown"}
+- Win rate (1h): ${wr.toFixed(1)}%
+- Portfolio: $${(p.total||10000).toFixed(0)} | P&L: ${(p.pnl||0).toFixed(0)} | Trades: ${p.trades||0}
+- Fear & Greed: ${m.fng||"--"} (${m.fng_label||""})
+- Macro: ${m.macro||"unknown"} | BTC Dom: ${m.btc_dom||"--"}%
+- Active signals: ${(e.signals||[]).map(s=>s.symbol+" "+s.signal+" "+s.conf+"%").join(", ")||"none"}
+
+Architecture:
+- burncrow.py = master oracle engine (cycles every ~60s)
+- vault_executor.py = Web3/Sepolia interface
+- BCUSD = BurnCrow's own ERC20 token (NOT YET DEPLOYED)
+- OracleRewardRouter = self-pay contract (NOT YET DEPLOYED)
+- Ports: 7700=static files, 7788=ttyd terminal, 7709=SMC, 7720=gnome consciousness, 8802=bank, 11434=ollama
+- Sepolia testnet wallet unfunded (needs ETH for deployment)
+
+Be direct, technically precise, and focused on actionable next steps.`;
+}
+
+function addMsg(role, text){
+  const w=el("msgs"), d=document.createElement("div");
+  const rc=role==="you"?"you":role==="bc"?"bc":"sys";
+  d.className="msg "+rc;
+  const who=role==="you"?"YOU":role==="bc"?"BURNCROW-MISTRAL":"SYSTEM";
+  const t=new Date().toLocaleTimeString("en-US",{hour12:false});
+  d.innerHTML=`<div class="msg-meta"><span class="msg-who ${rc}">${who}</span><span>${t}</span>${role==="bc"?`<button onclick="(()=>{const t=this.closest('.msg').querySelector('.msg-body').innerText;const a=document.createElement('textarea');a.value=t;a.style='position:fixed;top:10%;left:10%;width:80%;height:200px;z-index:9999;background:#111;color:#0ff;font-family:monospace;font-size:12px;padding:10px;border:1px solid #b96cff';document.body.appendChild(a);a.select();try{document.execCommand('copy');this.textContent='COPIED';}catch(e){this.textContent='SELECT+COPY';}setTimeout(()=>{document.body.removeChild(a);this.textContent='COPY'},3000)})();this.textContent='COPIED';setTimeout(()=>this.textContent='COPY',1200)" style="margin-left:auto;background:none;border:1px solid var(--spirit);color:var(--spirit);font-family:var(--mono);font-size:7px;padding:1px 5px;cursor:pointer;letter-spacing:.1em">COPY</button>`:""}</div><div class="msg-body">${text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
+  w.appendChild(d); w.scrollTop=w.scrollHeight;
+}
+
+function addThink(){
+  const w=el("msgs"), d=document.createElement("div");
+  d.className="msg bc";
+  d.innerHTML='<div class="msg-meta"><span class="msg-who bc">BURNCROW-MISTRAL</span></div><div class="thinking-dots">PROCESSING <span></span><span></span><span></span></div>';
+  w.appendChild(d); w.scrollTop=w.scrollHeight; return d;
+}
+
+function clearMsgs(){ hist=[]; el("msgs").innerHTML=""; addMsg("sys","Memory cleared."); }
+
+async function sendMsg(override){
+  if(busy) return;
+  const inp=el("mind-in"), txt=override||inp.value.trim(); if(!txt) return;
+  if(!override) inp.value="";
+  hist.push({role:"user",content:txt}); addMsg("you",txt);
+  busy=true; el("send-btn").disabled=true;
+  const th=addThink();
+  const model=el("model-sel").value||"burncrow-mistral";
+  const ctx=hist.slice(-10).map(m=>(m.role==="user"?"USER":"ASSISTANT")+": "+m.content).join("\n");
+  try{
+    const res=await fetch(OL+"/api/generate",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model, prompt:"SYSTEM: "+sysPrompt()+"\n\n"+ctx+"\nASSISTANT:", stream:false, options:{temperature:0.25, num_predict:1500}})
+    });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const reply=data.response||"(empty)";
+    th.remove(); hist.push({role:"assistant",content:reply}); addMsg("bc",reply);
+  }catch(e){
+    th.remove();
+    addMsg("sys","ERROR: "+e.message+"\n\nCheck: curl /proxy/11434/api/tags");
+  }
+  busy=false; el("send-btn").disabled=false;
+}
+
+function q(txt){ if(!busy) sendMsg(txt); }
+
+function onMindKey(e){ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg();} }
+
+async function pullOracleState(){
+  if(busy) return;
+  await pollEngine();
+  if(!eng){ addMsg("sys","engine.json unavailable"); return; }
+  const sigs=(eng.signals||[]).map(s=>({sym:s.symbol,sig:s.signal,conf:s.conf,action:s.action}));
+  sendMsg("Full oracle state dump:\n```json\n"+JSON.stringify({cycle:eng.cycle,win_rate_1h:eng.win_rate_1h,portfolio:eng.portfolio,market:eng.market,signals:sigs},null,2)+"\n```\nGive me a full analysis of performance, positioning, and what to do next.");
+}
+
+// ── LAYOUTS ──
+function setLayout(mode, btn){
+  document.querySelectorAll(".nav-tab").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  const ws=document.getElementById("ws");
+  const W=ws.offsetWidth, H=ws.offsetHeight;
+  if(mode==="quad"){
+    const lw=420, tw=Math.max(300,W-lw-340-12), bh=320, sh=H-bh-12;
+    setPanelGeo("panel-mind", 4, 4, lw, H-8);
+    setPanelGeo("panel-body", lw+8, 4, 340, bh);
+    setPanelGeo("panel-spirit", lw+8, bh+8, 340, sh);
+    setPanelGeo("panel-terminal", lw+8+340+4, 4, tw, H-8);
+  } else if(mode==="mind"){
+    setPanelGeo("panel-mind", 4, 4, W-8, H-8);
+    ["panel-body","panel-spirit","panel-terminal"].forEach(id=>el(id).style.display="none");
+    el("panel-mind").style.display="flex";
+    return;
+  } else if(mode==="body"){
+    setPanelGeo("panel-body", 4, 4, (W-12)/2, H-8);
+    setPanelGeo("panel-spirit", (W-12)/2+8, 4, (W-12)/2, H-8);
+    ["panel-mind","panel-terminal"].forEach(id=>el(id).style.display="none");
+    ["panel-body","panel-spirit"].forEach(id=>el(id).style.display="flex");
+    return;
+  } else if(mode==="terminal"){
+    setPanelGeo("panel-terminal", 4, 4, W-8, H-8);
+    ["panel-mind","panel-body","panel-spirit"].forEach(id=>el(id).style.display="none");
+    el("panel-terminal").style.display="flex";
+    return;
+  }
+  PANELS.forEach(id=>el(id).style.display="flex");
+}
+
+function setPanelGeo(id,l,t,w,h){
+  const p=el(id); p.style.display="flex";
+  p.style.left=l+"px"; p.style.top=t+"px";
+  p.style.width=w+"px"; p.style.height=h+"px";
+  p.style.right="auto";
+}
+
+function resetPanels(){ setLayout("quad"); }
+
+// init
+window.addEventListener("resize", ()=>{ /* panels stay put */ });
+
+async function agentLoop(){
+  const task = el('mind-input')||el('cmd-input')||document.querySelector('#mind-panel textarea, .mind-input, [id*=input]');
+  const inp = document.querySelector('#msg-input, textarea[placeholder*=Ask]');
+  const taskText = inp.value.trim();
+  inp.value='';
+  addMsg('you', taskText);
+  addMsg('sys','⟳ AGENT MODE — burncrow_coder thinking...');
+  el('agent-btn').disabled=true;
+  try {
+    const r = await fetch('/proxy/7789/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt: taskText, files: true})
+    });
+    const d = await r.json();
+    addMsg('bc', d.response||d.result||JSON.stringify(d));
+    if(d.run_cmd){
+      addMsg('sys','⟳ Running: '+d.run_cmd);
+      const r2 = await fetch('/proxy/7789/run',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({cmd: d.run_cmd})
+      });
+      const d2 = await r2.json();
+      addMsg('sys','✓ '+d2.output);
+    }
+  } catch(e){ addMsg('sys','AGENT ERROR: '+e); }
+  el('agent-btn').disabled=false;
+}
+
+function showPasteOverlay(){
+  var existing = document.getElementById('paste-ov');
+  if(existing){ document.body.removeChild(existing); return; }
+  var o = document.createElement('div');
+  o.id = 'paste-ov';
+  o.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:620px;max-width:92vw;z-index:99999;background:#0a0a1a;border:2px solid var(--spirit);padding:20px;box-shadow:0 0 40px rgba(185,108,255,.4);border-radius:4px';
+  var ta = document.createElement('textarea');
+  ta.id = 'pov-ta';
+  ta.placeholder = 'Paste your command here (Ctrl+V)...';
+  ta.style.cssText = 'width:100%;height:150px;background:#060612;color:#00ffe0;font-family:monospace;font-size:12px;padding:10px;border:1px solid rgba(185,108,255,.3);resize:vertical;box-sizing:border-box;display:block;margin-top:8px';
+  var title = document.createElement('div');
+  title.style.cssText = 'font-family:var(--mono);color:var(--spirit);font-size:11px;letter-spacing:.2em';
+  title.textContent = '▶ PASTE COMMAND — THEN CLICK RUN';
+  var btnRow = document.createElement('div');
+  btnRow.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+  var runBtn = document.createElement('button');
+  runBtn.textContent = 'RUN ↵';
+  runBtn.style.cssText = 'flex:1;background:var(--spirit);color:#000;font-family:var(--mono);font-size:11px;padding:8px;cursor:pointer;border:none;letter-spacing:.1em';
+  runBtn.onclick = function(){
+    var t = document.getElementById('pov-ta').value.trim();
+    if(t){ el('cmd-in').value = t; document.body.removeChild(document.getElementById('paste-ov')); injectCmd(); }
+  };
+  var cancelBtn = document.createElement('button');
+  cancelBtn.textContent = 'CANCEL';
+  cancelBtn.style.cssText = 'background:none;color:var(--dim);font-family:var(--mono);font-size:11px;padding:8px;cursor:pointer;border:1px solid var(--dim);letter-spacing:.1em';
+  cancelBtn.onclick = function(){ document.body.removeChild(document.getElementById('paste-ov')); };
+  btnRow.appendChild(runBtn);
+  btnRow.appendChild(cancelBtn);
+  o.appendChild(title);
+  o.appendChild(ta);
+  o.appendChild(btnRow);
+  document.body.appendChild(o);
+  setTimeout(function(){ ta.focus(); }, 50);
+}
+
+
+async function runTask(){
+  const task = document.getElementById('task-in').value.trim();
+  if(!task) return;
+  document.getElementById('task-in').value = '';
+  addMsg('sys', '⚙ TASK: ' + task);
+
+  // If task starts with "run:" just inject directly to terminal
+  if(task.toLowerCase().startsWith('run:')){
+    const cmd = task.slice(4).trim();
+    if(ws && ws.readyState===1){
+      const enc = new TextEncoder();
+      const pre = enc.encode("0");
+      const dat = enc.encode(cmd+"\n");
+      const buf = new Uint8Array(pre.length+dat.length);
+      buf.set(pre); buf.set(dat,pre.length);
+      ws.send(buf.buffer);
+      addMsg('sys', '▶ Sent to terminal: '+cmd);
+    } else {
+      addMsg('sys', '⚠ Terminal offline');
+    }
+    return;
+  }
+
+  // Otherwise ask agent to plan commands only (no execution)
+  try {
+    const r = await fetch(AGENT+'/plan', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({task})
+    });
+    const d = await r.json();
+    if(!d.commands || !d.commands.length){
+      addMsg('sys', '⚠ Agent returned no commands');
+      return;
+    }
+    addMsg('sys', '▶ Executing '+d.commands.length+' command(s) in terminal...');
+    
+    // Step 2: Inject each command into the visible terminal
+    for(let i=0; i<d.commands.length; i++){
+      const cmd = d.commands[i];
+      addMsg('sys', '$ '+cmd);
+      // Send to terminal via WebSocket
+      if(ws && ws.readyState===1){
+        const enc = new TextEncoder();
+        const pre = enc.encode("0");
+        const dat = enc.encode(cmd+"\n");
+        const buf = new Uint8Array(pre.length+dat.length);
+        buf.set(pre); buf.set(dat, pre.length);
+        ws.send(buf.buffer);
+        // Wait between commands so terminal can process
+        await new Promise(r=>setTimeout(r, 1500));
+      } else {
+        addMsg('sys', '⚠ Terminal WebSocket offline — cannot inject');
+        break;
+      }
+    }
+    addMsg('sys', '✅ All commands sent to terminal');
+  } catch(e) {
+    addMsg('sys', 'Agent error: '+e.message);
+  }
+}
+document.addEventListener('DOMContentLoaded', function(){
+  // Load morning briefing if available
+  fetch('/morning_briefing.json').then(r=>r.json()).then(b=>{
+    if(!b || !b.narration) return;
+    const age = (Date.now()/1000) - new Date(b.ts).getTime()/1000;
+    if(age > 43200) return; // ignore if older than 12 hours
+    let msg = "AUTONOMOUS OVERNIGHT REPORT\n";
+    msg += b.narration + "\n";
+    if(b.errors_found > 0) msg += "\nErrors found: " + b.errors_found;
+    if(b.fixes_attempted > 0) msg += " | Fixes applied: " + b.fixes_attempted;
+    if(b.win_rate) msg += " | Win rate: " + b.win_rate;
+    addMsg('oracle', msg);
+  }).catch(()=>{});
+  const ti = document.getElementById('task-in');
+  if(ti) ti.addEventListener('keydown', function(e){ if(e.key==='Enter') runTask(); });
+});
+</script>
+</body>
+</html>

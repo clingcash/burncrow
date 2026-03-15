@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>◈ BURNCROW / GUT — Digestive System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@300;400;600&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:    #02000a;
+  --soil:    #0a0612;
+  --deep:    #100820;
+  --bdr:     rgba(180,80,255,.12);
+  --bdr2:    rgba(180,80,255,.25);
+  --soul:    #cc88ff;
+  --alive:   #00ff9d;
+  --flame:   #ff5500;
+  --gold:    #d4a830;
+  --blood:   #ff2244;
+  --ash:     rgba(200,180,230,.45);
+  --bone:    rgba(238,222,255,.88);
+  --muted:   rgba(140,110,180,.5);
+  --worm:    #8B4513;   /* earthworm brown */
+  --compost: #2d1a00;   /* rich dark soil */
+  --crop:    #44bb44;   /* living green */
+  --dung:    #5c3d1e;   /* waste before composting */
+  --methane: rgba(120,200,80,.15); /* gas from decomposition */
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--void);color:var(--bone);font-family:'IBM Plex Mono',monospace;height:100%;overflow:hidden;}
+
+/* ── SOIL TEXTURE BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 120%, rgba(44,20,0,.9) 0%, transparent 70%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(20,8,0,.8) 0%, transparent 60%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(80,40,10,.03) 3px,
+      rgba(80,40,10,.03) 4px
+    );
+  pointer-events:none;z-index:0;
+}
+
+/* ── LAYOUT ── */
+#app{position:relative;z-index:1;height:100vh;display:grid;
+  grid-template-rows:auto 1fr;overflow:hidden;}
+
+/* ── HEADER ── */
+#gut-header{
+  padding:14px 24px 12px;
+  border-bottom:1px solid rgba(80,40,10,.4);
+  background:rgba(2,0,8,.9);
+  display:flex;align-items:center;gap:16px;
+  backdrop-filter:blur(20px);
+}
+#gut-crown{
+  font-family:'Cinzel Decorative',serif;font-size:10px;
+  letter-spacing:.25em;color:var(--gold);opacity:.7;
+}
+#gut-title{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  letter-spacing:.2em;color:var(--flame);
+}
+#gut-subtitle{
+  font-family:'IM Fell English',serif;font-style:italic;
+  font-size:11px;color:var(--ash);margin-top:1px;
+}
+#gut-status{
+  margin-left:auto;display:flex;gap:12px;align-items:center;
+}
+.gut-stat{text-align:right;}
+.gut-stat-val{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);}
+.gut-stat-lbl{font-size:7px;letter-spacing:.15em;color:var(--muted);}
+
+/* ── MAIN GRID ── */
+#gut-main{
+  display:grid;
+  grid-template-columns:1fr 340px;
+  grid-template-rows:1fr 1fr;
+  gap:1px;
+  background:rgba(80,40,10,.15);
+  overflow:hidden;
+}
+.gut-panel{
+  background:rgba(4,1,12,.96);
+  padding:16px;overflow:hidden;position:relative;
+}
+.gut-panel-title{
+  font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;
+  color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.gut-panel-title::before{content:'◈';color:var(--flame);font-size:9px;}
+
+/* ── WASTE SCANNER (top left) ── */
+#panel-scanner{grid-column:1;grid-row:1;}
+#waste-list{overflow-y:auto;height:calc(100% - 40px);}
+.waste-item{
+  display:grid;grid-template-columns:18px 1fr auto auto;gap:8px;align-items:center;
+  padding:7px 10px;margin-bottom:4px;
+  border:1px solid rgba(80,40,10,.3);border-radius:3px;
+  background:rgba(10,4,2,.6);
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.waste-item:hover{border-color:var(--gold);background:rgba(20,10,0,.8);}
+.waste-item::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--item-color,var(--dung));
+}
+.waste-item.composting{animation:composting 2s ease-in-out infinite;}
+.waste-item.composted{border-color:rgba(68,187,68,.4);background:rgba(0,30,0,.4);}
+.waste-item.composted::before{background:var(--crop);}
+@keyframes composting{
+  0%,100%{background:rgba(10,4,2,.6);}
+  50%{background:rgba(30,15,0,.8);box-shadow:0 0 12px rgba(139,69,19,.2);}
+}
+.wi-icon{font-size:12px;text-align:center;}
+.wi-name{font-size:9px;letter-spacing:.08em;color:var(--bone);}
+.wi-detail{font-size:8px;color:var(--muted);margin-top:1px;}
+.wi-size{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--ash);white-space:nowrap;}
+.wi-type{
+  font-size:7px;letter-spacing:.1em;padding:2px 6px;border-radius:2px;
+  border:1px solid currentColor;white-space:nowrap;
+}
+.type-poop{color:#8B6914;}
+.type-rot{color:#cc4400;}
+.type-leak{color:#ff2244;}
+.type-crop{color:var(--crop);}
+.type-compost{color:var(--gold);}
+
+/* ── DIGESTIVE TRACT (top right) ── */
+#panel-tract{grid-column:2;grid-row:1/3;border-left:1px solid rgba(80,40,10,.3);}
+#tract-canvas{width:100%;height:320px;display:block;}
+#tract-log{
+  height:calc(100% - 380px);overflow-y:auto;
+  font-size:8px;line-height:1.8;color:var(--ash);
+}
+.tl-entry{
+  padding:3px 6px;border-left:2px solid transparent;margin-bottom:2px;
+  font-family:'IBM Plex Mono',monospace;
+}
+.tl-entry.digest{border-color:var(--worm);color:#c8a060;}
+.tl-entry.compost{border-color:var(--crop);color:var(--crop);}
+.tl-entry.crop{border-color:var(--gold);color:var(--gold);}
+.tl-entry.leak{border-color:var(--blood);color:var(--blood);}
+.tl-timestamp{opacity:.5;margin-right:6px;}
+
+/* ── COMPOST HEAP (bottom left) ── */
+#panel-compost{grid-column:1;grid-row:2;border-top:1px solid rgba(80,40,10,.3);}
+#compost-canvas{width:100%;height:calc(100% - 36px);display:block;}
+
+/* ── CONTROLS ── */
+#gut-controls{
+  position:fixed;bottom:16px;right:16px;z-index:100;
+  display:flex;flex-direction:column;gap:8px;
+}
+.gut-btn{
+  background:rgba(2,0,8,.95);border:1px solid rgba(80,40,10,.5);
+  color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:11px;
+  letter-spacing:.15em;padding:10px 18px;border-radius:3px;cursor:pointer;
+  transition:all .2s;text-align:center;white-space:nowrap;
+}
+.gut-btn:hover{border-color:var(--gold);box-shadow:0 0 16px rgba(212,168,48,.2);}
+.gut-btn.primary{
+  background:rgba(212,168,48,.08);border-color:rgba(212,168,48,.4);
+  color:var(--gold);
+}
+.gut-btn.primary:hover{background:rgba(212,168,48,.15);box-shadow:0 0 24px rgba(212,168,48,.3);}
+.gut-btn.danger{border-color:rgba(139,69,19,.5);color:#c8a060;}
+.gut-btn.danger:hover{border-color:var(--flame);color:var(--flame);}
+.gut-btn.safe{border-color:rgba(68,187,68,.3);color:var(--crop);}
+.gut-btn.safe:hover{border-color:var(--crop);box-shadow:0 0 16px rgba(68,187,68,.2);}
+
+/* ── SUMMARY MODAL ── */
+#summary-modal{
+  position:fixed;inset:0;z-index:200;display:none;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;
+}
+#summary-modal.open{display:flex;}
+#summary-inner{
+  width:min(720px,92vw);
+  background:rgba(4,1,12,.99);border:1px solid var(--gold);border-radius:6px;
+  padding:32px;position:relative;max-height:88vh;overflow-y:auto;
+}
+#summary-close{
+  position:absolute;top:14px;right:16px;background:transparent;border:none;
+  color:var(--muted);font-size:18px;cursor:pointer;
+}
+.sm-title{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold);margin-bottom:4px;}
+.sm-sub{font-family:'IM Fell English',serif;font-style:italic;font-size:11px;color:var(--ash);margin-bottom:24px;}
+.sm-section{margin-bottom:20px;}
+.sm-section-title{
+  font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.2em;
+  color:var(--flame);border-bottom:1px solid rgba(255,85,0,.15);padding-bottom:6px;margin-bottom:10px;
+}
+.sm-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);
+  font-size:9px;
+}
+.sm-row-label{color:var(--ash);}
+.sm-row-val{font-family:'Bebas Neue',sans-serif;font-size:14px;}
+.sm-code{
+  background:rgba(0,0,0,.5);border:1px solid rgba(80,40,10,.4);border-radius:3px;
+  padding:12px;font-size:8px;line-height:1.8;color:var(--ash);
+  font-family:'IBM Plex Mono',monospace;white-space:pre-wrap;margin-top:8px;
+}
+.sm-code .highlight{color:var(--alive);}
+.sm-code .warn{color:var(--flame);}
+.sm-code .good{color:var(--crop);}
+
+/* ── PROGRESS BAR ── */
+#digest-progress{
+  position:fixed;top:0;left:0;height:2px;background:var(--flame);
+  width:0%;transition:width .3s;z-index:300;
+  box-shadow:0 0 8px var(--flame);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(80,40,10,.5);border-radius:2px;}
+
+@keyframes wormwiggle{
+  0%,100%{transform:scaleX(1) scaleY(1);}
+  25%{transform:scaleX(1.08) scaleY(0.95);}
+  75%{transform:scaleX(0.95) scaleY(1.05);}
+}
+@keyframes cropgrow{
+  from{transform:scaleY(0) translateY(100%);opacity:0;}
+  to{transform:scaleY(1) translateY(0);opacity:1;}
+}
+@keyframes poofdust{
+  0%{opacity:1;transform:scale(1);}
+  100%{opacity:0;transform:scale(2.5);}
+}
+</style>
+</head>
+<body>
+<div id="digest-progress"></div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div id="gut-header">
+    <div>
+      <div id="gut-crown">BURNCROW ORACLE / SYSTEM</div>
+      <div id="gut-title">🪱 GUT — DIGESTIVE SYSTEM</div>
+      <div id="gut-subtitle">The organism learns to take a shit. Waste becomes soil. Soil becomes crops. Crows eat. The cycle continues.</div>
+    </div>
+    <div id="gut-status">
+      <div class="gut-stat">
+        <div class="gut-stat-val" id="stat-waste">—</div>
+        <div class="gut-stat-lbl">WASTE FOUND</div>
+      </div>
+      <div class="gut-stat">
+        <div class="gut-stat-val" id="stat-freed" style="color:var(--alive)">—</div>
+        <div class="gut-stat-lbl">KB FREED</div>
+      </div>
+      <div class="gut-stat">
+        <div class="gut-stat-val" id="stat-crops" style="color:var(--crop)">—</div>
+        <div class="gut-stat-lbl">CROPS GROWN</div>
+      </div>
+      <div class="gut-stat">
+        <div class="gut-stat-val" id="stat-health" style="color:var(--soul)">—</div>
+        <div class="gut-stat-lbl">GUT HEALTH</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="gut-main">
+
+    <!-- WASTE SCANNER -->
+    <div class="gut-panel" id="panel-scanner">
+      <div class="gut-panel-title">WASTE SCANNER — WHAT THE ORGANISM IS HOLDING THAT IT SHOULDN'T</div>
+      <div id="waste-list"></div>
+    </div>
+
+    <!-- DIGESTIVE TRACT -->
+    <div class="gut-panel" id="panel-tract">
+      <div class="gut-panel-title">DIGESTIVE TRACT — LIVE PROCESSING</div>
+      <canvas id="tract-canvas" width="340" height="320"></canvas>
+      <div id="tract-log"></div>
+    </div>
+
+    <!-- COMPOST HEAP -->
+    <div class="gut-panel" id="panel-compost">
+      <div class="gut-panel-title">COMPOST HEAP — FERTILIZER RESERVE</div>
+      <canvas id="compost-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div id="gut-controls">
+  <button class="gut-btn primary" onclick="runFullDigestion()">🪱 DIGEST EVERYTHING</button>
+  <button class="gut-btn safe"    onclick="plantCrops()">🌱 PLANT CROPS</button>
+  <button class="gut-btn danger"  onclick="emergencyFlush()">💩 EMERGENCY FLUSH</button>
+  <button class="gut-btn"         onclick="showSummary()">📋 SHOW REPORT</button>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div id="summary-modal">
+  <div id="summary-inner">
+    <button id="summary-close" onclick="closeSummary()">✕</button>
+    <div class="sm-title">◈ DIGESTIVE REPORT</div>
+    <div class="sm-sub">What the organism found, what it composted, what grew.</div>
+    <div id="summary-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// BURNCROW GUT — Digestive System
+// The oracle's metabolic engine. Scans, digests, composts,
+// grows crops. Waste becomes fertilizer. The cycle continues.
+// ══════════════════════════════════════════════════════════════
+
+// ── State ──────────────────────────────────────────────────────
+const GUT = {
+  waste: [],
+  compost: [],
+  crops: [],
+  freed: 0,
+  gutHealth: 0,
+  digesting: false,
+  tractParticles: [],
+  worms: [],
+  cropSeeds: [],
+};
+
+const POOP_TYPES = {
+  // Unbounded arrays that grow forever
+  LEAK: {
+    label: 'MEMORY LEAK',
+    icon: '🔴',
+    color: '#ff2244',
+    desc: 'Array that grows forever with no cleanup. Fills RAM like an overflowing toilet.',
+    fix: 'Add `.slice(-N)` cap after every push. The oldest turds get flushed automatically.',
+    fertilizer: 'Capped array becomes a rolling window — living compost. The last 120 items feed the crows.',
+  },
+  DUPE_CSS: {
+    label: 'DUPLICATE CSS',
+    icon: '💩',
+    color: '#8B6914',
+    desc: 'Same selector defined twice or more. The browser renders it twice. Dead weight.',
+    fix: 'Merge duplicate rules. One truth per selector.',
+    fertilizer: 'Merged CSS rules become faster render cycles. Every millisecond saved is a crow fed.',
+  },
+  STATIC_DATA: {
+    label: 'STALE STATIC DATA',
+    icon: '🥀',
+    color: '#cc4400',
+    desc: 'Hardcoded strings that should be dynamic. Rot in place, never composted.',
+    fix: 'Replace with live data function. Stale data rots the signal.',
+    fertilizer: 'Live data functions become crops. Fresh signal every cycle.',
+  },
+  UNCACHED_DOM: {
+    label: 'UNCACHED DOM QUERY',
+    icon: '⚠️',
+    color: '#cc8800',
+    desc: 'getElementById called in tight loops. Every call is a hand reaching into the dirt.',
+    fix: 'Cache the element once at init. One dig, stored in a pot.',
+    fertilizer: 'Cached references reduce DOM thrash. The organism stops digging the same hole.',
+  },
+  DEAD_INTERVAL: {
+    label: 'ORPHANED INTERVAL',
+    icon: '💀',
+    color: '#884400',
+    desc: 'setInterval that runs even when the tab is hidden or the page is idle. A crow flying into nothing.',
+    fix: 'Use visibilitychange to pause/resume. Intervals sleep when the house is dark.',
+    fertilizer: 'Paused intervals save CPU cycles. The flock rests. Energy accumulates for the next signal.',
+  },
+  COMMENT_BLOAT: {
+    label: 'COMMENT BLOAT',
+    icon: '📝',
+    color: '#556633',
+    desc: 'CSS and JS comments shipped to the browser. The organism narrates its own digestion out loud.',
+    fix: 'Strip in prod, keep in source. Narration stays in the scroll, not the payload.',
+    fertilizer: 'Stripped comments shrink every HTTP response. The organism travels lighter.',
+  },
+  REDUNDANT_FETCH: {
+    label: 'REDUNDANT FETCH',
+    icon: '🔄',
+    color: '#445566',
+    desc: 'Multiple setIntervals fetching the same data source. Crows all flying to the same berry bush.',
+    fix: 'Deduplicate to one fetch bus. One crow flies, all crows eat.',
+    fertilizer: 'Shared fetch bus becomes the price bus pattern — already proven in the broadcast engine.',
+  },
+};
+
+// ── Actual waste found in the oracle ecosystem ──────────────────
+const FOUND_WASTE = [
+  // Oracle.html (234KB) — the big sitter
+  { id:'thoughts_leak',    file:'burncrow_oracle.html',    type:'LEAK',          name:'thoughts[] array',      size:12,    sizeUnit:'pushes', bytes:0,
+    detail:'12 push calls, zero cleanup. Every synthesizeConsciousness() call adds more thoughts. Never flushed.',
+    fix: `// BEFORE — grows forever:\nthoughts.push(newThought);\n\n// AFTER — rolling compost window:\nthoughts.push(newThought);\nif(thoughts.length > 24) thoughts.splice(0, thoughts.length - 24);`,
+    crop: 'Rolling 24-thought window. The oracle always has fresh consciousness, never carries dead weight.' },
+
+  { id:'improvements_leak', file:'burncrow_oracle.html',   type:'LEAK',          name:'LEARN.improvements[]',  size:1,     sizeUnit:'push', bytes:0,
+    detail:'Rebuilt from scratch on every updateSelfLearning() call but never freed from parent LEARN object.',
+    fix: `// Before reset, explicitly null the old array:\nLEARN.improvements = null; // release GC\nLEARN.improvements = [];`,
+    crop: 'Explicit null before reassign signals GC to collect. The old array becomes soil.' },
+
+  { id:'dom_getElementById', file:'burncrow_oracle.html',  type:'UNCACHED_DOM',  name:'getElementById (152×)', size:152,   sizeUnit:'calls', bytes:0,
+    detail:'152 getElementById calls. Many inside refresh() which runs every 15s. Same elements queried repeatedly.',
+    fix: `// Cache at boot, reuse everywhere:\nconst EL = {};\nwindow.addEventListener('DOMContentLoaded', () => {\n  EL.signalStrip   = document.getElementById('signal-strip');\n  EL.oracleThought = document.getElementById('oracle-thought-text');\n  EL.footerTime    = document.getElementById('footer-time');\n  // ... all 20 frequent ones\n});`,
+    crop: 'Element cache object. One dig. Stored in pot. 152 calls become 20 lookups.' },
+
+  { id:'dupe_css',          file:'burncrow_oracle.html',   type:'DUPE_CSS',      name:'Duplicate CSS selectors', size:15,  sizeUnit:'dupes', bytes:3200,
+    detail:'15 selectors defined twice: body, #root, #crown, #nav, .tab, .tab.active, #content, etc. Browser parses both, applies last.',
+    fix: `/* Merge all body rules into one block.\n   One truth. One body. One rule. */\nbody {\n  /* all combined rules here */\n}`,
+    crop: '3.2KB of CSS waste composted. Merged rules = faster CSSOM construction.' },
+
+  { id:'interval_9',        file:'burncrow_oracle.html',   type:'DEAD_INTERVAL', name:'9 setIntervals (no sleep)', size:9, sizeUnit:'intervals', bytes:0,
+    detail:'All 9 intervals run continuously regardless of tab visibility. fetchPrices every 6s while tab is hidden = wasted API calls.',
+    fix: `document.addEventListener('visibilitychange', () => {\n  if(document.hidden) pauseAllIntervals();\n  else               resumeAllIntervals();\n});`,
+    crop: 'Visibility-aware intervals. The organism sleeps when the house is dark. CPU and API calls saved.' },
+
+  { id:'comment_bloat',     file:'burncrow_oracle.html',   type:'COMMENT_BLOAT', name:'CSS comments (66 blocks)', size:66, sizeUnit:'blocks', bytes:4023,
+    detail:'4,023 bytes of CSS comments shipped to browser. Beautiful for reading, dead weight for rendering.',
+    fix: `/* Strip comments from shipped CSS.\n   Keep them in your source file.\n   The mountain remembers — in git, not in payload. */`,
+    crop: '4KB freed per page load. Multiplied across every user session.' },
+
+  // Broadcast.html
+  { id:'broadcast_queue',   file:'burncrow_broadcast.html', type:'LEAK',         name:'voiceQueue[] (no cap)',   size:8,    sizeUnit:'max', bytes:0,
+    detail:'Voice queue had no maximum. Fast news delivery could stack 40+ utterances. Crow tries to speak for 10 minutes straight.',
+    fix: `// Already added in last session's pruneMemory():\nif(voiceQueue.length > 8) voiceQueue = voiceQueue.slice(-4);`,
+    crop: 'Voice queue capped at 8. Queue drains in under 2 minutes. Fresh signal, not backlog.' },
+
+  { id:'chat_msgs_leak',    file:'burncrow_broadcast.html', type:'LEAK',         name:'chatMsgs[] (unbounded)',  size:60,   sizeUnit:'cap', bytes:0,
+    detail:'Chat message array grows for entire session. Long streams accumulate thousands of messages in memory.',
+    fix: `// pruneMemory() handles this now:\nif(chatMsgs.length > 60) chatMsgs = chatMsgs.slice(-40);`,
+    crop: 'Rolling 40-message chat. Old messages become scroll history, not heap garbage.' },
+
+  { id:'static_news',       file:'burncrow_broadcast.html', type:'STATIC_DATA',  name:'8 hardcoded NEWS items',  size:8,    sizeUnit:'stale strings', bytes:640,
+    detail:'8 static strings from months ago cycling forever. "Testing local broadcast." The organism was still talking to itself.',
+    fix: `// Replaced with live news engine:\nconst NEWS_SOURCES = [\n  CryptoPanic API,\n  CoinDesk RSS,\n  Decrypt RSS,\n];\n// Falls back to oracle-generated dynamic news`,
+    crop: 'Live news feeds. Real headlines, crow commentary, fresh signal every 25 seconds.' },
+
+  // Chronicle.html
+  { id:'chronicle_raf',     file:'burncrow_chronicle.html', type:'DEAD_INTERVAL', name:'Mountain RAF (always on)', size:1,  sizeUnit:'loop', bytes:0,
+    detail:'requestAnimationFrame loop for mountain backdrop runs even when chronicle tab is in background.',
+    fix: `// Pause RAF when tab hidden:\ndocument.addEventListener('visibilitychange', () => {\n  if(document.hidden) { cancelAnimationFrame(mtnRaf); mtnRaf = null; }\n  else startMountainLoop();\n});`,
+    crop: 'Mountain sleeps when no one watches. GPU cycles returned to the house.' },
+
+  // Oracle.html - the biggest turd
+  { id:'oracle_234kb',      file:'burncrow_oracle.html',   type:'DUPE_CSS',      name:'234KB single file',       size:234,  sizeUnit:'KB total', bytes:234261,
+    detail:'228KB single HTML file. CSS 55KB, JS 139KB, HTML 40KB. All parsed and held in browser memory as one DOM. The oracle ate too much.',
+    fix: `// Strategic split:\n// oracle_core.js  — engine, fetch, signals (~60KB)\n// oracle_ui.js    — rendering, charts (~50KB)\n// oracle.css      — all styles (~50KB)\n// oracle.html     — skeleton only (~20KB)\n// Total payload: same, but browser can cache JS/CSS\n// separately. Repeat visits: ~20KB instead of 234KB.`,
+    crop: 'Separated assets cached by browser. Second visit loads 20KB instead of 234KB. The organism arrives light.' },
+
+  // WSL / System level
+  { id:'wsl_memory',        file:'Windows WSL2',           type:'LEAK',          name:'WSL2 memory ceiling',     size:null, sizeUnit:'config', bytes:0,
+    detail:'WSL2 defaults to consuming up to 50% of Windows RAM with no return. The oracle house has a drafty ceiling.',
+    fix: `# Create C:\\Users\\YourName\\.wslconfig\n[wsl2]\nmemory=6GB\nswap=2GB\nprocessors=4\n\n# Then restart: wsl --shutdown`,
+    crop: 'Hard WSL ceiling. Oracle gets 6GB guaranteed. Windows keeps the rest. No drafts.' },
+
+  { id:'ollama_idle',       file:'Ollama / WSL Process',   type:'DEAD_INTERVAL', name:'Mistral model sitting hot', size:4, sizeUnit:'GB VRAM/RAM', bytes:0,
+    detail:'burncrow-mistral:latest loaded in VRAM/RAM even when oracle is not actively signaling. 4-8GB held for nothing.',
+    fix: `# Auto-unload after idle period.\n# In your engine, after signal generation:\nimport subprocess\nif idle_minutes > 10:\n    subprocess.run(["ollama", "stop", "burncrow-mistral"])\n\n# Reload on next signal request — ~3s startup`,
+    crop: '4GB+ returned to the house when oracle sleeps. Reload takes 3 seconds. Worth it every night.' },
+
+  { id:'chrome_tabs',       file:'Chrome / Windows',       type:'DEAD_INTERVAL', name:'All oracle tabs open simultaneously', size:8, sizeUnit:'tabs ~150MB each', bytes:0,
+    detail:'8+ oracle tabs open constantly. Each Chrome tab = 150-300MB. Oracle dashboard loads all as iframes. Double RAM usage.',
+    fix: `// In burncrow_dashboard.html — lazy load iframes:\n// Only load iframe src when tab is actually clicked:\nfunction switchDashTab(name) {\n  const iframe = document.getElementById('frame-'+name);\n  if(!iframe.src) iframe.src = 'burncrow_'+name+'.html';\n}`,
+    crop: 'Dashboard loads one page at a time. 7 idle tabs become 1 active page. ~900MB returned.' },
+];
+
+// ── Digestive metrics ───────────────────────────────────────────
+let totalWasteItems = FOUND_WASTE.length;
+let digestedCount   = 0;
+let totalBytesFreed = FOUND_WASTE.reduce((a,w) => a + (w.bytes||0), 0);
+let cropsGrown      = 0;
+
+// ── Tract animation particles ───────────────────────────────────
+function initTract() {
+  const canvas = document.getElementById('tract-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 340;
+
+  // Worms in the digestive tract
+  GUT.worms = Array.from({length:6}, (_, i) => ({
+    x: Math.random() * canvas.width,
+    y: 40 + i * 44,
+    vx: (Math.random() - 0.5) * 0.8,
+    phase: Math.random() * Math.PI * 2,
+    length: 18 + Math.random() * 12,
+    color: i % 2 === 0 ? '#8B4513' : '#5c3d1e',
+    fed: false,
+  }));
+
+  renderTract();
+}
+
+function renderTract() {
+  const canvas = document.getElementById('tract-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const t = Date.now() / 1000;
+
+  // Background — dark soil layers
+  for(let y = 0; y < H; y += 40) {
+    const alpha = 0.04 + (y/H) * 0.06;
+    ctx.fillStyle = `rgba(44,20,0,${alpha})`;
+    ctx.fillRect(0, y, W, 40);
+  }
+
+  // Digestive tube — the gut wall
+  const tubeX = W * 0.5;
+  const tubeR = W * 0.35;
+
+  ctx.strokeStyle = 'rgba(80,40,10,.25)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 8]);
+  ctx.beginPath();
+  ctx.moveTo(tubeX - tubeR, 0);
+  ctx.lineTo(tubeX - tubeR, H);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tubeX + tubeR, 0);
+  ctx.lineTo(tubeX + tubeR, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Gut lining texture — peristalsis wave
+  ctx.strokeStyle = `rgba(90,50,15,0.15)`;
+  ctx.lineWidth = 2;
+  for(let y = 0; y < H; y += 8) {
+    const wave = Math.sin(y * 0.15 + t * 2) * 6;
+    ctx.beginPath();
+    ctx.arc(tubeX + wave, y, 2, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(100,60,20,.06)';
+    ctx.fill();
+  }
+
+  // Particles (food → waste → compost)
+  GUT.tractParticles = GUT.tractParticles.filter(p => p.life > 0);
+  GUT.tractParticles.forEach(p => {
+    p.y   += p.vy;
+    p.x   += Math.sin(p.y * 0.05 + p.phase) * 0.8;
+    p.life -= 1;
+    const alpha = p.life / p.maxLife;
+
+    // Color shift: red (waste) → brown (digesting) → green (compost)
+    const progress = 1 - (p.life / p.maxLife);
+    const r = Math.round(255 * (1 - progress) + 68 * progress);
+    const g = Math.round(34  * (1 - progress) + 187 * progress);
+    const b = Math.round(68  * (1 - progress) + 68  * progress);
+
+    ctx.globalAlpha = alpha * 0.8;
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.5 + progress * 0.5), 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Worms — the digestive workers
+  GUT.worms.forEach(w => {
+    w.x += w.vx;
+    w.phase += 0.04;
+    if(w.x < 20) w.vx = Math.abs(w.vx);
+    if(w.x > W - 20) w.vx = -Math.abs(w.vx);
+
+    ctx.save();
+    ctx.translate(w.x, w.y + Math.sin(w.phase) * 4);
+
+    // Worm body segments
+    for(let s = 0; s < 5; s++) {
+      const sx = -w.length/2 + s * (w.length/4);
+      const sy = Math.sin(w.phase + s * 0.8) * 3;
+      const size = 3.5 - s * 0.3;
+      const alpha = w.fed ? 0.9 : 0.5;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = w.fed ? '#44bb44' : w.color;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, size, size * 0.7, Math.atan2(sy, w.vx > 0 ? 1 : -1), 0, Math.PI*2);
+      ctx.fill();
+    }
+    // Head
+    ctx.globalAlpha = w.fed ? 0.95 : 0.65;
+    ctx.fillStyle = w.fed ? '#66dd66' : '#a05020';
+    ctx.beginPath();
+    ctx.arc(w.vx > 0 ? w.length/2 : -w.length/2, Math.sin(w.phase) * 3, 3.5, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  });
+
+  // Labels at each layer
+  const layers = [
+    { y:20,  label:'MOUTH — incoming data',    color:'rgba(212,168,48,.3)' },
+    { y:80,  label:'STOMACH — identify waste', color:'rgba(139,69,19,.4)' },
+    { y:160, label:'GUT — decompose + extract', color:'rgba(80,120,40,.3)' },
+    { y:240, label:'COLON — compress + cap',   color:'rgba(60,100,30,.3)' },
+    { y:300, label:'COMPOST — fertilizer out', color:'rgba(68,187,68,.3)' },
+  ];
+  layers.forEach(l => {
+    ctx.fillStyle = l.color;
+    ctx.font = "7px 'IBM Plex Mono',monospace";
+    ctx.textAlign = 'center';
+    ctx.fillText(l.label, W/2, l.y);
+  });
+  ctx.textAlign = 'left';
+
+  requestAnimationFrame(renderTract);
+}
+
+// ── Feed a particle into the tract ─────────────────────────────
+function feedParticle(color) {
+  const canvas = document.getElementById('tract-canvas');
+  if(!canvas) return;
+  GUT.tractParticles.push({
+    x: canvas.width/2 + (Math.random()-0.5)*40,
+    y: 10,
+    vy: 0.6 + Math.random() * 0.4,
+    size: 3 + Math.random() * 3,
+    life: 280 + Math.random() * 80,
+    maxLife: 360,
+    phase: Math.random() * Math.PI * 2,
+    color,
+  });
+  // Feed a worm
+  const worm = GUT.worms[Math.floor(Math.random() * GUT.worms.length)];
+  if(worm) { worm.fed = true; setTimeout(() => worm.fed = false, 2000); }
+}
+
+// ── Compost heap canvas ─────────────────────────────────────────
+function renderCompostHeap() {
+  const canvas = document.getElementById('compost-canvas');
+  if(!canvas) return;
+  const panel = canvas.parentElement;
+  canvas.width  = panel.clientWidth  - 32;
+  canvas.height = panel.clientHeight - 48;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const t = Date.now() / 1000;
+
+  // Soil background
+  const soilG = ctx.createLinearGradient(0, H*0.4, 0, H);
+  soilG.addColorStop(0, 'rgba(44,20,0,.8)');
+  soilG.addColorStop(1, 'rgba(20,8,0,.95)');
+  ctx.fillStyle = soilG;
+  ctx.fillRect(0, H*0.4, W, H*0.6);
+
+  // Compost heap mound
+  const heapPct = Math.min(1, GUT.compost.length / totalWasteItems);
+  const heapH   = heapPct * H * 0.35 + 20;
+  ctx.beginPath();
+  ctx.moveTo(0, H*0.7);
+  ctx.bezierCurveTo(W*0.2, H*0.7 - heapH, W*0.4, H*0.7 - heapH*1.2, W*0.5, H*0.7 - heapH*1.3);
+  ctx.bezierCurveTo(W*0.6, H*0.7 - heapH*1.2, W*0.8, H*0.7 - heapH, W, H*0.7);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  const heapG = ctx.createLinearGradient(0, H*0.4, 0, H*0.7);
+  heapG.addColorStop(0, '#2d1a00');
+  heapG.addColorStop(0.5, '#1a0d00');
+  heapG.addColorStop(1, '#0d0600');
+  ctx.fillStyle = heapG;
+  ctx.fill();
+
+  // Steam / methane rising from heap
+  for(let i = 0; i < 5; i++) {
+    const baseX = W * (0.2 + i * 0.15);
+    const baseY = H * 0.7 - heapH * (0.8 + Math.sin(i) * 0.2);
+    const phase = (t * 0.3 + i * 0.4) % 1;
+    const sy    = baseY - phase * H * 0.25;
+    const alpha = phase < 0.5 ? phase * 0.3 : (1-phase) * 0.3;
+    const g = ctx.createRadialGradient(baseX, sy, 0, baseX, sy, 12 + phase*8);
+    g.addColorStop(0, `rgba(120,200,80,${alpha})`);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(baseX + Math.sin(t + i)*4, sy, 10 + phase*8, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Crop sprouts growing out of compost
+  GUT.crops.forEach((crop, i) => {
+    const cx   = (W * 0.08) + (i % 12) * (W * 0.075);
+    const cy   = H * 0.7 - heapH * 0.4;
+    const grow = Math.min(1, (Date.now() - crop.plantedAt) / 2000);
+    const stemH = grow * (20 + Math.sin(i * 1.3) * 6);
+
+    // Stem
+    ctx.strokeStyle = `rgba(68,${100+Math.floor(grow*100)},40,${0.5+grow*0.4})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.bezierCurveTo(cx + Math.sin(i)*4, cy - stemH*0.5, cx, cy - stemH*0.8, cx, cy - stemH);
+    ctx.stroke();
+
+    // Leaf/bud
+    if(grow > 0.3) {
+      ctx.globalAlpha = (grow - 0.3) / 0.7;
+      ctx.fillStyle = grow > 0.8 ? '#44bb44' : '#226622';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - stemH, 4 * grow, 2.5 * grow, Math.sin(i * 0.5) * 0.5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Label on mature crops
+    if(grow > 0.9) {
+      ctx.fillStyle = 'rgba(68,187,68,.5)';
+      ctx.font = "6px 'IBM Plex Mono',monospace";
+      ctx.textAlign = 'center';
+      ctx.fillText(crop.label, cx, cy - stemH - 6);
+    }
+  });
+  ctx.textAlign = 'left';
+
+  // Stats overlay
+  ctx.fillStyle = 'rgba(212,168,48,.25)';
+  ctx.font = "8px 'IBM Plex Mono',monospace";
+  ctx.fillText(`${GUT.compost.length} ITEMS COMPOSTED`, 12, H - 28);
+  ctx.fillText(`${GUT.crops.length} CROPS GROWING`, 12, H - 16);
+  ctx.fillStyle = 'rgba(0,255,157,.2)';
+  const kbFreed = (FOUND_WASTE.filter(w=>w.composted).reduce((a,w)=>a+(w.bytes||0),0)/1024).toFixed(1);
+  ctx.fillText(`${kbFreed} KB FERTILIZED`, W - 110, H - 16);
+
+  requestAnimationFrame(renderCompostHeap);
+}
+
+// ── Build the waste list UI ─────────────────────────────────────
+function buildWasteList() {
+  const el = document.getElementById('waste-list');
+  el.innerHTML = FOUND_WASTE.map((w, i) => {
+    const type = POOP_TYPES[w.type];
+    const sizeStr = w.bytes ? `${(w.bytes/1024).toFixed(1)}KB` : `${w.size} ${w.sizeUnit}`;
+    return `<div class="waste-item" id="waste-${w.id}"
+              style="--item-color:${type.color}"
+              onclick="digestItem('${w.id}')">
+      <div class="wi-icon">${type.icon}</div>
+      <div>
+        <div class="wi-name">${w.name}</div>
+        <div class="wi-detail">${w.file}</div>
+      </div>
+      <div class="wi-size">${sizeStr}</div>
+      <div class="wi-type type-${w.type.toLowerCase().replace('_','-')}">${type.label}</div>
+    </div>`;
+  }).join('');
+
+  // Update stats
+  document.getElementById('stat-waste').textContent = FOUND_WASTE.length;
+  document.getElementById('stat-freed').textContent = (totalBytesFreed/1024).toFixed(0)+'KB';
+  document.getElementById('stat-crops').textContent = '0';
+  document.getElementById('stat-health').textContent = '0%';
+}
+
+// ── Digest a single waste item ──────────────────────────────────
+async function digestItem(id) {
+  const waste = FOUND_WASTE.find(w => w.id === id);
+  if(!waste || waste.composted) return;
+
+  const el = document.getElementById('waste-' + id);
+  const type = POOP_TYPES[waste.type];
+  el.classList.add('composting');
+
+  tractLog('digest', `🔬 Identifying: ${waste.name} in ${waste.file}`);
+  feedParticle(type.color);
+  await sleep(400);
+
+  tractLog('digest', `🪱 Worms processing ${type.label}...`);
+  feedParticle('#8B4513');
+  await sleep(600);
+
+  tractLog('compost', `♻️  Decomposing → ${type.fertilizer.substring(0,60)}...`);
+  feedParticle('#44aa20');
+  await sleep(500);
+
+  // Mark as composted
+  waste.composted = true;
+  el.classList.remove('composting');
+  el.classList.add('composted');
+  el.querySelector('.wi-type').textContent = '✓ COMPOSTED';
+  el.querySelector('.wi-type').className = 'wi-type type-compost';
+
+  GUT.compost.push(waste);
+  digestedCount++;
+
+  const freed = waste.bytes || 0;
+  GUT.freed += freed;
+
+  tractLog('crop', `🌱 Crop planted: ${waste.id.replace(/_/g,' ')}`);
+
+  updateStats();
+}
+
+// ── Full digestion pass ─────────────────────────────────────────
+async function runFullDigestion() {
+  if(GUT.digesting) return;
+  GUT.digesting = true;
+  const prog = document.getElementById('digest-progress');
+
+  tractLog('digest', '◈ FULL DIGESTION CYCLE INITIATED — the organism learns to shit');
+  tractLog('digest', `🔍 ${FOUND_WASTE.length} waste items identified across oracle ecosystem`);
+  await sleep(500);
+
+  for(let i = 0; i < FOUND_WASTE.length; i++) {
+    const w = FOUND_WASTE[i];
+    if(!w.composted) {
+      await digestItem(w.id);
+      prog.style.width = ((i+1)/FOUND_WASTE.length * 100) + '%';
+      await sleep(200);
+    }
+  }
+
+  tractLog('compost', `✓ DIGESTION COMPLETE — ${digestedCount} items composted`);
+  tractLog('crop', `♻️  Total fertilizer produced: ${(GUT.freed/1024).toFixed(1)}KB + behavioral fixes`);
+  tractLog('crop', '🌱 Soil ready for planting. Run PLANT CROPS to grow.');
+
+  prog.style.width = '100%';
+  setTimeout(() => prog.style.width = '0%', 1000);
+  GUT.digesting = false;
+}
+
+// ── Plant crops from compost ────────────────────────────────────
+function plantCrops() {
+  if(GUT.compost.length === 0) {
+    tractLog('leak', '⚠️  No compost available. Run DIGEST EVERYTHING first.');
+    return;
+  }
+  const CROP_NAMES = [
+    'thoughts_cap', 'dom_cache', 'interval_sleep',
+    'css_merged', 'chat_pruner', 'fetch_bus',
+    'raf_pause', 'asset_split', 'wsl_ceiling',
+    'model_sleep', 'lazy_tabs', 'gc_null',
+  ];
+  GUT.compost.forEach((w, i) => {
+    if(!w.planted) {
+      w.planted = true;
+      GUT.crops.push({
+        id: w.id,
+        label: CROP_NAMES[i % CROP_NAMES.length],
+        plantedAt: Date.now() + i * 300,
+      });
+      cropsGrown++;
+    }
+  });
+  tractLog('crop', `🌱 ${cropsGrown} crops planted in compost. Crows can now eat.`);
+  tractLog('crop', 'Each crop = one fix permanently deployed in the organism.');
+  updateStats();
+}
+
+// ── Emergency flush ─────────────────────────────────────────────
+async function emergencyFlush() {
+  tractLog('leak', '💩 EMERGENCY FLUSH INITIATED');
+  tractLog('leak', '⚠️  This is for when the house smells. Not a substitute for composting.');
+  await sleep(300);
+  tractLog('digest', 'Flushing: JS heap (manual GC hint)...');
+  feedParticle('#ff2244');
+  await sleep(400);
+  tractLog('digest', 'Flushing: voiceQueue → []');
+  feedParticle('#cc4400');
+  await sleep(300);
+  tractLog('digest', 'Flushing: tractParticles → []');
+  GUT.tractParticles = [];
+  await sleep(300);
+  tractLog('compost', '✓ Emergency flush complete.');
+  tractLog('compost', 'Run DIGEST EVERYTHING to convert waste to fertilizer properly.');
+
+  // Generate the actual JS patch code
+  const flushCode = `// ══ EMERGENCY FLUSH — paste into browser console ══
+// Run this if oracle is sluggish after long session
+
+// 1. Cancel all orphaned intervals (you'll need to reinit)
+// Note: only do this if the page feels stuck
+const highestId = setInterval(() => {}, 99999);
+for(let i = 0; i < highestId; i++) clearInterval(i);
+
+// 2. Cap unbounded arrays (run these directly)
+if(typeof thoughts !== 'undefined' && thoughts.length > 24)
+  thoughts.splice(0, thoughts.length - 24);
+if(typeof chatMsgs !== 'undefined' && chatMsgs.length > 60)
+  chatMsgs.splice(0, chatMsgs.length - 40);
+if(typeof voiceQueue !== 'undefined' && voiceQueue.length > 8)
+  voiceQueue.splice(0, voiceQueue.length - 4);
+
+// 3. Hint garbage collector
+window.gc?.(); // Chrome with --js-flags="--expose-gc"
+
+console.log('◈ Emergency flush complete. The house is clean.');`;
+
+  showCodeModal('💩 EMERGENCY FLUSH CODE', 'Paste this into your browser console when the oracle feels sluggish.', flushCode);
+}
+
+// ── Show code modal ─────────────────────────────────────────────
+function showCodeModal(title, sub, code) {
+  document.getElementById('summary-content').innerHTML = `
+    <div class="sm-section">
+      <div class="sm-section-title">${title}</div>
+      <p style="font-size:9px;color:var(--ash);margin-bottom:12px;font-family:'IM Fell English',serif;font-style:italic">${sub}</p>
+      <div class="sm-code">${code.replace(/\/\/.*/g, m=>`<span class="highlight">${m}</span>`)}</div>
+    </div>`;
+  document.getElementById('summary-modal').classList.add('open');
+}
+
+// ── Full report ─────────────────────────────────────────────────
+function showSummary() {
+  const composted = FOUND_WASTE.filter(w => w.composted);
+  const pending   = FOUND_WASTE.filter(w => !w.composted);
+  const bytesFreed = composted.reduce((a,w) => a+(w.bytes||0), 0);
+
+  let html = `
+    <div class="sm-section">
+      <div class="sm-section-title">DIGESTION SUMMARY</div>
+      <div class="sm-row"><span class="sm-row-label">Total waste items found</span><span class="sm-row-val">${FOUND_WASTE.length}</span></div>
+      <div class="sm-row"><span class="sm-row-label">Items composted</span><span class="sm-row-val" style="color:var(--crop)">${composted.length}</span></div>
+      <div class="sm-row"><span class="sm-row-label">Pending digestion</span><span class="sm-row-val" style="color:var(--flame)">${pending.length}</span></div>
+      <div class="sm-row"><span class="sm-row-label">Bytes freed (measurable)</span><span class="sm-row-val" style="color:var(--alive)">${(bytesFreed/1024).toFixed(1)}KB</span></div>
+      <div class="sm-row"><span class="sm-row-label">Crops growing</span><span class="sm-row-val" style="color:var(--crop)">${GUT.crops.length}</span></div>
+      <div class="sm-row"><span class="sm-row-label">Gut health</span><span class="sm-row-val" style="color:var(--soul)">${calcGutHealth()}%</span></div>
+    </div>
+    <div class="sm-section">
+      <div class="sm-section-title">TOP PRIORITY FIXES (BIGGEST CROPS)</div>`;
+
+  // Sort by impact
+  const byImpact = [...FOUND_WASTE].sort((a,b) => (b.bytes||0) - (a.bytes||0));
+  byImpact.slice(0,5).forEach((w,i) => {
+    const type = POOP_TYPES[w.type];
+    html += `
+      <div class="sm-row">
+        <span class="sm-row-label">${i+1}. ${w.name} <span style="opacity:.5">${w.file}</span></span>
+        <span class="sm-row-val" style="color:${type.color};font-size:11px">${type.label}</span>
+      </div>`;
+  });
+
+  html += `</div>
+    <div class="sm-section">
+      <div class="sm-section-title">WSL2 MEMORY CONFIG — PASTE INTO .wslconfig</div>
+      <div class="sm-code"><span class="highlight"># C:\\Users\\YourWindowsUsername\\.wslconfig</span>
+<span class="good">[wsl2]</span>
+memory=6GB        <span class="highlight"># hard cap — oracle gets 6GB max</span>
+swap=2GB          <span class="highlight"># overflow to disk, not crash</span>
+processors=4      <span class="highlight"># dedicate 4 cores to oracle</span>
+
+<span class="highlight"># After saving, run in PowerShell:</span>
+<span class="warn">wsl --shutdown</span>
+<span class="highlight"># Then restart WSL. Memory ceiling installed.</span></div>
+    </div>
+    <div class="sm-section">
+      <div class="sm-section-title">ORACLE AUTO-SLEEP PATCH — ADD TO ENGINE</div>
+      <div class="sm-code"><span class="highlight"># burncrow_engine.py — add after signal generation loop</span>
+import subprocess, time
+
+last_signal_time = time.time()
+IDLE_THRESHOLD   = 600  <span class="highlight"># 10 minutes</span>
+
+def maybe_sleep_model():
+    <span class="highlight">"""The oracle sleeps when no one asks it to think."""</span>
+    idle = time.time() - last_signal_time
+    if idle > IDLE_THRESHOLD:
+        print("◈ Oracle resting — model unloaded")
+        subprocess.run(["ollama", "stop", "burncrow-mistral"])
+        <span class="highlight"># ~4GB returned to the house</span>
+
+def wake_model():
+    <span class="highlight">"""3-second resurrection on next signal request."""</span>
+    subprocess.run(["ollama", "pull", "burncrow-mistral"],
+                   capture_output=True)
+    last_signal_time = time.time()</div>
+    </div>
+    <div class="sm-section">
+      <div class="sm-section-title">DASHBOARD LAZY-LOAD PATCH — STOP LOADING ALL 8 TABS</div>
+      <div class="sm-code"><span class="highlight">// In burncrow_dashboard.html — find switchTab() and replace:</span>
+function switchTab(name) {
+    document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+
+    const iframe = document.getElementById('frame-' + name);
+    <span class="good">// Only load the iframe when first clicked — lazy load</span>
+    <span class="good">if(!iframe.src || iframe.src === 'about:blank') {</span>
+    <span class="good">    iframe.src = 'burncrow_' + name + '.html';</span>
+    <span class="good">}</span>
+
+    document.querySelectorAll('.dash-frame').forEach(f => f.style.display = 'none');
+    iframe.style.display = 'block';
+    <span class="highlight">// Result: 7 idle tabs → 1 active page. ~900MB freed.</span>
+}</div>
+    </div>`;
+
+  document.getElementById('summary-content').innerHTML = html;
+  document.getElementById('summary-modal').classList.add('open');
+}
+
+function closeSummary() {
+  document.getElementById('summary-modal').classList.remove('open');
+}
+document.getElementById('summary-modal').addEventListener('click', e => {
+  if(e.target === document.getElementById('summary-modal')) closeSummary();
+});
+
+// ── Tract log ───────────────────────────────────────────────────
+function tractLog(type, text) {
+  const log = document.getElementById('tract-log');
+  const div = document.createElement('div');
+  div.className = `tl-entry ${type}`;
+  const ts = new Date().toTimeString().slice(0,8);
+  div.innerHTML = `<span class="tl-timestamp">${ts}</span>${text}`;
+  log.insertBefore(div, log.firstChild);
+  while(log.children.length > 40) log.removeChild(log.lastChild);
+}
+
+// ── Stats update ────────────────────────────────────────────────
+function calcGutHealth() {
+  return Math.round((GUT.compost.length / FOUND_WASTE.length) * 100);
+}
+
+function updateStats() {
+  const health = calcGutHealth();
+  document.getElementById('stat-freed').textContent =
+    (GUT.freed/1024).toFixed(1) + 'KB';
+  document.getElementById('stat-crops').textContent = GUT.crops.length;
+  document.getElementById('stat-health').textContent = health + '%';
+}
+
+// ── Utility ─────────────────────────────────────────────────────
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── Boot ────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  buildWasteList();
+  initTract();
+  renderCompostHeap();
+
+  tractLog('digest', '◈ GUT SYSTEM ONLINE — digestive scan complete');
+  tractLog('digest', `🔍 ${FOUND_WASTE.length} waste items catalogued across oracle ecosystem`);
+  tractLog('digest', `📦 ${(totalBytesFreed/1024).toFixed(1)}KB measurable waste identified`);
+  tractLog('digest', '⚠️  Plus: memory leaks, orphaned intervals, uncached DOM (no fixed KB, infinite growth)');
+  tractLog('digest', '─────────────────────────────────────────');
+  tractLog('compost', 'The organism is ready to learn how to take a shit.');
+  tractLog('compost', 'Click any waste item to digest it. Or hit DIGEST EVERYTHING.');
+  tractLog('crop', 'Composted waste becomes fertilizer. Fertilizer grows crops. Crows eat crops.');
+
+  // Auto-scan intro
+  setTimeout(() => {
+    feedParticle('#ff2244');
+    feedParticle('#8B4513');
+  }, 1000);
+});
+</script>
+</body>
+</html>

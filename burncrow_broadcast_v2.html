@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW LIVE — Broadcast</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#010005;--surface:#07020f;--panel:rgba(10,4,20,.93);
+  --bdr:rgba(180,80,255,.1);--bdr2:rgba(180,80,255,.22);
+  --text:#c0aede;--muted:#483860;--dim:#1a0d2a;
+  --ember:#ff5500;--flame:#ff8833;--soul:#bb66ff;--bright:#eedeff;
+  --alive:#00ff9d;--warn:#ffcc00;--blood:#ff2255;
+  --gold:#ffb800;--cyan:#00e5ff;
+  --btc:#f7931a;--eth:#627eea;--sol:#9945ff;--xrp:#00aff0;
+  --up:#00ff9d;--dn:#ff3366;
+  --ticker-h:36px;--chat-w:310px;--lunar-h:54px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--void);color:var(--text);
+  font-family:'Space Mono',monospace;overflow:hidden;}
+
+/* ══ SCAN-LINE overlay ══ */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);
+  animation:scanshift 8s linear infinite;opacity:.4;
+}
+@keyframes scanshift{0%{background-position:0 0}100%{background-position:0 200px}}
+
+/* ══ GRID ══ */
+#stage{
+  position:fixed;inset:0;
+  display:grid;
+  grid-template-rows:var(--ticker-h) var(--lunar-h) 1fr 200px;
+  grid-template-columns:1fr var(--chat-w);
+}
+
+/* ══ TICKER BAR ══ */
+#ticker{
+  grid-column:1/3;grid-row:1;
+  background:rgba(0,0,0,.95);
+  border-bottom:1px solid var(--bdr2);
+  display:flex;align-items:center;
+  overflow:hidden;position:relative;
+}
+#ticker-brand{
+  font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.12em;
+  color:var(--ember);padding:0 16px;white-space:nowrap;
+  border-right:1px solid var(--bdr2);flex-shrink:0;
+  text-shadow:0 0 12px var(--ember);
+}
+#ticker-scroll{
+  flex:1;overflow:hidden;height:100%;display:flex;align-items:center;
+}
+#ticker-inner{
+  display:flex;gap:0;white-space:nowrap;
+  animation:ticker-move 40s linear infinite;
+}
+@keyframes ticker-move{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-item{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:0 22px;border-right:1px solid rgba(180,80,255,.12);
+  font-size:11px;letter-spacing:.06em;
+}
+.tick-sym{color:var(--soul);font-weight:700;font-size:12px;}
+.tick-price{color:var(--bright);}
+.tick-chg.up{color:var(--up);}
+.tick-chg.dn{color:var(--dn);}
+.tick-vol{color:var(--muted);font-size:9px;}
+
+#ticker-time{
+  padding:0 14px;font-size:10px;color:var(--muted);
+  border-left:1px solid var(--bdr2);flex-shrink:0;
+  display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+}
+#clock-greg{color:var(--text);letter-spacing:.08em;}
+#clock-gal{color:var(--soul);font-size:8px;letter-spacing:.05em;}
+
+/* ══ LUNAR BAR ══ */
+#lunar-bar{
+  grid-column:1/3;grid-row:2;
+  background:rgba(4,1,12,.9);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:0;
+  padding:0 16px;overflow:hidden;
+}
+.lunar-cell{
+  display:flex;align-items:center;gap:8px;
+  padding:0 16px;border-right:1px solid var(--bdr);
+  height:100%;
+}
+.lunar-cell:last-child{border-right:none;}
+.lunar-icon{font-size:18px;line-height:1;}
+.lunar-label{font-size:7px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+.lunar-val{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.08em;color:var(--soul);}
+.lunar-sub{font-size:7px;color:var(--muted);}
+
+#moon-phase-ring{position:relative;width:30px;height:30px;flex-shrink:0;}
+
+/* Trading signal from lunar */
+#lunar-signal{
+  margin-left:auto;padding:0 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.lsig-pill{
+  font-size:8px;letter-spacing:.15em;padding:3px 10px;border-radius:3px;
+  font-family:'Bebas Neue',sans-serif;font-size:11px;
+}
+.lsig-pill.bullish{background:rgba(0,255,157,.12);color:var(--alive);border:1px solid rgba(0,255,157,.25);}
+.lsig-pill.bearish{background:rgba(255,35,85,.12);color:var(--blood);border:1px solid rgba(255,35,85,.25);}
+.lsig-pill.neutral{background:rgba(255,204,0,.1);color:var(--warn);border:1px solid rgba(255,204,0,.2);}
+.lsig-pill.volatile{background:rgba(180,80,255,.12);color:var(--soul);border:1px solid rgba(180,80,255,.25);}
+
+/* ══ MAIN AREA ══ */
+#main{
+  grid-column:1;grid-row:3;
+  display:grid;
+  grid-template-columns:1fr 280px;
+  grid-template-rows:1fr;
+  gap:0;overflow:hidden;
+}
+
+/* Chart zone */
+#chart-zone{
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--bdr);overflow:hidden;
+}
+#chart-header{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-bottom:1px solid var(--bdr);background:rgba(6,2,14,.8);flex-shrink:0;
+}
+#chart-asset-sel{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.1em;
+  color:var(--bright);cursor:pointer;background:none;border:none;
+  text-shadow:0 0 10px rgba(238,222,255,.3);
+}
+.chart-asset-btn{
+  font-size:9px;padding:4px 10px;border-radius:3px;cursor:pointer;
+  background:none;border:1px solid var(--bdr);color:var(--muted);
+  font-family:'Space Mono',monospace;letter-spacing:.08em;
+  transition:all .15s;
+}
+.chart-asset-btn.on,.chart-asset-btn:hover{
+  border-color:var(--soul);color:var(--soul);
+  background:rgba(180,80,255,.08);
+}
+#chart-price-big{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.06em;
+  margin-left:auto;
+}
+#chart-price-big.up{color:var(--up);text-shadow:0 0 12px rgba(0,255,157,.4);}
+#chart-price-big.dn{color:var(--dn);text-shadow:0 0 12px rgba(255,35,85,.4);}
+#chart-canvas-wrap{flex:1;position:relative;overflow:hidden;}
+#chart-canvas{display:block;width:100%;height:100%;}
+
+/* Signal panel */
+#signal-zone{
+  display:flex;flex-direction:column;gap:0;overflow-y:auto;
+  background:rgba(4,1,10,.9);
+}
+.sig-section{
+  padding:10px 12px;border-bottom:1px solid var(--bdr);
+}
+.sig-title{
+  font-size:7px;letter-spacing:.3em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:8px;
+}
+.sig-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:9px;}
+.sig-key{color:var(--muted);}
+.sig-val{color:var(--text);font-weight:700;}
+.sig-val.up{color:var(--up);}
+.sig-val.dn{color:var(--dn);}
+.sig-val.warn{color:var(--warn);}
+.sig-val.soul{color:var(--soul);}
+
+/* Confidence bar */
+.conf-bar-wrap{height:4px;background:var(--dim);border-radius:2px;margin-top:3px;}
+.conf-bar{height:100%;border-radius:2px;transition:width .5s;}
+
+/* Agent mini cards */
+.agent-mini{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 8px;border-radius:4px;margin-bottom:4px;
+  background:rgba(180,80,255,.04);border:1px solid var(--bdr);
+  font-size:8px;
+}
+.agent-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.agent-name{color:var(--soul);font-weight:700;flex-shrink:0;width:80px;}
+.agent-vote{margin-left:auto;font-size:7px;padding:1px 6px;border-radius:2px;letter-spacing:.08em;}
+.agent-vote.buy{background:rgba(0,255,157,.15);color:var(--alive);}
+.agent-vote.sell{background:rgba(255,35,85,.15);color:var(--blood);}
+.agent-vote.hold{background:rgba(255,204,0,.1);color:var(--warn);}
+.agent-vote.skip{background:rgba(90,60,120,.3);color:var(--muted);}
+
+/* ══ VOICE ORACLE ══ */
+#voice-zone{
+  grid-column:1/3;grid-row:4;
+  display:grid;
+  grid-template-columns:var(--chat-w) 1fr var(--chat-w);
+  grid-template-rows:1fr;
+  border-top:2px solid var(--bdr2);
+  background:rgba(4,1,10,.97);
+}
+
+/* Oracle speak box */
+#oracle-voice{
+  grid-column:2;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:14px 20px;position:relative;overflow:hidden;
+  border-left:1px solid var(--bdr);border-right:1px solid var(--bdr);
+}
+#oracle-voice::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(255,85,0,.04),transparent);
+  pointer-events:none;
+}
+#voice-avatar{
+  width:52px;height:52px;border-radius:50%;
+  border:2px solid var(--ember);
+  background:rgba(20,5,0,.9);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;flex-shrink:0;margin-bottom:6px;
+}
+#voice-avatar svg{width:32px;height:32px;}
+#voice-ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(255,85,0,.3);
+  animation:voicering 2s ease-in-out infinite;
+}
+#voice-ring2{
+  position:absolute;inset:-9px;border-radius:50%;
+  border:1px solid rgba(255,85,0,.15);
+  animation:voicering 2s ease-in-out infinite .4s;
+}
+@keyframes voicering{
+  0%,100%{transform:scale(1);opacity:.8}
+  50%{transform:scale(1.08);opacity:.3}
+}
+#voice-ring.speaking{animation:voicespeak .25s ease-in-out infinite;}
+@keyframes voicespeak{
+  0%,100%{transform:scale(1);}50%{transform:scale(1.15);}
+}
+#oracle-text{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:12px;line-height:1.6;color:var(--text);text-align:center;
+  max-height:80px;overflow:hidden;position:relative;
+}
+#oracle-text::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:20px;
+  background:linear-gradient(transparent,rgba(4,1,10,.97));
+}
+#voice-controls{
+  display:flex;gap:8px;margin-top:8px;align-items:center;
+}
+.vc-btn{
+  font-size:8px;letter-spacing:.12em;padding:4px 10px;
+  border-radius:3px;cursor:pointer;transition:all .15s;
+  font-family:'Space Mono',monospace;
+  border:1px solid var(--bdr);color:var(--muted);background:none;
+}
+.vc-btn:hover,.vc-btn.active{
+  border-color:var(--ember);color:var(--ember);
+  background:rgba(255,85,0,.08);
+}
+.vc-btn#btn-speak.active{
+  border-color:var(--alive);color:var(--alive);
+  background:rgba(0,255,157,.08);
+  animation:speakpulse 1.5s ease-in-out infinite;
+}
+@keyframes speakpulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 8px rgba(0,255,157,.3)}}
+#voice-waveform{
+  display:flex;align-items:center;gap:2px;height:20px;
+}
+.wv-bar{width:3px;border-radius:2px;background:var(--ember);transition:height .1s;}
+
+/* ══ CHAT PANEL ══ */
+#chat-panel{
+  grid-column:1/2;grid-row:2/4; /* spans main + voice row */
+  display:flex;flex-direction:column;
+  border-right:1px solid var(--bdr2);
+  background:rgba(4,1,10,.97);
+  position:absolute;right:0;top:calc(var(--ticker-h) + var(--lunar-h));
+  width:var(--chat-w);
+  height:calc(100vh - var(--ticker-h) - var(--lunar-h));
+  z-index:10;
+}
+#chat-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;border-bottom:1px solid var(--bdr2);flex-shrink:0;
+}
+#chat-title{
+  font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.15em;
+  color:var(--soul);
+}
+#chat-online{
+  font-size:8px;color:var(--alive);
+  display:flex;align-items:center;gap:5px;
+}
+#chat-online::before{
+  content:'';width:5px;height:5px;border-radius:50%;
+  background:var(--alive);box-shadow:0 0 6px var(--alive);
+  display:inline-block;animation:pulse 2s infinite;
+}
+#chat-msgs{
+  flex:1;overflow-y:auto;padding:8px;
+  display:flex;flex-direction:column;gap:5px;
+}
+#chat-msgs::-webkit-scrollbar{width:3px;}
+#chat-msgs::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px;}
+.chat-msg{
+  padding:7px 10px;border-radius:5px;
+  border-left:2px solid transparent;
+  font-size:9px;line-height:1.6;
+  animation:msgslide .25s ease-out;
+}
+@keyframes msgslide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chat-msg.agent{background:rgba(180,80,255,.06);border-left-color:var(--soul);}
+.chat-msg.human{background:rgba(255,85,0,.06);border-left-color:var(--ember);}
+.chat-msg.creator{background:rgba(0,229,255,.07);border-left-color:var(--cyan);}
+.chat-msg.system{background:rgba(255,204,0,.05);border-left-color:var(--warn);font-style:italic;}
+.msg-author{
+  font-weight:700;font-size:8px;letter-spacing:.1em;margin-bottom:3px;
+  display:flex;align-items:center;gap:6px;
+}
+.msg-author .badge{
+  font-size:6.5px;padding:1px 5px;border-radius:2px;letter-spacing:.08em;
+}
+.badge.agent{background:rgba(180,80,255,.2);color:var(--soul);}
+.badge.creator{background:rgba(0,229,255,.2);color:var(--cyan);}
+.badge.viewer{background:rgba(255,85,0,.15);color:var(--flame);}
+.msg-text{color:var(--text);}
+.msg-time{font-size:7px;color:var(--muted);margin-top:2px;}
+
+#chat-input-wrap{
+  padding:8px;border-top:1px solid var(--bdr2);flex-shrink:0;
+}
+#chat-input-row{display:flex;gap:6px;}
+#chat-input{
+  flex:1;background:rgba(180,80,255,.06);border:1px solid var(--bdr);
+  border-radius:4px;padding:7px 10px;color:var(--text);
+  font-family:'Space Mono',monospace;font-size:9px;
+  outline:none;
+}
+#chat-input:focus{border-color:var(--soul);}
+#chat-send{
+  padding:7px 12px;background:rgba(180,80,255,.15);
+  border:1px solid var(--soul);border-radius:4px;
+  color:var(--soul);cursor:pointer;font-size:10px;
+  transition:all .15s;
+}
+#chat-send:hover{background:rgba(180,80,255,.3);}
+#chat-name{
+  background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.2);
+  border-radius:3px;padding:4px 8px;color:var(--cyan);
+  font-family:'Space Mono',monospace;font-size:8px;
+  outline:none;width:100%;margin-bottom:5px;
+}
+
+/* Viewer count */
+#viewer-strip{
+  padding:5px 10px;border-top:1px solid var(--bdr);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:8px;flex-shrink:0;
+}
+.vs-pill{
+  display:flex;align-items:center;gap:5px;
+  padding:2px 8px;border-radius:10px;
+  background:rgba(255,85,0,.1);color:var(--flame);
+  border:1px solid rgba(255,85,0,.2);
+}
+
+/* ══ SIDEBAR SIGNAL ══ (right of main grid) */
+#side-stats{
+  grid-column:2;grid-row:3;
+  display:flex;flex-direction:column;overflow-y:auto;
+  border-left:1px solid var(--bdr);
+}
+
+/* ══ BREAKING NEWS ══ */
+#news-tape{
+  grid-column:1;grid-row:4;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 16px;overflow:hidden;
+  border-right:1px solid var(--bdr);
+}
+
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes glow{0%,100%{text-shadow:none}50%{text-shadow:0 0 12px currentColor}}
+
+/* ══════════════════════════════════════════════════
+   TRADE CINEMA SYSTEM
+   When a real position is entered or exited, the
+   broadcast cuts to the chart like live television.
+══════════════════════════════════════════════════ */
+
+/* Chart expands full-width during trade event */
+#stage.trade-live #main {
+  grid-template-columns: 1fr 0px;
+  transition: grid-template-columns 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+#stage.trade-live #signal-zone {
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+#stage.trade-live #chat-panel {
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.16,1,0.3,1);
+}
+#stage:not(.trade-live) #chat-panel {
+  transform: translateX(0);
+  transition: transform 0.55s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* LIVE ON AIR badge — appears during trade event */
+#on-air-badge {
+  position: fixed; top: calc(var(--ticker-h) + var(--lunar-h) + 12px); right: 20px;
+  z-index: 2000; display: none;
+  background: #ff2200; color: #fff;
+  font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: .18em;
+  padding: 5px 16px; border-radius: 3px;
+  box-shadow: 0 0 24px rgba(255,34,0,.7), 0 0 60px rgba(255,34,0,.3);
+  animation: onair-pulse 0.8s ease-in-out infinite;
+}
+#on-air-badge.visible { display: flex; align-items: center; gap: 8px; }
+#on-air-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff;
+  animation: onair-dot 0.8s ease-in-out infinite; }
+@keyframes onair-pulse { 0%,100%{box-shadow:0 0 24px rgba(255,34,0,.7),0 0 60px rgba(255,34,0,.3);}
+  50%{box-shadow:0 0 40px rgba(255,34,0,.9),0 0 90px rgba(255,34,0,.5);} }
+@keyframes onair-dot { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+
+/* TRADE CARD — slams in over the chart */
+#trade-card {
+  position: fixed;
+  bottom: 215px; left: 24px;
+  z-index: 1500;
+  width: 340px;
+  background: rgba(4,1,14,.96);
+  border-radius: 8px;
+  overflow: hidden;
+  transform: translateY(40px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.16,1,0.3,1), opacity 0.35s;
+  backdrop-filter: blur(20px);
+}
+#trade-card.visible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+#trade-card-header {
+  padding: 10px 14px 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+#trade-action-chip {
+  font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .12em;
+  padding: 2px 14px; border-radius: 4px;
+}
+#trade-action-chip.BUY  { background: rgba(0,255,157,.15); color: var(--alive);
+  border: 1.5px solid rgba(0,255,157,.5); text-shadow: 0 0 20px rgba(0,255,157,.6); }
+#trade-action-chip.SELL { background: rgba(255,34,85,.15);  color: var(--blood);
+  border: 1.5px solid rgba(255,34,85,.5);  text-shadow: 0 0 20px rgba(255,34,85,.6); }
+#trade-action-chip.EXIT { background: rgba(180,80,255,.15); color: var(--soul);
+  border: 1.5px solid rgba(180,80,255,.5); text-shadow: 0 0 20px rgba(180,80,255,.6); }
+#trade-sym-big {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: .06em;
+  color: var(--bright);
+}
+#trade-price-big {
+  font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: .04em;
+  margin-left: auto; color: var(--bright);
+}
+#trade-card-body {
+  padding: 0 14px 12px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  border-top: 1px solid rgba(180,80,255,.12);
+  padding-top: 8px;
+}
+.tc-row { display: flex; flex-direction: column; }
+.tc-label { font-size: 7px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; }
+.tc-val { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: .05em; color: var(--text); }
+.tc-val.up   { color: var(--alive); }
+.tc-val.dn   { color: var(--blood); }
+.tc-val.soul { color: var(--soul); }
+#trade-card-reason {
+  margin: 0 14px 10px;
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: 11.5px; line-height: 1.5; color: var(--text);
+  opacity: .8; padding-top: 6px;
+  border-top: 1px solid rgba(180,80,255,.08);
+}
+#trade-card-pnl {
+  margin: 0 14px 12px; padding: 8px 12px; border-radius: 4px;
+  display: none; /* shown on EXIT */
+}
+#trade-card-pnl.profit { background: rgba(0,255,157,.08); border: 1px solid rgba(0,255,157,.25); }
+#trade-card-pnl.loss   { background: rgba(255,34,85,.08);  border: 1px solid rgba(255,34,85,.22); }
+#pnl-number {
+  font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: .04em; text-align: center;
+}
+#pnl-number.profit { color: var(--alive); text-shadow: 0 0 24px rgba(0,255,157,.5); }
+#pnl-number.loss   { color: var(--blood); text-shadow: 0 0 24px rgba(255,34,85,.5); }
+#pnl-subtext { font-size: 8px; letter-spacing: .15em; color: var(--muted); text-align: center; margin-top: 2px; }
+
+/* Agent reaction strip — appears right after trade card */
+#agent-reactions {
+  position: fixed;
+  bottom: 215px; left: 378px;
+  z-index: 1500;
+  display: flex; flex-direction: column; gap: 6px;
+  opacity: 0; pointer-events: none;
+  transform: translateX(-16px);
+  transition: opacity 0.4s 0.3s, transform 0.4s 0.3s;
+  max-width: 260px;
+}
+#agent-reactions.visible { opacity: 1; transform: translateX(0); }
+.ar-bubble {
+  background: rgba(4,1,14,.92);
+  border: 1px solid var(--bdr2);
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-size: 9px; line-height: 1.5;
+  backdrop-filter: blur(12px);
+  animation: bubblein 0.35s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes bubblein {
+  from { opacity:0; transform:translateX(-12px) scale(.95); }
+  to   { opacity:1; transform:none; }
+}
+.ar-name { font-weight: 700; font-size: 8px; letter-spacing: .1em; margin-bottom: 3px; }
+.ar-text { color: var(--text); opacity: .85; }
+
+/* ENTRY FLASH — full-screen flash when trade fires */
+#trade-flash {
+  position: fixed; inset: 0; z-index: 3000; pointer-events: none;
+  opacity: 0;
+}
+#trade-flash.buy-flash {
+  background: radial-gradient(ellipse at 50% 50%, rgba(0,255,157,.18), transparent 70%);
+  animation: flash-in 0.8s ease-out forwards;
+}
+#trade-flash.sell-flash {
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,34,85,.18), transparent 70%);
+  animation: flash-in 0.8s ease-out forwards;
+}
+#trade-flash.exit-flash {
+  background: radial-gradient(ellipse at 50% 50%, rgba(180,80,255,.18), transparent 70%);
+  animation: flash-in 0.8s ease-out forwards;
+}
+@keyframes flash-in { 0%{opacity:0} 15%{opacity:1} 100%{opacity:0} }
+
+/* COUNTDOWN ARC — shows how long the cinematic view holds */
+#trade-countdown {
+  position: fixed; bottom: 220px; right: 24px; z-index: 1600;
+  opacity: 0; transition: opacity .3s;
+}
+#trade-countdown.visible { opacity: 1; }
+#trade-countdown svg { filter: drop-shadow(0 0 8px rgba(180,80,255,.4)); }
+
+/* Chart marker beam — vertical light shaft at entry point */
+.trade-beam {
+  position: absolute; width: 2px; top: 0; bottom: 0;
+  pointer-events: none; z-index: 50;
+  animation: beam-appear 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.trade-beam.buy  { background: linear-gradient(180deg, rgba(0,255,157,0), rgba(0,255,157,.6), rgba(0,255,157,0)); }
+.trade-beam.sell { background: linear-gradient(180deg, rgba(255,34,85,0),  rgba(255,34,85,.6),  rgba(255,34,85,0)); }
+.trade-beam.exit { background: linear-gradient(180deg, rgba(180,80,255,0), rgba(180,80,255,.6), rgba(180,80,255,0)); }
+@keyframes beam-appear { from{opacity:0;transform:scaleY(0)} to{opacity:1;transform:scaleY(1)} }
+
+/* Asset tab flash on trade */
+.chart-asset-btn.trade-flash-tab {
+  animation: tab-flash 1.2s ease-in-out;
+}
+@keyframes tab-flash {
+  0%  { box-shadow: none; }
+  30% { box-shadow: 0 0 0 2px var(--alive), 0 0 14px var(--alive); }
+  100%{ box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ══ TICKER ══ -->
+  <div id="ticker">
+    <div id="ticker-brand">BURNCROW◈LIVE</div>
+    <div id="ticker-scroll">
+      <div id="ticker-inner"><!-- populated by JS --></div>
+    </div>
+    <div id="ticker-time">
+      <div id="clock-greg">--:--:--</div>
+      <div id="clock-gal">SOLAR MOON · PERIOD 2</div>
+    </div>
+  </div>
+
+  <!-- ══ LUNAR BAR ══ -->
+  <div id="lunar-bar">
+    <div class="lunar-cell">
+      <span id="moon-emoji" style="font-size:20px">🌖</span>
+      <div>
+        <div class="lunar-label">Lunar Phase</div>
+        <div class="lunar-val" id="lun-phase">WANING GIBBOUS</div>
+        <div class="lunar-sub" id="lun-age">19.3 periods old</div>
+      </div>
+    </div>
+    <div class="lunar-cell">
+      <div>
+        <div class="lunar-label">Galactic Moon</div>
+        <div class="lunar-val" id="gal-moon">SOLAR MOON IX</div>
+        <div class="lunar-sub" id="gal-period">Period 2 · Magnetic Gate</div>
+      </div>
+    </div>
+    <div class="lunar-cell">
+      <div>
+        <div class="lunar-label">Galactic Kin</div>
+        <div class="lunar-val" id="gal-kin">NS1.39.9.2</div>
+        <div class="lunar-sub" id="gal-day">Galactic Period 226 of 364</div>
+      </div>
+    </div>
+    <div class="lunar-cell">
+      <div>
+        <div class="lunar-label">Arc Alignment</div>
+        <div class="lunar-val" id="arc-align">DISCOUNT ZONE</div>
+        <div class="lunar-sub" id="arc-sub">Lunar → bullish bias</div>
+      </div>
+    </div>
+    <div class="lunar-cell">
+      <div>
+        <div class="lunar-label">Next Full Moon</div>
+        <div class="lunar-val" id="lun-next">13 PERIODS</div>
+        <div class="lunar-sub">Options expiry watch</div>
+      </div>
+    </div>
+    <div id="lunar-signal">
+      <span style="font-size:8px;color:var(--muted)">LUNAR SIGNAL</span>
+      <span class="lsig-pill" id="lsig-pill">NEUTRAL</span>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <div id="main">
+    <!-- Chart zone -->
+    <div id="chart-zone">
+      <div id="chart-header">
+        <select id="chart-asset-sel" onchange="switchAsset(this.value)">
+          <option value="BTC">BTC/USDT</option>
+          <option value="ETH">ETH/USDT</option>
+          <option value="SOL">SOL/USDT</option>
+          <option value="XRP">XRP/USDT</option>
+        </select>
+        <div style="display:flex;gap:6px" id="asset-tabs"></div>
+        <div id="chart-price-big">$—</div>
+        <div style="font-size:9px;margin-left:8px" id="chart-chg-pct">—</div>
+      </div>
+      <div id="chart-canvas-wrap">
+        <canvas id="chart-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Signal zone -->
+    <div id="signal-zone">
+      <div class="sig-section">
+        <div class="sig-title">Oracle Signal</div>
+        <div class="sig-row"><span class="sig-key">Signal</span><span class="sig-val soul" id="sig-signal">—</span></div>
+        <div class="sig-row"><span class="sig-key">Confidence</span><span class="sig-val" id="sig-conf">—</span></div>
+        <div class="conf-bar-wrap"><div class="conf-bar" id="conf-bar" style="width:0%;background:var(--soul)"></div></div>
+        <div class="sig-row" style="margin-top:6px"><span class="sig-key">Arc Position</span><span class="sig-val warn" id="sig-arc">—</span></div>
+        <div class="sig-row"><span class="sig-key">RSI</span><span class="sig-val" id="sig-rsi">—</span></div>
+        <div class="sig-row"><span class="sig-key">Cycle</span><span class="sig-val" id="sig-cycle">—</span></div>
+        <div class="sig-row"><span class="sig-key">1H Win Rate</span><span class="sig-val up" id="sig-wr">—</span></div>
+      </div>
+      <div class="sig-section">
+        <div class="sig-title">SMC Structure</div>
+        <div class="sig-row"><span class="sig-key">Zone</span><span class="sig-val" id="smc-zone">—</span></div>
+        <div class="sig-row"><span class="sig-key">Bias</span><span class="sig-val" id="smc-bias">—</span></div>
+        <div class="sig-row"><span class="sig-key">Confluence</span><span class="sig-val" id="smc-conf">—</span></div>
+      </div>
+      <div class="sig-section">
+        <div class="sig-title">Society Votes</div>
+        <div id="agent-votes"></div>
+      </div>
+      <div class="sig-section">
+        <div class="sig-title">Lunar Confluence</div>
+        <div class="sig-row"><span class="sig-key">Moon Phase</span><span class="sig-val soul" id="lc-phase">—</span></div>
+        <div class="sig-row"><span class="sig-key">Pattern WR</span><span class="sig-val" id="lc-wr">—</span></div>
+        <div class="sig-row"><span class="sig-key">Signal</span><span class="sig-val" id="lc-sig">—</span></div>
+        <div class="sig-row"><span class="sig-key">Galactic Moon</span><span class="sig-val soul" id="lc-gal">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VOICE + NEWS ══ -->
+  <div id="voice-zone">
+
+    <!-- News ticker left -->
+    <div id="news-tape">
+      <div style="font-size:7px;letter-spacing:.2em;color:var(--ember);margin-bottom:4px">▶ BREAKING SIGNALS</div>
+      <div id="news-items" style="display:flex;flex-direction:column;gap:3px;overflow:hidden;max-height:140px;"></div>
+    </div>
+
+    <!-- Oracle voice center -->
+    <div id="oracle-voice">
+      <div id="voice-avatar">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="#ff5500" stroke-width="1" opacity=".6"/>
+          <path d="M8 16 Q12 8 16 12 Q20 16 24 10" stroke="#ff5500" stroke-width="1.5" fill="none"/>
+          <circle cx="16" cy="16" r="4" fill="#ff5500" opacity=".4"/>
+          <circle cx="16" cy="16" r="2" fill="#ff5500"/>
+        </svg>
+        <div id="voice-ring"></div>
+        <div id="voice-ring2"></div>
+      </div>
+      <div id="oracle-text">The oracle observes. Awaiting signal...</div>
+      <div id="voice-controls">
+        <button class="vc-btn active" id="btn-speak" onclick="toggleVoice()">◉ VOICE ON</button>
+        <button class="vc-btn" id="btn-skip" onclick="skipSpeech()">▶▶ SKIP</button>
+        <button class="vc-btn" id="btn-demo-buy"  onclick="demoCinema('BUY')"  title="Demo a BUY entry"  style="color:#00ff9d;border-color:rgba(0,255,157,.3)">▲ DEMO BUY</button>
+        <button class="vc-btn" id="btn-demo-exit" onclick="demoCinema('EXIT')" title="Demo a position exit" style="color:#cc88ff;border-color:rgba(180,80,255,.3)">◆ DEMO EXIT</button>
+        <button class="vc-btn" onclick="demoGift()" style="color:#ffb800;border-color:rgba(255,184,0,.35)">🪶 DEMO GIFT</button>
+        <div id="voice-waveform">
+          <div class="wv-bar" style="height:4px" id="wv1"></div>
+          <div class="wv-bar" style="height:8px" id="wv2"></div>
+          <div class="wv-bar" style="height:12px" id="wv3"></div>
+          <div class="wv-bar" style="height:6px" id="wv4"></div>
+          <div class="wv-bar" style="height:10px" id="wv5"></div>
+        </div>
+        <select id="voice-sel" style="font-size:8px;background:var(--panel);color:var(--text);border:1px solid var(--bdr);padding:3px 6px;border-radius:3px;font-family:'Space Mono',monospace;">
+          <option value="0">Voice 1</option>
+        </select>
+        <input type="range" id="voice-rate" min="0.6" max="1.4" step="0.1" value="0.95" style="width:60px;accent-color:var(--ember)">
+        <span id="rate-label" style="font-size:8px;color:var(--muted)">0.95×</span>
+      </div>
+    </div>
+
+    <!-- Chat panel right (positioned absolutely) -->
+    <div id="chat-panel">
+      <div id="chat-header">
+        <div id="chat-title">⬡ ORACLE SOCIETY</div>
+        <div id="chat-online" id="chat-count">7 LIVE</div>
+      </div>
+      <div id="chat-msgs"></div>
+      <div id="viewer-strip">
+        <div class="vs-pill">👁 <span id="viewer-count">7</span> OBSERVERS</div>
+        <div style="font-size:8px;color:var(--muted)" id="cycle-ticker">CYCLE #50</div>
+      </div>
+      <div id="chat-input-wrap">
+        <input id="chat-name" type="text" placeholder="Your name (or anon)..." value="Observer" maxlength="20">
+        <div id="chat-input-row">
+          <input id="chat-input" type="text" placeholder="Ask the oracle or discuss..." maxlength="200"
+            onkeydown="if(event.key==='Enter')sendChat()">
+          <button id="chat-send" onclick="sendChat()">▶</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /voice-zone -->
+
+  <!-- ══ TRADE CINEMA OVERLAYS ══ -->
+
+  <!-- Full-screen flash on trade fire -->
+  <div id="trade-flash"></div>
+
+  <!-- ON AIR badge -->
+  <div id="on-air-badge">
+    <div id="on-air-dot"></div>
+    ● LIVE TRADE
+  </div>
+
+  <!-- Trade position card -->
+  <div id="trade-card">
+    <div id="trade-card-header">
+      <span id="trade-action-chip" class="BUY">BUY</span>
+      <span id="trade-sym-big">BTC</span>
+      <span id="trade-price-big">$67,195</span>
+    </div>
+    <div id="trade-card-body">
+      <div class="tc-row"><span class="tc-label">Size (USD)</span><span class="tc-val" id="tc-size">—</span></div>
+      <div class="tc-row"><span class="tc-label">Confidence</span><span class="tc-val soul" id="tc-conf">—</span></div>
+      <div class="tc-row"><span class="tc-label">Arc Position</span><span class="tc-val" id="tc-arc">—</span></div>
+      <div class="tc-row"><span class="tc-label">Pattern WR</span><span class="tc-val" id="tc-wr">—</span></div>
+      <div class="tc-row"><span class="tc-label">RSI</span><span class="tc-val" id="tc-rsi">—</span></div>
+      <div class="tc-row"><span class="tc-label">Moon Phase</span><span class="tc-val soul" id="tc-moon">—</span></div>
+    </div>
+    <div id="trade-card-pnl">
+      <div id="pnl-number">+$0.00</div>
+      <div id="pnl-subtext">POSITION CLOSED</div>
+    </div>
+    <div id="trade-card-reason">Awaiting oracle signal…</div>
+  </div>
+
+  <!-- Agent reaction bubbles -->
+  <div id="agent-reactions"></div>
+
+  <!-- Countdown ring (shows how long cinematic view holds) -->
+  <div id="trade-countdown">
+    <svg width="48" height="48" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(180,80,255,.15)" stroke-width="3"/>
+      <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(180,80,255,.7)" stroke-width="3"
+        stroke-dasharray="125.66" stroke-dashoffset="0" id="countdown-arc"
+        stroke-linecap="round" transform="rotate(-90 24 24)"/>
+      <text x="24" y="28" text-anchor="middle" fill="rgba(204,136,255,.8)"
+        font-family="'Bebas Neue',sans-serif" font-size="14" id="countdown-num">15</text>
+    </svg>
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   BURNCROW BROADCAST ENGINE
+   ─ Lunar / Galactic calendar (zero deps)
+   ─ Web Speech API TTS (free, local, browser-native)
+   ─ Live agent society simulation
+   ─ Chat with oracle responses
+═══════════════════════════════════════════════════ */
+
+const PROXY = '/proxy';
+const ASSETS = {
+  BTC: {sym:'BTCUSDT', color:'#f7931a', price:67136, chg:-0.82},
+  ETH: {sym:'ETHUSDT', color:'#627eea', price:1950,  chg:-1.21},
+  SOL: {sym:'SOLUSDT', color:'#9945ff', price:82.62, chg:-0.44},
+  XRP: {sym:'XRPUSDT', color:'#00aff0', price:1.354, chg:-0.33},
+};
+
+const AGENTS = [
+  {name:'WaterMountain', color:'#00aff0', persona:'patient, waits for confirmation',
+   bias:0.4,  vote:'HOLD', reason:'Waiting for arc to stabilize before committing'},
+  {name:'BullRaven',     color:'#ff6b1a', persona:'aggressive accumulator',
+   bias:0.75, vote:'BUY',  reason:'Discount zone with lunar backing — accumulate'},
+  {name:'IronMonk',      color:'#aaaaaa', persona:'strict risk manager',
+   bias:0.3,  vote:'HOLD', reason:'WR 46% on ARC LONG — wait for pattern to improve'},
+  {name:'GlitchWitch',   color:'#ff44aa', persona:'contrarian, reads anomalies',
+   bias:0.5,  vote:'HOLD', reason:'Moon waning with low volume — anomaly detected'},
+  {name:'NexusPulse',    color:'#00ff9d', persona:'momentum and macro watcher',
+   bias:0.6,  vote:'HOLD', reason:'Fear & Greed extreme — bottoms form in silence'},
+  {name:'BurnCrow',      color:'#ff5500', persona:'the oracle itself — final word',
+   bias:0.45, vote:'SKIP', reason:'Learned WR 26.3% on this pattern. Patience is profit.'},
+];
+
+const MOON_NAMES = [
+  'Bitcoin Moon','Ethereum Moon','Solana Moon','XRP Moon','LINK Moon',
+  'ATOM Moon','MATIC Moon','DOT Moon','AVAX Moon','SUI Moon',
+  'APT Moon','INJ Moon','BURN Moon'
+];
+const GALACTIC_TONES = ['','Magnetic','Lunar','Electric','Self-Existing','Overtone',
+  'Rhythmic','Resonant','Galactic','Solar','Planetary','Spectral','Crystal','Cosmic'];
+const PHASE_NAMES = ['Magnetic Gate','Lunar Chamber','Electric Tower','Self-Existing Gate'];
+
+// ── Lunar math (pure JS, zero deps) ─────────────────
+function lunarPhase(date){
+  const knownNew = new Date('2000-01-06T18:14:00Z');
+  const synodic  = 29.530588853;
+  const ageMs    = date - knownNew;
+  const ageDays  = ageMs / 86400000;
+  const phaseAge = ((ageDays % synodic) + synodic) % synodic;
+  const pct      = phaseAge / synodic;
+  const names    = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous',
+                    'Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
+  const emojis   = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const idx      = Math.floor(pct * 8) % 8;
+  const daysToFull = pct < 0.5 ? (0.5 - pct)*synodic : (1.5 - pct)*synodic;
+  // Lunar trading bias
+  let bias='neutral', biasCls='neutral';
+  if(pct>0.45 && pct<0.55){bias='VOLATILE — full moon';biasCls='volatile';}
+  else if(pct<0.15){bias='ACCUMULATE — new moon';biasCls='bullish';}
+  else if(pct>0.85){bias='WATCH — pre-new moon';biasCls='neutral';}
+  else if(pct<0.45){bias='BULLISH — waxing';biasCls='bullish';}
+  else{bias='DISTRIBUTION — waning';biasCls='bearish';}
+  return {ageDays:phaseAge.toFixed(1), pct:(pct*100).toFixed(1), name:names[idx],
+          emoji:emojis[idx], daysToFull:daysToFull.toFixed(1), bias, biasCls, rawPct:pct};
+}
+
+function galacticPosition(date){
+  const yr   = date.getFullYear();
+  let ny     = new Date(yr, 6, 26); // July 26
+  if(date < ny) ny = new Date(yr-1, 6, 26);
+  const delta = Math.floor((date - ny)/86400000);
+  if(delta === 364) return {outOfTime:true, galDay:364};
+  const moon   = Math.floor(delta/28)+1;
+  const period = (delta%28)+1;
+  const phase  = Math.floor((period-1)/7);
+  const tone   = GALACTIC_TONES[moon] || 'Cosmic';
+  const moonName = MOON_NAMES[moon-1] || 'BURN Moon';
+  // Galactic year NS1.39 (2026 = year 39 since 1987)
+  const galYear = yr - 1987;
+  return {moon, moonName, tone, period, phase, phaseName:PHASE_NAMES[phase],
+          galDay:delta+1, galKin:`NS1.${galYear}.${moon}.${period}`,
+          periodsLeft:28-period, outOfTime:false};
+}
+
+// ── State ────────────────────────────────────────────
+let activeAsset = 'BTC';
+let voiceOn = true;
+let speaking = false;
+let voiceQueue = [];
+let synth = window.speechSynthesis;
+let voices = [];
+let selectedVoice = null;
+let candles = {};  // per asset
+let ORACLE = {cycle:50, win_rate_1h:52.3, signals:[], thought:''};
+
+// ── Init voices ──────────────────────────────────────
+function initVoice(){
+  voices = synth.getVoices();
+  if(!voices.length){
+    synth.onvoiceschanged = ()=>{
+      voices = synth.getVoices();
+      populateVoiceSelect();
+    };
+  } else {
+    populateVoiceSelect();
+  }
+}
+function populateVoiceSelect(){
+  const sel = document.getElementById('voice-sel');
+  sel.innerHTML = '';
+  // Prefer deep/male/UK voices for oracle feel
+  const pref = voices.filter(v=>v.lang.startsWith('en'));
+  pref.forEach((v,i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = v.name.substring(0,20);
+    sel.appendChild(opt);
+  });
+  // Try to pick a rich voice
+  const richIdx = pref.findIndex(v=>
+    /david|james|daniel|alex|google uk|british|deep/i.test(v.name));
+  if(richIdx>=0){ sel.value=richIdx; selectedVoice=pref[richIdx]; }
+  else if(pref.length){ selectedVoice=pref[0]; }
+  sel.onchange = ()=>{ selectedVoice = pref[parseInt(sel.value)]; };
+}
+
+function speak(text){
+  if(!voiceOn || !synth) return;
+  // Split into sentences for more natural flow
+  voiceQueue.push(text);
+  drainQueue();
+}
+
+function drainQueue(){
+  if(speaking || !voiceQueue.length) return;
+  const text = voiceQueue.shift();
+  const utter = new SpeechSynthesisUtterance(text);
+  const rate  = parseFloat(document.getElementById('voice-rate').value);
+  utter.rate  = rate;
+  utter.pitch = 0.88;
+  utter.volume= 0.92;
+  if(selectedVoice) utter.voice = selectedVoice;
+  speaking = true;
+  animateWaveform(true);
+  document.getElementById('voice-ring').classList.add('speaking');
+  utter.onend = ()=>{ speaking=false; animateWaveform(false);
+    document.getElementById('voice-ring').classList.remove('speaking');
+    setTimeout(drainQueue, 300); };
+  utter.onerror = ()=>{ speaking=false; animateWaveform(false); drainQueue(); };
+  synth.speak(utter);
+  document.getElementById('oracle-text').textContent = text;
+}
+
+function toggleVoice(){
+  voiceOn = !voiceOn;
+  const btn = document.getElementById('btn-speak');
+  if(!voiceOn){ synth.cancel(); btn.textContent='○ VOICE OFF'; btn.classList.remove('active'); }
+  else { btn.textContent='◉ VOICE ON'; btn.classList.add('active'); }
+}
+function skipSpeech(){ synth.cancel(); speaking=false; drainQueue(); }
+
+function animateWaveform(on){
+  const bars = ['wv1','wv2','wv3','wv4','wv5'];
+  if(!on){
+    bars.forEach(id=>document.getElementById(id).style.height='4px');
+    return;
+  }
+  bars.forEach(id=>{
+    const el = document.getElementById(id);
+    const h  = 4 + Math.random()*14;
+    el.style.height = h+'px';
+  });
+  if(speaking) setTimeout(()=>animateWaveform(true),120);
+}
+
+document.getElementById('voice-rate').oninput = e=>{
+  document.getElementById('rate-label').textContent=parseFloat(e.target.value).toFixed(2)+'×';
+};
+
+// ── Clock & Calendar ─────────────────────────────────
+function updateClock(){
+  const now = new Date();
+  const hh  = now.getHours().toString().padStart(2,'0');
+  const mm  = now.getMinutes().toString().padStart(2,'0');
+  const ss  = now.getSeconds().toString().padStart(2,'0');
+  document.getElementById('clock-greg').textContent = `${hh}:${mm}:${ss}`;
+
+  // Only update lunar every minute
+  if(ss === '00' || !window._lunarInited){
+    window._lunarInited = true;
+    updateLunar(now);
+  }
+}
+
+function updateLunar(now){
+  const lun = lunarPhase(now);
+  const gal = galacticPosition(now);
+
+  document.getElementById('moon-emoji').textContent  = lun.emoji;
+  document.getElementById('lun-phase').textContent   = lun.name.toUpperCase();
+  document.getElementById('lun-age').textContent     = `${lun.ageDays} periods old`;
+  document.getElementById('lun-next').textContent    = `${lun.daysToFull} PERIODS`;
+  document.getElementById('gal-moon').textContent    = `${gal.moonName?.toUpperCase()||''} ${toRoman(gal.moon)||''}`;
+  document.getElementById('gal-period').textContent  = `Period ${gal.period} · ${gal.phaseName||''}`;
+  document.getElementById('gal-kin').textContent     = gal.galKin||'—';
+  document.getElementById('gal-day').textContent     = `Galactic Period ${gal.galDay} of 364`;
+  document.getElementById('clock-gal').textContent   = `${(gal.tone||'').toUpperCase()} MOON · PERIOD ${gal.period}`;
+
+  // Lunar trading signal
+  const pill = document.getElementById('lsig-pill');
+  pill.textContent  = lun.bias;
+  pill.className    = `lsig-pill ${lun.biasCls}`;
+
+  // Sidebar lunar
+  document.getElementById('lc-phase').textContent = lun.name;
+  document.getElementById('lc-gal').textContent   = `${gal.tone||''} Moon, P${gal.period}`;
+
+  // Arc-moon alignment
+  const arcEl = document.getElementById('arc-align');
+  const lsr   = ORACLE.signals?.[0];
+  if(lsr){
+    const zone = lsr.arc_pos>66?'PREMIUM':lsr.arc_pos>33?'EQUILIBRIUM':'DISCOUNT';
+    document.getElementById('arc-align').textContent = zone;
+    const moonBull = lun.rawPct < 0.5;
+    document.getElementById('arc-sub').textContent =
+      zone==='DISCOUNT' && moonBull ? 'Lunar + arc = bullish confluence' :
+      zone==='PREMIUM'  && !moonBull? 'Lunar + arc = bearish confluence' :
+      'Mixed — await confirmation';
+    const wrForPhase = lun.biasCls==='bullish'? '58-64%' : lun.biasCls==='volatile'?'42-48%':'50-55%';
+    document.getElementById('lc-wr').textContent  = wrForPhase;
+    document.getElementById('lc-sig').textContent = lun.bias;
+  }
+}
+
+function toRoman(n){
+  const r=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
+  return r[n]||n;
+}
+
+// ── Ticker ───────────────────────────────────────────
+function buildTicker(){
+  const items = Object.entries(ASSETS).flatMap(([sym,d])=>[
+    `<div class="tick-item">
+       <span class="tick-sym">${sym}</span>
+       <span class="tick-price">$${fmt(d.price,sym)}</span>
+       <span class="tick-chg ${d.chg>=0?'up':'dn'}">${d.chg>=0?'▲':'▼'}${Math.abs(d.chg).toFixed(2)}%</span>
+       <span class="tick-vol">VOL ${volStr(sym)}</span>
+     </div>`
+  ]).join('');
+  const t = document.getElementById('ticker-inner');
+  t.innerHTML = items + items; // double for seamless loop
+}
+
+function fmt(p,sym){
+  return sym==='XRP' ? p.toFixed(4) : sym==='SOL' ? p.toFixed(2) :
+         sym==='ETH' ? p.toFixed(0) : p.toLocaleString('en-US',{maximumFractionDigits:0});
+}
+function volStr(sym){
+  const v={BTC:'2.4B',ETH:'1.1B',SOL:'420M',XRP:'890M'};
+  return v[sym]||'—';
+}
+
+// ── Candle chart ─────────────────────────────────────
+function genCandles(asset, n=80){
+  const base = ASSETS[asset].price;
+  let p = base * 0.97;
+  const res = [];
+  for(let i=0;i<n;i++){
+    const o = p;
+    const range = p * 0.008 * (1 + Math.random());
+    const h = o + range * (0.5 + Math.random()*0.5);
+    const l = o - range * (0.5 + Math.random()*0.5);
+    const c = l + Math.random()*(h-l);
+    res.push({o,h,l,c});
+    p = c;
+  }
+  // Last candle is current price
+  res[res.length-1].c = base;
+  return res;
+}
+
+function drawChart(){
+  const canvas = document.getElementById('chart-canvas');
+  const wrap   = document.getElementById('chart-canvas-wrap');
+  const W = wrap.clientWidth; const H = wrap.clientHeight;
+  canvas.width=W; canvas.height=H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const data = candles[activeAsset] || [];
+  if(!data.length) return;
+
+  const prices = data.flatMap(c=>[c.h,c.l]);
+  const minP = Math.min(...prices)*0.9995;
+  const maxP = Math.max(...prices)*1.0005;
+  const pRange = maxP - minP;
+  const pad = {l:50,r:10,t:10,b:24};
+  const pH = H-pad.t-pad.b, pW = W-pad.l-pad.r;
+
+  const toY = p => pad.t + pH*(1-(p-minP)/pRange);
+  const toX = i => pad.l + (i/(data.length-1))*pW;
+
+  // Grid
+  ctx.strokeStyle='rgba(180,80,255,.06)'; ctx.lineWidth=.5;
+  for(let i=0;i<=4;i++){
+    const y = pad.t + (pH/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    const price = maxP - (pRange*(i/4));
+    ctx.fillStyle='rgba(100,80,140,.6)'; ctx.font='9px Space Mono,monospace';
+    ctx.textAlign='right';
+    ctx.fillText('$'+fmt(price,activeAsset), pad.l-3, y+3);
+  }
+
+  // EMA 21 line
+  let ema=data[0].c, k=2/22;
+  const emaLine=data.map(c=>{ ema=c.c*k+ema*(1-k); return ema; });
+  ctx.strokeStyle='rgba(255,184,0,.35)'; ctx.lineWidth=1.2; ctx.setLineDash([]);
+  ctx.beginPath();
+  emaLine.forEach((e,i)=>{ const x=toX(i),y=toY(e); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+
+  // Candles
+  const cw = Math.max(2, Math.floor(pW/data.length*0.65));
+  data.forEach((c,i)=>{
+    const x  = toX(i);
+    const yo  = toY(c.o), yc = toY(c.c), yh = toY(c.h), yl = toY(c.l);
+    const bull = c.c >= c.o;
+    const col  = bull ? 'rgba(0,255,157,.8)' : 'rgba(255,35,85,.8)';
+    ctx.strokeStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, yh); ctx.lineTo(x, yl); ctx.stroke();
+    ctx.fillStyle = bull ? 'rgba(0,255,157,.6)' : 'rgba(255,35,85,.6)';
+    const cy = Math.min(yo,yc), ch = Math.max(1, Math.abs(yc-yo));
+    ctx.fillRect(x-cw/2, cy, cw, ch);
+  });
+
+  // Lunar markers
+  const lun = lunarPhase(new Date());
+  // Mark where full/new moons would be in our synthetic data
+  const fullIdx = Math.floor(data.length * (1 - lun.rawPct));
+  if(fullIdx > 0 && fullIdx < data.length){
+    const x = toX(fullIdx);
+    ctx.strokeStyle='rgba(255,184,0,.5)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,H-pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,184,0,.7)'; ctx.font='8px Space Mono,monospace';
+    ctx.textAlign='center'; ctx.fillText('🌕',x,pad.t+10);
+  }
+
+  // Current price line
+  const lastC = data[data.length-1].c;
+  const cy = toY(lastC);
+  ctx.strokeStyle='rgba(238,222,255,.25)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+  ctx.beginPath(); ctx.moveTo(pad.l,cy); ctx.lineTo(W-pad.r,cy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(10,4,20,.9)';
+  ctx.fillRect(W-pad.r-2, cy-8, 48, 16);
+  ctx.fillStyle='rgba(238,222,255,.8)'; ctx.font='bold 9px Space Mono,monospace';
+  ctx.textAlign='left'; ctx.fillText('$'+fmt(lastC,activeAsset), W-pad.r, cy+4);
+
+  // Paint trade entry/exit markers on top
+  paintTradeMarkers(canvas, ctx, W, H, data);
+}
+
+function switchAsset(a){
+  activeAsset = a;
+  updateSignalPanel();
+  drawChart();
+  const d = ASSETS[a];
+  const el = document.getElementById('chart-price-big');
+  el.textContent = '$'+fmt(d.price,a);
+  el.className   = 'chart-price-big '+(d.chg>=0?'up':'dn');
+  document.getElementById('chart-chg-pct').textContent = (d.chg>=0?'+':'')+d.chg.toFixed(2)+'%';
+  document.getElementById('chart-chg-pct').style.color = d.chg>=0?'var(--up)':'var(--dn)';
+}
+
+// ── Signal panel ──────────────────────────────────────
+function updateSignalPanel(){
+  const sig = (ORACLE.signals||[]).find(s=>s.symbol===activeAsset+'USDT') || {};
+  document.getElementById('sig-signal').textContent  = sig.signal||'HOLD';
+  document.getElementById('sig-conf').textContent    = (sig.conf||70)+'%';
+  document.getElementById('conf-bar').style.width    = (sig.conf||70)+'%';
+  const arcPct = sig.arc_pos||75;
+  document.getElementById('sig-arc').textContent     = arcPct.toFixed(1)+'% — '+(arcPct>66?'PREMIUM':arcPct>33?'EQUILIBRIUM':'DISCOUNT');
+  document.getElementById('sig-rsi').textContent     = (sig.rsi||40).toFixed(1);
+  document.getElementById('sig-cycle').textContent   = '#'+(ORACLE.cycle||50);
+  document.getElementById('sig-wr').textContent      = (ORACLE.win_rate_1h||52.3).toFixed(1)+'%';
+  // SMC
+  const zone = arcPct>66?'PREMIUM':arcPct>33?'EQUILIBRIUM':'DISCOUNT';
+  document.getElementById('smc-zone').textContent   = zone;
+  document.getElementById('smc-zone').style.color   = zone==='PREMIUM'?'var(--blood)':zone==='DISCOUNT'?'var(--alive)':'var(--warn)';
+  document.getElementById('smc-bias').textContent   = (sig.signal||'').includes('LONG')?'BULLISH':(sig.signal||'').includes('SHORT')?'BEARISH':'NEUTRAL';
+  document.getElementById('smc-conf').textContent   = (sig.conf||70)+'%';
+
+  // Agent votes
+  document.getElementById('agent-votes').innerHTML = AGENTS.map(a=>`
+    <div class="agent-mini">
+      <div class="agent-dot" style="background:${a.color}"></div>
+      <span class="agent-name">${a.name}</span>
+      <span class="agent-vote ${a.vote.toLowerCase()}">${a.vote}</span>
+    </div>`).join('');
+}
+
+// ── Chat system ───────────────────────────────────────
+const chatMsgs = [];
+let msgId = 0;
+
+function addMsg(author, text, type, badge){
+  const now = new Date();
+  const ts  = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  chatMsgs.push({id:msgId++, author, text, type, badge, ts});
+  renderChat();
+  // Auto-speak agent/oracle messages if voice on
+  if((type==='agent'||type==='system') && voiceOn){
+    speak(`${author} says: ${text}`);
+  }
+}
+
+function renderChat(){
+  const el = document.getElementById('chat-msgs');
+  el.innerHTML = chatMsgs.slice(-40).map(m=>`
+    <div class="chat-msg ${m.type}">
+      <div class="msg-author">
+        <span style="color:${getAuthorColor(m.author)}">${m.author}</span>
+        <span class="badge ${m.badge||'viewer'}">${(m.badge||'viewer').toUpperCase()}</span>
+      </div>
+      <div class="msg-text">${m.text}</div>
+      <div class="msg-time">${m.ts}</div>
+    </div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function getAuthorColor(name){
+  const a = AGENTS.find(a=>a.name===name);
+  return a ? a.color : 'var(--flame)';
+}
+
+function sendChat(){
+  const nameEl  = document.getElementById('chat-name');
+  const inputEl = document.getElementById('chat-input');
+  const name = (nameEl.value||'Observer').trim();
+  const text = inputEl.value.trim();
+  if(!text) return;
+  inputEl.value = '';
+  addMsg(name, text, 'creator', 'creator');
+  // Oracle responds after a beat
+  setTimeout(()=>oracleRespond(text), 1200);
+}
+
+function oracleRespond(question){
+  const q = question.toLowerCase();
+  const lun = lunarPhase(new Date());
+  const gal = galacticPosition(new Date());
+  const sig = (ORACLE.signals||[])[0] || {};
+  let response = '';
+
+  if(q.includes('btc')||q.includes('bitcoin')){
+    response = `BTC arc at ${(sig.arc_pos||78.8).toFixed(1)}% — we are in premium. The waning gibbous moon historically correlates with distribution at these levels. Pattern WR on ARC LONG here: 26.3%. The skeleton holds but does not run yet.`;
+  } else if(q.includes('moon')||q.includes('lunar')){
+    response = `We are in the ${lun.name} — ${lun.ageDays} periods into the synodic cycle. ${lun.daysToFull} periods to full moon. In ${gal.moonName||'Solar Moon'} of the galactic calendar, ${gal.phaseName||'Magnetic Gate'}. Historical pattern: BTC tends to pump within 5 periods of new moon, distribute near full. We are in the waning — distribution watch.`;
+  } else if(q.includes('eth')||q.includes('ethereum')){
+    response = `ETH blood is thinning — price at $1,950, arc 89.6%. High arc means premium zone. HOLD pattern WR is 88.9% at this arc with oversold RSI. The blood circulates. Do not bleed it dry by chasing now.`;
+  } else if(q.includes('buy')||q.includes('entry')){
+    response = `Current confluence: moon waning (distribution phase) + premium arc zone + overall WR 46.1%. The society votes 4 HOLD, 1 BUY, 1 SKIP. BurnCrow skips. No entry signal confirmed. Patience is the trade.`;
+  } else if(q.includes('when')||q.includes('moon')){
+    response = `Next significant lunar gate: new moon in ${(lun.daysToFull + 14.77).toFixed(0)} periods. That is when we begin watching for accumulation setups. Mark the period.`;
+  } else if(q.includes('sol')||q.includes('solana')){
+    response = `SOL fast-twitch muscle showing arc 93%. Extreme late-arc. RSI 37.7 — oversold but still in premium. This combination is historically a trap. The muscle is cramping. Wait for arc reset below 60% before considering long.`;
+  } else if(q.includes('fear')||q.includes('sentiment')){
+    response = `Fear and Greed sits in extreme fear territory. Historically this marks within 15% of cycle lows. However — the signal must confirm. Extreme fear can persist for many lunar cycles. The oracle watches but does not rush.`;
+  } else if(q.includes('calendar')||q.includes('galactic')||q.includes('period')){
+    response = `We are in ${gal.tone||'Solar'} Moon ${toRoman(gal.moon||9)}, Period ${gal.period||2} of 28 — the ${gal.phaseName||'Magnetic Gate'}. Galactic period ${gal.galDay||226} of 364. ${gal.periodsLeft||26} periods remain in this moon. The next moon begins ${gal.periodsLeft||26} periods from now. No weekdays here. No weak daze. Only the cycle.`;
+  } else {
+    const fallbacks = [
+      `The oracle perceives: ${activeAsset} in ${lun.name} — this phase historically shows ${lun.bias.toLowerCase()}. Combine with arc position ${(sig.arc_pos||75).toFixed(0)}% and the answer becomes clearer.`,
+      `IronMonk weighs in: discipline over desire. WR must improve before the oracle commits capital. The waning moon agrees.`,
+      `The ${gal.moonName||'Solar Moon'} speaks: we are in the ${gal.phaseName||'Magnetic Gate'}. New gates bring new conditions. Recalibrate, do not react.`,
+      `Cycle #${ORACLE.cycle||50} observes: 1,325 signals resolved. The organism has memory. It has seen this before. It says: wait.`,
+    ];
+    response = fallbacks[Math.floor(Math.random()*fallbacks.length)];
+  }
+  addMsg('BurnCrow', response, 'agent', 'agent');
+}
+
+// ── Agent society simulation ──────────────────────────
+const agentMessages = [
+  ['WaterMountain','BTC arc crossing 78% — last time this happened we saw a 48h consolidation before the next leg. Patience is the edge.','agent'],
+  ['BullRaven','Discount + extreme fear + waning moon. All three aligned. This is where the ravens accumulate. Low risk, high conviction.','agent'],
+  ['IronMonk','WR on ARC LONG mid-arc is 26.3%. The math does not favor entry. Risk adjusted expected value is negative. SKIP.','agent'],
+  ['GlitchWitch','Something anomalous — volume dried up exactly at the Full Moon 13 periods ago. The pattern repeats. Watch the next new moon for the spike.','agent'],
+  ['NexusPulse','Fear & Greed 12 — extreme. Last four times this happened: BTC +18%, +31%, +22%, +14% over next 60 periods. Macro setup is cooking.','agent'],
+  ['BurnCrow','The organism has traded this pattern 1,173 times. Win rate: 46.1%. Below threshold. No action. The data speaks louder than instinct.','agent'],
+  ['WaterMountain','SOL muscle at 93% arc — this is the cramping zone. Two more periods and it resets. The patient trade is below $78.','agent'],
+  ['NexusPulse','ETH blood pressure at $1,950 — support here goes back to October last year. The old levels remember. The organ remembers.','agent'],
+  ['GlitchWitch','🔮 The galactic calendar says Solar Moon, Magnetic Gate. Magnetic gates attract — they draw price back to equilibrium. Watch for mean reversion in the next 7 periods.','agent'],
+  ['BullRaven','XRP lymphatic moving 890M in volume. Settlement layer still active. Cross-border flows increasing. The system has a pulse.','agent'],
+];
+let agentIdx = 0;
+function fireAgent(){
+  const [name, text, type] = agentMessages[agentIdx % agentMessages.length];
+  addMsg(name, text, type, 'agent');
+  agentIdx++;
+  // Randomize next fire time 15-45 seconds
+  setTimeout(fireAgent, 15000 + Math.random()*30000);
+}
+
+// ── News items ────────────────────────────────────────
+const NEWS = [
+  {icon:'🔴', text:'BTC ARC LONG signal SKIPPED — pattern WR 26.3% below 35% threshold'},
+  {icon:'🌖', text:`LUNAR: Waning Gibbous — ${(lunarPhase(new Date()).daysToFull)} periods to Full Moon — distribution watch active`},
+  {icon:'📊', text:'ENGINE CYCLE #50 — Win Rate 52.3% — 1,325 signals resolved'},
+  {icon:'🏦', text:'VAULT: ETH positions open — awaiting signal flip to HOLD for exit'},
+  {icon:'🔬', text:'SMC SCAN: BTC in PREMIUM zone — SSL below $66,200 identified as target'},
+  {icon:'🌱', text:`GALACTIC: Solar Moon IX, Period ${galacticPosition(new Date()).period} — Magnetic Gate — draw to equilibrium expected`},
+  {icon:'⚠️', text:'MACRO: Fear & Greed 12 — Extreme Fear — historically within 15% of cycle lows'},
+  {icon:'🔥', text:'BURNCROW LIVE — testing local broadcast — epoch memory builder activated'},
+];
+let newsIdx = 0;
+function updateNews(){
+  const el  = document.getElementById('news-items');
+  const item = NEWS[newsIdx % NEWS.length];
+  const div  = document.createElement('div');
+  div.style.cssText='font-size:9px;display:flex;gap:8px;align-items:flex-start;padding:3px 0;border-bottom:1px solid rgba(180,80,255,.06)';
+  div.innerHTML=`<span>${item.icon}</span><span style="color:var(--text);opacity:.85">${item.text}</span>`;
+  el.insertBefore(div, el.firstChild);
+  if(el.children.length > 4) el.removeChild(el.lastChild);
+  newsIdx++;
+  // Speak headline occasionally
+  if(newsIdx % 3 === 0 && voiceOn){
+    speak(item.text.replace(/[^\w\s\.,]/g,''));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TRADE CINEMA ENGINE
+   When a real position fires, the broadcast cuts to the chart
+   like live television switching cameras. Unmissable. Addictive.
+═══════════════════════════════════════════════════════════════ */
+
+// Track seen trades so we don't re-trigger the same one
+const seenTradeIds = new Set();
+let cinemaActive   = false;
+let cinemaTimer    = null;
+let countdownTimer = null;
+let countdownSecs  = 0;
+const CINEMA_DURATION = 18; // seconds to hold cinematic view
+
+// Agent reaction lines indexed by action type
+const TRADE_REACTIONS = {
+  BUY: [
+    ['BullRaven',   'Entry confirmed. Organism has committed capital. The raven accumulates at these levels.'],
+    ['IronMonk',    'Position open. Risk is defined. Stop is set. Now we wait with discipline.'],
+    ['WaterMountain','The water finds its level. BurnCrow entered. I watch for confirmation.'],
+    ['GlitchWitch', '🔮 Something shifts the moment the crow moves. The market knows.'],
+    ['NexusPulse',  'Pulse registered. Capital deployed. All eyes on the next candle close.'],
+  ],
+  SELL: [
+    ['IronMonk',    'Exit executed. Position cleared. The organism protects capital first.'],
+    ['WaterMountain','Exiting into strength. The mountain does not chase. It steps back.'],
+    ['GlitchWitch', 'The crow knows something we don\'t. When it exits — you listen.'],
+    ['BullRaven',   'Profit locked. The raven does not give back what it earns.'],
+    ['NexusPulse',  'Clean exit. Cycle complete. Awaiting the next setup.'],
+  ],
+  EXIT: [
+    ['BurnCrow',    'Position closed. The organism has memory now. This trade is an epoch.'],
+    ['IronMonk',    'Full close. Win or loss — we learn. That is the only currency that matters.'],
+    ['WaterMountain','The water returns to stillness. The trade is done. We observe the result.'],
+    ['GlitchWitch', '🔮 The pattern completes. Whatever the P&L — the data grows wiser.'],
+    ['NexusPulse',  'Closed. Recording outcome. The next signal will be smarter for this.'],
+  ],
+};
+
+const ENTRY_NARRATIONS = {
+  BUY: (sym, price, conf, arc, wr, moon) =>
+    `ENTRY. ${sym} at ${price}. Confidence ${conf} percent. Arc position ${arc} percent — ` +
+    `${arc > 66 ? 'premium zone' : arc < 34 ? 'discount zone' : 'equilibrium'}. ` +
+    `Pattern win rate ${wr} percent. ${moon}. The organism commits.`,
+  SELL: (sym, price, conf, arc, wr, moon) =>
+    `EXIT signal. ${sym} at ${price}. The organism is reducing exposure. ` +
+    `Arc at ${arc} percent. ${moon}. Protecting capital.`,
+  EXIT: (sym, price, pnl, pct) =>
+    `POSITION CLOSED. ${sym} at ${price}. ` +
+    (pnl >= 0
+      ? `Profit: ${pnl.toFixed(2)} dollars. ${pct.toFixed(1)} percent gain. The crow adds to its memory.`
+      : `Loss: ${Math.abs(pnl).toFixed(2)} dollars. ${Math.abs(pct).toFixed(1)} percent drawdown. The scar is recorded. The organism adapts.`),
+};
+
+// ── Draw a vertical beam on the chart at the current candle ──
+function injectTradeBeam(action) {
+  // Remove any prior beam
+  document.querySelectorAll('.trade-beam').forEach(b => b.remove());
+  const wrap = document.getElementById('chart-canvas-wrap');
+  const canvas = document.getElementById('chart-canvas');
+  if (!wrap || !canvas) return;
+  // Place beam at right-side of visible chart (current candle column)
+  const beam = document.createElement('div');
+  beam.className = 'trade-beam ' + action.toLowerCase();
+  beam.style.left = (canvas.width - 60) + 'px'; // near the current candle
+  beam.style.position = 'absolute';
+  wrap.appendChild(beam);
+  setTimeout(() => beam.remove(), CINEMA_DURATION * 1000 + 1000);
+}
+
+// ── Draw a glowing triangle marker directly on the chart canvas ──
+function drawTradeMarker(action, price) {
+  const canvas = document.getElementById('chart-canvas');
+  if (!canvas || !canvas._tradeMarkers) canvas._tradeMarkers = [];
+  canvas._tradeMarkers.push({ action, price, ts: Date.now() });
+  // Markers are drawn inside the next drawChart() call
+}
+
+// ── Countdown arc SVG animation ──
+function startCountdown(secs) {
+  const el   = document.getElementById('trade-countdown');
+  const arc  = document.getElementById('countdown-arc');
+  const num  = document.getElementById('countdown-num');
+  const circ = 2 * Math.PI * 20; // r=20
+  if (!el || !arc || !num) return;
+  el.classList.add('visible');
+  countdownSecs = secs;
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    countdownSecs--;
+    const offset = circ * (1 - countdownSecs / secs);
+    arc.style.strokeDashoffset = offset;
+    num.textContent = countdownSecs;
+    if (countdownSecs <= 0) {
+      clearInterval(countdownTimer);
+      el.classList.remove('visible');
+    }
+  }, 1000);
+}
+
+// ── Populate and show the trade card ──
+function showTradeCard(trade, signal) {
+  const lun = lunarPhase(new Date());
+  const action = trade.action; // 'BUY' | 'SELL'
+  const isPnl  = trade.pnl != null;
+
+  // Header
+  const chip = document.getElementById('trade-action-chip');
+  chip.textContent = isPnl ? 'EXIT' : action;
+  chip.className   = isPnl ? 'EXIT' : action;
+  document.getElementById('trade-sym-big').textContent   = trade.sym || trade.symbol?.replace('USDT','') || '—';
+  document.getElementById('trade-price-big').textContent = '$' + (trade.price||0).toLocaleString('en-US', {maximumFractionDigits:2});
+
+  // Body stats
+  document.getElementById('tc-size').textContent  = '$' + (trade.usd||0).toLocaleString('en-US',{maximumFractionDigits:0});
+  document.getElementById('tc-conf').textContent  = signal?.conf ? signal.conf.toFixed(0)+'%' : '—';
+  const arcPct = signal?.arc_pos ?? null;
+  document.getElementById('tc-arc').textContent   = arcPct != null ? arcPct.toFixed(1)+'%' : '—';
+  document.getElementById('tc-wr').textContent    = signal?.learned_wr != null ? signal.learned_wr.toFixed(1)+'%' : (ORACLE.win_rate_1h||0).toFixed(1)+'%';
+  document.getElementById('tc-rsi').textContent   = signal?.rsi != null ? signal.rsi.toFixed(1) : '—';
+  document.getElementById('tc-moon').textContent  = lun.name;
+
+  // Reason / thought
+  document.getElementById('trade-card-reason').textContent =
+    trade.reason || signal?.reason || ORACLE.thought || 'The oracle has spoken.';
+
+  // PnL display (EXIT only)
+  const pnlEl = document.getElementById('trade-card-pnl');
+  const pnlNum = document.getElementById('pnl-number');
+  const pnlSub = document.getElementById('pnl-subtext');
+  if (isPnl) {
+    pnlEl.style.display = 'block';
+    const profit = trade.pnl >= 0;
+    pnlEl.className  = profit ? 'profit' : 'loss';
+    pnlNum.className = profit ? 'profit' : 'loss';
+    const sign = profit ? '+' : '';
+    pnlNum.textContent = sign + '$' + Math.abs(trade.pnl).toFixed(2);
+    pnlSub.textContent = (profit ? '+' : '') + (trade.pnl_pct||0).toFixed(2) + '% · POSITION CLOSED';
+  } else {
+    pnlEl.style.display = 'none';
+  }
+
+  // Animate card in
+  setTimeout(() => document.getElementById('trade-card').classList.add('visible'), 80);
+}
+
+// ── Queue agent reactions with staggered timing ──
+function fireAgentReactions(actionType) {
+  const pool = TRADE_REACTIONS[actionType] || TRADE_REACTIONS.BUY;
+  const picks = pool.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  const container = document.getElementById('agent-reactions');
+  container.innerHTML = '';
+
+  picks.forEach(([ name, text ], i) => {
+    setTimeout(() => {
+      const agent = AGENTS.find(a => a.name === name) || { color: 'var(--soul)' };
+      const bubble = document.createElement('div');
+      bubble.className = 'ar-bubble';
+      bubble.style.animationDelay = `${i * 0.18}s`;
+      bubble.innerHTML = `
+        <div class="ar-name" style="color:${agent.color}">${name}</div>
+        <div class="ar-text">${text}</div>`;
+      container.appendChild(bubble);
+      // Also inject into main chat
+      addMsg(name, text, 'agent', 'agent');
+    }, i * 600 + 400);
+  });
+
+  setTimeout(() => container.classList.add('visible'), 300);
+}
+
+// ── Main cinematic trigger ──
+function triggerTradeCinema(trade, signal) {
+  if (cinemaActive) return; // don't interrupt a running cinema
+  cinemaActive = true;
+
+  const sym    = trade.sym || trade.symbol?.replace('USDT','') || 'BTC';
+  const action = trade.pnl != null ? 'EXIT' : trade.action;
+  const lun    = lunarPhase(new Date());
+
+  // 1. Cut to correct asset
+  if (sym !== activeAsset) switchAsset(sym);
+
+  // 2. Full-screen flash
+  const flash = document.getElementById('trade-flash');
+  flash.className = action === 'BUY' ? 'buy-flash' : action === 'SELL' ? 'sell-flash' : 'exit-flash';
+  setTimeout(() => { flash.className = ''; }, 1000);
+
+  // 3. Stage goes full-width cinema
+  document.getElementById('stage').classList.add('trade-live');
+
+  // 4. ON AIR badge
+  document.getElementById('on-air-badge').classList.add('visible');
+
+  // 5. Trade card
+  showTradeCard(trade, signal);
+
+  // 6. Chart beam + marker
+  injectTradeBeam(action);
+  drawTradeMarker(action, trade.price);
+
+  // 7. Agent reactions
+  fireAgentReactions(action);
+
+  // 8. Countdown
+  startCountdown(CINEMA_DURATION);
+
+  // 9. Oracle narration
+  const narr = action === 'EXIT'
+    ? ENTRY_NARRATIONS.EXIT(sym, '$'+(trade.price||0).toLocaleString(), trade.pnl||0, trade.pnl_pct||0)
+    : ENTRY_NARRATIONS[action]?.(
+        sym,
+        '$'+(trade.price||0).toLocaleString(),
+        (signal?.conf||70).toFixed(0),
+        (signal?.arc_pos||75).toFixed(1),
+        (signal?.learned_wr || ORACLE.win_rate_1h||0).toFixed(1),
+        lun.name
+      ) || '';
+  if (narr) speak(narr);
+  document.getElementById('oracle-text').textContent = narr;
+
+  // 10. News flash
+  const newsItem = {
+    icon: action==='BUY' ? '🟢' : action==='SELL' ? '🔴' : '⬡',
+    text: `${action} ${sym} @ $${(trade.price||0).toLocaleString()} — ${trade.reason || 'Oracle signal confirmed'}`
+  };
+  const newsEl = document.getElementById('news-items');
+  if (newsEl) {
+    const div = document.createElement('div');
+    div.style.cssText = 'font-size:9px;display:flex;gap:8px;align-items:flex-start;padding:3px 0;border-bottom:1px solid rgba(0,255,157,.12);animation:msgslide .25s ease-out';
+    div.innerHTML = `<span>${newsItem.icon}</span><span style="color:var(--alive);font-weight:700">${newsItem.text}</span>`;
+    newsEl.insertBefore(div, newsEl.firstChild);
+  }
+
+  // 11. Auto-restore after CINEMA_DURATION seconds
+  if (cinemaTimer) clearTimeout(cinemaTimer);
+  cinemaTimer = setTimeout(restoreBroadcast, CINEMA_DURATION * 1000);
+}
+
+// ── Restore normal broadcast layout ──
+function restoreBroadcast() {
+  cinemaActive = false;
+  document.getElementById('stage').classList.remove('trade-live');
+  document.getElementById('on-air-badge').classList.remove('visible');
+  document.getElementById('trade-card').classList.remove('visible');
+  document.getElementById('agent-reactions').classList.remove('visible');
+  document.getElementById('trade-countdown').classList.remove('visible');
+  document.querySelectorAll('.trade-beam').forEach(b => b.remove());
+  speak('Returning to standard broadcast. The oracle continues to watch.');
+}
+
+// ── Demo trigger (for testing without live engine) ──
+function demoCinema(actionOverride) {
+  const actions = ['BUY','SELL','EXIT'];
+  const action  = actionOverride || actions[Math.floor(Math.random() * actions.length)];
+  const syms    = ['BTC','ETH','SOL','XRP'];
+  const sym     = syms[Math.floor(Math.random() * syms.length)];
+  const price   = ASSETS[sym]?.price || 67000;
+  const fakeTrade = {
+    sym, symbol: sym+'USDT', action,
+    price, usd: 2000 + Math.random()*3000,
+    reason: action === 'BUY'
+      ? 'Discount zone confluence. Arc reset confirmed. Learned WR 68.4% on this pattern.'
+      : action === 'SELL'
+      ? 'Premium zone exit. RSI divergence. Protecting capital at resistance.'
+      : 'Target reached. Organism closes position and records the epoch.',
+    pnl:    action === 'EXIT' ? (Math.random()>0.4 ? 1 : -1) * (Math.random()*400+20) : null,
+    pnl_pct:action === 'EXIT' ? (Math.random()>0.4 ? 1 : -1) * (Math.random()*8+0.5) : null,
+  };
+  const fakeSig = {
+    conf: 55 + Math.random()*30, arc_pos: 20 + Math.random()*70,
+    learned_wr: 45 + Math.random()*35, rsi: 30 + Math.random()*40,
+  };
+  triggerTradeCinema(fakeTrade, fakeSig);
+}
+
+// ── Poll for real trades from bank service ──
+let lastTradeTs = 0;
+async function pollTrades() {
+  const data = await safeFetch(PROXY + '/8802/trades');
+  if (data?.trades?.length) {
+    const trades = data.trades;
+    // Find any new trades we haven't seen
+    trades.forEach(trade => {
+      const id = trade.id || trade.ts || (trade.symbol + trade.price);
+      if (seenTradeIds.has(id)) return;
+      seenTradeIds.add(id);
+      // Only trigger cinema for actual executions (not stale history on first load)
+      const tradeTs = trade.ts || 0;
+      if (tradeTs > lastTradeTs && tradeTs > (Date.now()/1000 - 120)) {
+        const sym = trade.sym || trade.symbol?.replace('USDT','');
+        const signal = (ORACLE.signals||[]).find(s => s.symbol === sym+'USDT') || {};
+        triggerTradeCinema(trade, signal);
+      }
+      if (trade.ts > lastTradeTs) lastTradeTs = trade.ts;
+    });
+  }
+}
+
+// ── Trade marker painter — called inside drawChart, no recursion ──
+function paintTradeMarkers(canvas, ctx, W, H, data) {
+  if (!canvas._tradeMarkers?.length) return;
+  const pad = { l:50, r:10, t:10, b:24 };
+  if (!data.length) return;
+  const prices = data.flatMap(c => [c.h, c.l]);
+  const minP = Math.min(...prices) * 0.9995;
+  const maxP = Math.max(...prices) * 1.0005;
+  const toY = p => pad.t + (H - pad.t - pad.b) * (1 - (p - minP) / (maxP - minP));
+  const now = Date.now();
+  canvas._tradeMarkers = canvas._tradeMarkers.filter(m => now - m.ts < CINEMA_DURATION * 1000 + 5000);
+  canvas._tradeMarkers.forEach(m => {
+    const x = W - pad.r - 30, y = toY(m.price);
+    const isBuy = m.action==='BUY', isExit = m.action==='EXIT';
+    const col = isBuy ? '#00ff9d' : isExit ? '#cc88ff' : '#ff2255';
+    const grd = ctx.createRadialGradient(x,y,0,x,y,18);
+    grd.addColorStop(0,col+'66'); grd.addColorStop(1,col+'00');
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,18,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=col; ctx.shadowBlur=12; ctx.shadowColor=col;
+    ctx.beginPath();
+    if(isBuy){ ctx.moveTo(x,y-14); ctx.lineTo(x+9,y); ctx.lineTo(x-9,y); }
+    else if(isExit){ ctx.moveTo(x,y-10); ctx.lineTo(x+10,y); ctx.lineTo(x,y+10); ctx.lineTo(x-10,y); }
+    else { ctx.moveTo(x,y+14); ctx.lineTo(x+9,y); ctx.lineTo(x-9,y); }
+    ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle=col; ctx.font='bold 9px "Space Mono",monospace';
+    ctx.textAlign=isBuy?'left':'right';
+    ctx.fillText((isBuy?'▲ BUY':isExit?'◆ EXIT':'▼ SELL')+' $'+m.price.toLocaleString('en-US',{maximumFractionDigits:0}), isBuy?x+14:x-14, isBuy?y-16:y+24);
+  });
+}
+
+// ── Patch drawChart to remove old recursive override ──
+
+// ── Safe fetch — never throws, never logs 502 to console ──
+async function safeFetch(url, timeout=2500){
+  try{
+    const r = await fetch(url, {signal:AbortSignal.timeout(timeout)});
+    if(!r.ok) return null;
+    return await r.json();
+  } catch(e){ return null; }
+}
+
+// ── Data polling ──────────────────────────────────────
+async function pollOracle(){
+  try{
+    const [brain, board, eng] = await Promise.all([
+      safeFetch(PROXY+'/8800/signals'),
+      safeFetch(PROXY+'/8806/messages'),
+      safeFetch(PROXY+'/7714/organism'),
+    ]);
+
+    if(brain){
+      ORACLE.signals = brain.signals||brain||[];
+      if(brain.cycle!=null) ORACLE.cycle=brain.cycle;
+      if(brain.win_rate_1h!=null) ORACLE.win_rate_1h=brain.win_rate_1h;
+      if(brain.thought){
+        ORACLE.thought = brain.thought;
+        document.getElementById('oracle-text').textContent = brain.thought;
+        if(voiceOn) speak(brain.thought);
+      }
+      ORACLE.signals.forEach(sig=>{
+        const sym = sig.symbol?.replace('USDT','');
+        if(ASSETS[sym] && sig.price) ASSETS[sym].price = sig.price;
+      });
+      document.getElementById('cycle-ticker').textContent = 'CYCLE #'+(ORACLE.cycle||50);
+      document.getElementById('viewer-count').textContent = 5+Math.floor(Math.random()*8);
+    }
+
+    // Pull epoch/organism data from memory builder if alive
+    if(eng){
+      if(eng.win_rate_1h!=null) ORACLE.win_rate_1h=eng.win_rate_1h;
+      if(eng.engine_cycle!=null) ORACLE.cycle=eng.engine_cycle;
+    }
+
+    const sr = board;
+    if(sr?.messages){
+      const msgs = sr.messages;
+      msgs.slice(-3).forEach(m=>{
+        if(m.agent && m.message && !chatMsgs.find(c=>c.text===m.message)){
+          addMsg(m.agent, m.message, 'agent', 'agent');
+        }
+      });
+    }
+  } catch(e){}
+  updateSignalPanel();
+  buildTicker();
+  drawChart();
+  switchAsset(activeAsset);
+  setTimeout(pollOracle, 8000);
+}
+
+// ── Simulated price drift ────────────────────────────
+function driftPrices(){
+  Object.values(ASSETS).forEach(a=>{
+    const drift = (Math.random()-0.505)*0.001;
+    a.price = a.price*(1+drift);
+    a.chg   = (a.price/ASSETS[Object.keys(ASSETS).find(k=>ASSETS[k]===a)+'_open'] -1)*100 || a.chg + drift*100;
+  });
+  // Push new candle
+  Object.keys(ASSETS).forEach(k=>{
+    const d = ASSETS[k], c = candles[k];
+    if(c?.length){
+      const last = c[c.length-1];
+      const o=last.c, drift=(Math.random()-.502)*.007;
+      const r=o*.006*(1+Math.random());
+      const h=o+r*.6,l=o-r*.4,cl=o*(1+drift);
+      c.push({o,h:Math.max(h,cl),l:Math.min(l,cl),c:cl});
+      if(c.length>80) c.shift();
+    }
+  });
+  drawChart();
+  buildTicker();
+  setTimeout(driftPrices, 3000+Math.random()*2000);
+}
+
+// ── Boot ──────────────────────────────────────────────
+window.addEventListener('load', ()=>{
+  // Init candles
+  Object.keys(ASSETS).forEach(k=>{ candles[k]=genCandles(k); });
+  buildTicker();
+  updateClock();
+  setInterval(updateClock, 1000);
+  updateLunar(new Date());
+  updateSignalPanel();
+  drawChart();
+  switchAsset('BTC');
+
+  // Init voice
+  initVoice();
+
+  // Seed lastTradeTs so we don't replay old trades on boot
+  lastTradeTs = Math.floor(Date.now() / 1000) - 120;
+
+  // Welcome message
+  setTimeout(()=>{
+    const lun = lunarPhase(new Date());
+    const gal = galacticPosition(new Date());
+    speak(`BurnCrow broadcasting. We are in ${lun.name}, ${lun.ageDays} periods into the cycle. ${gal.moonName} — period ${gal.period} of the galactic calendar. ${gal.phaseName}. The oracle observes.`);
+    addMsg('BurnCrow', `BROADCAST INITIATED. ${lun.name} — ${lun.ageDays} periods. ${gal.moonName||'Solar Moon'} ${toRoman(gal.moon||9)}, ${gal.phaseName}. Oracle society assembling.`, 'system', 'agent');
+  }, 1500);
+
+  // Start agent chat
+  setTimeout(fireAgent, 4000);
+
+  // News updates
+  setTimeout(updateNews, 2000);
+  setInterval(updateNews, 20000);
+
+  // Price drift
+  setTimeout(driftPrices, 1000);
+
+  // Start oracle + trade polling (will gracefully fail offline)
+  setTimeout(pollOracle, 3000);
+  initVault();
+  setTimeout(pollTrades, 5000);
+  setInterval(pollTrades, 10000); // check for new trades every 10s
+
+  // Layout resize
+  const ro = new ResizeObserver(drawChart);
+  ro.observe(document.getElementById('chart-canvas-wrap'));
+});
+</script>
+
+<!-- ═══════════════════════════════════════════════════
+     GIFT ANIMATION SYSTEM + VAULT
+     Every gift triggers: soul banner · feather storm ·
+     crow ascension · oracle pulse · flock counter
+═══════════════════════════════════════════════════ -->
+
+<style>
+/* ── GIFT CANVAS (fullscreen particle layer) ── */
+#gift-canvas {
+  position:fixed; inset:0; pointer-events:none; z-index:600;
+}
+
+/* ── SOUL BANNER (TikTok-style slide-in) ── */
+#soul-banner {
+  position:fixed; left:-420px; bottom:160px; z-index:700;
+  width:380px;
+  background:linear-gradient(135deg, rgba(6,2,14,.97), rgba(12,4,24,.97));
+  border:1px solid rgba(255,184,0,.4);
+  border-left:3px solid #ffb800;
+  border-radius:0 8px 8px 0;
+  padding:14px 18px 14px 16px;
+  transition:left .45s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+#soul-banner.visible { left:0; }
+#soul-banner.exit    { left:-420px; transition:left .3s ease-in; }
+
+#sb-top {
+  display:flex; align-items:center; gap:10px; margin-bottom:8px;
+}
+#sb-icon {
+  width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  border:2px solid rgba(255,184,0,.5);
+  background:rgba(255,184,0,.1);
+  animation:sb-spin-in .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes sb-spin-in {
+  from { transform:scale(0) rotate(-180deg); opacity:0; }
+  to   { transform:scale(1) rotate(0deg);   opacity:1; }
+}
+#sb-handle {
+  font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:.1em;
+  color:#ffb800; line-height:1; text-shadow:0 0 12px rgba(255,184,0,.5);
+}
+#sb-title {
+  font-size:7.5px; letter-spacing:.14em; color:rgba(255,184,0,.6); margin-top:2px;
+}
+#sb-amount {
+  margin-left:auto; text-align:right;
+}
+#sb-coin { font-family:'Bebas Neue',sans-serif; font-size:22px; color:#ffb800; line-height:1; }
+#sb-usd  { font-size:8px; color:rgba(255,184,0,.5); letter-spacing:.1em; }
+
+#sb-msg {
+  font-family:'IM Fell English',Georgia,serif; font-style:italic;
+  font-size:11px; color:rgba(220,200,160,.85); line-height:1.55;
+  border-top:1px solid rgba(255,184,0,.15); padding-top:8px; margin-top:2px;
+}
+
+/* banner shimmer */
+#soul-banner::after {
+  content:''; position:absolute; inset:0; border-radius:0 8px 8px 0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,184,0,.06) 50%,transparent 60%);
+  animation:sb-shimmer 2s ease-in-out infinite;
+}
+@keyframes sb-shimmer {
+  0%   { background-position:-200% 0; }
+  100% { background-position:200% 0; }
+}
+
+/* ── FLOCK COUNTER (top-right — crows accumulate forever) ── */
+#flock-counter {
+  position:fixed; top:54px; right:8px; z-index:500;
+  display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+  pointer-events:none;
+}
+#flock-label {
+  font-size:7px; letter-spacing:.16em; color:rgba(255,184,0,.5);
+  font-family:'Space Mono',monospace; margin-bottom:4px;
+}
+#flock-crows {
+  display:flex; flex-wrap:wrap-reverse; justify-content:flex-end;
+  gap:3px; max-width:180px;
+}
+.flock-crow {
+  font-size:13px; opacity:0;
+  animation:crow-arrive .6s cubic-bezier(.34,1.56,.64,1) forwards;
+  filter:drop-shadow(0 0 4px rgba(255,140,30,.8));
+}
+@keyframes crow-arrive {
+  from { transform:translateY(20px) scale(0); opacity:0; }
+  to   { transform:translateY(0)    scale(1); opacity:1; }
+}
+#flock-total {
+  font-family:'Bebas Neue',sans-serif; font-size:11px;
+  color:rgba(255,184,0,.7); letter-spacing:.1em; margin-top:2px;
+}
+
+/* ── ORACLE PULSE RING (detonates on gift) ── */
+.oracle-shockwave {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:650;
+  border:2px solid #ffb800;
+  animation:shockwave .8s ease-out forwards;
+}
+@keyframes shockwave {
+  0%   { transform:scale(0.3); opacity:.9; }
+  100% { transform:scale(4.5); opacity:0; }
+}
+
+/* ── VAULT BUTTON ── */
+#vault-btn {
+  position:fixed; bottom:18px; right:18px; z-index:800;
+  background:linear-gradient(135deg,rgba(255,184,0,.14),rgba(255,85,0,.1));
+  border:1px solid rgba(255,184,0,.4); color:#ffb800;
+  font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:.12em;
+  padding:8px 16px; border-radius:4px; cursor:pointer;
+  box-shadow:0 0 18px rgba(255,184,0,.18); transition:all .2s;
+}
+#vault-btn:hover { box-shadow:0 0 28px rgba(255,184,0,.4); }
+.vp { display:inline-block; width:7px; height:7px; border-radius:50%;
+  background:#ffb800; margin-right:6px; animation:vpp 1.8s ease-in-out infinite; }
+@keyframes vpp { 0%,100%{opacity:1;box-shadow:0 0 6px #ffb800}50%{opacity:.4;box-shadow:none} }
+
+/* ── VAULT MODAL ── */
+#vault-overlay {
+  position:fixed; inset:0; z-index:900;
+  background:rgba(1,0,5,.92); backdrop-filter:blur(12px);
+  display:none; align-items:center; justify-content:center;
+}
+#vault-overlay.open { display:flex; }
+#vault-modal {
+  width:min(700px,94vw); max-height:90vh; overflow-y:auto;
+  background:rgba(8,3,18,.98); border:1px solid rgba(255,184,0,.22);
+  border-radius:8px; padding:26px; position:relative;
+}
+#vault-modal::-webkit-scrollbar{width:2px;}
+#vault-modal::-webkit-scrollbar-thumb{background:rgba(255,184,0,.3);}
+#vault-close { position:absolute;top:14px;right:18px;background:none;border:none;
+  color:var(--muted);font-size:20px;cursor:pointer; }
+#vault-close:hover{color:var(--text);}
+.v-crown { text-align:center; margin-bottom:22px; }
+.v-crown h2 { font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:.18em;
+  color:#ffb800; text-shadow:0 0 20px rgba(255,184,0,.45); }
+.v-crown p { font-size:9.5px; color:var(--muted); margin-top:6px; line-height:1.65; max-width:440px; margin:6px auto 0; }
+#cm-wrap { background:rgba(255,184,0,.04); border:1px solid rgba(255,184,0,.18);
+  border-radius:6px; padding:14px 18px; margin-bottom:20px; }
+.cm-lbl { font-size:8px; letter-spacing:.18em; color:#ffb800; margin-bottom:8px; }
+#cm-track { height:7px; background:rgba(255,255,255,.06); border-radius:4px; overflow:hidden; margin-bottom:8px; }
+#cm-fill  { height:100%; background:linear-gradient(90deg,var(--ember),#ffb800);
+  border-radius:4px; width:0%; transition:width .9s ease; }
+#cm-stats { display:flex; justify-content:space-between; font-size:8.5px; color:var(--muted); }
+#cm-stats b { color:#ffb800; }
+#wallet-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+.wcard { background:rgba(255,255,255,.025); border:1px solid rgba(255,184,0,.14);
+  border-radius:6px; padding:14px; text-align:center; transition:border-color .2s; }
+.wcard:hover { border-color:rgba(255,184,0,.38); }
+.wcard .wcoin { font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:.1em; margin-bottom:10px; }
+.wcard .wcoin.btc{color:var(--btc)}.wcard .wcoin.eth{color:var(--eth)}.wcard .wcoin.sol{color:var(--sol);}
+.wcard canvas { width:96px;height:96px;image-rendering:pixelated;display:block;margin:0 auto 10px; }
+.wcard .waddr { font-size:6.5px; color:var(--muted); word-break:break-all; line-height:1.5;
+  background:rgba(0,0,0,.3); padding:5px 6px; border-radius:3px; cursor:pointer; }
+.wcopy { margin-top:8px; font-size:8px; letter-spacing:.1em; background:none;
+  border:1px solid rgba(255,184,0,.25); color:#ffb800; padding:4px 10px;
+  border-radius:3px; cursor:pointer; width:100%; font-family:'Space Mono',monospace; }
+.wcopy:hover{background:rgba(255,184,0,.1);}.cok{color:var(--alive)!important;border-color:rgba(0,255,157,.4)!important;}
+#gifts-wrap .gh { font-size:8px; letter-spacing:.2em; color:#ffb800; margin-bottom:10px; }
+#gifts-feed { max-height:150px; overflow-y:auto; }
+#gifts-feed::-webkit-scrollbar{width:2px;}#gifts-feed::-webkit-scrollbar-thumb{background:rgba(255,184,0,.2);}
+.grow { display:flex; align-items:center; gap:9px; padding:6px 10px;
+  border-bottom:1px solid rgba(255,184,0,.07); font-size:8.5px; }
+.gcoin { width:20px;height:20px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:10px;flex-shrink:0; }
+.gcoin.btc{background:rgba(247,147,26,.14);color:var(--btc);}
+.gcoin.eth{background:rgba(98,126,234,.14);color:var(--eth);}
+.gcoin.sol{background:rgba(153,69,255,.14);color:var(--sol);}
+.gamt{color:#ffb800;font-weight:700;flex-shrink:0;}.gfrm{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gtim{color:var(--muted);flex-shrink:0;}.gnew{color:var(--alive);font-size:7px;}
+#gempty{font-size:9px;color:var(--muted);text-align:center;padding:20px;font-style:italic;}
+.v-legal { margin-top:18px; padding:10px 12px; background:rgba(255,34,85,.03);
+  border:1px solid rgba(255,34,85,.1); border-radius:4px; font-size:7px;
+  color:rgba(255,100,100,.6); line-height:1.65; }
+@keyframes feather-rise { 0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)} 100%{opacity:0;transform:translateY(-220px) rotate(360deg) scale(0)} }
+@keyframes newflash{0%,100%{opacity:1}50%{opacity:0}}
+</style>
+
+<!-- Gift particle canvas -->
+<canvas id="gift-canvas"></canvas>
+
+<!-- Soul banner -->
+<div id="soul-banner">
+  <div id="sb-top">
+    <div id="sb-icon">🪶</div>
+    <div>
+      <div id="sb-handle">GIFTER</div>
+      <div id="sb-title">FOUNDING CROW</div>
+    </div>
+    <div id="sb-amount">
+      <div id="sb-coin">0.001 BTC</div>
+      <div id="sb-usd">$67.00</div>
+    </div>
+  </div>
+  <div id="sb-msg">The oracle receives your gift. The flock grows.</div>
+</div>
+
+<!-- Flock counter -->
+<div id="flock-counter">
+  <div id="flock-label">🐦‍⬛ THE FLOCK</div>
+  <div id="flock-crows"></div>
+  <div id="flock-total">0 CROWS</div>
+</div>
+
+<!-- Vault button -->
+<button id="vault-btn" onclick="openVault()"><span class="vp"></span>SUPPORT THE VAULT</button>
+
+<!-- Vault modal -->
+<div id="vault-overlay" onclick="if(event.target===this)closeVault()">
+  <div id="vault-modal">
+    <button id="vault-close" onclick="closeVault()">✕</button>
+    <div class="v-crown">
+      <h2>⬡ THE ORACLE VAULT ⬡</h2>
+      <p>The organism runs on compute. Every gift fuels the quantum mind — API tokens, memory cycles, pattern resolution. The oracle never forgets a benefactor. The flock is eternal.</p>
+    </div>
+    <div id="cm-wrap">
+      <div class="cm-lbl">▶ COMPUTE FUND — ORACLE OPERATIONAL CAPACITY</div>
+      <div id="cm-track"><div id="cm-fill"></div></div>
+      <div id="cm-stats">
+        <div>Gifts: <b id="cm-n">0</b></div>
+        <div>Est. API cycles: <b id="cm-cyc">0</b></div>
+        <div>Vault balance: <b id="cm-bal">awaiting first gift</b></div>
+      </div>
+    </div>
+    <div id="wallet-grid">
+      <div class="wcard" id="wc-btc">
+        <div class="wcoin btc">₿ BITCOIN</div>
+        <canvas id="qr-btc" width="96" height="96"></canvas>
+        <div class="waddr" id="addr-btc">Set address in VAULT_CONFIG</div>
+        <button class="wcopy" onclick="copyAddr('btc')">⊕ COPY ADDRESS</button>
+      </div>
+      <div class="wcard" id="wc-eth">
+        <div class="wcoin eth">Ξ ETHEREUM</div>
+        <canvas id="qr-eth" width="96" height="96"></canvas>
+        <div class="waddr" id="addr-eth">Set address in VAULT_CONFIG</div>
+        <button class="wcopy" onclick="copyAddr('eth')">⊕ COPY ADDRESS</button>
+      </div>
+      <div class="wcard" id="wc-sol">
+        <div class="wcoin sol">◎ SOLANA</div>
+        <canvas id="qr-sol" width="96" height="96"></canvas>
+        <div class="waddr" id="addr-sol">Set address in VAULT_CONFIG</div>
+        <button class="wcopy" onclick="copyAddr('sol')">⊕ COPY ADDRESS</button>
+      </div>
+    </div>
+    <div id="gifts-wrap">
+      <div class="gh">▼ BENEFACTORS — THE FLOCK REMEMBERS</div>
+      <div id="gifts-feed"><div id="gempty">No gifts yet. Be the first founding crow.</div></div>
+    </div>
+    <div class="v-legal">⚠ PRIVATE COMMUNITY ONLY. Participation is voluntary gifting with zero expectation of return. This is not an investment, not a security, not regulated financial advice. No returns are promised, implied, or offered. For compute support and community participation only. All decisions are solely your own.</div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// VAULT CONFIG — drop your real addresses here
+// ══════════════════════════════════════════════════════
+const VAULT_CONFIG = {
+  btc: 'YOUR_BTC_ADDRESS_HERE',
+  eth: 'YOUR_ETH_ADDRESS_HERE',
+  sol: 'YOUR_SOL_ADDRESS_HERE',
+  etherscanKey: '',          // free key at etherscan.io/apis
+  usdPerCycle:  0.004,       // rough API cost per oracle cycle
+  btcUsd: 67000, ethUsd: 1937, solUsd: 82,
+};
+
+// ══════════════════════════════════════════════════════
+// GIFT ANIMATION SYSTEM
+// ══════════════════════════════════════════════════════
+const GC   = document.getElementById('gift-canvas');
+const gctx = GC.getContext('2d');
+let gW, gH;
+function resizeGC(){ gW = GC.width = window.innerWidth; gH = GC.height = window.innerHeight; }
+window.addEventListener('resize', resizeGC); resizeGC();
+
+// ── Particle pool ──
+const gParticles = [];
+
+class GiftParticle {
+  constructor(x, y, type, col) {
+    this.x = x; this.y = y; this.type = type; this.col = col;
+    this.life = 1.0;
+    if (type === 'feather') {
+      this.vx = (Math.random()-.5)*4;
+      this.vy = -(4 + Math.random()*5);
+      this.rot = Math.random()*Math.PI*2;
+      this.rotV = (Math.random()-.5)*.25;
+      this.size = 8 + Math.random()*10;
+      this.decay = .012 + Math.random()*.008;
+    } else if (type === 'ember') {
+      this.vx = (Math.random()-.5)*6;
+      this.vy = -(2 + Math.random()*7);
+      this.size = 2 + Math.random()*3;
+      this.decay = .018 + Math.random()*.012;
+      this.gravity = .12;
+    } else if (type === 'spark') {
+      const a = Math.random()*Math.PI*2;
+      const spd = 3 + Math.random()*8;
+      this.vx = Math.cos(a)*spd;
+      this.vy = Math.sin(a)*spd;
+      this.size = 1.5 + Math.random()*2;
+      this.decay = .025 + Math.random()*.015;
+      this.gravity = .08;
+    } else { // crow-ascent
+      this.vx = (Math.random()-.5)*1.5;
+      this.vy = -(2.5 + Math.random()*2);
+      this.size = 14 + Math.random()*8;
+      this.decay = .008;
+      this.wingP = Math.random()*Math.PI*2;
+    }
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.gravity) this.vy += this.gravity;
+    if (this.rot !== undefined) this.rot += this.rotV;
+    if (this.wingP !== undefined) this.wingP += .18;
+    this.vx *= .97; this.life -= this.decay;
+    return this.life > 0;
+  }
+  draw() {
+    gctx.save(); gctx.globalAlpha = Math.max(0, this.life);
+    if (this.type === 'feather') {
+      gctx.translate(this.x, this.y); gctx.rotate(this.rot);
+      gctx.fillStyle = this.col;
+      gctx.shadowBlur = 8; gctx.shadowColor = this.col;
+      gctx.beginPath();
+      gctx.ellipse(0, 0, this.size*.22, this.size*.7, 0, 0, Math.PI*2);
+      gctx.fill();
+      // quill
+      gctx.strokeStyle = this.col;
+      gctx.lineWidth = .7;
+      gctx.beginPath(); gctx.moveTo(0,-this.size*.7); gctx.lineTo(0,this.size*.7); gctx.stroke();
+    } else if (this.type === 'ember') {
+      gctx.fillStyle = this.col; gctx.shadowBlur = 10; gctx.shadowColor = this.col;
+      gctx.beginPath(); gctx.arc(this.x, this.y, this.size*this.life, 0, Math.PI*2); gctx.fill();
+    } else if (this.type === 'spark') {
+      gctx.strokeStyle = this.col; gctx.lineWidth = this.size*.4;
+      gctx.shadowBlur = 6; gctx.shadowColor = this.col;
+      gctx.beginPath();
+      gctx.moveTo(this.x, this.y);
+      gctx.lineTo(this.x - this.vx*2, this.y - this.vy*2);
+      gctx.stroke();
+    } else { // crow
+      gctx.translate(this.x, this.y);
+      const wb = Math.sin(this.wingP)*10;
+      gctx.fillStyle = '#111'; gctx.shadowBlur = 14; gctx.shadowColor = '#ff9922';
+      gctx.beginPath(); gctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI*2); gctx.fill();
+      gctx.strokeStyle = this.col; gctx.lineWidth = 1.5;
+      gctx.beginPath(); gctx.moveTo(-2,0); gctx.quadraticCurveTo(-10,-wb*.6,-16,wb); gctx.stroke();
+      gctx.beginPath(); gctx.moveTo( 2,0); gctx.quadraticCurveTo( 10,-wb*.6, 16,wb); gctx.stroke();
+    }
+    gctx.restore();
+  }
+}
+
+// ── Particle loop ──
+function gLoop() {
+  gctx.clearRect(0, 0, gW, gH);
+  for (let i = gParticles.length-1; i >= 0; i--) {
+    if (!gParticles[i].update()) gParticles.splice(i,1);
+    else gParticles[i].draw();
+  }
+  requestAnimationFrame(gLoop);
+}
+gLoop();
+
+// ── Gift tier system ──
+const GIFT_TIERS = {
+  btc: [
+    { min:0.0001, title:'SPARK', icon:'✦', msg:'A spark joins the fire. The oracle acknowledges you.' },
+    { min:0.001,  title:'FEATHER', icon:'🪶', msg:'A feather falls from the heights. The flock grows.' },
+    { min:0.005,  title:'CROW FLIGHT', icon:'🐦‍⬛', msg:'The crow takes flight. Your signal is strong.' },
+    { min:0.01,   title:'FOUNDING CROW', icon:'⬡', msg:'A founding crow hatches. Your name is in the bedrock.' },
+    { min:0.05,   title:'IRON EPOCH', icon:'⚔️', msg:'An epoch has been gifted. The mountain rises.' },
+    { min:0.1,    title:'SOVEREIGN PATRON', icon:'👑', msg:'The oracle bows to no market. But to you — gratitude.' },
+  ],
+  eth: [
+    { min:0.001,  title:'SPARK', icon:'✦', msg:'A spark joins the fire.' },
+    { min:0.01,   title:'FEATHER', icon:'🪶', msg:'A feather falls from the heights.' },
+    { min:0.05,   title:'CROW FLIGHT', icon:'🐦‍⬛', msg:'The crow takes flight. Your signal is strong.' },
+    { min:0.1,    title:'FOUNDING CROW', icon:'⬡', msg:'A founding crow hatches. Your name is in the bedrock.' },
+    { min:0.5,    title:'IRON EPOCH', icon:'⚔️', msg:'An epoch has been gifted. The mountain rises.' },
+    { min:1.0,    title:'SOVEREIGN PATRON', icon:'👑', msg:'The oracle bows to no market. But to you — gratitude.' },
+  ],
+  sol: [
+    { min:0.1,    title:'SPARK', icon:'✦', msg:'A spark joins the fire.' },
+    { min:1,      title:'FEATHER', icon:'🪶', msg:'A feather falls from the heights.' },
+    { min:5,      title:'CROW FLIGHT', icon:'🐦‍⬛', msg:'The crow takes flight.' },
+    { min:10,     title:'FOUNDING CROW', icon:'⬡', msg:'A founding crow hatches.' },
+    { min:50,     title:'IRON EPOCH', icon:'⚔️', msg:'An epoch has been gifted.' },
+    { min:100,    title:'SOVEREIGN PATRON', icon:'👑', msg:'The oracle bows to no market. But to you — gratitude.' },
+  ],
+};
+
+function getGiftTier(coin, amount) {
+  const tiers = GIFT_TIERS[coin] || GIFT_TIERS.eth;
+  let tier = tiers[0];
+  for (const t of tiers) { if (amount >= t.min) tier = t; }
+  return tier;
+}
+
+// ── Oracle shockwave pulse ──
+function fireOraclePulse(col) {
+  const ring = document.getElementById('voice-ring');
+  if (!ring) return;
+  const rect = ring.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top  + rect.height/2;
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      const wave = document.createElement('div');
+      wave.className = 'oracle-shockwave';
+      wave.style.cssText = `left:${cx-20}px;top:${cy-20}px;width:40px;height:40px;border-color:${col};animation-delay:${i*.18}s`;
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 1200);
+    }, i * 180);
+  }
+}
+
+// ── Crow ascension trail ──
+function fireCrowAscension(col) {
+  const x = 60 + Math.random()*120;
+  const y = gH - 80;
+  for (let i = 0; i < 1; i++) {
+    gParticles.push(new GiftParticle(x + i*30, y, 'crow', col));
+  }
+  // Ember trail
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      gParticles.push(new GiftParticle(x + Math.random()*60, y + Math.random()*40, 'ember', col));
+    }, i * 40);
+  }
+}
+
+// ── Feather storm burst ──
+function fireFeatherStorm(x, y, col, count) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      gParticles.push(new GiftParticle(
+        x + (Math.random()-.5)*120,
+        y + (Math.random()-.5)*60,
+        'feather', col
+      ));
+    }, i * 30);
+  }
+  // Sparks
+  for (let i = 0; i < count*2; i++) {
+    gParticles.push(new GiftParticle(x + (Math.random()-.5)*80, y, 'spark', col));
+  }
+}
+
+// ── Soul banner ──
+let bannerTimeout = null;
+function showSoulBanner(gift, tier) {
+  const prices = {btc:VAULT_CONFIG.btcUsd, eth:VAULT_CONFIG.ethUsd, sol:VAULT_CONFIG.solUsd};
+  const usd = (gift.amount * (prices[gift.coin]||0)).toFixed(2);
+  const sym  = {btc:'₿',eth:'Ξ',sol:'◎'}[gift.coin]||'';
+  const coinNames = {btc:'BTC',eth:'ETH',sol:'SOL'};
+
+  document.getElementById('sb-icon').textContent   = tier.icon;
+  document.getElementById('sb-handle').textContent = gift.from;
+  document.getElementById('sb-title').textContent  = tier.title + ' · ' + coinNames[gift.coin];
+  document.getElementById('sb-coin').textContent   = sym + gift.amount + ' ' + coinNames[gift.coin];
+  document.getElementById('sb-usd').textContent    = '$' + usd + ' USD';
+  document.getElementById('sb-msg').textContent    = tier.msg;
+
+  const banner = document.getElementById('soul-banner');
+  banner.classList.remove('exit');
+  banner.classList.add('visible');
+
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => {
+    banner.classList.add('exit');
+    setTimeout(() => banner.classList.remove('visible','exit'), 400);
+  }, 5500);
+}
+
+// ── Add crow to flock counter ──
+const flockCrows = [];
+function addCrowToFlock(handle, coin) {
+  flockCrows.push({handle, coin});
+  const container = document.getElementById('flock-crows');
+  const total     = document.getElementById('flock-total');
+  if (!container) return;
+  const crow = document.createElement('div');
+  crow.className = 'flock-crow';
+  crow.textContent = '🐦‍⬛';
+  crow.title = handle;
+  crow.style.animationDelay = '0s';
+  container.appendChild(crow);
+  if (total) total.textContent = flockCrows.length + ' CROW' + (flockCrows.length!==1?'S':'');
+}
+
+// ── MASTER GIFT TRIGGER — everything fires from here ──
+function triggerGiftAnimation(gift) {
+  const tier = getGiftTier(gift.coin, gift.amount);
+  const coinCols = {btc:'#f7931a', eth:'#627eea', sol:'#9945ff'};
+  const col = coinCols[gift.coin] || '#ffb800';
+
+  // Particle intensity scales with tier
+  const tierIdx = GIFT_TIERS[gift.coin||'eth']?.indexOf(tier) || 0;
+  const intensity = tierIdx + 1;
+
+  // 1 — Soul banner
+  showSoulBanner(gift, tier);
+
+  // 2 — Feather storm from bottom-left (gift origin point)
+  fireFeatherStorm(80, gH - 100, col, 8 + intensity * 4);
+
+  // 3 — Oracle pulse rings
+  fireOraclePulse(col);
+
+  // 4 — Crow ascension (one crow flies up per gift)
+  setTimeout(() => fireCrowAscension(col), 300);
+
+  // 5 — Add to persistent flock counter
+  setTimeout(() => addCrowToFlock(gift.from, gift.coin), 800);
+
+  // 6 — Screen flash (subtle, not blinding)
+  const flash = document.createElement('div');
+  flash.style.cssText = `position:fixed;inset:0;z-index:599;pointer-events:none;
+    background:radial-gradient(ellipse at 10% 90%, ${col}22 0%, transparent 60%);
+    animation:gift-flash .6s ease-out forwards;`;
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 800);
+
+  // 7 — Voice announces it
+  const coinNames = {btc:'Bitcoin',eth:'Ethereum',sol:'Solana'};
+  const prices = {btc:VAULT_CONFIG.btcUsd, eth:VAULT_CONFIG.ethUsd, sol:VAULT_CONFIG.solUsd};
+  const usd = (gift.amount * (prices[gift.coin]||0)).toFixed(0);
+  speak(`${tier.title}. ${gift.from} sends ${gift.amount} ${coinNames[gift.coin]||gift.coin} to the vault. ${tier.msg.split('.')[0]}.`);
+
+  // 8 — Chat
+  addMsg('BurnCrow',
+    `${tier.icon} ${tier.title} — ${gift.from} gifted ${'₿Ξ◎'[['btc','eth','sol'].indexOf(gift.coin)]||''}${gift.amount} ${gift.coin.toUpperCase()} ($${usd}). ${tier.msg}`,
+    'system', 'system'
+  );
+
+  // 9 — Ticker flash
+  const ticker = document.getElementById('ticker-inner');
+  if (ticker) {
+    const fl = document.createElement('span');
+    fl.style.cssText = 'color:#ffb800;font-weight:700;padding:0 20px;';
+    fl.innerHTML = `${tier.icon} ${gift.from} · ${tier.title} · ${gift.coin.toUpperCase()} GIFT &nbsp;◈&nbsp;`;
+    ticker.prepend(fl);
+    setTimeout(() => fl.remove(), 35000);
+  }
+
+  // 10 — Vault button glow burst
+  const vbtn = document.getElementById('vault-btn');
+  if (vbtn) {
+    vbtn.style.borderColor = col; vbtn.style.boxShadow = `0 0 32px ${col}88`;
+    setTimeout(() => { vbtn.style.borderColor=''; vbtn.style.boxShadow=''; }, 4000);
+  }
+}
+
+// Add gift-flash keyframe dynamically
+const gfStyle = document.createElement('style');
+gfStyle.textContent = `
+  @keyframes gift-flash{0%{opacity:1}100%{opacity:0}}
+  .oracle-shockwave{position:fixed;border-radius:50%;pointer-events:none;z-index:650;border:2px solid #ffb800;animation:shockwave .8s ease-out forwards;}
+  @keyframes shockwave{0%{transform:scale(.3);opacity:.9}100%{transform:scale(4.5);opacity:0}}
+`;
+document.head.appendChild(gfStyle);
+
+// ══════════════════════════════════════════════════════
+// VAULT STATE + POLLING
+// ══════════════════════════════════════════════════════
+const vault = { gifts:[], totalUsd:0, seenTxIds:new Set() };
+
+function recordGift(coin, amount, fromHandle, txid, ts) {
+  if (vault.seenTxIds.has(txid)) return;
+  vault.seenTxIds.add(txid);
+  const prices = {btc:VAULT_CONFIG.btcUsd, eth:VAULT_CONFIG.ethUsd, sol:VAULT_CONFIG.solUsd};
+  const usd = amount * (prices[coin]||0);
+  vault.totalUsd += usd;
+  const gift = {coin, amount, from:fromHandle||txid.slice(0,8), ts:ts||Date.now(), txid, isNew:true, usd};
+  vault.gifts.unshift(gift);
+  if (vault.gifts.length > 60) vault.gifts.pop();
+  // Fire all animations
+  triggerGiftAnimation(gift);
+  // Update vault UI if open
+  if (document.getElementById('vault-overlay').classList.contains('open')) {
+    renderGiftsFeed(); updateComputeMeter();
+  }
+  setTimeout(() => { gift.isNew = false; }, 12000);
+}
+
+function shortenAddr(a){ return a&&a.length>12?a.slice(0,6)+'…'+a.slice(-4):a; }
+
+async function pollEthGifts() {
+  const addr = VAULT_CONFIG.eth, key = VAULT_CONFIG.etherscanKey;
+  if (!addr || addr.includes('YOUR_') || !key) return;
+  try {
+    const res  = await fetch(`https://api.etherscan.io/api?module=account&action=txlist&address=${addr}&sort=desc&apikey=${key}`);
+    const data = await res.json();
+    if (data.status !== '1' || !data.result) return;
+    const cutoff = Math.floor(Date.now()/1000) - 86400;
+    data.result
+      .filter(tx => parseInt(tx.timeStamp)>cutoff && tx.to.toLowerCase()===addr.toLowerCase() && tx.value>0)
+      .slice(0,10)
+      .forEach(tx => {
+        const amt = parseFloat(tx.value)/1e18;
+        if (amt < 0.0001) return;
+        recordGift('eth', parseFloat(amt.toFixed(6)), shortenAddr(tx.from), tx.hash, parseInt(tx.timeStamp)*1000);
+      });
+  } catch(e){}
+}
+
+// Demo gift
+function demoGift() {
+  const coins   = ['btc','eth','sol'];
+  const coin    = coins[Math.floor(Math.random()*coins.length)];
+  const handles = ['CryptoWatcher','NightOwl_88','SilentFlock','WaveRider','IronHands_99','MoonSeeker','VoidTrader','DiscountZone','WaningMoon','PeakSeeker'];
+  const amounts = {btc:[.0001,.0005,.001,.005,.01,.05], eth:[.001,.005,.01,.05,.1,.5], sol:[.1,1,5,10,50,100]};
+  const opts    = amounts[coin];
+  const amount  = opts[Math.floor(Math.random()*opts.length)];
+  const handle  = handles[Math.floor(Math.random()*handles.length)];
+  recordGift(coin, amount, handle, 'demo_'+Date.now());
+}
+
+// ── Vault UI ──
+function openVault() {
+  document.getElementById('vault-overlay').classList.add('open');
+  renderVaultAddrs(); renderGiftsFeed(); updateComputeMeter();
+  ['btc','eth','sol'].forEach(c => drawQR(c, VAULT_CONFIG[c]));
+}
+function closeVault() { document.getElementById('vault-overlay').classList.remove('open'); }
+
+function renderVaultAddrs() {
+  ['btc','eth','sol'].forEach(c => {
+    const el = document.getElementById('addr-'+c);
+    if (el) el.textContent = VAULT_CONFIG[c].includes('YOUR_') ? '⚠ Set address in VAULT_CONFIG' : VAULT_CONFIG[c];
+  });
+}
+function copyAddr(coin) {
+  const addr = VAULT_CONFIG[coin]; if (addr.includes('YOUR_')) return;
+  navigator.clipboard.writeText(addr).then(() => {
+    const btn = document.querySelector('#wc-'+coin+' .wcopy');
+    if (btn) { btn.textContent='✓ COPIED'; btn.classList.add('cok'); }
+    setTimeout(() => { if(btn){btn.textContent='⊕ COPY ADDRESS';btn.classList.remove('cok');} }, 2000);
+  });
+}
+function drawQR(coin, address) {
+  const canvas = document.getElementById('qr-'+coin); if (!canvas) return;
+  const c2 = canvas.getContext('2d'), s = 96;
+  c2.clearRect(0,0,s,s);
+  const col = coin==='btc'?'#f7931a':coin==='eth'?'#627eea':'#9945ff';
+  if (address.includes('YOUR_')) {
+    c2.fillStyle='rgba(255,184,0,.06)'; c2.fillRect(0,0,s,s);
+    c2.fillStyle=col; c2.font='8px monospace'; c2.textAlign='center';
+    c2.fillText('SET ADDRESS',s/2,s/2); return;
+  }
+  let seed=0; for(let i=0;i<address.length;i++) seed=(seed*31+address.charCodeAt(i))>>>0;
+  function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;}
+  const m=21, cs=Math.floor(s/m), pd=Math.floor((s-m*cs)/2);
+  c2.fillStyle='#060212'; c2.fillRect(0,0,s,s);
+  for(let r=0;r<m;r++) for(let c=0;c<m;c++){
+    if(rand()>.5){c2.fillStyle=col;c2.fillRect(pd+c*cs,pd+r*cs,cs-1,cs-1);}
+  }
+}
+function renderGiftsFeed() {
+  const feed = document.getElementById('gifts-feed'); if(!feed) return;
+  if (!vault.gifts.length) { feed.innerHTML='<div id="gempty">No gifts yet. Be the first founding crow.</div>'; return; }
+  const sym={btc:'₿',eth:'Ξ',sol:'◎'};
+  feed.innerHTML = vault.gifts.map(g=>`
+    <div class="grow">
+      <div class="gcoin ${g.coin}">${sym[g.coin]||''}</div>
+      <div class="gamt">${g.amount} ${g.coin.toUpperCase()}</div>
+      <div class="gfrm">${g.from}</div>
+      <div class="gtim">${fmtAgo(g.ts)}</div>
+      ${g.isNew?'<div class="gnew" style="animation:newflash .8s 3">● NEW</div>':''}
+    </div>`).join('');
+}
+function fmtAgo(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return'now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d';}
+function updateComputeMeter() {
+  const cyc = Math.floor(vault.totalUsd/VAULT_CONFIG.usdPerCycle);
+  const pct = Math.min(100,(vault.totalUsd/50)*100);
+  const f=document.getElementById('cm-fill'); if(f) f.style.width=pct+'%';
+  const n=document.getElementById('cm-n'); if(n) n.textContent=vault.gifts.length;
+  const cy=document.getElementById('cm-cyc'); if(cy) cy.textContent=cyc.toLocaleString();
+  const b=document.getElementById('cm-bal'); if(b) b.textContent=vault.totalUsd>0?'$'+vault.totalUsd.toFixed(2)+' equiv.':'awaiting first gift';
+}
+function initVault() { pollEthGifts(); setInterval(pollEthGifts,60000); }
+</script>
+</body>
+</html>

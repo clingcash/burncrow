@@ -1,0 +1,624 @@
+{
+  "generated_at": "2026-03-10T15:47:10.237074",
+  "totals": {
+    "artifacts": 619,
+    "sessions": 0,
+    "messages": 0,
+    "code_files": 477,
+    "knowledge_seeds": 0
+  },
+  "file_types": {
+    "binary": 4,
+    "code": 405,
+    "html": 72,
+    "image": 1,
+    "json": 108,
+    "markdown": 12,
+    "systemd": 2,
+    "text": 15
+  },
+  "recent_sessions": [],
+  "key_seeds": [],
+  "timeline": [
+    {
+      "type": "file_absorbed",
+      "description": "epoch_011.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"api\", \"bank\", \"chat\", \"config\", \"crypto\", \"engine\", \"evolution\", \"intake\", \"json\", \"oracle\", \"smc\", \"trading\", \"ui\"], \"size\": 2295}",
+      "time": "2026-03-10T15:47:10.205151"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_019.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1084}",
+      "time": "2026-03-10T15:47:10.195178"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_032.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"bank\", \"chat\", \"config\", \"crypto\", \"engine\", \"evolution\", \"gnome\", \"intake\", \"json\", \"oracle\", \"smc\", \"trading\", \"ui\"], \"size\": 7297}",
+      "time": "2026-03-10T15:47:10.163210"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_031.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"api\", \"chat\", \"config\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 907}",
+      "time": "2026-03-10T15:47:10.129714"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_010.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1874}",
+      "time": "2026-03-10T15:47:10.119373"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_009.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"json\", \"oracle\", \"smc\", \"trading\", \"ui\"], \"size\": 1602}",
+      "time": "2026-03-10T15:47:10.089603"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_025.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1261}",
+      "time": "2026-03-10T15:47:10.079998"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_007.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"bank\", \"chat\", \"config\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1502}",
+      "time": "2026-03-10T15:47:10.049518"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_028.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"trading\", \"ui\"], \"size\": 720}",
+      "time": "2026-03-10T15:47:10.039357"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_002.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"crypto\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 882}",
+      "time": "2026-03-10T15:47:10.011588"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_001.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\"], \"size\": 733}",
+      "time": "2026-03-10T15:47:10.004938"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_027.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"intake\", \"json\", \"trading\", \"ui\"], \"size\": 626}",
+      "time": "2026-03-10T15:47:09.994735"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_020.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"gnome\", \"intake\", \"json\", \"trading\"], \"size\": 637}",
+      "time": "2026-03-10T15:47:09.965154"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_012.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 958}",
+      "time": "2026-03-10T15:47:09.953228"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_029.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"api\", \"chat\", \"config\", \"gnome\", \"json\", \"trading\", \"ui\"], \"size\": 627}",
+      "time": "2026-03-10T15:47:09.922361"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_008.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 2002}",
+      "time": "2026-03-10T15:47:09.893376"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_022.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 864}",
+      "time": "2026-03-10T15:47:09.882162"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_003.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 801}",
+      "time": "2026-03-10T15:47:09.852495"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_015.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 849}",
+      "time": "2026-03-10T15:47:09.842224"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epochs.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"crypto\", \"engine\", \"evolution\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 46294}",
+      "time": "2026-03-10T15:47:09.810697"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_006.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 870}",
+      "time": "2026-03-10T15:47:09.800613"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_013.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"bank\", \"chat\", \"config\", \"engine\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1336}",
+      "time": "2026-03-10T15:47:09.770244"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_030.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"api\", \"chat\", \"config\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 639}",
+      "time": "2026-03-10T15:47:09.758550"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_018.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 815}",
+      "time": "2026-03-10T15:47:09.725879"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "organism_state.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"bank\", \"chat\", \"crypto\", \"engine\", \"gnome\", \"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 3151}",
+      "time": "2026-03-10T15:47:09.716260"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_026.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1250}",
+      "time": "2026-03-10T15:47:09.686244"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_014.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 853}",
+      "time": "2026-03-10T15:47:09.676618"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_005.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\"], \"size\": 741}",
+      "time": "2026-03-10T15:47:09.646579"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_021.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"evolution\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 924}",
+      "time": "2026-03-10T15:47:09.635468"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_023.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"intake\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 745}",
+      "time": "2026-03-10T15:47:09.604467"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_024.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"gnome\", \"json\", \"oracle\", \"trading\"], \"size\": 843}",
+      "time": "2026-03-10T15:47:09.594097"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_017.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 754}",
+      "time": "2026-03-10T15:47:09.564895"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_016.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"engine\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 1283}",
+      "time": "2026-03-10T15:47:09.555037"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epoch_004.json (json)",
+      "detail": "{\"source\": \"loose:memory\", \"tags\": [\"chat\", \"config\", \"gnome\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 595}",
+      "time": "2026-03-10T15:47:09.524683"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Trading Psychology Basics.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 669}",
+      "time": "2026-03-10T15:47:09.516230"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Risk Management Quiz.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"trading\"], \"size\": 521}",
+      "time": "2026-03-10T15:47:09.485054"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "What are Pips.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"crypto\", \"json\", \"oracle\", \"trading\"], \"size\": 621}",
+      "time": "2026-03-10T15:47:09.474931"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Trading Platforms.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 624}",
+      "time": "2026-03-10T15:47:09.444412"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Risk Management Basics.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 927}",
+      "time": "2026-03-10T15:47:09.434174"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Market Structure.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 586}",
+      "time": "2026-03-10T15:47:09.378920"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Imbalance.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"engine\", \"json\", \"oracle\", \"trading\"], \"size\": 698}",
+      "time": "2026-03-10T15:47:09.369577"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Liquidity.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 771}",
+      "time": "2026-03-10T15:47:09.356837"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Quiz Smart Money Basic Foundation.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 757}",
+      "time": "2026-03-10T15:47:09.346360"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Fibonacci.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 744}",
+      "time": "2026-03-10T15:47:09.335988"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Market Dynamics Quiz.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 635}",
+      "time": "2026-03-10T15:47:09.325371"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Trading Plan Basics.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 668}",
+      "time": "2026-03-10T15:47:09.313878"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Spread and Slippage.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 602}",
+      "time": "2026-03-10T15:47:09.302798"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Exercise  Reflect on Personal Trading Goals.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 858}",
+      "time": "2026-03-10T15:47:09.291819"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Market Correlation.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"crypto\", \"json\", \"oracle\", \"trading\"], \"size\": 624}",
+      "time": "2026-03-10T15:47:09.282856"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Order Types.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"trading\"], \"size\": 684}",
+      "time": "2026-03-10T15:47:09.273913"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Concepts Quiz.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 871}",
+      "time": "2026-03-10T15:47:09.264280"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Institutional Areas.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 598}",
+      "time": "2026-03-10T15:47:09.254012"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Market Timing and Orders Quiz.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"chat\", \"json\", \"oracle\", \"trading\"], \"size\": 578}",
+      "time": "2026-03-10T15:47:09.244545"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Market Timing.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 593}",
+      "time": "2026-03-10T15:47:09.234638"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Exercise Practice Identifying Setups.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"bank\", \"engine\", \"json\", \"oracle\", \"trading\", \"ui\"], \"size\": 946}",
+      "time": "2026-03-10T15:47:09.221510"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Final Course Review.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"evolution\", \"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 911}",
+      "time": "2026-03-10T15:47:09.211661"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Risk Management Reflection.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"trading\"], \"size\": 885}",
+      "time": "2026-03-10T15:47:09.200054"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Exercise Chart Analysis for Structure and Correlat.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\", \"ui\"], \"size\": 874}",
+      "time": "2026-03-10T15:47:09.189782"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Course Details - ZiNRAi.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"chat\", \"json\", \"oracle\", \"trading\"], \"size\": 969}",
+      "time": "2026-03-10T15:47:09.175473"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "What is Smart Money Trading.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 775}",
+      "time": "2026-03-10T15:47:09.164336"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "Next Steps.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge/concepts\", \"tags\": [\"crypto\", \"json\", \"oracle\", \"smc\", \"trading\"], \"size\": 958}",
+      "time": "2026-03-10T15:47:09.154734"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "browser_index.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge\", \"tags\": [\"crypto\", \"json\", \"trading\"], \"size\": 5143}",
+      "time": "2026-03-10T15:47:09.143357"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "index.json (json)",
+      "detail": "{\"source\": \"loose:zinrai_knowledge\", \"tags\": [\"crypto\", \"json\", \"trading\"], \"size\": 3470}",
+      "time": "2026-03-10T15:47:09.132429"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "real_data_auditor.html (html)",
+      "detail": "{\"source\": \"loose:_intake_extract_1773157611\", \"tags\": [\"crypto\", \"engine\", \"html\", \"oracle\", \"trading\", \"ui\"], \"size\": 63705}",
+      "time": "2026-03-10T15:47:09.118199"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "ironmonk.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"bank\", \"crypto\"], \"size\": 48150}",
+      "time": "2026-03-10T15:47:09.104631"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "watermountain.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"bank\", \"crypto\", \"engine\", \"evolution\"], \"size\": 108604}",
+      "time": "2026-03-10T15:47:09.095589"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "nexuspulse.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"bank\", \"crypto\", \"engine\"], \"size\": 98011}",
+      "time": "2026-03-10T15:47:09.086308"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "bullraven.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"bank\", \"crypto\", \"engine\"], \"size\": 117035}",
+      "time": "2026-03-10T15:47:09.077049"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "glitchwitch.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"bank\", \"crypto\", \"engine\"], \"size\": 92420}",
+      "time": "2026-03-10T15:47:09.068777"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "fetch.log (text)",
+      "detail": "{\"source\": \"loose:society_logs\", \"tags\": [\"engine\"], \"size\": 5112}",
+      "time": "2026-03-10T15:47:09.061256"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "signal_memory.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"crypto\", \"engine\", \"evolution\", \"json\"], \"size\": 38893}",
+      "time": "2026-03-10T15:47:09.054100"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "epochs.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"bank\", \"chat\", \"config\", \"crypto\", \"engine\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"smc\", \"trading\", \"ui\"], \"size\": 6905}",
+      "time": "2026-03-10T15:47:09.045874"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "creator_peak.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"json\"], \"size\": 39}",
+      "time": "2026-03-10T15:47:09.039547"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "p2p_wallet.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"bank\", \"json\"], \"size\": 312}",
+      "time": "2026-03-10T15:47:09.032601"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "autonomous_state.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"bank\", \"crypto\", \"engine\", \"evolution\", \"json\", \"trading\"], \"size\": 2043}",
+      "time": "2026-03-10T15:47:09.022737"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "excavation_insights.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"chat\", \"evolution\", \"gnome\", \"json\"], \"size\": 2214}",
+      "time": "2026-03-10T15:47:09.013770"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "signal_memory.fossil.1772998780.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"crypto\", \"engine\", \"evolution\", \"json\"], \"size\": 637112}",
+      "time": "2026-03-10T15:47:09.000371"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "family_profile.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"evolution\", \"intake\", \"json\", \"oracle\", \"trading\"], \"size\": 1832}",
+      "time": "2026-03-10T15:47:08.993007"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "society_board.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"chat\", \"crypto\", \"engine\", \"evolution\", \"json\"], \"size\": 76086}",
+      "time": "2026-03-10T15:47:08.984765"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "burncrow_state.json (json)",
+      "detail": "{\"source\": \"loose:intake\", \"tags\": [\"bank\", \"crypto\", \"engine\", \"evolution\", \"json\", \"oracle\", \"trading\"], \"size\": 4076}",
+      "time": "2026-03-10T15:47:08.973564"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "oracle_intake.py (code)",
+      "detail": "{\"source\": \"loose:_intake_extract_1773113064\", \"tags\": [\"api\", \"bank\", \"config\", \"engine\", \"intake\", \"oracle\", \"python\", \"trading\", \"ui\"], \"size\": 18671}",
+      "time": "2026-03-10T15:47:08.964449"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "burncrow_bloodflow_v1.html (html)",
+      "detail": "{\"source\": \"loose:_intake_extract_1773113064\", \"tags\": [\"crypto\", \"engine\", \"html\", \"oracle\", \"trading\", \"ui\"], \"size\": 34762}",
+      "time": "2026-03-10T15:47:08.953707"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "ironmonk.json (json)",
+      "detail": "{\"source\": \"loose:inner_life\", \"tags\": [\"bank\", \"crypto\", \"json\", \"oracle\"], \"size\": 115750}",
+      "time": "2026-03-10T15:47:08.940739"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "glitchwitch.json (json)",
+      "detail": "{\"source\": \"loose:inner_life\", \"tags\": [\"bank\", \"crypto\", \"evolution\", \"json\"], \"size\": 122045}",
+      "time": "2026-03-10T15:47:08.930314"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "watermountain.json (json)",
+      "detail": "{\"source\": \"loose:inner_life\", \"tags\": [\"bank\", \"crypto\", \"evolution\", \"json\", \"oracle\"], \"size\": 116144}",
+      "time": "2026-03-10T15:47:08.920258"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "nexuspulse.json (json)",
+      "detail": "{\"source\": \"loose:inner_life\", \"tags\": [\"bank\", \"crypto\", \"json\"], \"size\": 116209}",
+      "time": "2026-03-10T15:47:08.910077"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "bullraven.json (json)",
+      "detail": "{\"source\": \"loose:inner_life\", \"tags\": [\"bank\", \"crypto\", \"json\", \"oracle\"], \"size\": 116145}",
+      "time": "2026-03-10T15:47:08.899926"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "gnome_state.json (json)",
+      "detail": "{\"source\": \"loose:gnome\", \"tags\": [\"bank\", \"chat\", \"crypto\", \"engine\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\"], \"size\": 3815}",
+      "time": "2026-03-10T15:47:08.892040"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "token_family.json (json)",
+      "detail": "{\"source\": \"loose:gnome\", \"tags\": [\"bank\", \"crypto\", \"evolution\", \"gnome\", \"json\", \"oracle\", \"trading\"], \"size\": 3557}",
+      "time": "2026-03-10T15:47:08.883131"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "community_pool.json (json)",
+      "detail": "{\"source\": \"loose:gnome\", \"tags\": [\"bank\", \"chat\", \"json\"], \"size\": 258}",
+      "time": "2026-03-10T15:47:08.875300"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_6eaf527d_1772737861.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"bank\", \"chat\", \"engine\", \"evolution\", \"oracle\", \"python\"], \"size\": 1294}",
+      "time": "2026-03-10T15:47:08.867787"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_c48f30c0_1772745836.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"bank\", \"oracle\", \"python\", \"trading\"], \"size\": 1153}",
+      "time": "2026-03-10T15:47:08.860964"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_e9793da7_1772751578.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"engine\", \"oracle\", \"python\", \"trading\"], \"size\": 1132}",
+      "time": "2026-03-10T15:47:08.852059"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_23492ef7_1772744353.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"bank\", \"oracle\", \"python\", \"trading\"], \"size\": 1117}",
+      "time": "2026-03-10T15:47:08.840539"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_36c84e8c_1772772793.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"engine\", \"oracle\", \"python\", \"trading\"], \"size\": 933}",
+      "time": "2026-03-10T15:47:08.829484"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_d9dabd6f_1772836645.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"crypto\", \"oracle\", \"python\", \"trading\"], \"size\": 1110}",
+      "time": "2026-03-10T15:47:08.818021"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_bcde99f8_1772751946.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"oracle\", \"python\", \"trading\", \"ui\"], \"size\": 1181}",
+      "time": "2026-03-10T15:47:08.807010"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_9be5d7c1_1772739525.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"crypto\", \"engine\", \"oracle\", \"python\", \"trading\"], \"size\": 1246}",
+      "time": "2026-03-10T15:47:08.793899"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_a31e65f6_1772737369.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"engine\", \"evolution\", \"oracle\", \"python\"], \"size\": 1094}",
+      "time": "2026-03-10T15:47:08.786163"
+    },
+    {
+      "type": "file_absorbed",
+      "description": "coding_oracle_workspace__task_bb179470_1772743794.py (code)",
+      "detail": "{\"source\": \"loose:archive\", \"tags\": [\"crypto\", \"engine\", \"evolution\", \"oracle\", \"python\", \"trading\"], \"size\": 1275}",
+      "time": "2026-03-10T15:47:08.778442"
+    }
+  ]
+}

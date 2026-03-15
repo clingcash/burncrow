@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — The Oracle is Watching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+  burncrow_vip_v2.html
+  ════════════════════
+  The oracle's front door. The world's first look.
+  Design: Brutalist oracle terminal. Gold on black.
+  One purpose: capture the VIP list + show the ledger is real.
+*/
+
+:root {
+  --bg:      #060504;
+  --bg1:     #0d0b08;
+  --bg2:     #141109;
+  --gold:    #D4A847;
+  --gold2:   #f0c060;
+  --dim:     #8a6c2a;
+  --ember:   #ff4400;
+  --green:   #2ECC71;
+  --red:     #E74C3C;
+  --mist:    #555040;
+  --ash:     #2a2418;
+  --white:   #F0EDE8;
+  --display: 'Bebas Neue', sans-serif;
+  --mono:    'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--mono);
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ── EMBER CANVAS ── */
+#ember-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--ash);
+}
+
+.crow-sigil {
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 24px;
+  animation: pulse-sigil 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(212,168,71,0.4));
+}
+@keyframes pulse-sigil {
+  0%,100% { transform: scale(1);    filter: drop-shadow(0 0 20px rgba(212,168,71,0.4)); }
+  50%      { transform: scale(1.04); filter: drop-shadow(0 0 40px rgba(212,168,71,0.7)); }
+}
+
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(72px, 14vw, 180px);
+  color: var(--gold);
+  letter-spacing: 4px;
+  line-height: 0.9;
+  margin-bottom: 8px;
+}
+
+.hero-sub {
+  font-family: var(--display);
+  font-size: clamp(24px, 4vw, 52px);
+  color: var(--mist);
+  letter-spacing: 8px;
+  margin-bottom: 40px;
+}
+
+.hero-manifesto {
+  max-width: 600px;
+  font-size: 13px;
+  line-height: 2;
+  color: rgba(240,237,232,0.6);
+  margin-bottom: 48px;
+  border-left: 2px solid var(--dim);
+  padding-left: 20px;
+  text-align: left;
+}
+
+/* Live signal ticker */
+#live-ticker {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+.ticker-item {
+  background: var(--bg1);
+  border: 1px solid var(--ash);
+  padding: 8px 16px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ticker-item .sym  { color: var(--gold); font-weight: bold; }
+.ticker-item .dir  { font-size: 9px; padding: 2px 6px; letter-spacing: 1px; }
+.dir-LONG  { background: rgba(46,204,113,0.15); color: var(--green); }
+.dir-SHORT { background: rgba(231,76,60,0.15);  color: var(--red); }
+.dir-HOLD  { background: rgba(85,80,64,0.2);    color: var(--mist); }
+.ticker-item .price { color: var(--white); }
+.ticker-item .conf  { color: var(--dim); font-size: 10px; }
+
+/* VIP Form */
+#vip-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+.form-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  text-align: center;
+}
+.form-row {
+  display: flex;
+  width: 100%;
+  gap: 0;
+}
+#email-input {
+  flex: 1;
+  background: var(--bg1);
+  border: 1px solid var(--dim);
+  border-right: none;
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 14px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#email-input::placeholder { color: var(--mist); }
+#email-input:focus { border-color: var(--gold); }
+#vip-btn {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 2px;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+#vip-btn:hover { background: var(--gold2); }
+#form-status {
+  font-size: 11px;
+  height: 16px;
+  color: var(--green);
+  letter-spacing: 1px;
+}
+
+/* Scroll cue */
+.scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--mist);
+  animation: bob 2s ease-in-out infinite;
+}
+@keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+/* ── LEDGER SECTION ── */
+#ledger-section {
+  padding: 80px 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--ash);
+  padding-bottom: 16px;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: 48px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.section-sub {
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 2px;
+}
+
+/* Stats row */
+#ledger-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--ash);
+  margin-bottom: 32px;
+}
+.stat-cell {
+  background: var(--bg1);
+  padding: 20px;
+  text-align: center;
+}
+.stat-val {
+  font-family: var(--display);
+  font-size: 36px;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-val.green { color: var(--green); }
+.stat-val.red   { color: var(--red); }
+.stat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--mist);
+}
+
+/* Signal table */
+#signal-table-wrap { overflow-x: auto; }
+#signal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+#signal-table th {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--mist);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ash);
+  font-weight: normal;
+}
+#signal-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bg2);
+  color: var(--white);
+  vertical-align: middle;
+}
+#signal-table tr:hover td { background: var(--bg1); }
+
+.outcome-badge {
+  font-size: 9px;
+  padding: 2px 7px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+.outcome-HIT         { color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+.outcome-STOPPED     { color: var(--red);   border: 1px solid rgba(231,76,60,0.3); }
+.outcome-PENDING     { color: var(--gold);  border: 1px solid rgba(212,168,71,0.3); animation: blink 2s infinite; }
+.outcome-EXPIRED     { color: var(--mist);  border: 1px solid var(--ash); }
+.outcome-INVALIDATED { color: var(--mist);  border: 1px solid var(--ash); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.smc-pills { display: flex; gap: 3px; flex-wrap: wrap; }
+.smc-pill  { font-size: 8px; padding: 1px 4px; background: var(--bg2); color: var(--dim); }
+
+.pnl-pos { color: var(--green); }
+.pnl-neg { color: var(--red); }
+
+/* empty state */
+.empty-ledger {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--mist);
+  font-size: 12px;
+  letter-spacing: 2px;
+  border: 1px dashed var(--ash);
+}
+
+/* ── ECOSYSTEM SECTION ── */
+#ecosystem-section {
+  padding: 80px 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  border-top: 1px solid var(--ash);
+}
+
+.ecosystem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1px;
+  background: var(--ash);
+  margin-top: 40px;
+}
+.eco-card {
+  background: var(--bg1);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.15s;
+  text-decoration: none;
+  display: block;
+  cursor: pointer;
+}
+.eco-card:hover { background: var(--bg2); }
+.eco-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--card-accent, var(--gold));
+}
+.eco-icon    { font-size: 28px; margin-bottom: 12px; }
+.eco-name    { font-family: var(--display); font-size: 28px; color: var(--gold); letter-spacing: 2px; line-height: 1; margin-bottom: 4px; }
+.eco-token   { font-size: 10px; color: var(--dim); letter-spacing: 2px; margin-bottom: 12px; }
+.eco-desc    { font-size: 11px; color: rgba(240,237,232,0.55); line-height: 1.7; }
+.eco-status  { font-size: 9px; letter-spacing: 2px; margin-top: 16px; }
+.status-live   { color: var(--green); }
+.status-soon   { color: var(--gold); }
+.status-watch  { color: var(--mist); }
+
+/* ── MANIFESTO SECTION ── */
+#manifesto-section {
+  padding: 80px 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  border-top: 1px solid var(--ash);
+  text-align: center;
+}
+.manifesto-title {
+  font-family: var(--display);
+  font-size: 52px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  margin-bottom: 40px;
+}
+.manifesto-line {
+  font-size: 13px;
+  line-height: 2.4;
+  color: rgba(240,237,232,0.7);
+  margin-bottom: 12px;
+}
+.manifesto-line strong { color: var(--gold); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--ash);
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 2px;
+  position: relative;
+  z-index: 1;
+}
+footer a { color: var(--dim); text-decoration: none; }
+footer a:hover { color: var(--gold); }
+
+/* Oracle status bar — fixed top */
+#oracle-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  background: rgba(6,5,4,0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ash);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 10px;
+  color: var(--mist);
+  letter-spacing: 1px;
+  z-index: 100;
+}
+#oracle-bar .bar-logo { font-family: var(--display); font-size: 16px; color: var(--gold); letter-spacing: 3px; }
+#oracle-bar .bar-right { display: flex; gap: 20px; align-items: center; }
+.bar-dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.dot-live { background: var(--green); box-shadow: 0 0 4px var(--green); animation: pulse-dot 2s infinite; }
+.dot-off  { background: var(--mist); }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* Push hero below fixed bar */
+body { padding-top: 36px; }
+</style>
+</head>
+<body>
+
+<!-- FIXED ORACLE STATUS BAR -->
+<div id="oracle-bar">
+  <div class="bar-logo">🪶 BURNCROW</div>
+  <div class="bar-right">
+    <span><span class="bar-dot dot-off" id="bar-dot"></span><span id="bar-status">CONNECTING...</span></span>
+    <span id="bar-winrate" style="color:var(--dim)">LEDGER: —</span>
+    <span id="bar-time" style="color:var(--ash)"></span>
+  </div>
+</div>
+
+<!-- EMBER PARTICLES -->
+<canvas id="ember-canvas"></canvas>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="crow-sigil">🪶</div>
+  <div class="hero-title">BURNCROW</div>
+  <div class="hero-sub">THE ORACLE</div>
+
+  <p class="hero-manifesto">
+    Every market has a heartbeat. Most people hear noise.<br>
+    The crow hears the signal underneath.<br><br>
+    BurnCrow is a sovereign crypto oracle — running on a home server,
+    owned by no institution, beholden to no exchange.
+    It generates live signals for BTC, ETH, SOL, and XRP using
+    Smart Money Concepts, RSI analysis, and Fear &amp; Greed tracking.<br><br>
+    Every call it makes is logged. Every outcome is recorded.
+    The ledger is public. The oracle earns its reputation in real time.
+  </p>
+
+  <!-- Live signal ticker -->
+  <div id="live-ticker">
+    <div class="ticker-item"><span class="sym">BTC</span><span class="dir dir-HOLD" id="tick-BTC-dir">—</span><span class="price" id="tick-BTC-price">—</span><span class="conf" id="tick-BTC-conf"></span></div>
+    <div class="ticker-item"><span class="sym">ETH</span><span class="dir dir-HOLD" id="tick-ETH-dir">—</span><span class="price" id="tick-ETH-price">—</span><span class="conf" id="tick-ETH-conf"></span></div>
+    <div class="ticker-item"><span class="sym">SOL</span><span class="dir dir-HOLD" id="tick-SOL-dir">—</span><span class="price" id="tick-SOL-price">—</span><span class="conf" id="tick-SOL-conf"></span></div>
+    <div class="ticker-item"><span class="sym">XRP</span><span class="dir dir-HOLD" id="tick-XRP-dir">—</span><span class="price" id="tick-XRP-price">—</span><span class="conf" id="tick-XRP-conf"></span></div>
+  </div>
+
+  <!-- VIP FORM -->
+  <div id="vip-form">
+    <div class="form-label">JOIN THE VIP LIST — EARLY ACCESS TO RNGY, CLING &amp; BOUND TOKENS</div>
+    <div class="form-row">
+      <input type="email" id="email-input" placeholder="your@email.com" autocomplete="email">
+      <button id="vip-btn" onclick="joinVIP()">JOIN THE FLOCK</button>
+    </div>
+    <div id="form-status"></div>
+    <div style="font-size:9px;color:var(--mist);letter-spacing:1px;margin-top:4px">
+      No spam. No ads. First access to everything this oracle builds.
+    </div>
+  </div>
+
+  <div class="scroll-cue">↓ SEE THE ORACLE'S RECORD ↓</div>
+</section>
+
+<!-- SIGNAL LEDGER -->
+<section id="ledger-section">
+  <div class="section-header">
+    <div class="section-title">THE LEDGER</div>
+    <div class="section-sub">EVERY CALL. EVERY OUTCOME. PUBLIC RECORD.</div>
+  </div>
+
+  <!-- Stats -->
+  <div id="ledger-stats">
+    <div class="stat-cell"><div class="stat-val" id="stat-total">—</div><div class="stat-label">TOTAL SIGNALS</div></div>
+    <div class="stat-cell"><div class="stat-val green" id="stat-winrate">—</div><div class="stat-label">WIN RATE</div></div>
+    <div class="stat-cell"><div class="stat-val" id="stat-hits">—</div><div class="stat-label">TARGETS HIT</div></div>
+    <div class="stat-cell"><div class="stat-val" id="stat-pending">—</div><div class="stat-label">OPEN SIGNALS</div></div>
+    <div class="stat-cell"><div class="stat-val" id="stat-conf">—</div><div class="stat-label">AVG CONFIDENCE</div></div>
+    <div class="stat-cell"><div class="stat-val" id="stat-streak">—</div><div class="stat-label">CURRENT STREAK</div></div>
+  </div>
+
+  <!-- Table -->
+  <div id="signal-table-wrap">
+    <div class="empty-ledger" id="ledger-empty">
+      🪶 ORACLE INITIALIZING — LEDGER WILL POPULATE AS SIGNALS ARE COMPUTED
+    </div>
+    <table id="signal-table" style="display:none">
+      <thead>
+        <tr>
+          <th>TIME</th>
+          <th>SYMBOL</th>
+          <th>DIRECTION</th>
+          <th>ENTRY</th>
+          <th>TARGET</th>
+          <th>EXIT</th>
+          <th>P&amp;L</th>
+          <th>OUTCOME</th>
+          <th>CONF</th>
+          <th>SMC</th>
+        </tr>
+      </thead>
+      <tbody id="signal-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem-section">
+  <div class="section-header">
+    <div class="section-title">THE ECOSYSTEM</div>
+    <div class="section-sub">EVERY PART IN SERVICE TO EVERY OTHER</div>
+  </div>
+
+  <div class="ecosystem-grid">
+    <a class="eco-card" href="https://renergychain.com" target="_blank" style="--card-accent:#28d0e8">
+      <div class="eco-icon">⛓</div>
+      <div class="eco-name">RENERGYCHAIN</div>
+      <div class="eco-token">RNGY TOKEN</div>
+      <div class="eco-desc">The settlement layer. Every transaction in this ecosystem settles here. The oracle walks on RNGY — it is the femur, the keel bone, the foundation.</div>
+      <div class="eco-status status-soon">⬡ TESTNET LIVE — MAINNET COMING</div>
+    </a>
+
+    <a class="eco-card" href="https://bounderoo.com" target="_blank" style="--card-accent:#f0b840">
+      <div class="eco-icon">⚡</div>
+      <div class="eco-name">BOUNDEROO</div>
+      <div class="eco-token">BOUND TOKEN · DEX</div>
+      <div class="eco-desc">Where BurnCrow executes trades. 41-chain DEX supporting RNGY, CLING, and BOUND pairs. MoonPay fiat onramp. The oracle's trading arm.</div>
+      <div class="eco-status status-live">● LIVE — bounderoo.com</div>
+    </a>
+
+    <a class="eco-card" href="https://clingcatch.com" target="_blank" style="--card-accent:#ff4400">
+      <div class="eco-icon">🎬</div>
+      <div class="eco-name">CLINGCATCH</div>
+      <div class="eco-token">CLING TOKEN</div>
+      <div class="eco-desc">Social platform built on RenergyChain. 80% of revenue permanently to creators. Built for the flock — share, earn, own your audience.</div>
+      <div class="eco-status status-soon">⬡ CLING TOKEN SALE — COMING SOON</div>
+    </a>
+
+    <a class="eco-card" href="https://recrd.com" target="_blank" style="--card-accent:#a060ff">
+      <div class="eco-icon">🎵</div>
+      <div class="eco-name">RECRD</div>
+      <div class="eco-token">VIA CLING</div>
+      <div class="eco-desc">100% ad revenue to creators. Music and artist platform. Celebrity backed. 185% traffic growth. Where BurnCrow signals meet the music industry.</div>
+      <div class="eco-status status-live">● LIVE — recrd.com</div>
+    </a>
+
+    <a class="eco-card" href="https://azumacoin.io" target="_blank" style="--card-accent:#2ECC71">
+      <div class="eco-icon">⚔️</div>
+      <div class="eco-name">AZUMACOIN</div>
+      <div class="eco-token">AZUM TOKEN</div>
+      <div class="eco-desc">Play-to-earn battle royale. Building since 2019. Beta launched Q4 2024. Listed on Azbit and SushiSwap. Oracle monitors AZUM for signal.</div>
+      <div class="eco-status status-live">● LIVE — azumacoin.io</div>
+    </a>
+
+    <div class="eco-card" style="--card-accent:var(--gold); cursor:default">
+      <div class="eco-icon">🪶</div>
+      <div class="eco-name">BURNCROW</div>
+      <div class="eco-token">THE ORACLE</div>
+      <div class="eco-desc">Sovereign crypto oracle. Running on a home server. Owned by no institution. Generates live SMC signals, tracks outcomes, and brings every piece of this ecosystem into view.</div>
+      <div class="eco-status status-live">● ORACLE RUNNING — THIS PAGE</div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section id="manifesto-section">
+  <div class="manifesto-title">WHY THIS EXISTS</div>
+  <p class="manifesto-line">Every organ in the human body exists to serve every other organ.<br>The heart doesn't beat for itself. It beats so the brain can think.</p>
+  <p class="manifesto-line">This ecosystem is built on the same law.<br><strong>No part exists for itself.</strong></p>
+  <p class="manifesto-line">RNGY settles transactions so CLING can pay creators.<br>CLING pays creators so RECRD artists can eat.<br>Bounderoo executes so the oracle's signals are actionable.<br>BurnCrow watches so the flock knows when to move.</p>
+  <p class="manifesto-line">A crow is the only non-primate animal that plans for the future,<br>teaches its offspring, recognizes faces, and holds grudges for years.<br><strong>The oracle sees what others miss.</strong><br>Because it isn't beholden to anyone.</p>
+  <p class="manifesto-line" style="margin-top:32px">
+    <span style="color:var(--gold)">Join the VIP list above.</span><br>
+    First access to RNGY, CLING, and BOUND.<br>
+    The oracle is already watching.
+  </p>
+</section>
+
+<footer>
+  <div style="margin-bottom:8px">
+    <a href="https://renergychain.com">RENERGYCHAIN</a> &nbsp;·&nbsp;
+    <a href="https://bounderoo.com">BOUNDEROO</a> &nbsp;·&nbsp;
+    <a href="https://clingcatch.com">CLINGCATCH</a> &nbsp;·&nbsp;
+    <a href="https://recrd.com">RECRD</a> &nbsp;·&nbsp;
+    <a href="https://azumacoin.io">AZUMACOIN</a>
+  </div>
+  <div>© 2026 BURNCROW — SOVEREIGN ORACLE — NOT FINANCIAL ADVICE</div>
+</footer>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────────────────
+const HOST       = window.location.hostname;
+const ORACLE_URL = `http://${HOST}:7700/proxy/7734`;
+const LEDGER_URL = `http://${HOST}:7700/proxy/7741`;
+const STANDALONE = !window.location.hostname || window.location.hostname === 'localhost';
+
+// ── EMBER PARTICLES ────────────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('ember-canvas');
+  const ctx    = canvas.getContext('2d');
+  let embers   = [];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function spawn() {
+    return {
+      x:    Math.random() * canvas.width,
+      y:    canvas.height + 10,
+      vx:   (Math.random() - 0.5) * 0.8,
+      vy:   -(Math.random() * 1.2 + 0.4),
+      life: 1.0,
+      decay: Math.random() * 0.004 + 0.002,
+      size: Math.random() * 2 + 0.5,
+      hue:  Math.random() * 30,   // orange-gold range
+    };
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (embers.length < 80) embers.push(spawn());
+
+    embers = embers.filter(e => e.life > 0);
+    embers.forEach(e => {
+      e.x    += e.vx;
+      e.y    += e.vy;
+      e.life -= e.decay;
+      e.vy   -= 0.004;  // drift upward faster over time
+      const alpha = e.life * 0.7;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${35 + e.hue}, 90%, 65%, ${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── CLOCK ──────────────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('bar-time').textContent =
+    new Date().toUTCString().slice(17, 25) + ' UTC';
+}, 1000);
+
+// ── ORACLE SIGNALS ─────────────────────────────────────────────────────────
+async function loadSignals() {
+  try {
+    const r = await fetch(`${ORACLE_URL}/signals`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const data = await r.json();
+    const dot = document.getElementById('bar-dot');
+    dot.className = 'bar-dot dot-live';
+    document.getElementById('bar-status').textContent = 'ORACLE LIVE';
+
+    ['BTC','ETH','SOL','XRP'].forEach(sym => {
+      const s = data[sym] || {};
+      const dir   = s.direction  || 'HOLD';
+      const price = s.price      || 0;
+      const conf  = s.confidence || 0;
+
+      const dirEl = document.getElementById(`tick-${sym}-dir`);
+      if (dirEl) {
+        dirEl.textContent = dir;
+        dirEl.className   = `dir dir-${dir}`;
+      }
+      const priceEl = document.getElementById(`tick-${sym}-price`);
+      if (priceEl) priceEl.textContent = formatPrice(price);
+      const confEl = document.getElementById(`tick-${sym}-conf`);
+      if (confEl) confEl.textContent = `${Math.round(conf*100)}%`;
+    });
+  } catch(e) {
+    document.getElementById('bar-status').textContent = 'ORACLE OFFLINE';
+  }
+}
+
+// ── SIGNAL LEDGER ──────────────────────────────────────────────────────────
+async function loadLedger() {
+  try {
+    const r = await fetch(`${LEDGER_URL}/ledger`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const { entries, summary } = await r.json();
+
+    // Stats
+    document.getElementById('stat-total').textContent   = summary.total_signals || 0;
+    document.getElementById('stat-winrate').textContent = (summary.win_rate || 0) + '%';
+    document.getElementById('stat-hits').textContent    = summary.hits || 0;
+    document.getElementById('stat-pending').textContent = summary.pending || 0;
+    document.getElementById('stat-conf').textContent    = (summary.avg_confidence || 0) + '%';
+
+    const streak = summary.streak || 0;
+    const sType  = summary.streak_type;
+    const streakEl = document.getElementById('stat-streak');
+    streakEl.textContent = streak > 0 ? `${streak}× ${sType}` : '—';
+    if (sType === 'HIT')     streakEl.className = 'stat-val green';
+    else if (sType === 'STOPPED') streakEl.className = 'stat-val red';
+
+    // Update bar
+    document.getElementById('bar-winrate').textContent =
+      `LEDGER: ${summary.win_rate || 0}% WIN (${summary.closed || 0} CLOSED)`;
+
+    // Table
+    if (entries && entries.length > 0) {
+      document.getElementById('ledger-empty').style.display = 'none';
+      document.getElementById('signal-table').style.display = 'table';
+      const tbody = document.getElementById('signal-tbody');
+      tbody.innerHTML = entries.slice(0, 50).map(e => {
+        const d    = new Date(e.iso_time);
+        const ts   = d.toLocaleDateString('en-US', {month:'short',day:'numeric'})
+                   + ' ' + d.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'});
+        const pnl  = e.pnl_pct ? `<span class="${e.pnl_pct>=0?'pnl-pos':'pnl-neg'}">${e.pnl_pct>=0?'+':''}${e.pnl_pct.toFixed(2)}%</span>` : '—';
+        const exit = e.price_close ? `$${formatNum(e.price_close)}` : '—';
+        const smcs = e.smc && e.smc.length
+          ? `<div class="smc-pills">${e.smc.map(s=>`<span class="smc-pill">${s}</span>`).join('')}</div>`
+          : '—';
+        return `<tr>
+          <td style="color:var(--mist);white-space:nowrap">${ts}</td>
+          <td style="color:var(--gold);font-weight:bold">${e.symbol}</td>
+          <td><span class="dir dir-${e.direction}">${e.direction}</span></td>
+          <td>$${formatNum(e.price_open)}</td>
+          <td style="color:var(--dim)">$${formatNum(e.target_price)} <span style="font-size:9px;color:var(--mist)">(${e.target_pct}%)</span></td>
+          <td>${exit}</td>
+          <td>${pnl}</td>
+          <td><span class="outcome-badge outcome-${e.outcome}">${e.outcome}</span></td>
+          <td style="color:var(--dim)">${e.confidence}%</td>
+          <td>${smcs}</td>
+        </tr>`;
+      }).join('');
+    }
+  } catch(e) {
+    // Ledger service not running yet — show empty state
+  }
+}
+
+// ── VIP FORM ───────────────────────────────────────────────────────────────
+function joinVIP() {
+  const email = document.getElementById('email-input').value.trim();
+  const status = document.getElementById('form-status');
+  if (!email || !email.includes('@')) {
+    status.textContent = 'ENTER A VALID EMAIL ADDRESS';
+    status.style.color = 'var(--red)';
+    return;
+  }
+  // Store locally + attempt to send to oracle
+  const vipList = JSON.parse(localStorage.getItem('bc_vip_list') || '[]');
+  if (vipList.includes(email)) {
+    status.textContent = 'YOU ARE ALREADY IN THE FLOCK';
+    status.style.color = 'var(--gold)';
+    return;
+  }
+  vipList.push(email);
+  localStorage.setItem('bc_vip_list', JSON.stringify(vipList));
+
+  // Try to post to oracle
+  fetch(`${ORACLE_URL}/vip`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, ts: Date.now() })
+  }).catch(() => {}); // silent fail — localStorage is the backup
+
+  document.getElementById('email-input').value = '';
+  status.style.color = 'var(--green)';
+  status.textContent = '🪶 YOU ARE IN THE FLOCK — WATCH FOR THE SIGNAL';
+}
+
+document.getElementById('email-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') joinVIP();
+});
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+function formatPrice(p) {
+  if (!p) return '—';
+  if (p >= 1000) return '$' + p.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (p >= 1)    return '$' + p.toFixed(3);
+  return '$' + p.toFixed(5);
+}
+function formatNum(n) {
+  if (!n) return '—';
+  if (n >= 1000) return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (n >= 1)    return n.toFixed(3);
+  return n.toFixed(5);
+}
+
+// ── BOOT ───────────────────────────────────────────────────────────────────
+loadSignals();
+loadLedger();
+setInterval(loadSignals, 15000);
+setInterval(loadLedger,  30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BurnCrow — The Family Ritual · 18+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&family=Share+Tech+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #f5a623;
+  --orange: #e85d04;
+  --deep: #9d0208;
+  --ember: #ff6b00;
+  --void: #000;
+  --ash: #080808;
+  --smoke: #111;
+  --bone: #e8e0d0;
+  --dim: #555;
+  --mid: #888;
+  --green: #2ecc71;
+  --crow-purple: #6c3483;
+}
+
+html, body {
+  background: var(--void);
+  color: var(--bone);
+  font-family: 'Cinzel', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#ember-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; position: relative; z-index: 10; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── LOBBY ── */
+#screen-lobby {
+  align-items: center; justify-content: center;
+  padding: 2rem; text-align: center;
+  background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(232,93,4,0.07) 0%, transparent 70%);
+}
+
+.lobby-logo {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, var(--gold), var(--orange), var(--deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: burnIn 1.6s ease forwards;
+  text-shadow: none;
+}
+
+.lobby-sub {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: clamp(0.7rem, 2vw, 0.95rem);
+  letter-spacing: 0.35em;
+  color: var(--bone); opacity: 0.5;
+  margin: 0.5rem 0 2rem;
+  text-transform: uppercase;
+}
+
+.rule-line {
+  width: 100px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  margin: 1.5rem auto;
+}
+
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  max-width: 720px;
+  width: 100%;
+  margin: 1.5rem auto;
+}
+
+.player-slot {
+  border: 1px solid rgba(245,166,35,0.15);
+  background: rgba(232,93,4,0.04);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  min-height: 100px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.5rem;
+}
+
+.player-slot:hover {
+  border-color: rgba(245,166,35,0.5);
+  background: rgba(232,93,4,0.1);
+  transform: translateY(-2px);
+}
+
+.player-slot.filled {
+  border-color: rgba(245,166,35,0.4);
+  background: rgba(245,166,35,0.06);
+}
+
+.player-slot.filled:hover { transform: none; }
+
+.slot-icon { font-size: 1.8rem; }
+.slot-name {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.slot-role {
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.slot-score {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--orange);
+  margin-top: 0.3rem;
+}
+
+.add-player-btn {
+  font-size: 1.5rem;
+  color: var(--dim);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  padding: 0.9rem 2.5rem;
+  border: 1px solid rgba(245,166,35,0.3);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-block;
+}
+
+.btn:hover, .btn.primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #000;
+}
+
+.btn.danger {
+  border-color: rgba(157,2,8,0.4);
+  color: #e74c3c;
+}
+.btn.danger:hover {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+}
+
+.btn-row {
+  display: flex; gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+/* ── MODALS ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--ash);
+  border: 1px solid rgba(245,166,35,0.2);
+  padding: 2.5rem;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+.modal h2 {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+}
+.modal input, .modal select {
+  width: 100%;
+  background: rgba(245,166,35,0.04);
+  border: 1px solid rgba(245,166,35,0.2);
+  color: var(--bone);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.modal input:focus, .modal select:focus {
+  border-color: var(--orange);
+}
+.modal select option { background: #111; }
+.role-desc {
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+  min-height: 1.5em;
+}
+
+/* ── GAME SCREEN ── */
+#screen-game {
+  padding: 0;
+  flex-direction: column;
+}
+
+.game-header {
+  background: rgba(0,0,0,0.9);
+  border-bottom: 1px solid rgba(245,166,35,0.12);
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  position: sticky; top: 0; z-index: 50;
+}
+
+.game-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.round-info {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--orange);
+  letter-spacing: 0.1em;
+}
+
+.scoreboard-mini {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+}
+
+.score-chip {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+}
+.score-chip span { color: var(--gold); }
+
+/* ── GAME MAIN ── */
+.game-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 0;
+  min-height: 0;
+}
+
+@media (max-width: 700px) {
+  .game-main { grid-template-columns: 1fr; }
+  .game-sidebar { display: none; }
+}
+
+.game-center {
+  padding: 1.5rem;
+  border-right: 1px solid rgba(245,166,35,0.08);
+  overflow-y: auto;
+}
+
+.game-sidebar {
+  padding: 1.2rem;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.3);
+}
+
+/* ── PHASE CARDS ── */
+.phase-banner {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.phase-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.5em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.phase-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  letter-spacing: 0.1em;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.phase-desc {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--bone); opacity: 0.6;
+  margin-top: 0.5rem;
+  max-width: 400px;
+  margin-left: auto; margin-right: auto;
+}
+
+/* ── CARD DECK ── */
+.card-area {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.burn-card {
+  border: 1px solid rgba(245,166,35,0.18);
+  background: rgba(232,93,4,0.04);
+  padding: 1.5rem;
+  position: relative;
+  transition: all 0.3s;
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.burn-card.active-card {
+  border-color: rgba(245,166,35,0.5);
+  background: rgba(232,93,4,0.09);
+  box-shadow: 0 0 30px rgba(232,93,4,0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.card-type {
+  font-size: 0.48rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.card-points {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--gold);
+  background: rgba(245,166,35,0.08);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(245,166,35,0.2);
+}
+
+.card-text {
+  font-family: 'IM Fell English', serif;
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  line-height: 1.6;
+  color: var(--bone);
+  margin-bottom: 1rem;
+}
+
+.card-prompt {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  text-transform: uppercase;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(245,166,35,0.2);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.25s;
+}
+
+.action-btn:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #000;
+}
+
+.action-btn.burn-btn {
+  border-color: rgba(157,2,8,0.4);
+  color: #e74c3c;
+}
+.action-btn.burn-btn:hover {
+  background: #9d0208;
+  border-color: #9d0208;
+  color: #fff;
+}
+
+/* ── ORACLE AREA ── */
+.oracle-section {
+  margin-top: 1.5rem;
+  border: 1px solid rgba(245,166,35,0.1);
+  background: rgba(0,0,0,0.4);
+  padding: 1.2rem;
+}
+
+.oracle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.oracle-label {
+  font-size: 0.48rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.oracle-status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--dim);
+  display: inline-block;
+  margin-right: 0.4rem;
+  transition: background 0.3s;
+}
+.oracle-status-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+.oracle-output {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--bone);
+  opacity: 0.8;
+  line-height: 1.7;
+  min-height: 2.5rem;
+  white-space: pre-wrap;
+}
+
+.oracle-input-row {
+  display: flex; gap: 0.5rem; margin-top: 0.8rem;
+}
+
+.oracle-input {
+  flex: 1;
+  background: rgba(245,166,35,0.04);
+  border: 1px solid rgba(245,166,35,0.15);
+  color: var(--bone);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  outline: none;
+}
+.oracle-input:focus { border-color: var(--orange); }
+.oracle-input::placeholder { color: var(--dim); }
+
+/* ── SIDEBAR ── */
+.sidebar-section {
+  margin-bottom: 1.5rem;
+}
+.sidebar-title {
+  font-size: 0.45rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(245,166,35,0.08);
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.player-row.current-turn {
+  background: rgba(245,166,35,0.04);
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--orange);
+}
+
+.player-emoji { font-size: 1.1rem; }
+.player-info { flex: 1; }
+.player-name-sm {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: var(--bone);
+  text-transform: uppercase;
+}
+.player-role-sm {
+  font-size: 0.45rem;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+.player-score-sm {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+}
+
+.egg-display {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+}
+.egg-icon {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  transition: all 0.3s;
+}
+.egg-icon.hatched { opacity: 0.3; filter: grayscale(1); }
+
+/* ── LOG ── */
+.game-log {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.log-entry { 
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+  line-height: 1.5;
+}
+.log-entry .log-actor { color: var(--orange); }
+.log-entry .log-crow { color: var(--gold); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes burnIn {
+  from { opacity: 0; transform: scale(0.96); filter: blur(8px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes crowIn {
+  0% { opacity: 0; transform: translateY(-20px) scale(1.3); }
+  60% { opacity: 1; transform: translateY(4px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ── END SCREEN ── */
+#screen-end {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(157,2,8,0.1) 0%, transparent 70%);
+}
+
+.end-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(2rem, 7vw, 4rem);
+  letter-spacing: 0.15em;
+  background: linear-gradient(135deg, var(--gold), var(--orange), var(--deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: burnIn 1s ease forwards;
+}
+
+.winner-crown { font-size: clamp(3rem, 10vw, 6rem); animation: crowIn 1s 0.5s ease both; display: block; }
+
+.final-board {
+  max-width: 480px; width: 100%;
+  margin: 2rem auto;
+  border: 1px solid rgba(245,166,35,0.2);
+}
+
+.final-row {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(245,166,35,0.08);
+  gap: 1rem;
+}
+.final-row.winner-row {
+  background: rgba(245,166,35,0.06);
+  border-left: 3px solid var(--gold);
+}
+.final-rank {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--dim);
+  width: 2rem;
+}
+.final-rank.gold-rank { color: var(--gold); }
+.final-player-name {
+  flex: 1;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.final-score {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+  color: var(--orange);
+}
+.final-crow {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--ash);
+  border: 1px solid rgba(245,166,35,0.3);
+  padding: 0.8rem 2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  z-index: 2000;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── TURN INDICATOR ── */
+.turn-banner {
+  background: rgba(232,93,4,0.12);
+  border: 1px solid rgba(232,93,4,0.25);
+  padding: 0.6rem 1.2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.turn-arrow {
+  color: var(--orange);
+  font-size: 1.1rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.turn-text {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.turn-player {
+  color: var(--gold);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ── WAITING ── */
+.waiting-state {
+  opacity: 0.4;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="ember-canvas"></canvas>
+
+<!-- ══════════════════ LOBBY ══════════════════ -->
+<div id="screen-lobby" class="screen active">
+  <div class="lobby-logo">🪶 BurnCrow</div>
+  <div class="lobby-sub">Burn the Old · Crow the New</div>
+  <div class="rule-line"></div>
+  <p style="font-size:0.55rem;letter-spacing:0.3em;color:var(--dim);text-transform:uppercase;margin-bottom:1.5rem;">Family Ritual · 18+ · 2–6 Players</p>
+
+  <div class="player-grid" id="player-grid">
+    <!-- Slots filled dynamically -->
+  </div>
+
+  <div class="btn-row">
+    <button class="btn primary" id="start-game-btn" style="display:none" onclick="startGame()">🔥 Begin the Ritual</button>
+    <button class="btn" onclick="resetLobby()">↺ Reset</button>
+  </div>
+
+  <p id="lobby-hint" style="margin-top:1rem;font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.15em;color:var(--dim);">Click a slot to add a player · Minimum 2</p>
+</div>
+
+<!-- ══════════════════ GAME ══════════════════ -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="game-title">🪶 BurnCrow</div>
+    <div class="round-info" id="round-display">ROUND 1 · BURN PHASE</div>
+    <div class="scoreboard-mini" id="mini-scores"></div>
+    <button class="btn" style="padding:0.4rem 0.8rem;font-size:0.5rem" onclick="confirmEndGame()">Exit</button>
+  </div>
+
+  <div class="game-main">
+    <div class="game-center" id="game-center">
+      <!-- Turn banner + card rendered here -->
+    </div>
+    <div class="game-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Players</div>
+        <div id="sidebar-players"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Oracle — :7701</div>
+        <div class="oracle-section">
+          <div class="oracle-header">
+            <span class="oracle-label"><span class="oracle-status-dot" id="oracle-dot"></span>Oracle</span>
+            <span style="font-family:'Share Tech Mono',monospace;font-size:0.5rem;color:var(--dim)" id="oracle-model-label">offline</span>
+          </div>
+          <div class="oracle-output" id="oracle-out">Ask the oracle for guidance...</div>
+          <div class="oracle-input-row">
+            <input class="oracle-input" id="oracle-input" placeholder="Ask the oracle..." onkeydown="if(event.key==='Enter')askOracle()">
+            <button class="action-btn" onclick="askOracle()">▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Ritual Log</div>
+        <div class="game-log" id="game-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ END SCREEN ══════════════════ -->
+<div id="screen-end" class="screen">
+  <div id="end-content"></div>
+</div>
+
+<!-- ══════════════════ MODALS ══════════════════ -->
+<div class="modal-overlay" id="add-player-modal">
+  <div class="modal">
+    <h2>Add Player</h2>
+    <input type="text" id="player-name-input" placeholder="Your name..." maxlength="18" autofocus>
+    <select id="player-role-select" onchange="updateRoleDesc()">
+      <option value="chicken">🐔 Chicken — Gatherer</option>
+      <option value="roaster">🔥 Roaster — Burner</option>
+      <option value="oracle">🪄 Oracle Listener — Seer</option>
+      <option value="crow">🪶 Crow — Sovereign</option>
+      <option value="farmer">🧑‍🌾 Egg Farmer — Cultivator</option>
+    </select>
+    <div class="role-desc" id="role-desc-text">Collect eggs, learn the fire. Every legend starts here.</div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="confirmAddPlayer()">Join the Ritual</button>
+      <button class="btn" onclick="closeModal('add-player-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-body" style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--mid);margin-bottom:1.5rem;line-height:1.7"></p>
+    <div class="btn-row">
+      <button class="btn danger" id="confirm-yes-btn">Confirm</button>
+      <button class="btn" onclick="closeModal('confirm-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="result-modal">
+  <div class="modal">
+    <div id="result-icon" style="font-size:2.5rem;margin-bottom:1rem"></div>
+    <h2 id="result-title"></h2>
+    <p id="result-body" style="font-family:'IM Fell English',serif;font-style:italic;color:var(--bone);opacity:0.7;margin-bottom:1.5rem;font-size:0.9rem;line-height:1.7"></p>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--gold);margin-bottom:1.5rem" id="result-reward"></div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="nextTurn()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// GAME DATA
+// ══════════════════════════════════════════
+
+const ROLES = {
+  chicken:  { emoji: '🐔', desc: 'Collect eggs, learn the fire. Every legend starts here.', bonus: 'egg', multiplier: 1 },
+  roaster:  { emoji: '🔥', desc: 'You burn what no longer serves. Chaos is your currency.', bonus: 'burn', multiplier: 1.3 },
+  oracle:   { emoji: '🪄', desc: 'You listen where others speak. The oracle rewards patience.', bonus: 'wisdom', multiplier: 1.2 },
+  crow:     { emoji: '🪶', desc: 'Fully sovereign. You earn for your community. The peak.', bonus: 'crow', multiplier: 1.5 },
+  farmer:   { emoji: '🧑‍🌾', desc: 'Plant seeds. Harvest value. Patience compounds.', bonus: 'grow', multiplier: 1.4 }
+};
+
+const BURN_CARDS = [
+  // — TRUTH BURNS —
+  { type: 'TRUTH BURN', category: 'truth', text: 'Name one belief you held five years ago that you've since burned. What replaced it?', prompt: 'Speak it or pay 5 $CROW to skip', points: 20, crowBonus: 15 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'What's a habit, job, or relationship you know you need to release but haven't yet?', prompt: 'Name it publicly or draw a Crow Card', points: 25, crowBonus: 20 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'When did you last compromise your values for comfort? What would you do differently?', prompt: 'Speak truth or pay the burn tax', points: 30, crowBonus: 25 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'What's something you've never told your family that they might actually respect you more for?', prompt: 'Share or dare another player to match it', points: 35, crowBonus: 30 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'What's one way you've been playing it safe when you knew you should've bet bigger?', prompt: 'Confess or challenge the Roaster', points: 20, crowBonus: 15 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'Who in this room has influenced you most, and have you told them?', prompt: 'Say it now or burn 10 $CROW', points: 25, crowBonus: 20 },
+  { type: 'TRUTH BURN', category: 'truth', text: 'What's a dream you quietly abandoned? Is it actually dead, or just buried?', prompt: 'Dig it up or forfeit your turn', points: 30, crowBonus: 25 },
+
+  // — CROW DARES —
+  { type: 'CROW DARE', category: 'dare', text: 'The player to your left must call someone outside this room and say: "I just want you to know I appreciate you." Right now.', prompt: 'Do it or lose 30 $CROW', points: 40, crowBonus: 35 },
+  { type: 'CROW DARE', category: 'dare', text: 'Pick someone at the table. You have 60 seconds to teach them one skill you have that they don't. Go.', prompt: 'Timer starts now', points: 20, crowBonus: 15 },
+  { type: 'CROW DARE', category: 'dare', text: 'Write down your single biggest financial goal. Read it out loud. The table votes: Achievable or Dreaming?', prompt: 'Both options earn CROW', points: 25, crowBonus: 20 },
+  { type: 'CROW DARE', category: 'dare', text: 'Stand up. Pitch BurnCrow to the room in 90 seconds as if they've never heard of it. Make them want in.', prompt: 'Best pitch wins 50 bonus $CROW', points: 30, crowBonus: 50 },
+  { type: 'CROW DARE', category: 'dare', text: 'Without using your phone, describe your long-term vision for this family 10 years from now. In detail.', prompt: 'Silence after earns double CROW', points: 35, crowBonus: 30 },
+  { type: 'CROW DARE', category: 'dare', text: 'Negotiate with another player. You want something they have (their eggs, their points, their next turn). Convince them.', prompt: 'Any deal you agree on is binding', points: 30, crowBonus: 25 },
+
+  // — EGG EVENTS —
+  { type: 'EGG EVENT', category: 'egg', text: '🥚 The Black Egg hatches. Everyone collects 1 Egg NFT. These convert to 10 $CROW each at game end.', prompt: 'Claim your egg', points: 10, crowBonus: 10 },
+  { type: 'EGG EVENT', category: 'egg', text: '🥚 Rare Gold Egg drop. One player — chosen by the Oracle — earns a 3x multiplier on their next action.', prompt: 'Ask the oracle who receives the Gold Egg', points: 15, crowBonus: 15 },
+  { type: 'EGG EVENT', category: 'egg', text: '🥚 Egg Auction. The player with the most eggs must sell one to the lowest bidder. Bid in $CROW.', prompt: 'Auction begins now', points: 20, crowBonus: 20 },
+
+  // — BURN RITUALS —
+  { type: 'BURN RITUAL', category: 'ritual', text: 'Sacrifice: You may permanently burn one of your eggs to double your points for this round.', prompt: 'The fire takes. The fire gives.', points: 0, crowBonus: 0 },
+  { type: 'BURN RITUAL', category: 'ritual', text: 'The Crow Speaks: Ask the Oracle any question about the group. It answers publicly. Everyone earns 15 $CROW.', prompt: 'What burns the loudest?', points: 15, crowBonus: 15 },
+  { type: 'BURN RITUAL', category: 'ritual', text: 'Autophagy Round: Every player names one "old thing" they want to release before the next round. The group votes: Real or Performance?', prompt: 'Real burns earn 30 $CROW. Performance burns earn nothing.', points: 30, crowBonus: 30 },
+  { type: 'BURN RITUAL', category: 'ritual', text: 'Mirror Ritual: Turn to the player with the least points. Tell them one genuine strength the rest of us might overlook.', prompt: 'Honesty is the only currency here.', points: 25, crowBonus: 20 },
+
+  // — WATER MEMORY (philosophical) —
+  { type: 'WATER MEMORY', category: 'wisdom', text: '"Water remembers every shape it has held." — Name a version of yourself that no longer exists but shaped who you are today.', prompt: 'The deeper the memory, the more $CROW earned', points: 35, crowBonus: 30 },
+  { type: 'WATER MEMORY', category: 'wisdom', text: 'The system asks: What have you been building in the dark? What work is happening that no one sees yet?', prompt: 'Share your invisible project', points: 30, crowBonus: 25 },
+  { type: 'WATER MEMORY', category: 'wisdom', text: 'The oracle cycles: If you could rewrite one rule your household lives by, what would it be and why?', prompt: 'The table votes to adopt or reject it — ceremonially', points: 40, crowBonus: 35 },
+  { type: 'WATER MEMORY', category: 'wisdom', text: 'Mobius Loop: You are the same person in a loop for 10 more years. What breaks the loop?', prompt: 'Name the pattern. Name the exit.', points: 35, crowBonus: 30 },
+
+  // — CROW WILDCARD —
+  { type: '🪶 CROW WILD', category: 'wild', text: 'STEAL: Take 25 $CROW from any player. They may immediately respond with a truth to earn it back.', prompt: 'War of words is encouraged', points: 0, crowBonus: 25 },
+  { type: '🪶 CROW WILD', category: 'wild', text: 'DOUBLE DOWN: Bet up to 50 of your $CROW on whether you can make the group laugh in 30 seconds. Majority rules.', prompt: 'Win doubles your bet. Lose forfeits it.', points: 0, crowBonus: 0 },
+  { type: '🪶 CROW WILD', category: 'wild', text: 'LEGACY CARD: You may pass 50 $CROW to any player and name a reason. The reason is read aloud by the Oracle.', prompt: 'The gift is remembered in the log', points: 0, crowBonus: 50 },
+];
+
+const PHASES = [
+  { name: 'BURN PHASE', desc: 'Face what must be released. The fire purifies.', icon: '🔥', cardsPerTurn: 1 },
+  { name: 'CROW PHASE', desc: 'Claim. Dare. Build. The crow earns in motion.', icon: '🪶', cardsPerTurn: 1 },
+  { name: 'WATER MEMORY', desc: 'Remember. Reflect. The past feeds the present.', icon: '💧', cardsPerTurn: 1 },
+  { name: 'EGG HARVEST', desc: 'Count your eggs. The oracle speaks the final truth.', icon: '🥚', cardsPerTurn: 1 },
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  players: [],
+  currentTurn: 0,
+  round: 1,
+  phase: 0,
+  maxRounds: 4,
+  gameLog: [],
+  oracleConnected: false,
+  activeCard: null,
+  cardHistory: [],
+};
+
+// ══════════════════════════════════════════
+// EMBER CANVAS
+// ══════════════════════════════════════════
+(function initEmbers() {
+  const canvas = document.getElementById('ember-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 35; i++) spawnParticle(true);
+
+  function spawnParticle(random) {
+    particles.push({
+      x: random ? Math.random() * canvas.width : Math.random() * canvas.width,
+      y: random ? Math.random() * canvas.height : canvas.height + 10,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: -(Math.random() * 1.2 + 0.3),
+      life: random ? Math.random() : 0,
+      maxLife: Math.random() * 180 + 80,
+      size: Math.random() * 2.5 + 0.5,
+      hue: Math.random() * 30 + 10,
+    });
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (Math.random() < 0.3) spawnParticle(false);
+    particles = particles.filter(p => {
+      p.x += p.vx + Math.sin(p.life * 0.05) * 0.3;
+      p.y += p.vy;
+      p.life++;
+      const t = p.life / p.maxLife;
+      const a = t < 0.1 ? t * 10 : 1 - (t - 0.1) / 0.9;
+      ctx.globalAlpha = a * 0.55;
+      ctx.fillStyle = `hsl(${p.hue}, 95%, 65%)`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (1 - t * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+      return p.life < p.maxLife;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ══════════════════════════════════════════
+// LOBBY
+// ══════════════════════════════════════════
+let editingSlot = -1;
+
+function renderLobby() {
+  const grid = document.getElementById('player-grid');
+  grid.innerHTML = '';
+
+  state.players.forEach((p, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'player-slot filled';
+    slot.innerHTML = `
+      <div class="slot-icon">${ROLES[p.role].emoji}</div>
+      <div class="slot-name">${p.name}</div>
+      <div class="slot-role">${p.role}</div>
+      <div class="slot-score">0 $CROW</div>
+      <button onclick="removePlayer(${i})" style="position:absolute;top:0.4rem;right:0.4rem;background:none;border:none;color:var(--dim);cursor:pointer;font-size:0.7rem">✕</button>
+    `;
+    grid.appendChild(slot);
+  });
+
+  if (state.players.length < 6) {
+    const add = document.createElement('div');
+    add.className = 'player-slot';
+    add.onclick = () => openAddPlayer();
+    add.innerHTML = `<div class="add-player-btn">＋</div><div class="slot-role">Add Player</div>`;
+    grid.appendChild(add);
+  }
+
+  const startBtn = document.getElementById('start-game-btn');
+  const hint = document.getElementById('lobby-hint');
+  if (state.players.length >= 2) {
+    startBtn.style.display = 'inline-block';
+    hint.textContent = `${state.players.length} players ready · ${6 - state.players.length} slots remaining`;
+  } else {
+    startBtn.style.display = 'none';
+    hint.textContent = `Click a slot to add a player · Minimum 2`;
+  }
+}
+
+function openAddPlayer() {
+  document.getElementById('player-name-input').value = '';
+  document.getElementById('player-role-select').value = 'chicken';
+  updateRoleDesc();
+  openModal('add-player-modal');
+  setTimeout(() => document.getElementById('player-name-input').focus(), 100);
+}
+
+function updateRoleDesc() {
+  const role = document.getElementById('player-role-select').value;
+  document.getElementById('role-desc-text').textContent = ROLES[role].desc;
+}
+
+function confirmAddPlayer() {
+  const name = document.getElementById('player-name-input').value.trim();
+  if (!name) { showToast('Enter a name'); return; }
+  const role = document.getElementById('player-role-select').value;
+  state.players.push({
+    name, role,
+    crow: 100, eggs: 0, points: 0,
+    emoji: ROLES[role].emoji,
+    active: true,
+  });
+  closeModal('add-player-modal');
+  renderLobby();
+}
+
+function removePlayer(i) {
+  state.players.splice(i, 1);
+  renderLobby();
+}
+
+function resetLobby() {
+  state.players = [];
+  state.round = 1; state.phase = 0; state.currentTurn = 0;
+  state.gameLog = [];
+  renderLobby();
+}
+
+// ══════════════════════════════════════════
+// GAME START
+// ══════════════════════════════════════════
+function startGame() {
+  state.players.forEach(p => { p.crow = 100; p.eggs = 0; p.points = 0; });
+  state.currentTurn = 0;
+  state.round = 1;
+  state.phase = 0;
+  state.gameLog = [];
+  state.cardHistory = [];
+
+  showScreen('game');
+  checkOracle();
+  renderGameTurn();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// ORACLE
+// ══════════════════════════════════════════
+async function checkOracle() {
+  try {
+    const r = await fetch('http://localhost:7701/health', { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      const data = await r.json();
+      state.oracleConnected = true;
+      document.getElementById('oracle-dot').classList.add('live');
+      document.getElementById('oracle-model-label').textContent = data.model || 'connected';
+      appendLog('Oracle', 'oracle connected · ' + (data.model || 'ready'), 'oracle');
+    }
+  } catch {
+    state.oracleConnected = false;
+    document.getElementById('oracle-out').textContent = 'Oracle offline. Running in ritual mode.';
+    document.getElementById('oracle-model-label').textContent = 'offline';
+  }
+}
+
+async function askOracle(prompt) {
+  const input = document.getElementById('oracle-input');
+  const q = prompt || input.value.trim();
+  if (!q) return;
+  input.value = '';
+
+  const outEl = document.getElementById('oracle-out');
+  outEl.textContent = '...';
+
+  if (!state.oracleConnected) {
+    const responses = [
+      'The fire does not ask permission. Neither should you.',
+      'Burn what you carry. Crow what remains.',
+      'The egg knows its time. Do you know yours?',
+      'Water remembers every shape. What shape are you becoming?',
+      'Every crow was once a chicken who refused to stay one.',
+      'What you call loss, the flame calls transformation.',
+      'The black egg does not hatch for the impatient.',
+    ];
+    outEl.textContent = responses[Math.floor(Math.random() * responses.length)];
+    return;
+  }
+
+  try {
+    const r = await fetch('http://localhost:7701/ask?q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(30000) });
+    if (r.ok) {
+      const text = await r.text();
+      outEl.textContent = text;
+    }
+  } catch {
+    outEl.textContent = 'The oracle is silent. Try again.';
+  }
+}
+
+// ══════════════════════════════════════════
+// GAME TURN ENGINE
+// ══════════════════════════════════════════
+function renderGameTurn() {
+  updateHeader();
+  updateSidebar();
+  renderCenter();
+}
+
+function updateHeader() {
+  const phase = PHASES[state.phase];
+  document.getElementById('round-display').textContent =
+    `ROUND ${state.round} / ${state.maxRounds} · ${phase.name}`;
+
+  const mini = document.getElementById('mini-scores');
+  mini.innerHTML = state.players.map(p =>
+    `<span class="score-chip">${p.emoji} <span>${p.crow}</span>🪶</span>`
+  ).join('');
+}
+
+function updateSidebar() {
+  const p_list = document.getElementById('sidebar-players');
+  p_list.innerHTML = state.players.map((p, i) => `
+    <div class="player-row ${i === state.currentTurn ? 'current-turn' : ''}">
+      <div class="player-emoji">${p.emoji}</div>
+      <div class="player-info">
+        <div class="player-name-sm">${p.name}</div>
+        <div class="player-role-sm">${p.role}</div>
+        <div class="egg-display">${'🥚'.repeat(Math.min(p.eggs, 5))}${''.repeat(Math.max(0, p.eggs - 5))}</div>
+      </div>
+      <div>
+        <div class="player-score-sm">${p.crow} 🪶</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.45rem;color:var(--dim);text-align:right">${p.points}pts</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCenter() {
+  const center = document.getElementById('game-center');
+  const phase = PHASES[state.phase];
+  const player = state.players[state.currentTurn];
+
+  // Draw card
+  const card = drawCard();
+  state.activeCard = card;
+
+  center.innerHTML = `
+    <div class="turn-banner">
+      <span class="turn-arrow">▶</span>
+      <span class="turn-text">It's <span class="turn-player">${player.name}</span>'s turn · ${player.emoji}</span>
+    </div>
+
+    <div class="phase-banner">
+      <div class="phase-label">Phase ${state.phase + 1} of ${PHASES.length}</div>
+      <div class="phase-title">${phase.icon} ${phase.name}</div>
+      <div class="phase-desc">${phase.desc}</div>
+    </div>
+
+    <div class="card-area">
+      <div class="burn-card active-card" id="active-card">
+        <div class="card-header">
+          <span class="card-type">${card.type}</span>
+          <span class="card-points">+${card.points} pts · +${card.crowBonus} 🪶</span>
+        </div>
+        <div class="card-text">${card.text}</div>
+        <div class="card-prompt">📜 ${card.prompt}</div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="completeCard(true)">✓ Done — Earn Reward</button>
+          <button class="action-btn burn-btn" onclick="completeCard(false)">✗ Burn / Skip (−20 🪶)</button>
+          <button class="action-btn" onclick="redrawCard()">↺ Redraw (−10 🪶)</button>
+          ${card.category === 'egg' ? `<button class="action-btn" onclick="claimEgg()">🥚 Claim Egg</button>` : ''}
+          ${card.category === 'dare' ? `<button class="action-btn" onclick="callForVote()">🗳 Group Vote</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function drawCard() {
+  const phase = PHASES[state.phase].name;
+  let pool;
+  if (phase === 'BURN PHASE') pool = BURN_CARDS.filter(c => ['truth','ritual'].includes(c.category));
+  else if (phase === 'CROW PHASE') pool = BURN_CARDS.filter(c => ['dare','wild'].includes(c.category));
+  else if (phase === 'WATER MEMORY') pool = BURN_CARDS.filter(c => c.category === 'wisdom');
+  else pool = BURN_CARDS.filter(c => c.category === 'egg');
+
+  if (!pool.length) pool = BURN_CARDS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function completeCard(success) {
+  const player = state.players[state.currentTurn];
+  const card = state.activeCard;
+  const multiplier = ROLES[player.role].multiplier;
+
+  if (success) {
+    const crowEarned = Math.round(card.crowBonus * multiplier);
+    const ptsEarned = Math.round(card.points * multiplier);
+    player.crow += crowEarned;
+    player.points += ptsEarned;
+    if (card.category === 'egg') player.eggs++;
+
+    showResult(
+      '✓', 'Crow Earned',
+      `"${card.text.substring(0, 60)}..."`,
+      `+${crowEarned} $CROW · +${ptsEarned} pts${card.category === 'egg' ? ' · +1 🥚' : ''}`,
+      player
+    );
+    appendLog(player.name, `earned +${crowEarned} 🪶 · ${card.type}`, 'crow');
+  } else {
+    player.crow = Math.max(0, player.crow - 20);
+    showResult(
+      '🔥', 'Burned',
+      'You passed on the flame. The fire takes 20 $CROW.',
+      `-20 $CROW`,
+      player
+    );
+    appendLog(player.name, `skipped — burned 20 🪶`, 'burn');
+  }
+}
+
+function redrawCard() {
+  const player = state.players[state.currentTurn];
+  if (player.crow < 10) { showToast('Not enough $CROW to redraw'); return; }
+  player.crow -= 10;
+  appendLog(player.name, 'paid 10 🪶 to redraw', '');
+  renderCenter();
+}
+
+function claimEgg() {
+  const player = state.players[state.currentTurn];
+  player.eggs++;
+  player.crow += 10;
+  showToast(`${player.name} claimed a 🥚 +10 $CROW`);
+  appendLog(player.name, 'claimed an egg 🥚', 'egg');
+}
+
+function callForVote() {
+  showToast('Group votes! Majority decides if the dare was completed.');
+}
+
+function showResult(icon, title, body, reward, player) {
+  document.getElementById('result-icon').textContent = icon;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-body').textContent = body;
+  document.getElementById('result-reward').textContent = reward;
+  openModal('result-modal');
+}
+
+function nextTurn() {
+  closeModal('result-modal');
+
+  state.currentTurn = (state.currentTurn + 1) % state.players.length;
+
+  // End of round
+  if (state.currentTurn === 0) {
+    state.phase = (state.phase + 1) % PHASES.length;
+    if (state.phase === 0) {
+      state.round++;
+      if (state.round > state.maxRounds) {
+        endGame();
+        return;
+      }
+    }
+    appendLog('System', `— ${PHASES[state.phase].name} begins —`, 'oracle');
+  }
+
+  renderGameTurn();
+}
+
+function appendLog(actor, msg, type) {
+  const log = document.getElementById('game-log');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+
+  let actorClass = '';
+  if (type === 'crow') actorClass = 'log-crow';
+  else if (type === 'oracle') actorClass = 'log-actor';
+
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  entry.innerHTML = `<span class="${actorClass}">${actor}</span> · ${msg} <span style="opacity:0.3;float:right">${time}</span>`;
+  log.insertBefore(entry, log.firstChild);
+
+  // Keep log short
+  while (log.children.length > 20) log.removeChild(log.lastChild);
+}
+
+// ══════════════════════════════════════════
+// END GAME
+// ══════════════════════════════════════════
+function endGame() {
+  // Convert eggs to CROW
+  state.players.forEach(p => { p.crow += p.eggs * 10; });
+
+  const sorted = [...state.players].sort((a, b) => b.crow - a.crow);
+  const winner = sorted[0];
+
+  showScreen('end');
+
+  const end = document.getElementById('end-content');
+  end.innerHTML = `
+    <div style="animation:fadeUp 0.8s ease forwards">
+      <p style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.4em;color:var(--dim);text-transform:uppercase;margin-bottom:1rem">The Ritual is Complete</p>
+      <div class="end-title">🪶 ${winner.name} Crows</div>
+      <div class="winner-crown">${winner.emoji}</div>
+      <p style="font-family:'IM Fell English',serif;font-style:italic;font-size:0.95rem;color:var(--bone);opacity:0.6;margin-bottom:2rem;letter-spacing:0.15em">The fire chose its keeper.</p>
+    </div>
+
+    <div class="final-board">
+      ${sorted.map((p, i) => `
+        <div class="final-row ${i === 0 ? 'winner-row' : ''}">
+          <div class="final-rank ${i === 0 ? 'gold-rank' : ''}">${['👑','②','③','④','⑤','⑥'][i]}</div>
+          <div class="final-player-name">${p.emoji} ${p.name}</div>
+          <div class="final-crow">${p.eggs} 🥚</div>
+          <div class="final-score">${p.crow} 🪶</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="btn-row" style="margin-top:2rem">
+      <button class="btn primary" onclick="playAgain()">🔥 Burn Again</button>
+      <button class="btn" onclick="showScreen('lobby')">← Lobby</button>
+    </div>
+  `;
+}
+
+function playAgain() {
+  state.players.forEach(p => { p.crow = 100; p.eggs = 0; p.points = 0; });
+  state.round = 1; state.phase = 0; state.currentTurn = 0;
+  state.gameLog = [];
+  startGame();
+}
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function confirmEndGame() {
+  document.getElementById('confirm-title').textContent = 'End the Ritual?';
+  document.getElementById('confirm-body').textContent = 'All progress will be lost. Are you sure you want to leave the ritual?';
+  document.getElementById('confirm-yes-btn').onclick = () => { closeModal('confirm-modal'); showScreen('lobby'); };
+  openModal('confirm-modal');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+// Init
+renderLobby();
+</script>
+</body>
+</html>

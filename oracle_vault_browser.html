@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ORACLE VAULT — Version Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--void:#010005;--soul:#bb66ff;--ember:#ff5500;--alive:#00ff9d;--warn:#ffcc00;--text:#c0aede;--muted:#483860;--bdr:rgba(180,80,255,.15);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--void);color:var(--text);font-family:'Space Mono',monospace;padding:24px;min-height:100vh;}
+h1{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.15em;color:var(--ember);margin-bottom:4px;}
+.sub{font-size:9px;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:28px;}
+table{width:100%;border-collapse:collapse;font-size:9px;}
+th{font-size:7px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--bdr);text-align:left;}
+td{padding:7px 10px;border-bottom:1px solid rgba(180,80,255,.06);vertical-align:top;}
+tr.latest td{background:rgba(0,255,157,.03);}
+tr:hover td{background:rgba(180,80,255,.05);}
+td.note{color:var(--muted);font-style:italic;max-width:260px;}
+a{color:var(--soul);text-decoration:none;font-size:8px;letter-spacing:.1em;margin-right:8px;}
+a:hover{color:var(--ember);}
+.stats{display:flex;gap:24px;margin-bottom:20px;}
+.stat{background:rgba(180,80,255,.05);border:1px solid var(--bdr);padding:10px 16px;}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--soul);}
+.stat-l{font-size:7px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+</style>
+</head>
+<body>
+<h1>ORACLE VAULT</h1>
+<div class="sub">Version Library · Evolution Archive · 2026-03-11 08:01:40</div>
+<div class="stats">
+  <div class="stat"><div class="stat-n">0</div><div class="stat-l">Files Tracked</div></div>
+  <div class="stat"><div class="stat-n">0</div><div class="stat-l">Total Versions</div></div>
+  <div class="stat"><div class="stat-n">0.0 MB</div><div class="stat-l">Archive Size</div></div>
+</div>
+<table>
+  <thead><tr>
+    <th>File</th><th>Version</th><th>Archived</th><th>Size</th><th>Lines</th><th>Note</th><th>Status</th><th>Actions</th>
+  </tr></thead>
+  <tbody><tr><td colspan="8" style="text-align:center;color:#483860;padding:20px">No versions archived yet</td></tr></tbody>
+</table>
+<script>
+function restore(file, ver){
+  if(!confirm('Restore '+file+' to '+ver+'? Current version will be archived first.')) return;
+  fetch('/proxy/vault/restore?file='+encodeURIComponent(file)+'&version='+ver)
+    .then(r=>r.text()).then(t=>{alert(t); location.reload();})
+    .catch(()=>alert('Run: python3 ~/oracle/oracle_vault.py restore '+file+' '+ver));
+}
+</script>
+</body>
+</html>

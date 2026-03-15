@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oracle Society — Body Monitor</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Cinzel:wght@400;600&display=swap");
+:root{--void:#010b08;--deep:#021410;--dark:#041f18;--mid:#063328;--rim:#0a4a3a;--glow:#00ff9d;--glow2:#00d4ff;--water:#00aaff;--warn:#ff9500;--danger:#ff3b30;--hold:#888;--buy:#00ff9d;--sell:#ff3b30;--gold:#ffd700;--text:#a8d8c8;--dim:#3a6a5a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--void);color:var(--text);font-family:"Space Mono",monospace;font-size:11px;min-height:100vh;}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--dark) 1px,transparent 1px),linear-gradient(90deg,var(--dark) 1px,transparent 1px);background-size:40px 40px;opacity:.4;pointer-events:none;z-index:0;}
+.layout{position:relative;z-index:1;display:grid;grid-template-columns:260px 1fr 260px;grid-template-rows:auto 1fr auto;gap:1px;min-height:100vh;background:var(--rim);}
+header{grid-column:1/-1;background:var(--deep);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rim);}
+.title{font-family:"Cinzel",serif;font-size:17px;color:var(--glow);letter-spacing:4px;text-shadow:0 0 20px rgba(0,255,157,.5);}
+.title span{color:var(--dim);font-weight:400;}
+.hmeta{display:flex;gap:20px;align-items:center;}
+.badge{font-size:9px;letter-spacing:2px;padding:4px 10px;border-radius:2px;font-weight:700;transition:all .5s;}
+.badge.HEALTHY{background:rgba(0,255,157,.15);color:var(--glow);border:1px solid var(--glow);box-shadow:0 0 12px rgba(0,255,157,.3);}
+.badge.DEGRADED{background:rgba(255,149,0,.15);color:var(--warn);border:1px solid var(--warn);}
+.badge.CRITICAL{background:rgba(255,59,48,.15);color:var(--danger);border:1px solid var(--danger);animation:cp 1s ease-in-out infinite;}
+.badge.STARTING{background:rgba(0,212,255,.1);color:var(--glow2);border:1px solid var(--glow2);}
+@keyframes cp{0%,100%{box-shadow:0 0 8px rgba(255,59,48,.3);}50%{box-shadow:0 0 20px rgba(255,59,48,.7);}}
+.pcount{color:var(--dim);font-size:10px;} .pcount b{color:var(--glow);}
+.panel{background:var(--deep);overflow:hidden;}
+.ph{padding:9px 14px;border-bottom:1px solid var(--rim);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;}
+.ph .a{color:var(--glow);}
+.pb{padding:10px 14px;}
+#cp{grid-column:1;grid-row:2;}
+.cr{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(10,74,58,.3);}
+.cr:last-child{border-bottom:none;}
+.cd{width:6px;height:6px;border-radius:50%;flex-shrink:0;transition:all .5s;}
+.cd.alive{background:var(--glow);box-shadow:0 0 6px var(--glow);animation:dp 3s ease-in-out infinite;}
+.cd.dead{background:var(--danger);}
+@keyframes dp{0%,100%{opacity:1;}50%{opacity:.4;}}
+.cn{flex:1;color:var(--text);font-size:10px;} .cn.dead{color:var(--dim);text-decoration:line-through;}
+.cp2{color:var(--dim);font-size:9px;} .cms{color:var(--glow);font-size:9px;min-width:36px;text-align:right;}
+.mid{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:1px;}
+.ss{background:var(--deep);flex:1;} .cs{background:var(--deep);flex:1;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;}
+.sc{background:var(--dark);border:1px solid var(--rim);border-radius:2px;padding:9px 11px;position:relative;overflow:hidden;transition:all .5s;}
+.sc::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;transition:all .5s;}
+.sc.BUY::before{background:var(--buy);box-shadow:0 0 8px var(--buy);}
+.sc.SELL::before{background:var(--sell);}
+.sc.HOLD::before{background:var(--hold);}
+.sc.WAIT::before{background:var(--glow2);}
+.ssym{font-size:13px;font-weight:700;color:#fff;letter-spacing:1px;}
+.ssig{font-size:11px;font-weight:700;letter-spacing:2px;margin-top:3px;}
+.ssig.BUY{color:var(--buy);text-shadow:0 0 8px var(--buy);}
+.ssig.SELL{color:var(--sell);}
+.ssig.HOLD{color:var(--hold);}
+.ssig.WAIT{color:var(--glow2);}
+.smeta{color:var(--dim);font-size:9px;margin-top:5px;line-height:1.6;}
+.sbar{height:2px;background:var(--rim);border-radius:1px;margin-top:5px;overflow:hidden;}
+.sfill{height:100%;background:var(--glow);border-radius:1px;transition:width 1s ease;}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;}
+.vc{background:var(--dark);border:1px solid var(--rim);padding:9px 11px;border-radius:2px;}
+.vs{font-size:11px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.vbr{display:flex;align-items:center;gap:5px;}
+.vl{font-size:8px;width:26px;color:var(--dim);}
+.vt{flex:1;height:4px;background:var(--rim);border-radius:2px;overflow:hidden;}
+.vf{height:100%;border-radius:2px;transition:width 1s ease;}
+.vf.BUY{background:var(--buy);} .vf.SELL{background:var(--sell);} .vf.HOLD{background:var(--dim);}
+.vc2{font-size:8px;color:var(--dim);width:22px;text-align:right;}
+.av{padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:4px;}
+.ac{font-size:8px;padding:2px 6px;border-radius:10px;background:var(--dark);border:1px solid var(--rim);color:var(--dim);}
+.ac.BUY{border-color:var(--buy);color:var(--buy);} .ac.SELL{border-color:var(--sell);color:var(--sell);}
+.rp{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:1px;}
+#bp{background:var(--deep);} #wp{background:var(--deep);flex:1;}
+.ptot{padding:10px 14px 7px;border-bottom:1px solid var(--rim);}
+.pval{font-family:"Cinzel",serif;font-size:20px;color:var(--glow);text-shadow:0 0 20px rgba(0,255,157,.4);}
+.ppnl{font-size:10px;margin-top:2px;} .ppnl.pos{color:var(--buy);} .ppnl.neg{color:var(--sell);}
+.hr{display:flex;align-items:center;justify-content:space-between;padding:5px 14px;border-bottom:1px solid rgba(10,74,58,.2);}
+.hsym{font-size:10px;font-weight:700;color:var(--text);} .hqty{font-size:9px;color:var(--dim);}
+.hval{font-size:10px;color:var(--glow);}
+.wb{padding:10px 14px;}
+.wfd{text-align:center;padding:14px 0;}
+.wm{font-family:"Cinzel",serif;font-size:15px;color:var(--water);text-shadow:0 0 16px rgba(0,170,255,.5);letter-spacing:3px;text-transform:uppercase;}
+.wfw{font-size:9px;letter-spacing:4px;color:var(--dim);text-transform:uppercase;margin-top:3px;}
+.tm{margin:10px 0;}
+.tl{display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-bottom:3px;}
+.tt{height:5px;background:var(--rim);border-radius:3px;overflow:hidden;}
+.tf{height:100%;border-radius:3px;transition:width 2s ease;background:linear-gradient(90deg,var(--water),var(--glow));}
+.wst{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;}
+.wsi{background:var(--dark);border:1px solid var(--rim);padding:5px 7px;border-radius:2px;}
+.wsil{font-size:8px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;}
+.wsiv{font-size:13px;color:var(--water);margin-top:1px;}
+footer{grid-column:1/-1;background:var(--deep);border-top:1px solid var(--rim);padding:7px 24px;display:flex;justify-content:space-between;font-size:9px;color:var(--dim);}
+.ok{color:var(--glow);} .err{color:var(--danger);}
+.ld{display:flex;align-items:center;justify-content:center;height:80px;color:var(--dim);font-size:10px;letter-spacing:3px;}
+</style>
+</head>
+<body>
+<div class="layout">
+<header>
+<div class="title">Oracle Society <span>/ Body Monitor</span></div>
+<div class="hmeta">
+<span class="pcount">PULSE <b id="pn">—</b></span>
+<span id="hb" class="badge STARTING">STARTING</span>
+<span id="ts" style="color:var(--dim);font-size:9px">—</span>
+</div>
+</header>
+<div class="panel" id="cp">
+<div class="ph"><span>Cells</span><span class="a" id="cs">—/—</span></div>
+<div class="pb" id="cb"><div class="ld">SCANNING</div></div>
+</div>
+<div class="mid">
+<div class="ss">
+<div class="ph"><span>Market Signals</span><span class="a" id="sa">—</span></div>
+<div id="sb"><div class="ld">READING</div></div>
+</div>
+<div class="cs">
+<div class="ph"><span>Society Consensus</span><span class="a" id="ca">—</span></div>
+<div id="cob"><div class="ld">DELIBERATING</div></div>
+<div id="avb" class="av"></div>
+</div>
+</div>
+<div class="rp">
+<div id="bp" class="panel">
+<div class="ph"><span>Portfolio</span><span class="a" id="ba">—</span></div>
+<div id="bb"><div class="ld">LOADING</div></div>
+</div>
+<div id="wp" class="panel">
+<div class="ph"><span>Digital Water</span><span class="a" id="wp2">—</span></div>
+<div class="wb" id="wob"><div class="ld">FLOWING</div></div>
+</div>
+</div>
+<footer>
+<span id="fs" class="ok">● connecting to localhost:8809…</span>
+<span>WaterMountain · Oracle Society · Digital Biology</span>
+<span id="fr">refresh in 10s</span>
+</footer>
+</div>
+<script>
+const B="http://localhost:8809",W="http://localhost:7704",WM="http://localhost:7705";
+let ec=0,cd=10;
+function ft(ts){if(!ts)return"—";return new Date(ts*1000).toLocaleTimeString("en-US",{hour12:false});}
+function fa(s){if(s===undefined)return"—";if(s<60)return s+"s ago";return Math.floor(s/60)+"m ago";}
+function fu(n){if(!n)return"$0";return"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function g(id){return document.getElementById(id);}
+
+function rCells(cells){
+  if(!cells||!Object.keys(cells).length)return;
+  const alive=Object.values(cells).filter(c=>c.alive).length,total=Object.keys(cells).length;
+  g("cs").textContent=alive+"/"+total;
+  const PORTS={market_brain:8800,virtual_bank:8802,society_board:8803,leaderboard:8804,coding_oracle:8805,board_sidecar:8806,creator_vault:8807,audit_agent:8808,ollama:11434,anvil:8545,digital_water:7704,nexus_oracle:7700,watermountain:7705};
+  g("cb").innerHTML=Object.entries(cells).map(([n,c])=>{
+    const p=c.port||PORTS[n]||"",ms=c.ms?c.ms+"ms":"";
+    return `<div class="cr"><div class="cd ${c.alive?"alive":"dead"}"></div><div class="cn ${c.alive?"":"dead"}">${n.replace(/_/g," ")}</div><div class="cp2">${p?":"+p:""}</div><div class="cms">${c.alive?ms:"✗"}</div></div>`;
+  }).join("");
+}
+
+function rSignals(sig){
+  if(!sig||!sig.symbols)return;
+  g("sa").textContent=fa(sig.age_s);
+  const h=Object.entries(sig.symbols).map(([sym,s])=>{
+    const sg=s.signal||s.sig||"HOLD",cf=s.conf||s.confidence||0,rsi=s.rsi?"RSI "+s.rsi.toFixed(1):"",arc=s.arc_pos!==undefined?"ARC "+s.arc_pos.toFixed(1):"";
+    return `<div class="sc ${sg}"><div class="ssym">${sym.replace("USDT","")}</div><div class="ssig ${sg}">${sg}</div><div class="smeta">${[rsi,arc].filter(Boolean).join(" · ")}<br>conf ${cf.toFixed?cf.toFixed(1):cf}%</div><div class="sbar"><div class="sfill" style="width:${Math.min(cf,100)}%"></div></div></div>`;
+  }).join("");
+  g("sb").innerHTML=`<div class="sg">${h}</div>`;
+}
+
+function rCons(con){
+  if(!con||!con.summary)return;
+  g("ca").textContent=fa(con.age_s);
+  const h=Object.entries(con.summary).map(([sym,v])=>{
+    const t=v.tallies||{},tot=Object.values(t).reduce((a,b)=>a+b,0)||1;
+    const bars=["BUY","SELL","HOLD"].map(x=>{const p=Math.round(((t[x]||0)/tot)*100);return `<div class="vbr"><div class="vl">${x}</div><div class="vt"><div class="vf ${x}" style="width:${p}%"></div></div><div class="vc2">${p}%</div></div>`;}).join("");
+    return `<div class="vc"><div class="vs">${sym.replace("USDT","")} <span style="color:var(--dim);font-size:8px">${v.votes||0}v</span></div><div class="vbs">${bars}</div></div>`;
+  }).join("");
+  g("cob").innerHTML=`<div class="cg">${h}</div>`;
+}
+
+function rBank(bk){
+  if(!bk)return;
+  const tv=bk.total_value||bk.total_usdt||0,pnl=bk.pnl||0,sign=pnl>=0?"+":"";
+  g("ba").textContent=fa(bk.age_s);
+  const h=Object.entries(bk.holdings||{}).map(([sym,v])=>{
+    const val=(v.qty||0)*(v.price||0);
+    return `<div class="hr"><div><div class="hsym">${sym.replace("USDT","")}</div><div class="hqty">${v.qty?.toFixed?v.qty.toFixed(4):v.qty} @ ${fu(v.price)}</div></div><div class="hval">${fu(val)}</div></div>`;
+  }).join("");
+  g("bb").innerHTML=`<div class="ptot"><div class="pval">${fu(tv)}</div><div class="ppnl ${pnl>=0?"pos":"neg"}">${sign}${fu(pnl)} PnL · ${bk.total_trades||0} trades</div></div>${h}`;
+}
+
+async function rWater(){
+  let d=null;
+  try{const r=await fetch(WM+"/flow",{signal:AbortSignal.timeout(3000)});d=await r.json();}catch(_){}
+  if(!d)try{const r=await fetch(W+"/cycle",{signal:AbortSignal.timeout(3000)});d=await r.json();}catch(_){}
+  if(!d)return;
+  const fl=d.flow||"still",tn=d.tension||0,mn=d.mineral||"patience",gw=d.groundwater||d.groundwater_entries||0,oc=d.ocean_drops||d.ocean_stats?.total_drops||0,pc=d.pulse||d.cycle_count||0;
+  g("wp2").textContent="cycle "+pc;
+  g("wob").innerHTML=`<div class="wfd"><div class="wm">${mn.toUpperCase()}</div><div class="wfw">flow · ${fl}</div></div><div class="tm"><div class="tl"><span>tension</span><span>${(tn*100).toFixed(1)}%</span></div><div class="tt"><div class="tf" style="width:${Math.min(tn*100,100)}%"></div></div></div><div class="wst"><div class="wsi"><div class="wsil">groundwater</div><div class="wsiv">${gw}</div></div><div class="wsi"><div class="wsil">ocean drops</div><div class="wsiv">${oc}</div></div><div class="wsi"><div class="wsil">arc</div><div class="wsiv">${d.arc?.toFixed?d.arc.toFixed(1):"—"}</div></div><div class="wsi"><div class="wsil">rsi</div><div class="wsiv">${d.rsi?.toFixed?d.rsi.toFixed(1):"—"}</div></div></div>`;
+}
+
+async function refresh(){
+  try{
+    const s=await(await fetch(B+"/state",{signal:AbortSignal.timeout(4000)})).json();
+    ec=0;
+    const h=s.body_health||"UNKNOWN";
+    g("hb").textContent=h; g("hb").className="badge "+h;
+    g("pn").textContent=s.pulse||0;
+    g("ts").textContent=ft(s.pulse_ts);
+    g("fs").className="ok"; g("fs").textContent="● connected · pulse "+ft(s.pulse_ts);
+    rCells(s.cells,s.dead_cells);
+    rSignals(s.signals);
+    rCons(s.consensus);
+    rBank(s.bank);
+    rWater();
+    const votes=s.consensus?.votes;
+    if(votes){
+      const ag={};
+      Object.values(votes).forEach(sym=>Object.entries(sym).forEach(([a,v])=>{if(!ag[a])ag[a]={};ag[a][v.vote]=(ag[a][v.vote]||0)+1;}));
+      g("avb").innerHTML=Object.entries(ag).map(([n,t])=>{const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];const v=top?top[0]:"HOLD";return `<div class="ac ${v}">${n}</div>`;}).join("");
+    }
+  }catch(e){
+    ec++;
+    g("fs").className="err"; g("fs").textContent="✗ cannot reach localhost:8809 — run: bash ~/oracle/start.sh";
+    g("hb").textContent="OFFLINE"; g("hb").className="badge CRITICAL";
+  }
+}
+
+refresh();
+setInterval(refresh,10000);
+setInterval(()=>{cd--;if(cd<=0)cd=10;g("fr").textContent="refresh in "+cd+"s";},1000);
+</script>
+</body>
+</html>

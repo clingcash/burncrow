@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — DEPLOY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;700&family=Barlow+Condensed:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #070605; --deep:  #0b0a09; --panel: #0f0e0d;
+  --b:     #1e1c1a; --ash:   #3a3630; --mist:  #6a6560;
+  --fog:   #9e9890; --cream: #c8c4b8;
+  --gold:  #d4a847; --gd:    #5a3c08; --gh:    #f0c060;
+  --green: #3a9e60; --red:   #c04848;
+  --teal:  #2eb8cc; --purple:#8a5aff;
+  --mono:  'IBM Plex Mono', monospace;
+  --bc:    'Barlow Condensed', sans-serif;
+  --sp:    'Space Mono', monospace;
+  --term:  #0d1117;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:var(--mono);font-size:12px;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9000;}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;height:38px;background:var(--deep);border-bottom:1px solid var(--b);flex-shrink:0;}
+.logo{font-family:var(--sp);font-size:14px;font-weight:700;color:var(--gold);letter-spacing:.05em;}
+.logo-sub{font-size:7px;letter-spacing:.18em;color:var(--mist);margin-left:2px;}
+.on-air{display:flex;align-items:center;gap:4px;font-size:8px;letter-spacing:.12em;color:var(--red);}
+.oadot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hright{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.url-pill{font-family:var(--sp);font-size:9px;color:var(--purple);border:1px solid rgba(138,90,255,.3);padding:2px 10px;cursor:pointer;}
+.url-pill:hover{background:rgba(138,90,255,.08);}
+#clock{font-family:var(--sp);font-size:12px;color:var(--gold);}
+
+/* ── THREE-COLUMN MAIN ── */
+#main{display:grid;grid-template-columns:1fr 300px 360px;flex:1;overflow:hidden;gap:1px;background:var(--b);}
+.col{background:var(--panel);display:flex;flex-direction:column;overflow:hidden;}
+.ch{padding:5px 12px;background:var(--deep);border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.cl{font-size:7px;letter-spacing:.16em;color:var(--mist);}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--ash);transition:background .3s;}
+.sdot.live{background:var(--green);box-shadow:0 0 4px var(--green);}
+.sdot.err{background:var(--red);}
+.scrollable{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ash) transparent;}
+.scrollable::-webkit-scrollbar{width:3px;}
+.scrollable::-webkit-scrollbar-thumb{background:var(--ash);}
+
+/* ── DROP ZONE ── */
+#dz{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;padding:32px 24px;cursor:pointer;position:relative;transition:background .2s;
+}
+#dz::before{content:'';position:absolute;inset:16px;border:1px dashed var(--ash);transition:all .3s;pointer-events:none;}
+#dz::after{
+  content:'';position:absolute;inset:16px;
+  background:
+    linear-gradient(var(--gold),var(--gold)) top left/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) top left/1px 16px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) top right/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) top right/1px 16px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom left/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom left/1px 16px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom right/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom right/1px 16px no-repeat;
+  pointer-events:none;opacity:.3;transition:opacity .3s;
+}
+#dz:hover::before,#dz.over::before{border-color:var(--gold);inset:10px;}
+#dz:hover::after,#dz.over::after{opacity:1;}
+#dz.ok::before{border-color:var(--green);border-style:solid;}
+#dz.err::before{border-color:var(--red);border-style:solid;}
+.dz-crow{font-size:44px;margin-bottom:14px;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(212,168,71,.2));}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#dz.over .dz-crow{animation:none;transform:translateY(-10px) scale(1.1);}
+.dz-title{font-family:var(--bc);font-weight:900;font-size:24px;letter-spacing:.07em;margin-bottom:10px;}
+.route-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;}
+.rp{font-size:8px;letter-spacing:.1em;padding:2px 8px;border:1px solid var(--b);color:var(--mist);}
+.rp strong{color:var(--gold);}
+.dz-hint{font-size:9px;color:var(--ash);letter-spacing:.08em;margin-bottom:16px;}
+.browse{background:none;border:1px solid var(--gd);color:var(--gd);font-family:var(--sp);font-size:9px;letter-spacing:.1em;padding:6px 20px;cursor:pointer;transition:all .2s;}
+.browse:hover{background:var(--gold);border-color:var(--gold);color:#000;}
+#fi{display:none;}
+#prog-wrap{position:absolute;bottom:16px;left:24px;right:24px;display:none;}
+#prog-wrap.vis{display:block;}
+.pl{font-size:8px;color:var(--ash);letter-spacing:.08em;margin-bottom:4px;}
+.pb-bg{height:2px;background:var(--b);}
+.pb{height:100%;background:var(--gold);width:0%;transition:width .3s;}
+
+/* Deploy stats */
+.dstats{display:flex;border-top:1px solid var(--b);flex-shrink:0;}
+.ds{flex:1;padding:8px;text-align:center;border-right:1px solid var(--b);}
+.ds:last-child{border-right:none;}
+.ds-v{font-family:var(--sp);font-size:15px;color:var(--gold);display:block;}
+.ds-l{font-size:7px;letter-spacing:.1em;color:var(--ash);margin-top:1px;display:block;}
+
+/* ── DEPLOY LOG ── */
+.log-entry{padding:8px 12px;border-bottom:1px solid rgba(30,28,26,.5);animation:si .2s ease forwards;opacity:0;}
+@keyframes si{to{opacity:1}}
+.le-t{font-size:8px;color:var(--mist);font-family:var(--sp);display:block;margin-bottom:2px;}
+.le-f{font-size:10px;color:var(--cream);}
+.le-p{font-size:8px;color:var(--ash);margin-top:1px;}
+.le-s{font-size:8px;margin-top:3px;display:flex;align-items:center;gap:4px;}
+.le-s.ok span{color:var(--green);}
+.le-s.er span{color:var(--red);}
+.le-s .d{width:4px;height:4px;border-radius:50%;}
+.le-s.ok .d{background:var(--green);box-shadow:0 0 4px var(--green);}
+.le-s.er .d{background:var(--red);}
+.rbadge{font-size:7px;padding:1px 5px;border:1px solid var(--teal);color:var(--teal);margin-left:4px;}
+
+/* ── PORT MAP ── */
+.pm-row{display:flex;align-items:center;padding:5px 12px;border-bottom:1px solid rgba(30,28,26,.4);font-size:9px;gap:8px;cursor:pointer;transition:background .15s;}
+.pm-row:hover{background:rgba(212,168,71,.03);}
+.pm-row:last-child{border-bottom:none;}
+.pm-port{font-family:var(--sp);font-size:10px;color:var(--gold);width:40px;flex-shrink:0;}
+.pm-svc{color:var(--fog);flex:1;}
+.pm-file{font-size:8px;color:var(--ash);}
+.pm-dot{width:5px;height:5px;border-radius:50%;background:var(--ash);flex-shrink:0;}
+.pm-dot.live{background:var(--green);box-shadow:0 0 4px var(--green);}
+.pm-dot.err{background:var(--red);}
+
+/* ── TERMINAL ── */
+#term-col{display:flex;flex-direction:column;}
+#term-output{
+  flex:1;background:var(--term);
+  font-family:var(--mono);font-size:11px;
+  padding:10px 12px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#333 transparent;
+  color:#cdd9e5;line-height:1.6;
+}
+#term-output::-webkit-scrollbar{width:3px;}
+#term-output::-webkit-scrollbar-thumb{background:#333;}
+.term-line{margin-bottom:1px;}
+.term-line.cmd{color:var(--gold);}
+.term-line.out{color:#adbac7;}
+.term-line.ok{color:var(--green);}
+.term-line.err{color:var(--red);}
+.term-line.info{color:var(--teal);}
+.term-line.warn{color:#e3b341;}
+.term-prompt{color:var(--green);margin-right:6px;}
+.term-cwd{color:var(--teal);margin-right:4px;}
+
+#term-input-row{
+  display:flex;align-items:center;
+  background:var(--term);border-top:1px solid #21262d;
+  padding:6px 10px;flex-shrink:0;gap:6px;
+}
+.term-ps1{font-size:11px;color:var(--green);white-space:nowrap;flex-shrink:0;}
+#term-input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--gold);font-family:var(--mono);font-size:11px;
+  caret-color:var(--gold);
+}
+#term-input::placeholder{color:#444;}
+
+/* Quick command buttons */
+#quick-cmds{
+  display:flex;flex-wrap:wrap;gap:4px;
+  padding:6px 10px;border-top:1px solid var(--b);
+  background:var(--deep);flex-shrink:0;
+}
+.qcmd{
+  background:none;border:1px solid var(--b);color:var(--ash);
+  font-family:var(--mono);font-size:8px;letter-spacing:.06em;
+  padding:3px 8px;cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.qcmd:hover{border-color:var(--gold);color:var(--gold);}
+.qcmd.green:hover{border-color:var(--green);color:var(--green);}
+.qcmd.red:hover{border-color:var(--red);color:var(--red);}
+.qcmd.teal:hover{border-color:var(--teal);color:var(--teal);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--deep);border:1px solid var(--b);padding:8px 20px;font-size:10px;letter-spacing:.06em;white-space:nowrap;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+#toast.show{opacity:1;}
+#toast.ok{border-color:var(--green);color:var(--green);}
+#toast.er{border-color:var(--red);color:var(--red);}
+#toast.info{border-color:var(--gold);color:var(--gold);}
+
+/* ── STATUS BAR ── */
+footer{height:20px;background:var(--deep);border-top:1px solid var(--b);display:flex;align-items:center;padding:0 12px;gap:10px;flex-shrink:0;font-size:7px;letter-spacing:.1em;color:var(--ash);}
+.sep{color:var(--b);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <span style="font-size:18px">🪶</span>
+  <div>
+    <span class="logo">BURNCROW</span>
+    <span class="logo-sub">DEPLOY</span>
+  </div>
+  <div class="on-air"><div class="oadot"></div>DEPLOY SERVER</div>
+  <div class="hright">
+    <div class="url-pill" id="url-pill" onclick="copyUrl()">http://192.168.1.18:7799</div>
+    <div id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div id="main">
+
+  <!-- COL 1: Drop Zone -->
+  <div class="col">
+    <div class="ch"><span class="cl">FILE DROP — DRAG OR BROWSE</span><span id="drop-hint" style="font-size:8px;color:var(--ash)">Ready</span></div>
+
+    <div id="dz" tabindex="0">
+      <div class="dz-crow">🪶</div>
+      <div class="dz-title">DROP TO DEPLOY</div>
+      <div class="route-pills">
+        <div class="rp"><strong>.py</strong> → ~/oracle/</div>
+        <div class="rp"><strong>.html</strong> → ~/oracle/static/</div>
+        <div class="rp"><strong>.json .md .sh</strong> → ~/oracle/</div>
+      </div>
+      <div class="dz-hint">Known services auto-restart on deploy</div>
+      <button class="browse" onclick="event.stopPropagation();fi.click()">BROWSE FILES</button>
+      <input type="file" id="fi" multiple accept=".py,.html,.json,.md,.sh,.txt">
+      <div id="prog-wrap">
+        <div class="pl" id="pl">Deploying...</div>
+        <div class="pb-bg"><div class="pb" id="pb"></div></div>
+      </div>
+    </div>
+
+    <div class="dstats">
+      <div class="ds"><span class="ds-v" id="st-total">0</span><span class="ds-l">DEPLOYED</span></div>
+      <div class="ds"><span class="ds-v" id="st-ok" style="color:var(--green)">0</span><span class="ds-l">OK</span></div>
+      <div class="ds"><span class="ds-v" id="st-restart" style="color:var(--teal)">0</span><span class="ds-l">RESTARTED</span></div>
+      <div class="ds"><span class="ds-v" id="st-err" style="color:var(--red)">0</span><span class="ds-l">FAILED</span></div>
+    </div>
+  </div>
+
+  <!-- COL 2: Log + Port Map -->
+  <div class="col">
+    <div class="ch"><span class="cl">DEPLOY LOG</span><span class="cl" id="log-count">0 entries</span></div>
+    <div class="scrollable" id="deploy-log">
+      <div style="padding:24px 12px;text-align:center;color:var(--ash);font-size:9px;line-height:2">
+        <div style="font-size:28px;margin-bottom:8px;opacity:.2">📁</div>
+        Drop a file to deploy it<br>to the oracle server
+      </div>
+    </div>
+    <div class="ch" style="border-top:1px solid var(--b)"><span class="cl">PORT MAP — ORACLE BLOOD VESSELS</span><span class="cl" id="live-count">checking...</span></div>
+    <div class="scrollable" id="port-map"></div>
+  </div>
+
+  <!-- COL 3: WSL Terminal -->
+  <div class="col" id="term-col">
+    <div class="ch">
+      <span class="cl">WSL TERMINAL — ORACLE SERVER</span>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div class="sdot" id="term-dot"></div>
+        <span style="font-size:7px;color:var(--ash)" id="term-status">connecting...</span>
+      </div>
+    </div>
+    <div id="term-output">
+      <div class="term-line info">╔══════════════════════════════════════╗</div>
+      <div class="term-line info">║  BURNCROW WSL TERMINAL               ║</div>
+      <div class="term-line info">║  192.168.1.18 · ~/oracle             ║</div>
+      <div class="term-line info">╚══════════════════════════════════════╝</div>
+      <div class="term-line out"> </div>
+      <div class="term-line warn">Commands run on the oracle server via</div>
+      <div class="term-line warn">the deploy server's /exec endpoint.</div>
+      <div class="term-line out"> </div>
+      <div class="term-line out">Type a command or click a quick button.</div>
+      <div class="term-line out"> </div>
+    </div>
+    <div id="term-input-row">
+      <span class="term-ps1">gregc@oracle:~/oracle$</span>
+      <input type="text" id="term-input" placeholder="enter command..." autocomplete="off" spellcheck="false">
+    </div>
+    <div id="quick-cmds">
+      <button class="qcmd teal" onclick="qrun('ps aux | grep -E \"broadcast|trader|news|deploy|brain\" | grep -v grep')">PROCS</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:7736/health | python3 -m json.tool')">BROADCAST</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:7738/health | python3 -m json.tool')">TRADER</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:7737/health | python3 -m json.tool')">NEWS</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:8800/health | python3 -m json.tool')">BRAIN</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:7734/state | python3 -m json.tool | grep -E \"cycle|memory|status\"')">ORACLE</button>
+      <button class="qcmd teal" onclick="qrun('curl -s http://localhost:8802/portfolio | python3 -m json.tool | grep -E \"total_value|usd_balance\"')">BANK</button>
+      <button class="qcmd" onclick="qrun('tail -20 ~/oracle/logs/broadcast_v5.log')">BCAST LOG</button>
+      <button class="qcmd" onclick="qrun('tail -20 ~/oracle/logs/trader.log')">TRADE LOG</button>
+      <button class="qcmd" onclick="qrun('tail -20 ~/oracle/logs/deploy.log')">DEPLOY LOG</button>
+      <button class="qcmd green" onclick="qrun('nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_broadcast_engine_v5.py --live > /dev/null 2>&1 & echo PID:$!')">START BCAST</button>
+      <button class="qcmd green" onclick="qrun('nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_trader.py > /dev/null 2>&1 & echo PID:$!')">START TRADER</button>
+      <button class="qcmd green" onclick="qrun('nohup ~/oracle/venv/bin/python3 ~/oracle/burncrow_news_service.py > /dev/null 2>&1 & echo PID:$!')">START NEWS</button>
+      <button class="qcmd red" onclick="qrun('pkill -9 -f broadcast_engine; echo KILLED')">KILL BCAST</button>
+      <button class="qcmd red" onclick="qrun('pkill -9 -f burncrow_trader; echo KILLED')">KILL TRADER</button>
+      <button class="qcmd" onclick="qrun('ls ~/oracle/*.py | xargs -I{} basename {}')">LIST PY</button>
+      <button class="qcmd" onclick="qrun('ls ~/oracle/static/*.html | xargs -I{} basename {}')">LIST HTML</button>
+      <button class="qcmd" onclick="qrun('df -h ~ | tail -1')">DISK</button>
+      <button class="qcmd" onclick="qrun('free -h | grep Mem')">MEM</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>BURNCROW DEPLOY</span><span class="sep">|</span>
+  <span id="sb-url" style="color:var(--purple)">—</span><span class="sep">|</span>
+  <span id="sb-live" style="color:var(--green)">ALIVE</span><span class="sep">|</span>
+  <span style="margin-left:auto;color:var(--green)">◆ ORACLE INFRASTRUCTURE v1</span>
+</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const SERVER = true
+  ? 'http://192.168.1.18:7799'
+  : 'http://192.168.1.18:7800';
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────────
+setInterval(() => { document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8); }, 1000);
+
+// ── URL DISPLAY ───────────────────────────────────────────────────────────────
+document.getElementById('url-pill').textContent = SERVER;
+document.getElementById('sb-url').textContent   = SERVER;
+
+function copyUrl() {
+  navigator.clipboard?.writeText(SERVER);
+  toast('URL copied', 'info');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let _tt = null;
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'show ' + type;
+  if (_tt) clearTimeout(_tt);
+  _tt = setTimeout(() => el.className = '', 3000);
+}
+
+// ── PORT MAP ──────────────────────────────────────────────────────────────────
+const PORTS = [
+  {port:7700, svc:'Proxy + Static',      file:'burncrow_proxy_server.py'},
+  {port:7720, svc:'Gnome Awakening',     file:'burncrow_awakening.py'},
+  {port:7733, svc:'Gnome Body',          file:'burncrow_awakening.py'},
+  {port:7734, svc:'Oracle Agent',        file:'burncrow_agent.py'},
+  {port:7735, svc:'Terminal (RESERVED)', file:'—'},
+  {port:7736, svc:'Broadcast Engine v5', file:'burncrow_broadcast_engine_v5.py'},
+  {port:7737, svc:'News Service',        file:'burncrow_news_service.py'},
+  {port:7738, svc:'Demo Trader',         file:'burncrow_trader.py'},
+  {port:7799, svc:'Deploy Server',       file:'burncrow_deploy.py'},
+  {port:8800, svc:'Market Brain',        file:'market_brain.py'},
+  {port:8802, svc:'Virtual Bank',        file:'virtual_bank.py'},
+];
+
+function renderPortMap() {
+  const el = document.getElementById('port-map');
+  el.innerHTML = '';
+  PORTS.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'pm-row';
+    row.innerHTML = `
+      <span class="pm-port">${p.port}</span>
+      <span class="pm-svc">${p.svc}</span>
+      <span class="pm-file">${p.file}</span>
+      <div class="pm-dot" id="pd-${p.port}"></div>
+    `;
+    // Click row to run health check in terminal
+    if (p.port !== 7735) {
+      row.onclick = () => qrun(`curl -s http://localhost:${p.port}/health | python3 -m json.tool`);
+    }
+    el.appendChild(row);
+  });
+}
+
+async function pingPorts() {
+  let live = 0;
+  for (const p of PORTS) {
+    if (p.port === 7735) continue;
+    const dot = document.getElementById(`pd-${p.port}`);
+    if (!dot) continue;
+    try {
+      const r = await fetch(`${SERVER}/proxy/${p.port}/health`, {signal: AbortSignal.timeout(1500)});
+      dot.className = r.ok ? 'pm-dot live' : 'pm-dot err';
+      if (r.ok) live++;
+    } catch {
+      dot.className = 'pm-dot err';
+    }
+  }
+  document.getElementById('live-count').textContent = live + '/' + (PORTS.length-1) + ' live';
+}
+
+// ── DEPLOY ────────────────────────────────────────────────────────────────────
+let stats = {total:0, ok:0, restart:0, err:0};
+
+function addLogEntry(filename, path, ok, restarted, error) {
+  const el = document.getElementById('deploy-log');
+  const empty = el.querySelector('div[style*="text-align:center"]');
+  if (empty) empty.remove();
+
+  const ts  = new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = `
+    <span class="le-t">${ts}</span>
+    <div class="le-f">${filename}</div>
+    ${path?`<div class="le-p">→ ${path}</div>`:''}
+    <div class="le-s ${ok?'ok':'er'}">
+      <div class="d"></div>
+      <span>${ok?'DEPLOYED':'FAILED: '+(error||'unknown')}</span>
+      ${restarted?'<span class="rbadge">SERVICE RESTARTED</span>':''}
+    </div>
+  `;
+  el.insertBefore(div, el.firstChild);
+
+  stats.total++; if(ok) stats.ok++; else stats.err++; if(restarted) stats.restart++;
+  document.getElementById('st-total').textContent   = stats.total;
+  document.getElementById('st-ok').textContent      = stats.ok;
+  document.getElementById('st-restart').textContent = stats.restart;
+  document.getElementById('st-err').textContent     = stats.err;
+  document.getElementById('log-count').textContent  = stats.total + ' entries';
+
+  // Echo to terminal
+  termLine(ok ? `✓ Deployed: ${filename}${restarted?' [restarted]':''}` : `✗ Failed: ${filename} — ${error||'unknown error'}`, ok?'ok':'err');
+}
+
+async function deployFile(file, onProg) {
+  const fd = new FormData();
+  fd.append('file', file, file.name);
+  return new Promise(res => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${SERVER}/deploy`);
+    xhr.upload.onprogress = e => { if(e.lengthComputable&&onProg) onProg(Math.round(e.loaded/e.total*100)); };
+    xhr.onload  = () => { try{res(JSON.parse(xhr.responseText));}catch{res({ok:false,error:'parse error'});} };
+    xhr.onerror = () => res({ok:false,error:'network error'});
+    xhr.send(fd);
+  });
+}
+
+async function handleFiles(files) {
+  if (!files.length) return;
+  const dz = document.getElementById('dz');
+  const pw = document.getElementById('prog-wrap');
+  const pb = document.getElementById('pb');
+  const pl = document.getElementById('pl');
+  const hint = document.getElementById('drop-hint');
+
+  pw.classList.add('vis');
+  hint.textContent = `Deploying ${files.length} file(s)...`;
+  toast(`Deploying ${files.length} file(s)...`, 'info');
+  termLine(`--- Deploying ${files.length} file(s) ---`, 'info');
+
+  let ok=0, err=0, restarted=0;
+  for (let i=0; i<files.length; i++) {
+    const f = files[i];
+    pl.textContent = `${f.name} (${i+1}/${files.length})`;
+    const r = await deployFile(f, pct => { pb.style.width = Math.round(((i+pct/100)/files.length)*100)+'%'; });
+    if (r.ok) { ok++; if(r.restarted) restarted++; addLogEntry(f.name, r.path, true, r.restarted, null); }
+    else      { err++; addLogEntry(f.name, null, false, false, r.error); }
+  }
+
+  pb.style.width='100%';
+  setTimeout(() => { pw.classList.remove('vis'); pb.style.width='0%'; }, 700);
+  const msg = err===0 ? `✓ ${ok} deployed${restarted>0?` · ${restarted} restarted`:''}` : `${ok} ok · ${err} failed`;
+  dz.classList.add(err===0?'ok':'err');
+  setTimeout(() => dz.classList.remove('ok','err'), 2000);
+  toast(msg, err===0?'ok':'er');
+  hint.textContent = msg;
+  setTimeout(() => hint.textContent='Ready', 4000);
+  setTimeout(pingPorts, 1500);
+}
+
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', e => { if(!dz.contains(e.relatedTarget)) dz.classList.remove('over'); });
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleFiles([...e.dataTransfer.files]); });
+dz.addEventListener('click', e => { if(e.target.tagName==='BUTTON') return; document.getElementById('fi').click(); });
+dz.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('fi').click();} });
+document.getElementById('fi').addEventListener('change', e => { handleFiles([...e.target.files]); e.target.value=''; });
+
+// ── TERMINAL ──────────────────────────────────────────────────────────────────
+const termOut   = document.getElementById('term-output');
+const termInput = document.getElementById('term-input');
+let cmdHistory  = [];
+let histIdx     = -1;
+
+function termLine(text, type='out') {
+  const lines = String(text).split('\n');
+  lines.forEach(line => {
+    if (!line && lines.length > 1) return;
+    const div = document.createElement('div');
+    div.className = 'term-line ' + type;
+    div.textContent = line;
+    termOut.appendChild(div);
+  });
+  termOut.scrollTop = termOut.scrollHeight;
+}
+
+function termPrompt(cmd) {
+  const div = document.createElement('div');
+  div.className = 'term-line cmd';
+  div.innerHTML = `<span class="term-prompt">$</span>${cmd}`;
+  termOut.appendChild(div);
+  termOut.scrollTop = termOut.scrollHeight;
+}
+
+async function runCommand(cmd) {
+  if (!cmd.trim()) return;
+  termPrompt(cmd);
+  cmdHistory.unshift(cmd);
+  histIdx = -1;
+
+  try {
+    const r = await fetch(`${SERVER}/exec`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({cmd}),
+      signal: AbortSignal.timeout(15000),
+    });
+    const d = await r.json();
+    if (d.stdout?.trim()) termLine(d.stdout.trim(), 'out');
+    if (d.stderr?.trim()) termLine(d.stderr.trim(), 'warn');
+    if (d.error)          termLine(d.error, 'err');
+    if (!d.stdout && !d.stderr && !d.error) termLine('(no output)', 'info');
+  } catch (e) {
+    termLine(`Connection error: ${e.message}`, 'err');
+    termLine('Is burncrow_deploy.py running on the server?', 'warn');
+  }
+}
+
+function qrun(cmd) {
+  termInput.value = cmd;
+  termInput.focus();
+  runCommand(cmd);
+  termInput.value = '';
+}
+
+termInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const cmd = termInput.value.trim();
+    if (cmd) runCommand(cmd);
+    termInput.value = '';
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (histIdx < cmdHistory.length-1) { histIdx++; termInput.value = cmdHistory[histIdx]; }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (histIdx > 0) { histIdx--; termInput.value = cmdHistory[histIdx]; }
+    else { histIdx=-1; termInput.value=''; }
+  }
+});
+
+// Check if /exec is available
+async function checkTerminal() {
+  const dot    = document.getElementById('term-dot');
+  const status = document.getElementById('term-status');
+  try {
+    const r = await fetch(`${SERVER}/exec`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({cmd:'echo BURNCROW_ONLINE'}),
+      signal: AbortSignal.timeout(3000),
+    });
+    const d = await r.json();
+    if (d.stdout?.includes('BURNCROW_ONLINE')) {
+      dot.className = 'sdot live';
+      status.textContent = 'connected';
+      termLine('Terminal connected to oracle server.', 'ok');
+      termLine('Type commands or use quick buttons below.', 'info');
+      termLine('', 'out');
+    } else {
+      throw new Error('unexpected response');
+    }
+  } catch {
+    dot.className = 'sdot err';
+    status.textContent = 'needs /exec endpoint';
+    termLine('⚠ Terminal needs burncrow_deploy.py with /exec endpoint.', 'warn');
+    termLine('Deploy the updated burncrow_deploy.py to enable terminal.', 'warn');
+    termLine('', 'out');
+    termLine('Until then — use the WSL terminal in VS Code at :7787', 'info');
+  }
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+function boot() {
+  renderPortMap();
+  setTimeout(pingPorts, 600);
+  setInterval(pingPorts, 20000);
+  checkTerminal();
+}
+
+boot();
+</script>
+</body>
+</html>

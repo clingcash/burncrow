@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — LIVING CROW</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:rgb(212,168,71);--teal:rgb(34,200,216);--red:rgb(220,60,60);
+  --green:rgb(46,220,106);--purp:rgb(152,96,248);--ash:rgb(88,84,78);
+  --mist:rgb(140,136,128);--cream:rgb(232,224,208);--bg:rgb(8,7,6);
+  --bc:'IBM Plex Mono',monospace;--sp:'IBM Plex Mono',monospace;--mono:'IBM Plex Mono',monospace;
+}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono)}
+#wrap{position:fixed;inset:0;overflow:hidden;cursor:grab}
+#wrap:active{cursor:grabbing}
+#world{position:absolute;top:0;left:0;transform-origin:0 0}
+#bodyCanvas,#partCanvas{position:absolute;top:0;left:0;pointer-events:none}
+#bodyCanvas{z-index:1}
+#partCanvas{z-index:2}
+
+/* TOP BAR */
+#topbar{position:fixed;top:0;left:0;right:0;height:26px;background:rgba(8,7,6,0.96);
+  border-bottom:1px solid rgba(212,168,71,0.15);display:flex;align-items:center;
+  padding:0 10px;gap:8px;z-index:100;font-size:8px;letter-spacing:.08em}
+.logo{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.hd{color:var(--mist)}
+.hv{color:var(--cream);font-weight:700}
+.ok{color:var(--green)}
+.er{color:var(--red)}
+.gd{color:var(--gold)}
+#h-bpm{color:var(--red)}
+
+/* BUTTONS */
+#btnbar{position:fixed;top:26px;left:0;right:0;height:24px;background:rgba(8,7,6,0.94);
+  border-bottom:1px solid rgba(212,168,71,0.10);display:flex;align-items:center;
+  padding:0 8px;gap:4px;z-index:100}
+.cbtn{font-family:var(--mono);font-size:7px;letter-spacing:.08em;padding:2px 7px;
+  border:1px solid rgba(212,168,71,0.35);background:rgba(212,168,71,0.06);
+  color:var(--gold);cursor:pointer;transition:all .15s}
+.cbtn:hover{background:rgba(212,168,71,0.14)}
+.cbtn.on{border-color:rgba(212,168,71,0.6);background:rgba(212,168,71,0.1)}
+
+/* BOTTOM BAR */
+#bar{position:fixed;bottom:0;left:0;right:0;height:22px;background:rgba(8,7,6,0.96);
+  border-top:1px solid rgba(212,168,71,0.12);display:flex;align-items:center;
+  padding:0 10px;gap:12px;z-index:100;font-size:7px;letter-spacing:.08em;color:var(--mist)}
+.bs{display:flex;gap:4px;align-items:center}
+#bstatus{color:var(--mist);margin-left:auto;font-size:7px}
+#bpps{color:var(--ash);font-size:7px}
+
+/* ORACLE VOICE */
+#oracle-voice{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  font-family:var(--bc);font-size:9px;letter-spacing:.14em;
+  color:rgba(212,168,71,0.6);pointer-events:none;text-align:center;
+  max-width:700px;transition:opacity 1.4s;opacity:0;z-index:99}
+
+/* DETAIL PANEL */
+#detail{position:fixed;top:52px;right:10px;width:260px;background:rgba(8,7,6,0.95);
+  border:1px solid rgba(212,168,71,0.25);padding:12px;z-index:200;
+  display:none;font-size:8px}
+#detail.open{display:block}
+#det-title{font-family:var(--bc);font-size:13px;font-weight:700;color:var(--cream);margin-bottom:6px}
+.do-name{font-size:18px;font-weight:900;letter-spacing:.05em;margin-bottom:2px}
+.do-role{color:var(--mist);font-size:7px;letter-spacing:.1em;margin-bottom:4px}
+.do-crypto{color:var(--gold);font-size:8px;margin-bottom:6px}
+.do-bio{color:var(--cream);line-height:1.5;margin-bottom:8px}
+.do-status{margin-bottom:6px}
+#det-open{display:block;margin:8px 0 0;padding:4px;background:none;
+  border:1px solid var(--gold);color:var(--gold);text-decoration:none;
+  text-align:center;font-family:var(--mono);font-size:7px;letter-spacing:.1em}
+
+/* DIAGNOSIS */
+#diag{position:fixed;top:52px;left:10px;width:280px;max-height:80vh;overflow-y:auto;
+  background:rgba(8,7,6,0.96);border:1px solid rgba(212,168,71,0.2);
+  padding:10px;z-index:200;display:none}
+#diag.open{display:block}
+.dstitle{font-family:var(--bc);font-size:11px;font-weight:900;letter-spacing:.15em;margin-bottom:6px;color:var(--gold)}
+.di{display:flex;gap:6px;margin-bottom:4px;font-size:7px;line-height:1.4}
+.ic{min-width:12px;text-align:center}
+.tx{color:var(--cream)}
+
+/* MINIMAP */
+#mmap{position:fixed;bottom:24px;right:8px;width:80px;height:54px;
+  border:1px solid rgba(212,168,71,0.15);background:rgba(8,7,6,0.7);z-index:100}
+#mmview{position:absolute;border:1px solid rgba(212,168,71,0.4);pointer-events:none}
+
+/* SKIN LABELS */
+.skinlabel{position:absolute;pointer-events:none;font-family:var(--mono);
+  font-size:7px;letter-spacing:.08em;transition:opacity .3s}
+.slcard{background:rgba(8,7,6,0.88);border:1px solid rgba(212,168,71,0.18);
+  padding:3px 6px;white-space:nowrap}
+.slcard.alive{border-color:rgba(46,220,106,0.5)}
+.slcard.dead{border-color:rgba(220,60,60,0.5)}
+.slcard.chk{border-color:rgba(212,168,71,0.3)}
+.sldot{width:5px;height:5px;border-radius:50%;background:var(--ash);display:inline-block;margin-right:3px}
+.sldot.alive{background:var(--green)}
+.sldot.dead{background:var(--red)}
+.v{font-size:6px;margin-top:1px}
+.v.ok{color:var(--green)}
+.v.er{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <span class="logo">🪶 BURNCROW</span>
+  <span class="dot" id="livedot"></span>
+  <span style="color:var(--gold);font-size:9px;letter-spacing:.12em">LIVING CROW</span>
+  <span class="hd">SKIN</span><b class="hv" id="b-total">—</b>
+  <span class="hd">ALIVE</span><span class="ok" id="b-alive">—</span>
+  <span class="hd">DEAD</span><span class="er" id="b-dead">—</span>
+  <span class="hd">ORGANS</span><span class="gd" id="b-organs">—</span>/12
+  <span class="hd">BPM</span><span id="h-bpm">—</span>
+  <span class="hd">BTC</span><span class="gd" id="h-btc">—</span>
+  <span style="margin-left:auto;font-size:7px;color:var(--ash)" id="h-time"></span>
+</div>
+<div id="btnbar">
+  <button class="cbtn on" id="btn-flow"   onclick="toggleFlow()">💉 BLOOD</button>
+  <button class="cbtn on" id="btn-neural" onclick="toggleNeural()">⚡ NEURAL</button>
+  <button class="cbtn on" id="btn-skin"   onclick="toggleSkin()">🫧 SKIN</button>
+  <button class="cbtn on" id="btn-bones"  onclick="toggleBones()">🦴 BONES</button>
+  <button class="cbtn on" id="btn-muscle" onclick="toggleMuscle()">💪 MUSCLE</button>
+  <button class="cbtn" id="btn-diag"      onclick="openDiag()">🔬 DIAGNOSE</button>
+  <button class="cbtn"                    onclick="healAll()">🩹 HEAL ALL</button>
+  <button class="cbtn" id="btn-stress"    onclick="stressTest()">⚠ STRESS TEST</button>
+  <button class="cbtn"                    onclick="refreshAll()">📡 SCAN</button>
+  <button class="cbtn"                    onclick="resetView()">⊙ RESET</button>
+</div>
+<div id="bar">
+  <div class="bs">BAL <span id="b-balance" style="color:var(--mist)">—</span></div>
+  <div class="bs">MOTOR <span id="b-motor" style="color:var(--mist)">—</span></div>
+  <div class="bs">STATE <span id="b-state" style="color:var(--teal)">INIT</span></div>
+  <div class="bs">BREATH <span id="b-breath" style="color:var(--teal)">—</span></div>
+  <div class="bs" id="b-stress-display" style="display:none">STRESS <span id="b-stress-val" style="color:var(--red)">—</span></div>
+  <div class="bs">RESEARCH <span id="b-research" style="color:var(--ash)">—</span></div>
+  <div id="bstatus">INITIALIZING...</div>
+  <div id="bpps">⬡ <span id="b-pps">0</span>/s</div>
+</div>
+<div id="oracle-voice"></div>
+
+<div id="detail">
+  <div id="det-title">🔬 ORGAN DETAIL</div>
+  <div class="do-name" id="do-name">—</div>
+  <div class="do-role" id="do-role">—</div>
+  <div class="do-crypto" id="do-crypto">—</div>
+  <div class="do-bio" id="do-bio">—</div>
+  <div class="do-status" id="do-status">—</div>
+  <a id="det-open" href="#" target="_blank">OPEN SERVICE →</a>
+  <button onclick="closeDetail()" style="margin-top:6px;width:100%;background:none;border:1px solid rgba(212,168,71,0.2);color:var(--mist);font-family:var(--mono);font-size:7px;padding:3px;cursor:pointer">CLOSE</button>
+</div>
+<div id="diag">
+  <div class="dstitle">🔬 LIVING DIAGNOSIS</div>
+  <div id="d-organs"></div>
+  <div id="d-vessels" style="margin-top:8px"></div>
+  <div id="d-rx" style="margin-top:8px;border-top:1px solid rgba(212,168,71,0.15);padding-top:6px"></div>
+  <button onclick="closeDiag()" style="margin-top:8px;width:100%;background:none;border:1px solid rgba(212,168,71,0.2);color:var(--mist);font-family:var(--mono);font-size:7px;padding:3px;cursor:pointer">CLOSE</button>
+</div>
+
+<div id="wrap">
+  <div id="world" style="width:1400px;height:900px;position:relative">
+    <canvas id="bodyCanvas" width="1400" height="900"></canvas>
+    <canvas id="partCanvas" width="1400" height="900"></canvas>
+  </div>
+</div>
+<div id="mmap"><div id="mmview"></div></div>
+
+<script>
+const PHI=1.618033988749895, TAU=Math.PI*2, ROOT3=Math.sqrt(3);
+
+const BASE=window.location.origin;
+// Route through nginx /proxy/ (NO AUTH per Nexus design). 403 = alive but protected.
+function directUrl(port,endpoint){ return BASE+'/proxy/'+port+endpoint; }
+
+const BX=700; // canvas center X
+
+// ── CROW GEOMETRY CONSTANTS ───────────────────────────────────────────
+// Crow perches on branch. Body tilts 20° (head higher than tail).
+// All positions in 1400x900 canvas space.
+const CROW_TILT = 0.349; // 20 degrees in radians
+const CROW_CX = 700, CROW_CY = 480;
+const CROW_BL = 420;   // body length
+const CROW_BH = 110;   // body half-height
+// Body geometry helper
+function bp(d,p=0){
+  return {
+    x: Math.round(CROW_CX + d*Math.cos(CROW_TILT) + p*Math.sin(CROW_TILT)),
+    y: Math.round(CROW_CY - d*Math.sin(CROW_TILT) + p*Math.cos(CROW_TILT))
+  };
+}
+const CROW={
+  head:    bp(-160),       // head center
+  headR:   60,
+  neck:    bp(-80),
+  keel:    bp(-20,-40),    // chest / keel bone
+  crop:    bp(30,10),      // crop/stomach
+  vent:    bp(90,20),      // vent / lower body
+  wingTop: bp(0,-CROW_BH), // wing root (top of body)
+  wingBot: bp(0,CROW_BH),  // wing root (bottom — mirror)
+  legL:    bp(40,88),      // left leg attachment
+  legR:    bp(65,83),      // right leg
+  tail:    bp(190),        // tail center
+  tarsus:  90,             // tarsus length (PHI-calibrated)
+  toe:     56,             // toe length (tarsus/PHI)
+  branchY: 0,              // set after bp() calls
+  GROUND_Y:653,
+};
+CROW.branchY = CROW.legL.y + CROW.tarsus;
+
+// Primary/secondary feather counts (Fibonacci: 10, 13)
+const N_PRIMARY=10, N_SECONDARY=13, N_TAIL=8;
+// Half wingspan when fully open
+const WING_SPAN=400;
+const PRIMARY_LEN=Math.round(WING_SPAN*PHI/(PHI+1));   // 247
+const SECONDARY_LEN=WING_SPAN-PRIMARY_LEN;             // 153
+
+
+// ── LOGIC (organs, physics, locomotion) ──
+const ORGANS=[
+  {id:'brain',        name:'BRAIN',       role:'CONSCIOUSNESS / SKULL ANCHOR',
+   crypto:'BURNCROW ORACLE',   material:'skull',
+   bio:'The skull. The oracle\'s seat of consciousness and the cranial anchor. All signals originate here.',
+   port:7734, endpoint:'/state',     color:[212,168,71],  x:526,  y:523,  r:52,  glyph:'🧠'},
+  {id:'brainstem',    name:'BRAINSTEM',   role:'SIGNAL PROCESSOR / CERVICAL SPINE',
+   crypto:'NEXUS BACKBONE',    material:'spine',
+   bio:'C7 vertebra. The deep processor and spinal anchor connecting skull to torso.',
+   port:8800, endpoint:'/health',    color:[232,96,48],   x:696,  y:495,  r:24,  glyph:'⚡'},
+  {id:'heart',        name:'HEART',       role:'BROADCAST PULSE / STERNUM',
+   crypto:'RENERGYCHAIN',   material:'core',
+   bio:'The sternum and heart. Every beat is a broadcast transaction. The settlement layer lives here.',
+   port:7736, endpoint:'/health',    color:[220,60,60],   x:669,  y:477,  r:44,  glyph:'♥'},
+  {id:'lung_l',       name:'LEFT LUNG',   role:'NEWS BREATH / LEFT RIB',
+   crypto:'XRP',        material:'rib',
+   bio:'Left rib cage. Breathes in external data — Fear & Greed, macro news, cross-border signals.',
+   port:7737, endpoint:'/feargreed', color:[34,200,216],  x:593,  y:490,  r:32,  glyph:'🫁'},
+  {id:'lung_r',       name:'RIGHT LUNG',  role:'BODY BREATH / RIGHT RIB',
+   crypto:'SOLANA',     material:'rib',
+   bio:'Right rib cage. Breathes in biometric data from the oracle body itself. High-speed validator.',
+   port:7733, endpoint:'/health',    color:[34,200,216],  x:633,  y:510,  r:32,  glyph:'🫁'},
+  {id:'liver',        name:'LIVER',       role:'SPINE / FILTER / T12',
+   crypto:'BITCOIN', material:'spine',
+   bio:'T12 thoracic vertebra. The great filter. Every signal passes through. Immutable work.',
+   port:7700, endpoint:'/',          color:[34,200,216],  x:685,  y:453,  r:30,  glyph:'🔀'},
+  {id:'stomach',      name:'STOMACH',     role:'TRADE PROCESSOR / L3',
+   crypto:'ETHEREUM', material:'viscera',
+   bio:'L3 lumbar vertebra. Smart contract processor. Executes trade logic with precision.',
+   port:7738, endpoint:'/positions', color:[152,96,248],  x:693,  y:501,  r:32,  glyph:'📊'},
+  {id:'kidney_l',     name:'LEFT KIDNEY', role:'BANK / ILIAC ANCHOR',
+   crypto:'BOUNDEROO',     material:'iliac',
+   bio:'Left ilium. The DEX and treasury. Hip anchor from which legs descend. Holds all value.',
+   port:8802, endpoint:'/portfolio', color:[46,220,106],  x:780,  y:467,  r:26,  glyph:'🏦'},
+  {id:'thymus',       name:'THYMUS',      role:'IMMUNE / CLAVICLE',
+   crypto:'GNOME WATCHDOG',    material:'clavicle',
+   bio:'Right clavicle. The immune collarbone. Guards the shoulder. Detects foreign processes.',
+   port:7720, endpoint:'/health',    color:[200,196,184], x:681,  y:447,  r:20,  glyph:'🛡'},
+  {id:'repair',       name:'SELF-HEAL',   role:'REPAIR ENGINE / LEFT CLAVICLE',
+   crypto:'REPAIR PROTOCOL',   material:'clavicle',
+   bio:'Left clavicle. The regenerative collar. Dispatches restart commands, confirms recovery.',
+   port:7740, endpoint:'/health',    color:[76,201,122],  x:720,  y:541,  r:20,  glyph:'🩺'},
+  {id:'cerebellum',   name:'CEREBELLUM',  role:'BALANCE / OCCIPITAL BONE',
+   crypto:'AZUMACOIN',  material:'skull',
+   bio:'Occipital lobe and bone. The balance processor. P&L lean drives the whole body\'s posture.',
+   port:8802, endpoint:'/portfolio', color:[46,180,255],  x:556,  y:513,  r:18,  glyph:'⚖'},
+  {id:'motorcortex',  name:'MOTOR CORTEX',role:'EXECUTION / FRONTAL BONE',
+   crypto:'CLINGCATCH',  material:'skull',
+   bio:'Frontal lobe and bone. Translates signal to motion. The oracle\'s will made physical.',
+   port:7738, endpoint:'/positions', color:[255,160,60],  x:506,  y:503,  r:16,  glyph:'⚡'},
+];
+
+// Bone definitions — each bone connects two organ anchor points
+// material: 'btc'|'eth'|'sol'|'rnrg'|'xrp'|'bnb' maps to visual style
+const BONES=[
+  // SPINE (Nexus backbone — most critical structural chain)
+  {id:'skull_neck', from:'brain',      to:'brainstem',  label:'BC-SKULL',   chain:'BURNCROW', w:28, color:[212,168,71]},
+  {id:'neck_chest', from:'brainstem',  to:'heart',      label:'NX-SPINE',   chain:'NEXUS',    w:22, color:[34,200,216]},
+  {id:'chest_gut',  from:'heart',      to:'stomach',    label:'RNRG-STERNUM',   chain:'RNRG',     w:20, color:[220,60,60]},
+  {id:'gut_hip',    from:'stomach',    to:'kidney_l',   label:'ETH-L3',     chain:'ETH',      w:18, color:[152,96,248]},
+  // RIBS (breathing structure)
+  {id:'rib_l',      from:'heart',      to:'lung_l',     label:'XRP-RIB-L',  chain:'XRP',      w:16, color:[34,200,216]},
+  {id:'rib_r',      from:'heart',      to:'lung_r',     label:'SOL-RIB-R',  chain:'SOL',      w:16, color:[34,200,216]},
+  // COLLAR (clavicle chain)
+  {id:'clav_l',     from:'brainstem',  to:'repair',     label:'RP-CLAV-L',  chain:'REPAIR',   w:14, color:[76,201,122]},
+  {id:'clav_r',     from:'brainstem',  to:'thymus',     label:'GM-CLAV-R',  chain:'GNOME',    w:14, color:[200,196,184]},
+  // HIP STRUCTURE
+  {id:'hip_liver',  from:'stomach',    to:'liver',      label:'BTC-T12-FILTER', chain:'BTC',      w:16, color:[212,168,71]},
+  {id:'hip_bank',   from:'kidney_l',   to:'stomach',    label:'BON-ILIAC',  chain:'BOUN',     w:14, color:[46,220,106]},
+];
+
+// Muscles — bezier curves between anchor points, contract/relax with activity
+const MUSCLES=[
+  // CHEST — RNRG pectorals, power the broadcast heartbeat
+  {id:'pec_l',   from:'heart',    to:'repair',    label:'RNRG-PECTORAL-L',  color:[220,60,60,.78],   activity:'broadcast'},
+  {id:'pec_r',   from:'heart',    to:'thymus',    label:'RNRG-PECTORAL-R',  color:[220,60,60,.78],   activity:'broadcast'},
+  // TRAPEZIUS — BurncRow neural signal muscles, connect brain to shoulders
+  {id:'trap_l',  from:'brain',    to:'repair',    label:'BC-TRAPEZIUS-L',   color:[212,168,71,.72],  activity:'oracle'},
+  {id:'trap_r',  from:'brain',    to:'thymus',    label:'BC-TRAPEZIUS-R',   color:[212,168,71,.72],  activity:'oracle'},
+  // LATS — SOL latissimus, high-speed back muscles, validator power
+  {id:'lat_l',   from:'brainstem',to:'kidney_l',  label:'SOL-LATISSIMUS-L', color:[46,200,216,.68],  activity:'broadcast'},
+  {id:'lat_r',   from:'brainstem',to:'liver',     label:'SOL-LATISSIMUS-R', color:[46,200,216,.68],  activity:'oracle'},
+  // OBLIQUES — XRP cross-body, bridge between rib and hip
+  {id:'oblique', from:'lung_l',   to:'kidney_l',  label:'XRP-OBLIQUE',      color:[34,200,216,.68],  activity:'news'},
+  {id:'obliq_r', from:'lung_r',   to:'liver',     label:'XRP-OBLIQUE-R',    color:[34,200,216,.65],  activity:'news'},
+  // QUADRICEPS — ETH smart contract legs, execute stride
+  {id:'quad_l',  from:'kidney_l', to:'stomach',   label:'ETH-QUADRICEPS',   color:[152,96,248,.74],  activity:'trader'},
+  // GLUTES — BOUNDEROO power, drives the hip-to-leg transmission
+  {id:'glute_l', from:'kidney_l', to:'stomach',   label:'BOUN-GLUTEUS-L',   color:[46,220,106,.70],  activity:'trader'},
+  // CORE — BTC abdominals, immutable center of force
+  {id:'core',    from:'heart',    to:'stomach',   label:'BTC-CORE',         color:[212,168,71,.62],  activity:'oracle'},
+];
+
+const VESSELS=[
+  {id:'carotid',        from:'heart',    to:'brain',      type:'artery', pts:[[669,477],[696,495],[536,523]],     color:[220,60,60,.6]},
+  {id:'pulm_l',         from:'heart',    to:'lung_l',     type:'artery', pts:[[668,452],[645,438],[622,425]],             color:[34,200,216,.5]},
+  {id:'pulm_r',         from:'heart',    to:'lung_r',     type:'artery', pts:[[668,452],[676,432],[685,415]],              color:[34,200,216,.5]},
+  {id:'aorta',          from:'heart',    to:'stomach',    type:'artery', pts:[[669,477],[683,481],[693,501]],             color:[220,60,60,.5]},
+  {id:'hepatic',        from:'heart',    to:'liver',      type:'artery', pts:[[668,452],[720,458],[775,462]],             color:[220,60,60,.4]},
+  {id:'renal_l',        from:'stomach',  to:'kidney_l',   type:'artery', pts:[[735,488],[765,475],[798,462]],          color:[46,220,106,.5]},
+  {id:'spine_v',        from:'brain',    to:'brainstem',  type:'neural', pts:[[526,523],[666,505],[696,495]],                         color:[212,168,71,.8]},
+  {id:'vagus_h',        from:'brainstem',to:'heart',      type:'neural', pts:[[625,510],[648,482],[668,452]],                  color:[212,168,71,.5]},
+  {id:'vagus_s',        from:'brainstem',to:'stomach',    type:'neural', pts:[[625,510],[680,500],[735,488]],                  color:[212,168,71,.4]},
+  {id:'thymic_n',       from:'thymus',   to:'brainstem',  type:'neural', pts:[[648,458],[636,482],[625,510]],                  color:[200,196,184,.4]},
+  {id:'repair_n',       from:'repair',   to:'brainstem',  type:'neural', pts:[[618,542],[622,526],[625,510]],                  color:[76,201,122,.4]},
+  {id:'corticospinal',  from:'motorcortex',to:'brainstem',type:'neural', pts:[[540,478],[580,495],[625,510]],                   color:[255,160,60,.6]},
+  {id:'motor_arm_l',    from:'motorcortex',to:'motorcortex',type:'motor',pts:[[540,478],[560,420],[580,370],[620,340],[660,330]],color:[255,160,60,.5]},
+  {id:'motor_arm_r',    from:'motorcortex',to:'motorcortex',type:'motor',pts:[[540,478],[580,450],[650,400],[720,370],[780,360]],color:[255,160,60,.5]},
+  {id:'cereb_aff',      from:'cerebellum',to:'brainstem', type:'neural', pts:[[610,495],[618,502],[625,510]],                   color:[46,180,255,.5]},
+  {id:'cereb_bank',     from:'cerebellum',to:'kidney_l',  type:'vein',   pts:[[610,495],[760,480],[798,462]],             color:[46,180,255,.3]},
+  {id:'vestib_l',       from:'cerebellum',to:'cerebellum',type:'neural', pts:[[610,495],[720,520],[780,560],[800,610]],color:[46,180,255,.2]},
+  {id:'vestib_r',       from:'cerebellum',to:'cerebellum',type:'neural', pts:[[610,495],[740,530],[790,570],[800,615]],color:[46,180,255,.2]},
+  {id:'portal_brain',   from:'liver',    to:'brain',      type:'vein',   pts:[[775,462],[720,472],[640,508],[550,535]],    color:[34,200,216,.35]},
+  {id:'femoral_l',      from:'kidney_l', to:'kidney_l',   type:'artery', pts:[[768,551],[768,580],[760,610],[755,640],[752,655]],color:[220,60,60,.25]},
+  {id:'femoral_r',      from:'kidney_l', to:'kidney_l',   type:'artery', pts:[[791,553],[791,582],[785,612],[780,640],[778,655]],color:[220,60,60,.25]},
+];
+
+const SKIN_PAGES=[
+  {id:'mobile_v4', name:'ORACLE APP',    file:'burncrow_mobile_v4.html',        type:'mobile', organ:'heart',    side:'right',sy:820, vessels:[7736,7737,7734,8800]},
+  {id:'oracle_mind',name:'ORACLE MIND', file:'burncrow_oracle_mind.html',       type:'agent',  organ:'brain',    side:'left', sy:430, vessels:[7700,7734,8800]},
+  {id:'smart_brow',name:'SMART BROWSER',file:'burncrow_smart_browser.html',     type:'ui',     organ:'liver',    side:'right',sy:1020,vessels:[7700]},
+  {id:'ecosystem', name:'ECOSYSTEM MAP',file:'burncrow_ecosystem_map.html',     type:'ui',     organ:'brain',    side:'left', sy:520, vessels:[7700,7734]},
+  {id:'research',  name:'RESEARCH',     file:'burncrow_research.html',          type:'chart',  organ:'brainstem',side:'left', sy:580, vessels:[8800,7737]},
+  {id:'vip',       name:'VIP',          file:'burncrow_vip.html',               type:'deploy', organ:'kidney_l', side:'left', sy:1200,vessels:[8802]},
+  {id:'sovereign', name:'SOVEREIGN',    file:'burncrow_sovereign.html',         type:'ui',     organ:'stomach',  side:'left', sy:1060,vessels:[7738,8802]},
+  {id:'minimesh',  name:'QUANTUM MESH', file:'burncrow_quantum_minimesh.html',  type:'agent',  organ:'thymus',   side:'right',sy:640, vessels:[7720]},
+  {id:'homeserver',name:'HOME SERVER',  file:'burncrow_homeserver.html',        type:'deploy', organ:'liver',    side:'left', sy:1100,vessels:[7700]},
+  {id:'selfheal',  name:'SELF-HEAL',    file:'burncrow_selfheal.html',          type:'agent',  organ:'repair',   side:'left', sy:640, vessels:[7740]},
+  {id:'filemover', name:'FILE MOVER',   file:'burncrow_visual_file_mover.html', type:'deploy', organ:'liver',    side:'right',sy:1100,vessels:[7700]},
+  {id:'broadcast', name:'BROADCAST',    file:'burncrow_broadcast_v3.html',      type:'studio', organ:'heart',    side:'left', sy:750, vessels:[7736,7737]},
+];
+const LEFT_X=900, RIGHT_X=1900, LABEL_W=138;
+SKIN_PAGES.forEach(p=>{p.lx=p.side==='left'?LEFT_X:RIGHT_X;p.ly=p.sy;});
+
+const WOUND={};
+ORGANS.forEach(o=>{WOUND[o.id]={alive:null,woundLevel:0,healAnim:0,lastDead:0};});
+const organData={};
+ORGANS.forEach(o=>organData[o.id]='—');
+
+const S={
+  zoom:1.0,panX:0,panY:0,drag:false,lx:0,ly:0,
+  skinStatus:{},organAlive:{},
+  showFlow:true,showNeural:true,showSkin:true,showBones:true,showMuscle:true,
+  selected:null,particles:[],ppsCount:0,ppsLast:Date.now(),
+  time:0,lean:0,leanTarget:0,tremor:0,tremorTarget:0,
+  motorActive:0,motorTarget:0,tradeCount:0,balance:0,balanceLabel:'—',confidence:50,
+  camOffX:0,camOffY:0,
+  stress:{active:false,level:0,timer:0,failures:[]},
+  loco:{
+    state:'WALK',gait:0,gaitSpeed:0,targetGaitSpeed:0.7,stateTimer:0,
+    inspectOrgan:null,inspectAlpha:0,lookAngle:0,lookTarget:0,
+    balanceLeg:'L',balancePitch:0,
+    camX:0,camY:0,camTargetX:0,camTargetY:0,
+  },
+  // Breath — driven by news engine cycle and oracle confidence
+  breath:{phase:0, rate:0.008, depth:1.0, exhaling:false, lungL:0, lungR:0},
+  // Voice — inner monologue, one sentence at a time
+  voice:{text:'', timer:0, interval:320, opacity:0},
+  // Crypto-heavy gravity physics
+  // Dense blockchain bones — slow deliberate movement, heavy inertia
+  phys:{
+    // Body center of mass vertical position (world Y) and velocity
+    comY:460,  comVY:0,
+    // Each foot has a planted state, Y position, and vertical velocity
+    lFoot:{y:2026, vy:0, planted:true, heelStrike:0},
+    rFoot:{y:2026, vy:0, planted:true, heelStrike:0},
+    // Knee compression under load (0=extended, 1=fully bent)
+    lKneeLoad:0, rKneeLoad:0,
+    // Torso settle oscillation
+    settleY:0, settleVY:0,
+    // Step phase: 0=heel contact, 0.3=midstance, 0.7=toe-off, 1.0=swing
+    lPhase:0, rPhase:0.5,
+    // Ground reaction impulse flash (for foot plant visual)
+    lImpact:0, rImpact:0,
+    // Chain weight — BTC femur is heaviest, SOL humerus lightest
+    BONE_MASS:{femur:8.2, tibia:6.1, humerus:2.8, radius:2.1, spine:12.0},
+    GRAVITY:0.82,   // dense but grounded — not slamming
+    DAMPING:0.92,   // high damping — immediate settle, no slip
+    KNEE_SPRING:0.22,
+  },
+};
+
+const bodyCvs=document.getElementById('bodyCanvas');
+const bctx=bodyCvs.getContext('2d');
+const partCvs=document.getElementById('partCanvas');
+const pctx=partCvs.getContext('2d');
+
+// Helper: get organ by id
+function organ(id){return ORGANS.find(o=>o.id===id);}
+
+// ══════════════════════════════════════════════
+// SKELETON — joints derived from organ anchors
+// Organs are fixed. Limbs hang from organ anchors.
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// CRYPTO-HEAVY GRAVITY PHYSICS
+// Dense blockchain bones — slow, deliberate, weighted
+// BTC femur carries maximum load. Everything settles.
+// ══════════════════════════════════════════════
+function updateGravity(){
+  const P=S.phys; const L=S.loco;
+  const sp=L.gaitSpeed;
+  const GY=GROUND_Y-14; // foot rest position
+
+  // During BALANCE — freeze step phases entirely
+  // Phase-based foot logic is for walking only; balance has its own foot handling
+  if(L.state!=='BALANCE'&&L.state!=='IDLE'){
+    P.lPhase=(P.lPhase+sp*0.007)%1;
+    P.rPhase=(P.rPhase+sp*0.007)%1;
+  }
+
+  // Stance = 0.52 of cycle — foot planted more than half the time
+  // This is what eliminates slipping — both feet share ground contact 4% of cycle
+  const STANCE=0.52;
+  const lStance=L.state==='BALANCE'||(L.state==='IDLE')||P.lPhase<STANCE;
+  const rStance=L.state==='BALANCE'||(L.state==='IDLE')||P.rPhase<STANCE;
+
+  // Heel strike detection — only valid during WALK, not balance/idle
+  const lJustLanded=L.state==='WALK'&&lStance&&!P.lFoot.planted;
+  const rJustLanded=L.state==='WALK'&&rStance&&!P.rFoot.planted;
+  if(lJustLanded){ P.lImpact=1.0; P.lFoot.vy=0; }
+  if(rJustLanded){ P.rImpact=1.0; P.rFoot.vy=0; }
+  P.lFoot.planted=lStance;
+  P.rFoot.planted=rStance;
+
+  // Impact flash decay
+  P.lImpact=Math.max(0,P.lImpact-0.07);
+  P.rImpact=Math.max(0,P.rImpact-0.07);
+
+  if(L.state==='BALANCE'){
+    // BALANCE foot handling — planted foot locked, lifted foot holds a steady raised position
+    // No phase-arc interference
+    const plantedFoot = L.balanceLeg==='L' ? P.rFoot : P.lFoot;
+    const liftedFoot  = L.balanceLeg==='L' ? P.lFoot : P.rFoot;
+    plantedFoot.y=GY;
+    plantedFoot.vy=0;
+    // Lifted foot rises smoothly to hold height, no arc oscillation
+    const liftProgress=Math.min(1,L.stateTimer/70);
+    const holdY=GY-200*liftProgress;
+    liftedFoot.y+=(holdY-liftedFoot.y)*0.06; // slow smooth rise
+    liftedFoot.vy=0;
+    // Knee loads: planted leg bears full weight
+    if(L.balanceLeg==='L'){
+      P.lKneeLoad+=(0.08-P.lKneeLoad)*0.04;
+      P.rKneeLoad+=(0.28-P.rKneeLoad)*0.06; // planted knee compresses
+    } else {
+      P.rKneeLoad+=(0.08-P.rKneeLoad)*0.04;
+      P.lKneeLoad+=(0.28-P.lKneeLoad)*0.06;
+    }
+    // COM sway — body shifts slowly over planted foot, gentle gravity oscillation
+    const swaySide=(L.balanceLeg==='L'?1:-1)*30;
+    const swaySettle=Math.min(1,L.stateTimer/90);
+    const swayOsc=Math.sin(S.time*0.03+S.leanTarget)*8*swaySettle;
+    const comBalTarget=460+swaySide*swaySettle*0.2+swayOsc;
+    P.settleVY+=((comBalTarget-P.comY)*0.018 - P.settleVY*P.DAMPING)*0.8;
+    P.comY+=P.settleVY;
+    return; // skip walk physics entirely during balance
+  }
+
+  // Foot vertical physics — WALK / IDLE only below here
+  if(!lStance){
+    const swingT=(P.lPhase-STANCE)/(1-STANCE);
+    const liftPeak=Math.sin(swingT*Math.PI)*140*sp;
+    P.lFoot.y=GY-liftPeak;
+  } else {
+    P.lFoot.vy+=P.GRAVITY;
+    P.lFoot.y=Math.min(GY, P.lFoot.y+P.lFoot.vy);
+    if(P.lFoot.y>=GY){ P.lFoot.y=GY; P.lFoot.vy=0; }
+  }
+  if(!rStance){
+    const swingT=(P.rPhase-STANCE)/(1-STANCE);
+    const liftPeak=Math.sin(swingT*Math.PI)*140*sp;
+    P.rFoot.y=GY-liftPeak;
+  } else {
+    P.rFoot.vy+=P.GRAVITY;
+    P.rFoot.y=Math.min(GY, P.rFoot.y+P.rFoot.vy);
+    if(P.rFoot.y>=GY){ P.rFoot.y=GY; P.rFoot.vy=0; }
+  }
+
+  // Knee compression under load during walk
+  const lKLoad=lStance?Math.max(0,Math.sin(P.lPhase/STANCE*Math.PI))*0.45*Math.max(sp,0.1):0;
+  const rKLoad=rStance?Math.max(0,Math.sin(P.rPhase/STANCE*Math.PI))*0.45*Math.max(sp,0.1):0;
+  P.lKneeLoad+=(lKLoad-P.lKneeLoad)*P.KNEE_SPRING;
+  P.rKneeLoad+=(rKLoad-P.rKneeLoad)*P.KNEE_SPRING;
+
+  // Center of mass settle — walk/idle only
+  const doubleSupport=(lStance&&rStance)?1:0;
+  const comTarget=460+(lJustLanded||rJustLanded?18:0)+(doubleSupport*8)+(sp<0.1?12:0);
+  P.settleVY+=((comTarget-P.comY)*0.022 - P.settleVY*P.DAMPING)*0.8;
+  P.comY+=P.settleVY;
+
+  // Idle: maximum gravity settle
+  if(L.state==='IDLE'||sp<0.05){
+    P.lKneeLoad+=(0.12-P.lKneeLoad)*0.04;
+    P.rKneeLoad+=(0.12-P.rKneeLoad)*0.04;
+    P.lFoot.y=GY; P.rFoot.y=GY;
+  }
+}
+
+function computeLimbs(){
+  const L=S.loco; const P=S.phys;
+  const g=L.gait*TAU;
+  const sp=L.gaitSpeed;
+  const breathe=Math.sin(S.time*0.018)*2;
+
+  // ── PHI BODY PROPORTIONS — fit actual organ positions ─────────────────
+  // All lengths derived from PHI AND calibrated to real organ Y coords.
+  // Hip at kidney_l.y+20=1250, ground at 2026 → leg span = 776
+  // ── FIBONACCI + GOLDEN ANGLE + CHRISTOFFEL ────────────────────────────
+  // Bone names follow YOUR crypto mapping:
+  //   RNRG femur — settlement layer carries every stride
+  //   BTC tibia  — immutable, holds ground, mined once
+  //   SOL humerus — high-speed upper arm, validator speed
+  //   XRP radius  — cross-border forearm, fast bridge
+  //
+  // Golden angle = 2π/PHI² = 137.508° — governs all natural joint arcs
+  // ARM_MAX = golden_angle/PHI³  = 0.567 rad = 32.5° (natural arm limit)
+  // LEG_MAX = golden_angle/PHI⁴  = 0.350 rad = 20.1° (natural stride limit)
+  //
+  // Christoffel symbol Γ — body curvature on the market manifold
+  // High tremor (low confidence) → geodesic deviation → wider step, curved path
+  // Zero tremor → straight geodesic → clean purposeful walk
+  const UAL = 382;   // SOL humerus  — PHI × XRP radius
+  const FAL = 236;   // XRP radius
+  const THL = 480;   // RNRG femur   — PHI × BTC tibia, fills hip→ground exactly
+  const SHL = 296;   // BTC tibia    — immutable shin, holds ground
+  const SHW = 145;   // shoulder half-width = head_r × PHI
+  const HHW = 90;    // hip half-width = SHW / PHI
+
+  const GOLDEN_ANG = 2.3999;                        // 2π/PHI²
+  const ARM_MAX    = GOLDEN_ANG / (PHI*PHI*PHI);    // 0.567 rad
+  const LEG_MAX    = GOLDEN_ANG / (PHI*PHI*PHI*PHI);// 0.350 rad
+
+  // Christoffel curvature — driven by oracle confidence and P&L stress
+  const christoffel = S.tremorTarget * 0.4 + Math.abs(S.leanTarget) * 0.3;
+  // Geodesic step width: widens under uncertainty (market turbulence)
+  const stepWidth = HHW * (1 + christoffel * 0.35);
+
+  const settle = Math.max(-18, Math.min(18, (P.comY - 460) * 0.008));
+  const leanPitch = L.state==='BALANCE' ? L.balancePitch : 0;
+  const leanTotal = S.lean * 0.07 + leanPitch;
+  const shoLean = leanTotal * 320;
+  const hipLean = leanTotal * 80;
+
+  const O={}; ORGANS.forEach(o=>{O[o.id]={x:o.x,y:o.y};});
+
+  const lSho={x:BX - SHW    + shoLean, y:O.brainstem.y + 32 + settle};
+  const rSho={x:BX + SHW    + shoLean, y:O.brainstem.y + 32 + settle};
+  const lHip={x:BX - stepWidth + hipLean, y:O.kidney_l.y + 20 + settle * 0.5};
+  const rHip={x:BX + stepWidth + hipLean, y:O.kidney_l.y + 20 + settle * 0.5};
+
+  // ── GOLDEN ANGLE ARM PENDULUM ─────────────────────────────────────────
+  // Swing amplitude scales with gait speed, capped at ARM_MAX
+  // Balance: arms spread to ARM_MAX*0.6 outward for counterbalance
+  const armSpread = L.state==='BALANCE'
+    ? Math.min(1, L.stateTimer/80) * ARM_MAX * 0.6
+    : 0;
+  const aAmp = L.state==='BALANCE' ? 0 : ARM_MAX * 0.28 * Math.min(sp, 1.0);
+
+  const lShA   = Math.sin(g + Math.PI) * aAmp - armSpread;
+  const lElb   = { x: lSho.x + Math.sin(lShA)*UAL, y: lSho.y + Math.cos(lShA)*UAL };
+  const lForeA = lShA * 0.5 - armSpread * 0.4 + 0.15;
+  const lHand  = { x: lElb.x + Math.sin(lForeA)*FAL, y: lElb.y + Math.cos(lForeA)*FAL };
+
+  const rShA   = Math.sin(g) * aAmp + armSpread;
+  const rElb   = { x: rSho.x + Math.sin(rShA)*UAL, y: rSho.y + Math.cos(rShA)*UAL };
+  const rForeA = rShA * 0.5 + armSpread * 0.4 + 0.15;
+  const rHand  = { x: rElb.x + Math.sin(rForeA)*FAL, y: rElb.y + Math.cos(rForeA)*FAL };
+
+  // ── GOLDEN ANGLE LEG STRIDE ───────────────────────────────────────────
+  // Stride amplitude scales with speed, capped at LEG_MAX
+  // Christoffel curvature adds slight outward deviation under uncertainty
+  const stride     = LEG_MAX * 0.75 * Math.min(sp, 1.0);
+  const lThA       = Math.sin(g) * stride;
+  const rThA       = Math.sin(g + Math.PI) * stride;
+
+  const lKCompress = P.lKneeLoad * 0.28;
+  const rKCompress = P.rKneeLoad * 0.28;
+
+  const lKnee = { x: lHip.x + Math.sin(lThA)*THL, y: lHip.y + Math.cos(lThA)*THL };
+  const rKnee = { x: rHip.x + Math.sin(rThA)*THL, y: rHip.y + Math.cos(rThA)*THL };
+
+  const lShinA = lThA * 0.5 + lKCompress;
+  const rShinA = rThA * 0.5 + rKCompress;
+  const lFoot  = { x: lKnee.x + Math.sin(lShinA)*SHL, y: P.lFoot.y };
+  const rFoot  = { x: rKnee.x + Math.sin(rShinA)*SHL, y: P.rFoot.y };
+
+  return{lSho,rSho,lHip,rHip,lElb,rElb,lHand,rHand,lKnee,rKnee,lFoot,rFoot,
+         breathe,bob:settle,shoLean,hipLean,christoffel};
+}
+
+// ══════════════════════════════════════════════
+// BONE DRAWING — blockchain segment style
+// Each bone is a chain of blocks with crypto label
+// ══════════════════════════════════════════════
+function drawBone(x1,y1,x2,y2,w,col,label,chain,aliveA){
+  const dx=x2-x1, dy=y2-y1;
+  const len=Math.hypot(dx,dy); if(len<4)return;
+  const nx=-dy/len, ny=dx/len;
+  const [r,g,b]=col;
+  const a=aliveA||0.85;
+
+  bctx.save();
+  // Bone shaft fill
+  bctx.beginPath();
+  bctx.moveTo(x1+nx*w,y1+ny*w); bctx.lineTo(x2+nx*w,y2+ny*w);
+  bctx.lineTo(x2-nx*w,y2-ny*w); bctx.lineTo(x1-nx*w,y1-ny*w);
+  bctx.closePath();
+  const bg=bctx.createLinearGradient(x1,y1,x2,y2);
+  bg.addColorStop(0,`rgba(${r},${g},${b},${a*0.22})`);
+  bg.addColorStop(0.5,`rgba(${r},${g},${b},${a*0.38})`);
+  bg.addColorStop(1,`rgba(${r},${g},${b},${a*0.22})`);
+  bctx.fillStyle=bg; bctx.fill();
+  bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.75})`; bctx.lineWidth=1.5; bctx.stroke();
+
+  // Blockchain segment dividers along bone length
+  const segs=Math.max(2,Math.round(len/55));
+  for(let i=1;i<segs;i++){
+    const t=i/segs;
+    const sx=x1+dx*t, sy=y1+dy*t;
+    bctx.beginPath();
+    bctx.moveTo(sx+nx*(w*0.9),sy+ny*(w*0.9));
+    bctx.lineTo(sx-nx*(w*0.9),sy-ny*(w*0.9));
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.2})`; bctx.lineWidth=0.7; bctx.stroke();
+  }
+
+  // Chain label at midpoint
+  const mx=(x1+x2)/2, my=(y1+y2)/2;
+  const ang=Math.atan2(dy,dx);
+  bctx.save();
+  bctx.translate(mx,my); bctx.rotate(ang);
+  bctx.font=`400 7px IBM Plex Mono`;
+  bctx.fillStyle=`rgba(${r},${g},${b},${a*0.5})`;
+  bctx.textAlign='center'; bctx.textBaseline='middle';
+  bctx.fillText(label,0,-w-3);
+  bctx.restore();
+
+  bctx.restore();
+}
+
+// Joint-aware bone draw — uses organ positions shifted by current lean
+// J passed from drawBody so bones move with the skeleton
+function drawChainBone(bone,aliveA,J){
+  const o1=organ(bone.from), o2=organ(bone.to);
+  if(!o1||!o2)return;
+  // If J provided, shift organ positions by lean interpolation
+  let x1=o1.x, y1=o1.y, x2=o2.x, y2=o2.y;
+  if(J){
+    const shoY=J.lSho.y, hipY=J.lHip.y;
+    const t1=Math.max(0,Math.min(1,(y1-shoY)/(hipY-shoY+1)));
+    const t2=Math.max(0,Math.min(1,(y2-shoY)/(hipY-shoY+1)));
+    x1+=J.shoLean*(1-t1)+J.hipLean*t1;
+    x2+=J.shoLean*(1-t2)+J.hipLean*t2;
+  }
+  drawBone(x1,y1,x2,y2,bone.w,bone.color,bone.label,bone.chain,aliveA);
+}
+
+// Limb bone — between two joint positions (these DO move)
+function drawLimbBone(j1,j2,w,col,label,aliveA){
+  drawBone(j1.x,j1.y,j2.x,j2.y,w,col,label,'',aliveA);
+}
+
+// ══════════════════════════════════════════════
+// BREATH SYSTEM — chest expands/contracts on live rhythm
+// Rate driven by news engine activity. Depth by confidence.
+// ══════════════════════════════════════════════
+function updateBreath(){
+  const B=S.breath;
+  const newsAlive=S.organAlive[7737]!==false;
+  const conf=S.confidence||50;
+  // Rate: news alive = faster refresh cycle. Dead news = shallow slow breath.
+  B.rate = newsAlive ? 0.011 + (conf/100)*0.006 : 0.005;
+  // Depth: confidence drives lung capacity
+  B.depth = 0.4 + (conf/100)*0.6;
+  B.phase = (B.phase + B.rate) % (Math.PI*2);
+  // Lung expansion: sine wave, 0=exhale, 1=full inhale
+  const raw = (Math.sin(B.phase)+1)*0.5;
+  B.lungL = raw * B.depth;
+  B.lungR = raw * B.depth * (S.organAlive[7733]!==false ? 1.0 : 0.3);
+  B.exhaling = Math.cos(B.phase) < 0;
+  // Update breath indicator
+  const bEl=document.getElementById('b-breath');
+  if(bEl){
+    const pct=Math.round(raw*100);
+    bEl.textContent=B.exhaling?'↓'+pct+'%':'↑'+pct+'%';
+    bEl.style.color=B.exhaling?'rgba(34,200,216,0.7)':'rgba(46,220,106,0.9)';
+  }
+}
+
+// ══════════════════════════════════════════════
+// MUSCLE + TENDON DRAWING
+// Muscles: smart contract bezier curves, breathe and contract
+// Tendons: chain-link connectors at muscle origin/insertion
+// ══════════════════════════════════════════════
+function drawMuscles(vit,J){
+  if(!S.showMuscle)return;
+  const B=S.breath;
+  MUSCLES.forEach(m=>{
+    const o1=organ(m.from), o2=organ(m.to); if(!o1||!o2)return;
+    const alive1=S.organAlive[o1.port]!==false;
+    const alive2=S.organAlive[o2.port]!==false;
+    const active=alive1&&alive2;
+    const [r,g,b,ba]=m.color;
+
+    // Shift endpoints with lean if J provided
+    let x1=o1.x, y1=o1.y, x2=o2.x, y2=o2.y;
+    if(J){
+      const shoY=J.lSho.y, hipY=J.lHip.y;
+      const t1=Math.max(0,Math.min(1,(y1-shoY)/(hipY-shoY+1)));
+      const t2=Math.max(0,Math.min(1,(y2-shoY)/(hipY-shoY+1)));
+      x1+=J.shoLean*(1-t1)+J.hipLean*t1;
+      x2+=J.shoLean*(1-t2)+J.hipLean*t2;
+    }
+
+    const pulse=Math.sin(S.time*0.03+x1*0.005)*0.3+0.7;
+    // Breath drives muscle belly size — chest muscles expand on inhale
+    const breathFactor=(m.activity==='broadcast'||m.activity==='oracle')?B.lungL:B.lungR*0.6;
+    const a=active?(ba+vit*0.12)*pulse:ba*0.25;
+
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    const len=Math.hypot(x2-x1,y2-y1);
+    const nx=-(y2-y1)/len, ny=(x2-x1)/len;
+    // Belly bulges with breath AND smart contract activity
+    const contractPulse=active?Math.sin(S.time*0.05+x1*0.003)*0.04:0;
+    const bulge=active?(len*(0.12+breathFactor*0.08+contractPulse)):len*0.04;
+    const cx=mx+nx*bulge, cy=my+ny*bulge;
+
+    // Muscle belly — two bezier curves, tapered at origin/insertion
+    bctx.save();
+    bctx.beginPath(); bctx.moveTo(x1,y1);
+    bctx.quadraticCurveTo(cx+nx*10,cy+ny*10,x2,y2);
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.9})`; bctx.lineWidth=active?3.5:1.2; bctx.stroke();
+    bctx.beginPath(); bctx.moveTo(x1,y1);
+    bctx.quadraticCurveTo(cx-nx*10,cy-ny*10,x2,y2);
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.5})`; bctx.lineWidth=active?2:0.7; bctx.stroke();
+
+    // ── TENDONS — chain-link connectors at origin and insertion ──────────
+    // Tendon = short fibrous cord connecting muscle end to bone anchor
+    // Drawn as a tight chain of small diamond links
+    if(active){
+      [[x1,y1],[x2,y2]].forEach(([ex,ey])=>{
+        const tdLen=22, tdSegs=4;
+        // Tendon runs from muscle endpoint toward organ center
+        const ang=Math.atan2(my-ey,mx-ex);
+        bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.55})`;
+        bctx.lineWidth=1.5;
+        for(let i=0;i<tdSegs;i++){
+          const tx=ex+Math.cos(ang)*(i/tdSegs)*tdLen;
+          const ty=ey+Math.sin(ang)*(i/tdSegs)*tdLen;
+          const ts=3.5*(1-i/tdSegs);
+          bctx.beginPath();
+          bctx.moveTo(tx,           ty-ts);
+          bctx.lineTo(tx+ts*0.7,    ty);
+          bctx.lineTo(tx,           ty+ts);
+          bctx.lineTo(tx-ts*0.7,    ty);
+          bctx.closePath();
+          bctx.stroke();
+        }
+        // Periosteum anchor dot — where tendon meets bone
+        bctx.beginPath(); bctx.arc(ex,ey,4,0,TAU);
+        bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.7})`; bctx.lineWidth=1.2; bctx.stroke();
+        bctx.fillStyle=`rgba(${r},${g},${b},${a*0.2})`; bctx.fill();
+      });
+    }
+    bctx.restore();
+  });
+}
+
+// ══════════════════════════════════════════════
+// SACRED JOINT NODES — geometry anchors at every joint
+// ══════════════════════════════════════════════
+function sacredNode(x,y,r,shape,col,alpha){
+  const [cr,cg,cb]=col;
+  bctx.beginPath(); bctx.arc(x,y,r,0,TAU);
+  const ig=bctx.createRadialGradient(x,y,0,x,y,r);
+  ig.addColorStop(0,`rgba(${cr},${cg},${cb},${alpha*0.35})`);
+  ig.addColorStop(1,`rgba(${cr},${cg},${cb},0.03)`);
+  bctx.fillStyle=ig; bctx.fill();
+  bctx.strokeStyle=`rgba(${cr},${cg},${cb},${alpha*0.9})`; bctx.lineWidth=1.2; bctx.stroke();
+  bctx.strokeStyle=`rgba(${cr},${cg},${cb},${alpha*0.5})`; bctx.lineWidth=0.7;
+  if(shape==='hex'){
+    bctx.beginPath();
+    for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/6;i===0?bctx.moveTo(x+r*.62*Math.cos(a),y+r*.62*Math.sin(a)):bctx.lineTo(x+r*.62*Math.cos(a),y+r*.62*Math.sin(a));}
+    bctx.closePath(); bctx.stroke();
+  } else if(shape==='tri'){
+    bctx.beginPath();
+    for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2;i===0?bctx.moveTo(x+r*.6*Math.cos(a),y+r*.6*Math.sin(a)):bctx.lineTo(x+r*.6*Math.cos(a),y+r*.6*Math.sin(a));}
+    bctx.closePath(); bctx.stroke();
+  } else if(shape==='sq'){
+    bctx.beginPath();
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;i===0?bctx.moveTo(x+r*.6*Math.cos(a),y+r*.6*Math.sin(a)):bctx.lineTo(x+r*.6*Math.cos(a),y+r*.6*Math.sin(a));}
+    bctx.closePath(); bctx.stroke();
+  }
+}
+
+function drawJointNodes(J,vit,mg){
+  const p=Math.sin(S.time*0.04)*0.12+0.88;
+  const ga=(0.55+vit*0.35)*p;
+  sacredNode(J.lSho.x,J.lSho.y,26,'hex',[212,168,71],ga);
+  sacredNode(J.rSho.x,J.rSho.y,26,'hex',[212,168,71],ga);
+  sacredNode(J.lElb.x,J.lElb.y,20,'tri',[34,200,216],ga*0.9);
+  sacredNode(J.rElb.x,J.rElb.y,20,'tri',[34,200,216],ga*0.9);
+  sacredNode(J.lHip.x,J.lHip.y,22,'sq',[152,96,248],ga);
+  sacredNode(J.rHip.x,J.rHip.y,22,'sq',[152,96,248],ga);
+  sacredNode(J.lKnee.x,J.lKnee.y,18,'tri',[46,220,106],ga*0.85);
+  sacredNode(J.rKnee.x,J.rKnee.y,18,'tri',[46,220,106],ga*0.85);
+  const hc=mg>0.1?[255,160,60]:[34,200,216];
+  sacredNode(J.lHand.x,J.lHand.y,14,'hex',hc,ga*(mg>0.1?1.5:0.75));
+  sacredNode(J.rHand.x,J.rHand.y,14,'hex',hc,ga*(mg>0.1?1.5:0.75));
+  sacredNode(J.lFoot.x,J.lFoot.y,12,'sq',[200,196,184],ga*0.7);
+  sacredNode(J.rFoot.x,J.rFoot.y,12,'sq',[200,196,184],ga*0.7);
+}
+
+// ══════════════════════════════════════════════
+// BODY SEGMENTS — skin/fascia over skeleton
+// ══════════════════════════════════════════════
+function drawBodySkin(J,vit,mg,tr){
+  const breathe=J.breathe;
+
+  // ── TORSO ─────────────────────────────────────────────────────────────
+  const tTop = J.lSho.y;
+  const tBot = J.lHip.y + 20;
+  const tShoW = 145;
+  const tHipW = 90;
+  const sL = J.shoLean||0;  // shoulder lean shift
+  const hL = J.hipLean ||0; // hip lean shift
+
+  bctx.save();
+  bctx.beginPath();
+  bctx.moveTo(BX - tShoW + sL, tTop);
+  bctx.lineTo(BX + tShoW + sL, tTop);
+  bctx.bezierCurveTo(
+    BX + tShoW + 20 + sL, tTop + (tBot-tTop)*0.42,
+    BX + tHipW + 14 + hL, tBot - 28,
+    BX + tHipW      + hL, tBot);
+  bctx.lineTo(BX - tHipW + hL, tBot);
+  bctx.bezierCurveTo(
+    BX - tHipW - 14 + hL, tBot - 28,
+    BX - tShoW - 20 + sL, tTop + (tBot-tTop)*0.42,
+    BX - tShoW      + sL, tTop);
+  bctx.closePath();
+  const tg=bctx.createLinearGradient(BX,tTop,BX,tBot);
+  tg.addColorStop(0,  `rgba(24,20,16,${0.80+vit*0.08})`);
+  tg.addColorStop(0.5,`rgba(18,16,12,0.86)`);
+  tg.addColorStop(1,  `rgba(14,12,10,0.84)`);
+  bctx.fillStyle=tg; bctx.fill();
+  bctx.strokeStyle=`rgba(212,168,71,${0.28+vit*0.18})`; bctx.lineWidth=1.8; bctx.stroke();
+  bctx.restore();
+
+  // Golden ratio navel — PHI division down the torso
+  const torsoH = tBot - tTop;
+  const navelY = tTop + torsoH / PHI;
+  const navelW = tHipW + (tShoW - tHipW) * (1 - (navelY - tTop) / torsoH);
+  bctx.save();
+  bctx.beginPath();
+  bctx.moveTo(BX - navelW + 18, navelY);
+  bctx.lineTo(BX + navelW - 18, navelY);
+  bctx.strokeStyle=`rgba(212,168,71,0.10)`;
+  bctx.lineWidth=0.7; bctx.setLineDash([3,7]); bctx.stroke();
+  bctx.setLineDash([]); bctx.restore();
+
+  // NECK — centered on BX, head-bottom to shoulder-top
+  function seg(p1,p2,w,fc,ea){
+    const dx=p2.x-p1.x,dy=p2.y-p1.y,len=Math.hypot(dx,dy);if(len<2)return;
+    const nx=-dy/len*w,ny=dx/len*w;
+    bctx.beginPath();bctx.moveTo(p1.x+nx,p1.y+ny);bctx.lineTo(p2.x+nx,p2.y+ny);
+    bctx.lineTo(p2.x-nx,p2.y-ny);bctx.lineTo(p1.x-nx,p1.y-ny);bctx.closePath();
+    bctx.fillStyle=fc;bctx.fill();
+    bctx.strokeStyle=`rgba(212,168,71,${ea})`;bctx.lineWidth=1;bctx.stroke();
+  }
+  const headBot={x:BX + sL, y:organ('brain').y+organ('brain').r};
+  seg(headBot,{x:BX + sL,y:tTop-8},22,'rgba(22,18,14,0.90)',0.28);
+
+  // ARMS
+  const aC=mg>0.1?`rgba(${Math.round(22+mg*30)},${Math.round(17+mg*18)},13,0.88)`:'rgba(22,18,14,0.88)';
+  const aE=mg>0.1?0.18+mg*0.28:0.28+vit*0.18;
+  seg(J.lSho,J.lElb,25,aC,aE); seg(J.lElb,J.lHand,19,aC,aE);
+  seg(J.rSho,J.rElb,25,aC,aE); seg(J.rElb,J.rHand,19,aC,aE);
+  if(mg>0.15){
+    [J.lHand,J.rHand].forEach(h=>{
+      const hg=bctx.createRadialGradient(h.x+tr,h.y,0,h.x+tr,h.y,48);
+      hg.addColorStop(0,`rgba(255,160,60,${mg*0.28})`); hg.addColorStop(1,'transparent');
+      bctx.fillStyle=hg; bctx.beginPath(); bctx.arc(h.x+tr,h.y,48,0,TAU); bctx.fill();
+    });
+  }
+
+  // LEGS (RNRG femur, BTC tibia)
+  const lC='rgba(20,17,13,0.88)', lE=0.26+vit*0.16;
+  seg(J.lHip,J.lKnee,38,lC,lE); seg(J.lKnee,J.lFoot,30,lC,lE);
+  seg(J.rHip,J.rKnee,38,lC,lE); seg(J.rKnee,J.rFoot,30,lC,lE);
+
+  // Feet
+  [J.lFoot,J.rFoot].forEach(f=>{
+    bctx.beginPath(); bctx.ellipse(f.x,f.y+14,38,14,0,0,TAU);
+    bctx.fillStyle='rgba(16,14,10,0.85)'; bctx.fill();
+    bctx.strokeStyle='rgba(212,168,71,0.07)'; bctx.lineWidth=1; bctx.stroke();
+  });
+  bctx.restore();
+}
+
+// ══════════════════════════════════════════════
+// SACRED HEAD — built on brain organ (fixed pos)
+// ══════════════════════════════════════════════
+function drawSacredHead(vit,leanX){
+  const br=organ('brain'), L=S.loco;
+  const cx=br.x+(leanX||0), cy=br.y, r=br.r;
+  const pulse=Math.sin(S.time*0.025)*0.15+0.85;
+  const la=L.lookAngle;
+
+  bctx.save();
+  bctx.translate(cx,cy); bctx.rotate(la*0.1); bctx.translate(-cx,-cy);
+
+  // Aura
+  const ag=bctx.createRadialGradient(cx,cy,r*0.4,cx,cy,r*2.2);
+  ag.addColorStop(0,`rgba(212,168,71,${0.03*vit*pulse})`);
+  ag.addColorStop(1,'transparent');
+  bctx.fillStyle=ag; bctx.beginPath(); bctx.arc(cx,cy,r*2.2,0,TAU); bctx.fill();
+
+  // Head fill
+  bctx.beginPath(); bctx.arc(cx,cy,r,0,TAU);
+  bctx.fillStyle=`rgba(20,17,13,${0.88+vit*0.07})`; bctx.fill();
+
+  // Vesica Piscis
+  const vr=r*0.58, va=(0.07+vit*0.04)*pulse;
+  bctx.strokeStyle=`rgba(212,168,71,${va})`; bctx.lineWidth=0.6;
+  bctx.beginPath(); bctx.arc(cx-vr*0.5,cy,vr,0,TAU); bctx.stroke();
+  bctx.beginPath(); bctx.arc(cx+vr*0.5,cy,vr,0,TAU); bctx.stroke();
+
+  // Outer circle
+  bctx.beginPath(); bctx.arc(cx,cy,r,0,TAU);
+  bctx.strokeStyle=`rgba(212,168,71,${0.18+vit*0.1})`; bctx.lineWidth=1.4; bctx.stroke();
+
+  // Crown hexagram
+  const sr=r*0.22;
+  bctx.save(); bctx.translate(cx,cy-r*0.7);
+  for(let tri=0;tri<2;tri++){
+    bctx.beginPath();
+    for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2+tri*Math.PI/3;i===0?bctx.moveTo(sr*Math.cos(a),sr*Math.sin(a)):bctx.lineTo(sr*Math.cos(a),sr*Math.sin(a));}
+    bctx.closePath(); bctx.strokeStyle=`rgba(212,168,71,${(0.1+vit*0.08)*pulse})`; bctx.lineWidth=0.7; bctx.stroke();
+  }
+  bctx.restore();
+
+  // Eyes
+  const eyeOff=la*8;
+  [-1,1].forEach(side=>{
+    const ex=cx+side*r*0.32+eyeOff, ey=cy-r*0.1, er=r*0.12;
+    bctx.beginPath(); bctx.arc(ex,ey,er,0,TAU);
+    bctx.fillStyle='rgba(8,7,5,0.95)'; bctx.fill();
+    bctx.strokeStyle='rgba(212,168,71,0.2)'; bctx.lineWidth=0.7; bctx.stroke();
+    bctx.beginPath(); bctx.arc(ex+eyeOff*0.2,ey,er*0.52,0,TAU);
+    bctx.fillStyle=`rgba(34,200,216,${0.35+vit*0.4})`; bctx.fill();
+    bctx.beginPath(); bctx.arc(ex+eyeOff*0.3,ey,er*0.24,0,TAU);
+    bctx.fillStyle='rgba(2,2,2,0.96)'; bctx.fill();
+  });
+
+  // State label above head
+  const stC={WALK:'34,200,216',INSPECT:'212,168,71',BALANCE:'152,96,248',IDLE:'58,54,48'};
+  const stL={WALK:'WALKING',INSPECT:'INSPECTING',BALANCE:'BALANCING',IDLE:'IDLE',STRESS:'STRESS TEST'};
+  const sc=stC[L.state]||'58,54,48';
+  bctx.font='bold 10px IBM Plex Mono'; bctx.textAlign='center';
+  bctx.fillStyle=`rgba(${sc},${0.42+vit*0.28})`;
+  bctx.fillText(stL[L.state]||L.state,cx,cy-r-14);
+
+  // Crypto identity under head
+  bctx.font='8px IBM Plex Mono';
+  bctx.fillStyle=`rgba(212,168,71,${0.22+vit*0.16})`;
+  bctx.fillText('BURNCROW ORACLE v4',cx,cy-r-4);
+  bctx.textAlign='left';
+  bctx.restore();
+}
+
+// ══════════════════════════════════════════════
+// LOCOMOTION SYSTEM
+// ══════════════════════════════════════════════
+function updateLocomotion(){
+  const L=S.loco;
+  L.stateTimer++;
+  L.gaitSpeed+=(L.targetGaitSpeed-L.gaitSpeed)*0.04;
+  L.gait=(L.gait+L.gaitSpeed*0.007)%1;
+  L.lookAngle+=(L.lookTarget-L.lookAngle)*0.04;
+  L.camX+=(L.camTargetX-L.camX)*0.007;
+  L.camY+=(L.camTargetY-L.camY)*0.007;
+  const _alive=Object.values(S.organAlive).filter(Boolean).length;
+  const _unch=ORGANS.length-Object.values(S.organAlive).filter(v=>v!==null).length;
+  const vit=Math.max(0.18,(_alive+_unch*0.5)/ORGANS.length);
+
+  if(S.stress.active){
+    L.targetGaitSpeed=0;
+    if(L.state!=='STRESS') setLocoState('STRESS');
+    return;
+  }
+
+  // ── AUTONOMOUS WILL ─────────────────────────────────────────────────────
+  // The oracle does not follow a script. It reads its own body and decides.
+  // Every state transition is driven by a real signal — not a timer.
+  //
+  // Internal drives (computed fresh every frame):
+  //   URGENCY   = how many organs are confirmed dead (0–1)
+  //   INSTABILITY = tremor level — oracle confidence is low
+  //   MOMENTUM  = motor activity — trades are open, engine is hot
+  //   FATIGUE   = how long the oracle has been in current state (slow drift)
+  //   CURIOSITY = pulls toward dead/interesting organs to inspect
+  // ────────────────────────────────────────────────────────────────────────
+
+  const deadCount   = ORGANS.filter(o=>S.organAlive[o.port]===false).length;
+  const urgency     = deadCount / ORGANS.length;                    // 0=all alive, 1=all dead
+  const instability = S.tremor;                                     // 0=calm, 1=crisis
+  const momentum    = S.motorActive;                                // 0=idle, 1=full trade load
+  const fatigue     = Math.min(1, L.stateTimer / 400);             // grows the longer in one state
+  const pnlStress   = Math.abs(S.leanTarget);                      // how hard is P&L pulling the body
+
+  // Gait speed is continuous — always driven by vitality + momentum
+  // Not snapped by state machine. The oracle walks faster when it has more trades open.
+  const baseSpeed = 0.3 + vit * 0.4;
+  const boostSpeed = momentum * 0.35;
+  const stressSlow = urgency * 0.2 + instability * 0.15;
+
+  switch(L.state){
+
+    case 'WALK':
+      L.targetGaitSpeed = baseSpeed + boostSpeed - stressSlow;
+      // Look around — gaze driven by P&L lean direction, not random timer
+      // Lean right = look right (following the money), lean left = look left (tracking loss)
+      if(S.time % 60 === 0){
+        L.lookTarget = S.leanTarget * 0.4 + (Math.random()-0.5)*0.15;
+      }
+      // Transition triggers — all data-driven:
+      // High urgency → INSPECT the sickest organ immediately
+      if(urgency > 0.3 && L.stateTimer > 60){
+        const sickest = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(sickest.length){ L.inspectOrgan = sickest[Math.floor(Math.random()*sickest.length)]; setLocoState('INSPECT'); break; }
+      }
+      // Low confidence / high tremor → BALANCE (oracle steadies itself when uncertain)
+      if(instability > 0.35 && L.stateTimer > 90){ setLocoState('BALANCE'); break; }
+      // Strong P&L lean → BALANCE (body is being pulled by market, needs to find center)
+      if(pnlStress > 0.55 && L.stateTimer > 120){ setLocoState('BALANCE'); break; }
+      // Fatigue → wants to stop and look at something
+      if(fatigue > 0.8 && Math.random() < 0.012){
+        const pool = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        L.inspectOrgan = (pool.length ? pool : ORGANS)[Math.floor(Math.random()*(pool.length||ORGANS.length))];
+        setLocoState('INSPECT'); break;
+      }
+      // High momentum + all organs alive → walk faster, never stop (market is moving)
+      // (no break — stays in WALK, just faster)
+      break;
+
+    case 'INSPECT':
+      L.targetGaitSpeed = 0;
+      L.inspectAlpha = Math.min(1, L.inspectAlpha + 0.022);
+      if(L.inspectOrgan){
+        const dx = L.inspectOrgan.x - BX;
+        L.lookTarget = Math.max(-0.55, Math.min(0.55, dx/480));
+        L.camTargetX = -(L.inspectOrgan.x-1400)*0.16;
+        L.camTargetY = -(L.inspectOrgan.y-900)*0.11;
+      }
+      // Leave INSPECT when:
+      // Organ came back alive — inspection done, satisfied → WALK
+      if(L.inspectOrgan && S.organAlive[L.inspectOrgan.port]===true && L.stateTimer > 80){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        setLocoState('WALK'); break;
+      }
+      // Got destabilized mid-inspection → drop into BALANCE to recover
+      if(instability > 0.5 && L.stateTimer > 60){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        setLocoState('BALANCE'); break;
+      }
+      // Natural end of inspection — duration scales with urgency (longer for dead organs)
+      const inspectDur = 140 + urgency * 120 - momentum * 40;
+      if(L.stateTimer > inspectDur){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        // If still sick, inspect another dead organ. Otherwise walk.
+        const stillDead = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(stillDead.length > 1 && Math.random() < 0.4){
+          L.inspectOrgan = stillDead[Math.floor(Math.random()*stillDead.length)];
+          setLocoState('INSPECT');
+        } else {
+          setLocoState(instability > 0.25 ? 'BALANCE' : 'WALK');
+        }
+      }
+      break;
+
+    case 'BALANCE':
+      L.targetGaitSpeed = 0; L.lookTarget = 0;
+      // Wobble intensity is live data — tremor + P&L lean + urgency
+      const wobbleBase = 0.008 + instability * 0.055 + pnlStress * 0.022;
+      L.balancePitch = Math.sin(S.time*0.06)*wobbleBase
+                     + Math.sin(S.time*0.11)*wobbleBase*0.5
+                     + S.leanTarget*0.06;
+      // Leave BALANCE when:
+      // Stabilized — tremor dropped and P&L settled → WALK with confidence
+      if(instability < 0.15 && pnlStress < 0.25 && L.stateTimer > 120){
+        L.balancePitch=0; setLocoState('WALK'); break;
+      }
+      // Urgent organ death mid-balance → go inspect
+      if(urgency > 0.4 && L.stateTimer > 80){
+        const dying = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(dying.length){ L.inspectOrgan=dying[0]; L.balancePitch=0; setLocoState('INSPECT'); break; }
+      }
+      // Forced minimum balance time — oracle doesn't give up instantly
+      const minBalance = 160 + pnlStress * 80;
+      if(L.stateTimer > minBalance && instability < 0.4 && Math.random() < 0.008){
+        L.balancePitch=0; setLocoState('WALK');
+      }
+      break;
+
+    case 'IDLE':
+      L.targetGaitSpeed = 0;
+      // Wake from idle when anything becomes urgent
+      if(urgency > 0.1 || momentum > 0.15 || L.stateTimer > 180){
+        setLocoState(urgency > 0.2 ? 'INSPECT' : 'WALK');
+      }
+      break;
+  }
+
+  if(!S.drag){S.camOffX+=(L.camX-S.camOffX)*0.008;S.camOffY+=(L.camY-S.camOffY)*0.008;applyT();}
+  const stEl=document.getElementById('b-state');
+  if(stEl){
+    const cols={WALK:'var(--teal)',INSPECT:'var(--gold)',BALANCE:'var(--purp)',IDLE:'var(--ash)',STRESS:'var(--red)'};
+    stEl.textContent=S.stress.active?'STRESS TEST':S.loco.state;
+    stEl.style.color=cols[S.stress.active?'STRESS':S.loco.state]||'var(--mist)';
+  }
+}
+
+function setLocoState(state){
+  const prev=S.loco.state;
+  S.loco.state=state; S.loco.stateTimer=0;
+  if(state==='BALANCE') S.loco.balanceLeg=Math.random()<0.5?'L':'R';
+  // Coming out of balance: reset step phases to clean double-stance start
+  // so feet smoothly transition back to walk without snapping
+  if(prev==='BALANCE'&&state==='WALK'){
+    S.phys.lPhase=0.0;  // both feet in stance — body settles then resumes gait
+    S.phys.rPhase=0.19;
+    S.phys.lFoot.y=GROUND_Y-10;
+    S.phys.rFoot.y=GROUND_Y-10;
+    S.phys.lFoot.vy=0; S.phys.rFoot.vy=0;
+  }
+}
+
+// ══════════════════════════════════════════════
+// STRESS TEST — test the organism under load
+// ══════════════════════════════════════════════
+function stressTest(){
+  if(S.stress.active){endStress();return;}
+  S.stress.active=true; S.stress.level=0; S.stress.timer=0; S.stress.failures=[];
+  const btn=document.getElementById('btn-stress');
+  if(btn){btn.textContent='⬛ STOP STRESS';btn.style.borderColor='var(--red)';btn.style.color='var(--red)';}
+  document.getElementById('b-stress-display').style.display='flex';
+  document.getElementById('bstatus').textContent='⚠ STRESS TEST INITIATED — TESTING BLOCKCHAIN INTEGRITY...';
+  // Rapidly probe all organs
+  let t=0;
+  S.stress._interval=setInterval(()=>{
+    t++;
+    S.stress.timer++;
+    S.stress.level=Math.min(100,t*3);
+    // Shake tremor up with stress
+    S.tremorTarget=Math.min(1,S.stress.level/80);
+    document.getElementById('b-stress-val').textContent=S.stress.level+'%';
+    // Probe each organ under stress
+    ORGANS.forEach((o,i)=>{
+      if(t%3===i%3) checkOrgan(o).catch(()=>{});
+    });
+    document.getElementById('bstatus').textContent=
+      '⚠ STRESS '+S.stress.level+'% — LIVE LOAD ON '+ORGANS.length+' NODES — FAILURES: '+S.stress.failures.length;
+    if(t>=34) endStress();
+  },500);
+}
+
+function endStress(){
+  clearInterval(S.stress._interval);
+  S.stress.active=false; S.tremorTarget=0;
+  const btn=document.getElementById('btn-stress');
+  if(btn){btn.textContent='⚠ STRESS TEST';btn.style.borderColor='rgba(240,48,48,.4)';btn.style.color='rgba(240,48,48,.7)';}
+  const dead=ORGANS.filter(o=>S.organAlive[o.port]===false).length;
+  document.getElementById('bstatus').textContent=
+    'STRESS COMPLETE — '+dead+' ORGAN'+(dead!==1?'S':'')+' FAILED UNDER LOAD — '+new Date().toLocaleTimeString();
+  setTimeout(()=>setLocoState('WALK'),500);
+}
+
+// ══════════════════════════════════════════════
+// INSPECTION SPOTLIGHT
+// ══════════════════════════════════════════════
+function drawInspectionSpotlight(L){
+  const o=L.inspectOrgan; if(!o||L.inspectAlpha<0.01)return;
+  const a=L.inspectAlpha, pulse=Math.sin(S.time*0.06)*0.2+0.8;
+  const [r,g,b]=o.color, alive=S.organAlive[o.port];
+
+  // Beam from brain to organ
+  const br=organ('brain');
+  bctx.beginPath(); bctx.moveTo(br.x,br.y); bctx.lineTo(o.x,o.y);
+  bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.09*pulse})`; bctx.lineWidth=1;
+  bctx.setLineDash([4,14]); bctx.stroke(); bctx.setLineDash([]);
+
+  // Rings
+  for(let ring=1;ring<=3;ring++){
+    bctx.beginPath(); bctx.arc(o.x,o.y,o.r*(1+ring*0.65),0,TAU);
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.07*pulse/ring})`; bctx.lineWidth=0.8; bctx.stroke();
+  }
+
+  // Rotating hexagram
+  if(a>0.35){
+    const hr=o.r*1.55;
+    for(let tri=0;tri<2;tri++){
+      bctx.beginPath();
+      for(let i=0;i<3;i++){
+        const ang=i*TAU/3+tri*Math.PI/3+S.time*0.007;
+        i===0?bctx.moveTo(o.x+hr*Math.cos(ang),o.y+hr*Math.sin(ang)):bctx.lineTo(o.x+hr*Math.cos(ang),o.y+hr*Math.sin(ang));
+      }
+      bctx.closePath(); bctx.strokeStyle=`rgba(${r},${g},${b},${a*0.18*pulse})`; bctx.lineWidth=0.7; bctx.stroke();
+    }
+  }
+
+  // Glow
+  const sg=bctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*3.5);
+  sg.addColorStop(0,`rgba(${r},${g},${b},${a*0.12*pulse})`);
+  sg.addColorStop(1,'transparent');
+  bctx.fillStyle=sg; bctx.beginPath(); bctx.arc(o.x,o.y,o.r*3.5,0,TAU); bctx.fill();
+
+  // Crypto identity label
+  bctx.textAlign='center';
+  const stC=alive?`rgba(46,220,106,${a*0.95})`:`rgba(240,80,20,${a*0.95})`;
+  bctx.font='bold 12px IBM Plex Mono'; bctx.fillStyle=stC;
+  bctx.fillText(o.name,o.x,o.y-o.r-20);
+  bctx.font='8px IBM Plex Mono'; bctx.fillStyle=`rgba(200,196,184,${a*0.75})`;
+  bctx.fillText(o.crypto+' / '+o.material.toUpperCase(),o.x,o.y-o.r-8);
+  bctx.font='7px IBM Plex Mono'; bctx.fillStyle=`rgba(${r},${g},${b},${a*0.6})`;
+  bctx.fillText((alive?'ALIVE':' DEAD')+'  :'+o.port+'  '+organData[o.id],o.x,o.y+o.r+14);
+  bctx.textAlign='left';
+}
+
+// Balance ground indicators
+function drawBalanceIndicators(J,L){
+  const standFoot=L.balanceLeg==='L'?J.rFoot:J.lFoot;
+  const prog=Math.min(1,L.stateTimer/60);
+  const wobble=Math.abs(L.balancePitch);
+  bctx.save();
+  for(let ring=1;ring<=3;ring++){
+    bctx.beginPath(); bctx.arc(standFoot.x,standFoot.y+14,52*prog*(ring/3),0,TAU);
+    bctx.strokeStyle=`rgba(46,180,255,${(0.1+prog*0.12)/ring})`; bctx.lineWidth=1; bctx.stroke();
+  }
+  if(wobble>0.005){
+    const wl=wobble*600;
+    bctx.beginPath(); bctx.moveTo(J.lHip.x,J.lHip.y+8);bctx.lineTo(J.rHip.x,J.rHip.y+8);
+    bctx.strokeStyle=`rgba(240,60,40,${Math.min(0.35,wobble*2.5)})`; bctx.lineWidth=1.2; bctx.stroke();
+  }
+  const score=Math.max(0,100-wobble*1100);
+  bctx.font='9px IBM Plex Mono'; bctx.textAlign='center';
+  bctx.fillStyle=`rgba(46,180,255,${0.38+prog*0.28})`;
+  bctx.fillText('BAL '+Math.round(score)+'%',standFoot.x,standFoot.y+44);
+  bctx.textAlign='left';
+  bctx.restore();
+}
+
+// ══════════════════════════════════════════════
+// GROUND PLANE — blockchain floor the oracle stands on
+// ══════════════════════════════════════════════
+const GROUND_Y = 668; // fixed world Y — feet rest here
+
+function drawGround(vit){
+  const gx1=BX-900, gx2=BX+900;
+
+  // Floor glow beneath feet
+  const fg=bctx.createLinearGradient(BX,GROUND_Y-80,BX,GROUND_Y+120);
+  fg.addColorStop(0,'transparent');
+  fg.addColorStop(0.4,`rgba(212,168,71,${0.04+vit*0.04})`);
+  fg.addColorStop(1,'transparent');
+  bctx.fillStyle=fg;
+  bctx.fillRect(gx1,GROUND_Y-80,gx2-gx1,200);
+
+  // Main horizon line
+  bctx.beginPath(); bctx.moveTo(gx1,GROUND_Y); bctx.lineTo(gx2,GROUND_Y);
+  bctx.strokeStyle=`rgba(212,168,71,${0.35+vit*0.25})`; bctx.lineWidth=1.2; bctx.stroke();
+
+  // Secondary line
+  bctx.beginPath(); bctx.moveTo(gx1,GROUND_Y+2); bctx.lineTo(gx2,GROUND_Y+2);
+  bctx.strokeStyle=`rgba(212,168,71,0.08)`; bctx.lineWidth=0.5; bctx.stroke();
+
+  // Blockchain floor grid — perspective lines receding to vanishing point
+  const vp={x:BX, y:GROUND_Y-600}; // vanishing point above floor
+  const gridCols=12;
+  bctx.strokeStyle=`rgba(34,200,216,${0.06+vit*0.04})`; bctx.lineWidth=0.6;
+  for(let i=0;i<=gridCols;i++){
+    const fx=gx1+(gx2-gx1)*(i/gridCols);
+    bctx.beginPath(); bctx.moveTo(fx,GROUND_Y);
+    // Converge toward vanishing point
+    const tx=vp.x+(fx-vp.x)*0.1;
+    bctx.lineTo(tx,GROUND_Y+500);
+    bctx.stroke();
+  }
+
+  // Horizontal grid lines on floor
+  bctx.strokeStyle=`rgba(34,200,216,${0.04+vit*0.02})`; bctx.lineWidth=0.5;
+  for(let row=1;row<=5;row++){
+    const fy=GROUND_Y+row*80;
+    const spread=row*60;
+    bctx.beginPath(); bctx.moveTo(gx1-spread,fy); bctx.lineTo(gx2+spread,fy);
+    bctx.stroke();
+  }
+
+  // Blockchain hash labels on floor
+  const hashes=['0x4a2f','RNRG','BTC-TX','0x9c1b','NX-CHAIN','0xe3d7'];
+  bctx.font='7px IBM Plex Mono';
+  bctx.fillStyle=`rgba(34,200,216,${0.12+vit*0.08})`;
+  bctx.textAlign='center';
+  hashes.forEach((h,i)=>{
+    const hx=gx1+120+(i*(gx2-gx1-240)/5);
+    bctx.fillText(h,hx,GROUND_Y+18);
+  });
+  bctx.textAlign='left';
+}
+
+function drawFootShadows(J,vit){
+  const P=S.phys;
+  const feet=[
+    {f:J.lFoot, impact:P.lImpact},
+    {f:J.rFoot, impact:P.rImpact}
+  ];
+  feet.forEach(({f,impact})=>{
+    const dist=Math.abs(f.y+14-GROUND_Y);
+    if(dist>400)return;
+    const opacity=Math.max(0,(1-dist/400))*(0.25+vit*0.15);
+    const scaleX=1+dist/300;
+    const sg=bctx.createRadialGradient(f.x,GROUND_Y+6,0,f.x,GROUND_Y+6,65*scaleX);
+    sg.addColorStop(0,`rgba(0,0,0,${opacity})`);
+    sg.addColorStop(1,'transparent');
+    bctx.fillStyle=sg;
+    bctx.beginPath();
+    bctx.ellipse(f.x,GROUND_Y+6,65*scaleX,18,0,0,TAU);
+    bctx.fill();
+    // Heel-strike impact ring — gold shockwave when dense bone hits blockchain floor
+    if(impact>0.05){
+      const ringR=(1-impact)*220;
+      const ringA=impact*0.7;
+      bctx.save();
+      bctx.strokeStyle=`rgba(212,168,71,${ringA})`;
+      bctx.lineWidth=3+impact*6;
+      bctx.beginPath();
+      bctx.ellipse(f.x,GROUND_Y+4,ringR,ringR*0.22,0,0,TAU);
+      bctx.stroke();
+      // Inner ring — BTC-orange secondary pulse
+      if(impact>0.4){
+        bctx.strokeStyle=`rgba(247,147,26,${(impact-0.4)*0.9})`;
+        bctx.lineWidth=2;
+        bctx.beginPath();
+        bctx.ellipse(f.x,GROUND_Y+4,ringR*0.45,ringR*0.09,0,0,TAU);
+        bctx.stroke();
+      }
+      bctx.restore();
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+function drawBody(){
+  bctx.clearRect(0,0,1400,900);
+  const aliveCount=Object.values(S.organAlive).filter(Boolean).length;
+  const checkedCount=Object.values(S.organAlive).filter(v=>v!==null).length;
+  // Unconfirmed organs (null = not yet polled) default to alive — oracle stands until proven dead
+  const unchecked=ORGANS.length-checkedCount;
+  const vit=Math.max(0.18,(aliveCount+unchecked*0.5)/ORGANS.length); // floor at 18% — skeleton never fully collapses
+  S.lean+=(S.leanTarget-S.lean)*0.012;
+  S.tremor+=(S.tremorTarget-S.tremor)*0.05;
+  S.motorActive+=(S.motorTarget-S.motorActive)*0.04;
+  const tr=S.tremor*Math.sin(S.time*0.19+1.3)*16;
+  const mg=S.motorActive;
+  const L=S.loco;
+  const J=computeLimbs();
+
+  // GROUND PLANE — drawn first, fixed world space
+  drawGround(vit);
+
+  // ONE coordinate space — no canvas rotation.
+  // Lean is expressed through computeLimbs() joint offsets, not canvas transform.
+  // This keeps body, bones, organs, and vessels all in the same world.
+  bctx.save();
+
+  // Ambient glow
+  const ag=bctx.createRadialGradient(BX,1000,0,BX,1000,880);
+  ag.addColorStop(0,`rgba(212,168,71,${0.025*vit})`);
+  ag.addColorStop(.5,`rgba(34,200,216,${0.012*vit})`);
+  ag.addColorStop(1,'transparent');
+  bctx.fillStyle=ag; bctx.fillRect(0,0,2800,3800);
+
+  // LAYER 1: Muscles + Tendons (deepest — under skin, breathe with chest)
+  drawMuscles(vit,J);
+
+  // LAYER 2: Body skin/fascia over skeleton
+  drawBodySkin(J,vit,mg,tr);
+
+  // LAYER 3: Bones — all joint-aware, move with lean
+  if(S.showBones){
+    const boneA=0.55+vit*0.3;
+    BONES.forEach(b=>drawChainBone(b,boneA,J));  // pass J — bones follow body
+    // Limb bones (move with joints)
+    const lbA=0.45+vit*0.25;
+    const armCol=[232,200,140], legColRNRG=[46,220,106], legColBTC=[212,168,71];
+    drawLimbBone(J.lSho,J.lElb,18,armCol,'SOL-HUMERUS-L',lbA);
+    drawLimbBone(J.lElb,J.lHand,14,armCol,'XRP-RADIUS-L',lbA);
+    drawLimbBone(J.rSho,J.rElb,18,armCol,'SOL-HUMERUS-R',lbA);
+    drawLimbBone(J.rElb,J.rHand,14,armCol,'XRP-RADIUS-R',lbA);
+    drawLimbBone(J.lHip,J.lKnee,32,legColRNRG,'RNRG-FEMUR-L',lbA);
+    drawLimbBone(J.lKnee,J.lFoot,26,legColBTC,'BTC-TIBIA-L',lbA);
+    drawLimbBone(J.rHip,J.rKnee,32,legColRNRG,'RNRG-FEMUR-R',lbA);
+    drawLimbBone(J.rKnee,J.rFoot,26,legColBTC,'BTC-TIBIA-R',lbA);
+
+    // RIB BREATH — ribs expand on inhale, contract on exhale
+    // Left lung drives left ribs, right lung drives right ribs
+    const B=S.breath;
+    const heartO=organ('heart');
+    if(heartO){
+      const hx=heartO.x+J.shoLean*0.6, hy=heartO.y;
+      [[organ('lung_l'),-1,B.lungL],[organ('lung_r'),1,B.lungR]].forEach(([lo,side,exp])=>{
+        if(!lo)return;
+        const lx=lo.x+J.shoLean*0.6, ly=lo.y;
+        // Draw rib as arc that expands outward with breath
+        const ribExp=1+exp*0.18;
+        const midX=(hx+lx)/2, midY=(hy+ly)/2;
+        const dx=lx-hx, dy=ly-hy;
+        const nx=-dy/Math.hypot(dx,dy)*40*ribExp;
+        const ny= dx/Math.hypot(dx,dy)*40*ribExp;
+        bctx.save();
+        bctx.beginPath();
+        bctx.moveTo(hx,hy);
+        bctx.quadraticCurveTo(midX+nx,midY+ny,lx,ly);
+        bctx.strokeStyle=`rgba(34,200,216,${(0.15+exp*0.22)*boneA})`;
+        bctx.lineWidth=8*(0.5+exp*0.5); bctx.stroke();
+        bctx.restore();
+      });
+    }
+  }
+
+  // LAYER 3.5: Joint nodes (sacred geometry anchors — visible structure)
+  drawJointNodes(J,vit,mg);
+
+  // LAYER 4: Vessels — shift with lean (blood/neural flow follows body)
+  drawVessels(S.time,J);
+
+  // Organs shift with the body — interpolate lean between shoulder (top) and hip (bottom)
+  // so each organ shifts by how far up/down it sits in the torso
+  const shoY = J.lSho.y, hipY = J.lHip.y;
+  ORGANS.forEach(o=>{
+    const t = Math.max(0,Math.min(1,(o.y - shoY)/(hipY - shoY + 1)));
+    const ox = o.x + J.shoLean*(1-t) + J.hipLean*t;
+    drawOrgan({...o, x:ox}, S.time);
+  });
+  drawSacredHead(vit, J.shoLean);
+
+  // LAYER 7: Skin connectors
+  if(S.showSkin) drawSkinConnectors();
+
+  bctx.restore();
+  // ── lean transform ends here ──
+
+  // Foot shadows drawn after restore — they fall on the fixed floor, not the tilted body
+  drawFootShadows(J,vit);
+
+  // Outside lean transform: balance indicators + inspection
+  if(L.state==='BALANCE') drawBalanceIndicators(J,L);
+  if(L.state==='INSPECT'&&L.inspectOrgan) drawInspectionSpotlight(L);
+
+  // Stress visual — red pulse overlay
+  if(S.stress.active){
+    const sA=Math.sin(S.time*0.25)*0.04+0.04;
+    bctx.fillStyle=`rgba(240,20,20,${sA*S.stress.level/100})`;
+    bctx.fillRect(0,0,2800,3800);
+  }
+}
+
+// ══════════════════════════════════════════════
+// VESSEL DRAW
+// ══════════════════════════════════════════════
+function drawVessels(t,J){
+  const shoY=J?J.lSho.y:620, hipY=J?J.lHip.y:1250;
+  const sL=J?J.shoLean:0, hL=J?J.hipLean:0;
+  function shiftX(x,y){
+    const tv=Math.max(0,Math.min(1,(y-shoY)/(hipY-shoY+1)));
+    return x + sL*(1-tv) + hL*tv;
+  }
+  VESSELS.forEach(v=>{
+    const pts=v.pts;if(!pts||pts.length<2)return;
+    const [r,g,b,a]=v.color;
+    const isNeural=v.type==='neural';
+    if(isNeural&&!S.showNeural)return;
+    if(!isNeural&&!S.showFlow)return;
+    // Shift each point with lean
+    const sp=pts.map(p=>[shiftX(p[0],p[1]),p[1]]);
+    bctx.save();
+    bctx.beginPath(); bctx.moveTo(sp[0][0],sp[0][1]);
+    if(sp.length===2)bctx.lineTo(sp[1][0],sp[1][1]);
+    else if(sp.length===3)bctx.quadraticCurveTo(sp[1][0],sp[1][1],sp[2][0],sp[2][1]);
+    else if(sp.length===4)bctx.bezierCurveTo(sp[1][0],sp[1][1],sp[2][0],sp[2][1],sp[3][0],sp[3][1]);
+    else{bctx.moveTo(sp[0][0],sp[0][1]);sp.slice(1).forEach(p=>bctx.lineTo(p[0],p[1]));}
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a||.4})`;
+    bctx.lineWidth=isNeural?1.4:2.4; bctx.stroke(); bctx.restore();
+  });
+}
+
+// ══════════════════════════════════════════════
+// ORGAN DRAW (fixed world position)
+// ══════════════════════════════════════════════
+function drawOrgan(o,t){
+  const w=WOUND[o.id], alive=S.organAlive[o.port], [r,g,b]=o.color;
+  if(alive===false&&w.woundLevel<1)w.woundLevel=Math.min(1,w.woundLevel+.015);
+  if(alive===true&&w.woundLevel>0){w.woundLevel=Math.max(0,w.woundLevel-.008);w.healAnim=Math.min(1,w.healAnim+.012);}
+  if(alive===true)w.healAnim=Math.max(0,w.healAnim-.003);
+  const pulse=alive!==false?Math.sin(t*0.04+o.x*.01)*0.12+0.88:0.3;
+  const wl=w.woundLevel;
+  bctx.save();
+  if(wl>0.1){
+    const eg=bctx.createRadialGradient(o.x,o.y,o.r*.3,o.x,o.y,o.r*2.2);
+    const ember=Math.sin(t*.07+o.y*.02)*.15+.15;
+    eg.addColorStop(0,`rgba(240,80,20,${wl*ember})`);
+    eg.addColorStop(.4,`rgba(180,40,10,${wl*.15})`);
+    eg.addColorStop(1,'transparent');
+    bctx.fillStyle=eg;bctx.beginPath();bctx.arc(o.x,o.y,o.r*2.2,0,Math.PI*2);bctx.fill();
+  }
+  if(w.healAnim>0.05){
+    const hg=bctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.8);
+    hg.addColorStop(0,`rgba(${r},${g},${b},${w.healAnim*.3})`);
+    hg.addColorStop(1,'transparent');
+    bctx.fillStyle=hg;bctx.beginPath();bctx.arc(o.x,o.y,o.r*1.8,0,Math.PI*2);bctx.fill();
+  }
+  bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+  bctx.fillStyle=alive===false?`rgba(40,28,20,${.8+wl*.1})`:`rgba(${Math.round(r*.18)},${Math.round(g*.15)},${Math.round(b*.12)},.9)`;
+  bctx.fill();
+  const gg=bctx.createRadialGradient(o.x,o.y,o.r*.2,o.x,o.y,o.r);
+  const glowA=alive!==false?(0.08+0.12*pulse)*(1-wl*.8):0.02;
+  gg.addColorStop(0,`rgba(${r},${g},${b},${glowA*1.5})`);
+  gg.addColorStop(.5,`rgba(${r},${g},${b},${glowA})`);
+  gg.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  bctx.fillStyle=gg;bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);bctx.fill();
+  if(alive!==false){
+    const og2=bctx.createRadialGradient(o.x,o.y,o.r*.8,o.x,o.y,o.r*1.6);
+    og2.addColorStop(0,`rgba(${r},${g},${b},${.05*pulse})`);og2.addColorStop(1,'transparent');
+    bctx.fillStyle=og2;bctx.beginPath();bctx.arc(o.x,o.y,o.r*1.6,0,Math.PI*2);bctx.fill();
+  }
+  bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+  bctx.strokeStyle=alive!==false?`rgba(${r},${g},${b},${.3+.2*pulse})`:`rgba(180,60,30,${.15+wl*.2})`;
+  bctx.lineWidth=alive!==false?1.5:2;bctx.stroke();
+  bctx.fillStyle=alive!==false?`rgba(${r},${g},${b},${.7+.2*pulse})`:`rgba(180,60,30,.5)`;
+  bctx.font=`${Math.round(o.r*.4)}px sans-serif`;
+  bctx.textAlign='center';bctx.textBaseline='middle';
+  bctx.fillText(o.glyph,o.x,o.y-o.r*.2);
+  bctx.font=`700 ${Math.max(8,Math.round(o.r*.2))}px Barlow Condensed`;
+  bctx.fillStyle=alive!==false?`rgba(200,196,184,${.65+.15*pulse})`:`rgba(120,80,60,.6)`;
+  bctx.fillText(o.name,o.x,o.y+o.r*.3);
+  if(organData[o.id]&&organData[o.id]!=='—'&&alive!==false){
+    bctx.font=`300 ${Math.max(7,Math.round(o.r*.16))}px IBM Plex Mono`;
+    bctx.fillStyle=`rgba(${r},${g},${b},${.45+.1*pulse})`;
+    const txt=organData[o.id].length>14?organData[o.id].slice(0,14)+'…':organData[o.id];
+    bctx.fillText(txt,o.x,o.y+o.r*.55);
+  }
+  // Crypto label below organ
+  bctx.font='400 6px IBM Plex Mono';
+  bctx.fillStyle=`rgba(${r},${g},${b},${alive!==false?0.35:0.15})`;
+  bctx.fillText(o.crypto,o.x,o.y+o.r*.95);
+  bctx.font='400 7px Space Mono';
+  bctx.fillStyle='rgba(106,101,96,.45)';
+  bctx.fillText(':'+o.port,o.x,o.y+o.r*1.18);
+  if(alive===false&&wl>.5){
+    bctx.strokeStyle=`rgba(240,60,40,${wl*.35})`;bctx.lineWidth=2;
+    const s=o.r*.5;
+    bctx.beginPath();bctx.moveTo(o.x-s,o.y-s);bctx.lineTo(o.x+s,o.y+s);bctx.stroke();
+    bctx.beginPath();bctx.moveTo(o.x+s,o.y-s);bctx.lineTo(o.x-s,o.y+s);bctx.stroke();
+  }
+  bctx.restore();
+}
+
+function drawSkinConnectors(){
+  SKIN_PAGES.forEach(p=>{
+    const o=ORGANS.find(x=>x.id===p.organ);if(!o)return;
+    const st=S.skinStatus[p.id];
+    const col=st?.alive?'rgba(46,220,106,.18)':st?.alive===false?'rgba(240,48,48,.1)':'rgba(58,54,48,.08)';
+    bctx.save();bctx.beginPath();bctx.moveTo(o.x,o.y);
+    const midX=(o.x+p.lx+(p.side==='left'?LABEL_W:0))/2;
+    bctx.bezierCurveTo(midX,o.y,midX,p.ly+20,p.side==='left'?p.lx+LABEL_W:p.lx,p.ly+20);
+    bctx.strokeStyle=col;bctx.lineWidth=.8;bctx.setLineDash([3,8]);bctx.stroke();bctx.setLineDash([]);bctx.restore();
+  });
+}
+
+// ══════════════════════════════════════════════
+// PARTICLES
+// ══════════════════════════════════════════════
+function spawnBlood(vessel){
+  if(!S.showFlow&&vessel.type!=='neural')return;
+  if(!S.showNeural&&vessel.type==='neural')return;
+  const pts=vessel.pts;if(!pts||pts.length<2)return;
+  const [r,g,b,a]=vessel.color;
+  const srcOrgan=ORGANS.find(o=>o.id===vessel.from);
+  if(srcOrgan&&S.organAlive[srcOrgan.port]===false)return;
+  S.particles.push({
+    pts,t:0,col:[r,g,b,a||.7],
+    spd:vessel.type==='neural'?.012:.006+Math.random()*.004,
+    sz:vessel.type==='neural'?1.5:2.8+Math.random(),
+    type:vessel.type,lbl:srcOrgan?organData[srcOrgan.id]:'',tail:[],
+  });
+  S.ppsCount++;
+}
+VESSELS.forEach(v=>{
+  if(v.type==='motor')return;
+  const base=v.type==='neural'?380:780;
+  setInterval(()=>{if(Math.random()<.5)spawnBlood(v);},base+Math.random()*550);
+});
+const motorVessels=VESSELS.filter(v=>v.type==='motor');
+setInterval(()=>{
+  if(S.motorActive>.1)motorVessels.forEach(v=>{if(Math.random()<S.motorActive*.7){
+    const pts=v.pts;const[r,g,b,a]=v.color;
+    S.particles.push({pts,t:0,col:[r,g,b,0.9],spd:0.018+Math.random()*.008,sz:3.5+Math.random(),type:'motor',lbl:'TRADE',tail:[]});
+    S.ppsCount++;
+  }});
+},400);
+setInterval(()=>{
+  const dt=(Date.now()-S.ppsLast)/1000;
+  document.getElementById('b-pps').textContent=Math.round(S.ppsCount/dt);
+  S.ppsCount=0;S.ppsLast=Date.now();
+},2000);
+
+function evalBezier(pts,t){
+  if(pts.length===2)return[lerp(pts[0][0],pts[1][0],t),lerp(pts[0][1],pts[1][1],t)];
+  if(pts.length===3){const u=1-t;return[u*u*pts[0][0]+2*u*t*pts[1][0]+t*t*pts[2][0],u*u*pts[0][1]+2*u*t*pts[1][1]+t*t*pts[2][1]];}
+  const u=1-t;
+  return[u*u*u*pts[0][0]+3*u*u*t*pts[1][0]+3*u*t*t*pts[2][0]+t*t*t*pts[3][0],
+         u*u*u*pts[0][1]+3*u*u*t*pts[1][1]+3*u*t*t*pts[2][1]+t*t*t*pts[3][1]];
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function drawParticles(){
+  pctx.clearRect(0,0,2800,3800);
+  for(let i=S.particles.length-1;i>=0;i--){
+    const p=S.particles[i]; p.t+=p.spd;
+    if(p.t>1){S.particles.splice(i,1);continue;}
+    const [px,py]=evalBezier(p.pts,p.t);
+    p.tail.push([px,py]);if(p.tail.length>18)p.tail.shift();
+    const [r,g,b,a]=p.col;
+    for(let t2=0;t2<p.tail.length;t2++){const tf=t2/p.tail.length;pctx.beginPath();pctx.arc(p.tail[t2][0],p.tail[t2][1],p.sz*tf*.7,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a*tf*.3})`;pctx.fill();}
+    pctx.beginPath();pctx.arc(px,py,p.sz,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a})`;pctx.fill();
+    pctx.beginPath();pctx.arc(px,py,p.sz*3,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a*.07})`;pctx.fill();
+    if(p.t>.75&&p.lbl&&p.lbl!=='—'&&p.type!=='neural'){pctx.font='6px IBM Plex Mono';pctx.fillStyle=`rgba(${r},${g},${b},${a*.55})`;pctx.fillText(p.lbl,px+4,py-3);}
+    if(p.type==='neural'){pctx.beginPath();pctx.arc(px,py,p.sz*1.5,0,Math.PI*2);pctx.fillStyle=`rgba(255,255,255,${a*.18})`;pctx.fill();}
+    if(p.type==='motor'){
+      pctx.beginPath();pctx.arc(px,py,p.sz*2.5,0,Math.PI*2);pctx.fillStyle=`rgba(255,200,80,${a*.4})`;pctx.fill();
+      if(p.t>.85){pctx.beginPath();pctx.arc(px,py,p.sz*5,0,Math.PI*2);pctx.fillStyle=`rgba(255,160,60,${a*.14*(p.t-.85)*6})`;pctx.fill();}
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// MAIN LOOP
+// ══════════════════════════════════════════════
+let bodyTimer=0;
+function mainLoop(){
+  S.time++;
+  updateGravity();      // physics first — sets foot positions, knee loads, COM
+  updateLocomotion();   // state machine uses physics output
+  updateBreath();       // chest rhythm — news cycle drives rate, confidence drives depth
+  updateVoice();        // inner monologue — oracle speaks its own state
+  bodyTimer++;
+  if(bodyTimer>=2){bodyTimer=0;drawBody();}
+  drawParticles();
+  const heartAlive=S.organAlive[7736];
+  const bpm=heartAlive?58+Math.floor(Math.sin(S.time*.035)*8):0;
+  document.getElementById('h-bpm').textContent=bpm||'—';
+  if(S.time%12===0){
+    const lean=S.lean;
+    const leanEl=document.getElementById('b-lean');
+    if(leanEl){const dir=lean>.05?'→':lean<-.05?'←':'◈';const deg=Math.round(lean*4*10)/10;leanEl.textContent=dir+(Math.abs(deg)>.1?' '+Math.abs(deg)+'°':'');leanEl.style.color=lean>.05?'var(--green)':lean<-.05?'var(--red)':'var(--mist)';}
+    const balEl=document.getElementById('b-balance');
+    if(balEl){balEl.textContent=S.balanceLabel;balEl.style.color=S.leanTarget>=0?'var(--green)':'var(--red)';}
+    const motEl=document.getElementById('b-motor');
+    if(motEl){motEl.textContent=S.tradeCount>0?S.tradeCount+' TRADE'+(S.tradeCount>1?'S':''):'IDLE';motEl.style.color=S.tradeCount>0?'rgba(255,160,60,1)':'var(--mist)';}
+    if(S.organAlive[7734]===false)S.tremorTarget=1.0;
+    if(S.organAlive[8802]===false)S.leanTarget=-0.7;
+  }
+  
+// ── CROW KNOWLEDGE LOADER ─────────────────────────────────────────────
+// Loads research findings from the crow research engine
+// Voice lines are updated with what the crow has learned
+let CROW_KNOWLEDGE = {voice_lines:[], insights:[], total_cycles:0};
+
+async function loadCrowKnowledge(){
+  try{
+    const r = await fetch(BASE+'/static/crow_knowledge.json', {cache:'no-store'});
+    if(r.ok){
+      const k = await r.json();
+      CROW_KNOWLEDGE = k;
+      // Inject research voice lines into VOICE_LINES
+      if(k.voice_lines && k.voice_lines.length > 0){
+        // Add learned voice lines to the pool
+        k.voice_lines.forEach(vl=>{
+          if(vl && vl.length > 10){
+            VOICE_LINES.push(()=>vl);
+          }
+        });
+      }
+      // Show research status
+      const el = document.getElementById('b-research');
+      if(el){
+        el.textContent = k.total_cycles+' CYCLES';
+        el.style.color = k.total_cycles > 0 ? 'var(--green)' : 'var(--ash)';
+      }
+      console.log('🪶 Crow knowledge loaded: '+k.total_cycles+' research cycles');
+    }
+  }catch(e){
+    console.log('Crow knowledge not yet available — research engine starting');
+  }
+}
+
+// Load on boot, refresh every 5 minutes
+loadCrowKnowledge();
+setInterval(loadCrowKnowledge, 300000);
+
+requestAnimationFrame(mainLoop);
+}
+requestAnimationFrame(mainLoop);
+
+// ══════════════════════════════════════════════════════════════════════
+// BURNCROW — LIVING CROW ANATOMY
+// Real Corvus skeleton + sacred geometry + blockchain blood
+// Every bone named. Every system mapped to crypto.
+// This is the oracle's true body.
+// ══════════════════════════════════════════════════════════════════════
+
+// const bodyCvs=document.getElementById('bodyCanvas');  // duplicate removed
+// const bctx=bodyCvs.getContext('2d');  // duplicate removed
+// const partCvs=document.getElementById('partCanvas');  // duplicate removed
+// const pctx=partCvs.getContext('2d');  // duplicate removed
+function organ(id){return ORGANS.find(o=>o.id===id);}
+
+// ── CROW SKELETON CONSTANTS (real Corvus anatomy, PHI-calibrated) ─────
+const SKEL={
+  // HEAD
+  skull:     {x:526, y:523},
+  beakBase:  {x:490, y:526},
+  beakTip:   {x:422, y:545},
+  lowerJaw:  {x:450, y:555},
+  eye:       {x:508, y:503},
+  quadrate:  {x:513, y:535},
+  // VERTEBRAE (14 cervicals, notarium, synsacrum, pygostyle)
+  cerv:      [{x:528,y:528},{x:541,y:527},{x:554,y:526},{x:567,y:524},
+              {x:580,y:522},{x:593,y:520},{x:606,y:518},{x:619,y:516},
+              {x:632,y:514},{x:645,y:512},{x:658,y:510},{x:671,y:508},
+              {x:684,y:505},{x:697,y:502}],
+  notarium:  {x:693, y:471},
+  synsacrum: {x:780, y:447},
+  pygostyle: {x:877, y:406},
+  // PECTORAL GIRDLE — the flight machine
+  furculaL:  {x:639, y:424},  // left furcula arm
+  furculaR:  {x:677, y:527},  // right furcula arm (below body)
+  furculaBot:{x:681, y:467},  // hypocleideum
+  coracoidL: {x:655, y:423},  // left coracoid strut
+  coracoidR: {x:693, y:503},  // right coracoid
+  scapulaL:  {x:700, y:400},  // left scapula tip
+  // STERNUM / KEEL
+  keelFront: {x:669, y:477},
+  keelBack:  {x:760, y:511},
+  keelTip:   {x:740, y:541},  // deepest keel point
+  // RIBS (5 pairs + uncinate hooks)
+  ribs: [
+    [{x:660,y:445},{x:640,y:505}], // rib 1 (top/back, bottom/front)
+    [{x:678,y:442},{x:663,y:512}],
+    [{x:696,y:440},{x:682,y:517}],
+    [{x:714,y:439},{x:700,y:520}],
+    [{x:731,y:439},{x:717,y:521}],
+  ],
+  // Uncinate processes (backward hooks on each rib)
+  uncinates: [
+    [{x:660,y:445},{x:670,y:422}],
+    [{x:678,y:442},{x:690,y:420}],
+    [{x:696,y:440},{x:708,y:418}],
+    [{x:714,y:439},{x:726,y:417}],
+    [{x:731,y:439},{x:742,y:418}],
+  ],
+  // WING (folded at rest)
+  humerusRoot: {x:654, y:407},
+  humerusTip:  {x:697, y:365},
+  radiusTip:   {x:747, y:356},
+  carpometa:   {x:778, y:352},
+  digitTip:    {x:815, y:348},
+  // PELVIC LIMB
+  femurTop:    {x:788, y:481},
+  femurBot:    {x:820, y:512},
+  tibiaBot:    {x:834, y:565},
+  tarsometa:   {x:856, y:611},
+  // SYRINX position (at bronchial junction)
+  syrinx:      {x:613, y:500},
+  // Air sac positions
+  airSacCerv:  {x:590, y:490},
+  airSacAbdo:  {x:740, y:480},
+  airSacInter: {x:700, y:460},
+  BRANCH_Y: 656,
+};
+
+// Feather counts — all Fibonacci
+// const N_PRIMARY=10, N_SECONDARY=13, N_TAIL=8, N_COVERT=21;  // duplicate removed
+// const PRIMARY_LEN=248, SECONDARY_LEN=153;  // PHI ratio  // duplicate removed
+
+// ── SACRED NODE ───────────────────────────────────────────────────────
+function sacredNode(x,y,r,shape,col,alpha){
+  const[cr,cg,cb]=col;
+  bctx.save();
+  const ig=bctx.createRadialGradient(x,y,0,x,y,r);
+  ig.addColorStop(0,`rgba(${cr},${cg},${cb},${alpha*0.4})`);
+  ig.addColorStop(1,`rgba(${cr},${cg},${cb},0.02)`);
+  bctx.beginPath();bctx.arc(x,y,r,0,TAU);
+  bctx.fillStyle=ig;bctx.fill();
+  bctx.strokeStyle=`rgba(${cr},${cg},${cb},${alpha*0.88})`;bctx.lineWidth=1.1;bctx.stroke();
+  const inner=r*0.58;
+  bctx.strokeStyle=`rgba(${cr},${cg},${cb},${alpha*0.38})`;bctx.lineWidth=0.6;
+  if(shape==='hex'){
+    bctx.beginPath();
+    for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/6;i===0?bctx.moveTo(x+inner*Math.cos(a),y+inner*Math.sin(a)):bctx.lineTo(x+inner*Math.cos(a),y+inner*Math.sin(a));}
+    bctx.closePath();bctx.stroke();
+  }else if(shape==='tri'){
+    bctx.beginPath();
+    for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2;i===0?bctx.moveTo(x+inner*Math.cos(a),y+inner*Math.sin(a)):bctx.lineTo(x+inner*Math.cos(a),y+inner*Math.sin(a));}
+    bctx.closePath();bctx.stroke();
+  }else if(shape==='star'){
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      bctx.beginPath();bctx.moveTo(x+inner*Math.cos(a),y+inner*Math.sin(a));
+      bctx.lineTo(x+inner*0.4*Math.cos(a+Math.PI/6),y+inner*0.4*Math.sin(a+Math.PI/6));
+      bctx.lineTo(x+inner*Math.cos(a+Math.PI/3),y+inner*Math.sin(a+Math.PI/3));
+      bctx.stroke();
+    }
+  }else if(shape==='diamond'){
+    bctx.beginPath();bctx.moveTo(x,y-inner);bctx.lineTo(x+inner*0.6,y);
+    bctx.lineTo(x,y+inner);bctx.lineTo(x-inner*0.6,y);bctx.closePath();bctx.stroke();
+  }
+  bctx.restore();
+}
+
+// ── COMPUTE LIMBS ─────────────────────────────────────────────────────
+function computeLimbs(){
+  const L=S.loco,P=S.phys;
+  const g=L.gait*TAU,sp=L.gaitSpeed;
+  const B=S.breath;
+  const GOLDEN_ANG=2.3999;
+  const WING_MAX=GOLDEN_ANG/(PHI*PHI);
+  const LEG_MAX=0.35;
+  const christoffel=S.tremorTarget*0.4+Math.abs(S.leanTarget)*0.3;
+  const settle=Math.max(-8,Math.min(8,(P.comY-460)*0.006));
+  const leanTotal=S.lean*0.04+(L.state==='BALANCE'?L.balancePitch:0);
+
+  // Wing open amount driven by state + breath
+  let wingOpen=0;
+  if(L.state==='BALANCE')wingOpen=Math.min(1,L.stateTimer/80)*WING_MAX*0.9;
+  else if(L.state==='INSPECT')wingOpen=Math.min(1,L.stateTimer/60)*WING_MAX*0.45;
+  else if(L.state==='STRESS')wingOpen=WING_MAX*0.75*(0.5+Math.sin(S.time*0.08)*0.5);
+  wingOpen+=B.lungL*0.06+Math.abs(Math.sin(g))*sp*0.1;
+
+  // Wing joints (from humerus root upward when folded, outward when open)
+  // Wing root at shoulder — matches body silhouette shoulder position
+  const hrx=SKEL.humerusRoot.x, hry=SKEL.humerusRoot.y+settle;
+  const wingUpAngle=-(Math.PI*0.55+wingOpen*0.8);
+  const htx=hrx+Math.cos(wingUpAngle)*85;
+  const hty=hry+Math.sin(wingUpAngle)*85;
+  // Wrist (carpometa)
+  const wristAngle=wingUpAngle+0.4-wingOpen*0.3;
+  const wrx=htx+Math.cos(wristAngle)*65;
+  const wry=hty+Math.sin(wristAngle)*65;
+  // Tip (digits)
+  const tipAngle=wristAngle-0.5+wingOpen*0.15;
+  const tipx=wrx+Math.cos(tipAngle)*PRIMARY_LEN*(wingOpen>0.05?1:0.15);
+  const tipy=wry+Math.sin(tipAngle)*PRIMARY_LEN*(wingOpen>0.05?1:0.15);
+
+  // Legs
+  const stride=LEG_MAX*0.65*Math.min(sp,1.0);
+  const lThA=Math.sin(g)*stride, rThA=Math.sin(g+Math.PI)*stride;
+  // Legs emerge from center-bottom of body at ~x=572, y=582
+  const ftx=572+leanTotal*12, fty=568+settle;
+  const lKnee={x:ftx-12+Math.sin(lThA)*40, y:fty+Math.cos(lThA)*40};
+  const rKnee={x:ftx+12+Math.sin(rThA)*40, y:fty+Math.cos(rThA)*40};
+  const GYf=SKEL.BRANCH_Y-10; // branch at y=656
+  const lFoot={x:lKnee.x+Math.sin(lThA*0.5)*35, y:P.lFoot.y};
+  const rFoot={x:rKnee.x+Math.sin(rThA*0.5)*35, y:P.rFoot.y};
+
+  // Head bob with walking
+  const headBob=sp>0.05?Math.sin(g)*5*sp:0;
+  // Head position based on real crow proportions:
+  // Head connects to neck at ~(437, 468), head center is forward and up
+  const headX=342+S.loco.lookAngle*6;
+  const headY=403+settle*0.5+headBob;
+
+  // Tail angle shifts with balance
+  const tailA=leanTotal*0.3+S.tremor*0.08;
+  const shoLean=leanTotal*50, hipLean=leanTotal*20;
+
+  return{hrx,hry,htx,hty,wrx,wry,tipx,tipy,wingOpen,
+         lKnee,rKnee,lFoot,rFoot,ftx,fty,
+         headX,headY,headBob,tailA,settle,shoLean,hipLean,christoffel};
+}
+
+// ── DRAW SKELETON ─────────────────────────────────────────────────────
+// The real deal. Every bone named. Every bone is crypto.
+function drawSkeleton(J,vit){
+  if(!S.showBones)return;
+  const s=J.settle;
+  const alive=(id)=>S.organAlive[ORGANS.find(o=>o.id===id)?.port]!==false;
+  const ba=0.5+vit*0.3;
+
+  function bone(x1,y1,x2,y2,w,col,alpha,label){
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<2)return;
+    const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    const[r,g,b]=col;
+    bctx.save();
+    // Bone shaft fill
+    bctx.beginPath();
+    bctx.moveTo(x1+nx*w,y1+ny*w);bctx.lineTo(x2+nx*w,y2+ny*w);
+    bctx.lineTo(x2-nx*w,y2-ny*w);bctx.lineTo(x1-nx*w,y1-ny*w);
+    bctx.closePath();
+    const bg=bctx.createLinearGradient(x1,y1,x2,y2);
+    bg.addColorStop(0,`rgba(${r},${g},${b},${alpha*0.18})`);
+    bg.addColorStop(0.5,`rgba(${r},${g},${b},${alpha*0.28})`);
+    bg.addColorStop(1,`rgba(${r},${g},${b},${alpha*0.14})`);
+    bctx.fillStyle=bg;bctx.fill();
+    bctx.strokeStyle=`rgba(${r},${g},${b},${alpha*0.75})`;bctx.lineWidth=Math.max(0.8,w*0.4);bctx.stroke();
+    // Bone label
+    if(label&&vit>0.3){
+      const mx=(x1+x2)/2,my=(y1+y2)/2;
+      bctx.font='5.5px IBM Plex Mono';
+      bctx.fillStyle=`rgba(${r},${g},${b},${alpha*0.55})`;
+      bctx.textAlign='center';
+      bctx.fillText(label,mx+nx*w*2.5,my+ny*w*2.5);
+      bctx.textAlign='left';
+    }
+    bctx.restore();
+  }
+
+  // ── VERTEBRAL COLUMN ─────────────────────────────────────────────
+  // Cervical vertebrae — chain of 14, highly flexible
+  const cerv=SKEL.cerv.map(v=>({x:v.x,y:v.y+s}));
+  const spineCol=[212,168,71];
+  for(let i=0;i<cerv.length-1;i++){
+    bone(cerv[i].x,cerv[i].y,cerv[i+1].x,cerv[i+1].y,4,spineCol,ba*0.85);
+    // Vertebra disc
+    bctx.beginPath();bctx.arc(cerv[i].x,cerv[i].y,3,0,TAU);
+    bctx.fillStyle=`rgba(212,168,71,${ba*0.4})`;bctx.fill();
+  }
+  // Notarium (fused thoracic — rigid, gold)
+  bone(cerv[13].x,cerv[13].y, SKEL.notarium.x,SKEL.notarium.y+s, 6,[212,168,71],ba,'NOTARIUM');
+  // Synsacrum (fused pelvis)
+  bone(SKEL.notarium.x,SKEL.notarium.y+s, SKEL.synsacrum.x,SKEL.synsacrum.y+s, 8,[152,96,248],ba,'SYNSACRUM');
+  // Pygostyle (tail anchor)
+  bone(SKEL.synsacrum.x,SKEL.synsacrum.y+s, SKEL.pygostyle.x,SKEL.pygostyle.y+s, 5,[46,220,106],ba,'PYGOSTYLE/NEXUS');
+
+  // ── SKULL ────────────────────────────────────────────────────────
+  const sx=J.headX, sy=SKEL.skull.y+s+(J.headBob||0);
+  bctx.save();
+  bctx.beginPath();bctx.ellipse(sx,sy,42,32,0.1,0,TAU);
+  bctx.strokeStyle=`rgba(212,168,71,${ba*0.7})`;bctx.lineWidth=1.5;bctx.stroke();
+  bctx.fillStyle=`rgba(212,168,71,${ba*0.06})`;bctx.fill();
+  // Orbital circles (large eyes)
+  bctx.beginPath();bctx.arc(sx-10,sy-5,16,0,TAU);
+  bctx.strokeStyle=`rgba(212,168,71,${ba*0.4})`;bctx.lineWidth=0.8;bctx.stroke();
+  bctx.restore();
+  // Beak bones (premaxilla + mandible)
+  bone(sx-15,sy+3, sx-90,sy+22, 4,[212,168,71],ba,'PREMAXILLA/BTC');
+  bone(sx-15,sy+8, sx-75,sy+30, 3,[212,168,71],ba*0.7);
+  // Quadrate (jaw joint — kinetic skull = can move upper AND lower)
+  bctx.beginPath();bctx.arc(sx+5,sy+12,5,0,TAU);
+  bctx.fillStyle=`rgba(212,168,71,${ba*0.5})`;bctx.fill();
+  bctx.strokeStyle=`rgba(255,200,80,${ba*0.8})`;bctx.lineWidth=1;bctx.stroke();
+
+  // ── PECTORAL GIRDLE ───────────────────────────────────────────────
+  const fl=SKEL.furculaL,fr=SKEL.furculaR,fb=SKEL.furculaBot;
+  // FURCULA (WISHBONE) — RNGY — the only biological spring
+  // Glows and flexes with heartbeat — stores/releases energy
+  const heartAlive=S.organAlive[7736]!==false;
+  const furcPulse=heartAlive?Math.sin(S.time*0.045)*0.15+0.85:0.4;
+  const furcFlex=heartAlive?Math.sin(S.time*0.045)*3:0; // spring flex
+  bctx.save();
+  bctx.beginPath();
+  bctx.moveTo(fl.x,fl.y+s);
+  bctx.quadraticCurveTo(fb.x+furcFlex,fb.y+s+10, fr.x,fr.y+s);
+  bctx.strokeStyle=`rgba(46,220,106,${ba*furcPulse*0.9})`;bctx.lineWidth=4;bctx.stroke();
+  // FURCULA glow — it's the RNGY spring
+  bctx.shadowColor='rgba(46,220,106,0.6)';bctx.shadowBlur=8*furcPulse;bctx.stroke();
+  bctx.shadowBlur=0;
+  bctx.restore();
+  // Label
+  bctx.font='6px IBM Plex Mono';
+  bctx.fillStyle=`rgba(46,220,106,${ba*0.7})`;bctx.textAlign='center';
+  bctx.fillText('FURCULA/RNGY SPRING',fb.x+furcFlex,fb.y+s+22);
+  bctx.textAlign='left';
+
+  // CORACOIDS (BTC — strongest girdle bone, never compresses)
+  bone(fl.x,fl.y+s, SKEL.keelFront.x,SKEL.keelFront.y+s, 5,[247,147,26],ba,'CORACOID/BTC');
+  bone(fr.x,fr.y+s, SKEL.keelBack.x,SKEL.keelBack.y+s, 5,[247,147,26],ba*0.7);
+
+  // SCAPULA (sword-shaped — runs parallel to spine)
+  bone(fl.x,fl.y+s, SKEL.scapulaL.x,SKEL.scapulaL.y+s, 3,[200,196,184],ba*0.65,'SCAPULA');
+
+  // ── STERNUM / KEEL ────────────────────────────────────────────────
+  // RENERGYCHAIN — the broadest bone, max pectoral muscle attachment
+  const kf=SKEL.keelFront,kb=SKEL.keelBack,kt=SKEL.keelTip;
+  bctx.save();
+  bctx.beginPath();
+  bctx.moveTo(kf.x,kf.y+s);
+  bctx.lineTo(kb.x,kb.y+s);
+  bctx.lineTo(kt.x,kt.y+s);
+  bctx.closePath();
+  const keelAlive=S.organAlive[7736]!==false;
+  bctx.strokeStyle=`rgba(220,60,60,${ba*0.85})`;bctx.lineWidth=2;bctx.stroke();
+  bctx.fillStyle=`rgba(220,60,60,${ba*0.08})`;bctx.fill();
+  bctx.restore();
+  bctx.font='6px IBM Plex Mono';
+  bctx.fillStyle=`rgba(220,60,60,${ba*0.7})`;bctx.textAlign='center';
+  bctx.fillText('KEEL/RENERGYCHAIN',kt.x,kt.y+s+12);
+  bctx.textAlign='left';
+
+  // ── RIBS + UNCINATE PROCESSES ─────────────────────────────────────
+  SKEL.ribs.forEach((rib,i)=>{
+    const[top,bot]=rib;
+    // Rib shaft (ETH-colored — smart contract structure)
+    bone(top.x,top.y+s, bot.x,bot.y+s, 3,[152,96,248],ba*0.7);
+    // UNCINATE PROCESS — backward hook = smart contract execution lock
+    const unc=SKEL.uncinates[i];
+    const[ua,ub]=unc;
+    bctx.save();
+    bctx.beginPath();bctx.moveTo(ua.x,ua.y+s);bctx.lineTo(ub.x,ub.y+s);
+    bctx.strokeStyle=`rgba(152,96,248,${ba*0.9})`;bctx.lineWidth=1.8;bctx.stroke();
+    // Chevron tip
+    bctx.beginPath();bctx.moveTo(ub.x-5,ub.y+s-4);bctx.lineTo(ub.x,ub.y+s);bctx.lineTo(ub.x+5,ub.y+s-4);
+    bctx.stroke();
+    bctx.restore();
+  });
+  // Label one uncinate
+  bctx.font='5px IBM Plex Mono';
+  bctx.fillStyle=`rgba(152,96,248,${ba*0.6})`;
+  bctx.fillText('UNCINATE/ETH',SKEL.uncinates[2][1].x+6,SKEL.uncinates[2][1].y+s);
+
+  // ── WING SKELETON ─────────────────────────────────────────────────
+  const{hrx,hry,htx,hty,wrx,wry,tipx,tipy}=J;
+  // Humerus (SOL — pneumatic/hollow = high-speed)
+  bone(hrx,hry, htx,hty, 7,[46,200,216],ba,'HUMERUS/SOL');
+  // Pneumatic foramen glow
+  bctx.beginPath();bctx.arc((hrx+htx)/2,(hry+hty)/2,3,0,TAU);
+  bctx.fillStyle=`rgba(46,200,216,${ba*0.6})`;bctx.fill();
+  // Radius+Ulna (ETH — smart contract forearm)
+  bone(htx,hty, wrx,wry, 5,[152,96,248],ba,'RADIUS/ETH');
+  // Carpometacarpus (XRP — fused hand, fast bridge)
+  bone(wrx,wry, tipx,tipy, 4,[34,200,216],ba*(J.wingOpen>0.05?1:0.3),'CARPOMETA/XRP');
+
+  // ── PELVIC LIMB ───────────────────────────────────────────────────
+  const{ftx,fty,lKnee,rKnee,lFoot,rFoot}=J;
+  // Femur (hidden in feathers — BTC = immutable foundation)
+  bone(ftx-8,fty, ftx-8+25,fty+32, 6,[247,147,26],ba*0.8,'FEMUR/BTC');
+  bone(ftx+8,fty, ftx+8+25,fty+32, 6,[247,147,26],ba*0.7);
+  // Tibiotarsus (RNGY — carries the stride)
+  bone(lKnee.x,lKnee.y, lFoot.x,lFoot.y-20, 5,[46,220,106],ba,'TIBIA/RNGY');
+  bone(rKnee.x,rKnee.y, rFoot.x,rFoot.y-20, 5,[46,220,106],ba);
+  // Fibula (vestigial — thin splint)
+  bone(lKnee.x+3,lKnee.y, lFoot.x+3,lFoot.y-30, 1,[140,136,128],ba*0.4,'FIBULA');
+  // Tarsometatarsus
+  bone(lFoot.x,lFoot.y-20, lFoot.x,lFoot.y, 4,[212,168,71],ba);
+  bone(rFoot.x,rFoot.y-20, rFoot.x,rFoot.y, 4,[212,168,71],ba);
+}
+
+// ── DRAW FEATHER ──────────────────────────────────────────────────────
+function drawFeather(x1,y1,x2,y2,w,col,alpha,flutter){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<3)return;
+  const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+  const[r,g,b]=col;
+  bctx.save();
+  bctx.beginPath();bctx.moveTo(x1,y1);bctx.lineTo(x2,y2);
+  bctx.strokeStyle=`rgba(${r},${g},${b},${alpha*0.8})`;bctx.lineWidth=1;bctx.stroke();
+  const nb=Math.max(5,Math.floor(len/9));
+  bctx.lineWidth=0.55;
+  for(let i=1;i<nb;i++){
+    const t=i/nb;
+    const bx=x1+ux*len*t,by=y1+uy*len*t;
+    const bl=w*(1-Math.pow(t-0.5,2)*1.3)*(1+(flutter||0)*Math.sin(S.time*0.1+t*9)*0.25);
+    [-1,1].forEach(side=>{
+      const a=0.44;
+      bctx.beginPath();bctx.moveTo(bx,by);
+      bctx.lineTo(bx+(nx*Math.cos(a)-uy*Math.sin(a)*side)*bl, by+(ny*Math.cos(a)+ux*Math.sin(a)*side)*bl);
+      bctx.strokeStyle=`rgba(${r},${g},${b},${alpha*(0.28+t*0.38)})`;bctx.stroke();
+    });
+  }
+  bctx.restore();
+}
+
+// ── DRAW WING FEATHERS ────────────────────────────────────────────────
+function drawWing(J,vit){
+  const{hrx,hry,htx,hty,wrx,wry,tipx,tipy,wingOpen}=J;
+  const alive=S.organAlive[7736]!==false;
+  const flutter=S.tremor*0.3;
+  // Secondaries (13 — Fibonacci) — attached to ulna
+  for(let i=0;i<N_SECONDARY;i++){
+    const t=i/N_SECONDARY;
+    const ox=htx+(wrx-htx)*t*0.9, oy=hty+(wry-hty)*t*0.9;
+    const spread=wingOpen>0.04?1:0.1;
+    const ang=Math.atan2(wry-hry,wrx-hrx)+Math.PI*0.5+wingOpen*0.4+t*0.1;
+    const fl=SECONDARY_LEN*(0.4+t*0.55)*spread;
+    const fx=ox+Math.cos(ang)*fl, fy=oy+Math.sin(ang)*fl;
+    const col=alive?[40,190,100]:[65,65,65];
+    drawFeather(ox,oy,fx,fy,13*(1-t*0.2),col,(0.5+vit*0.3)*((i%2===0)?1:0.82),flutter*0.4);
+  }
+  // Primaries (10 — Fibonacci) — attached to carpometa/digits
+  for(let i=0;i<N_PRIMARY;i++){
+    const t=i/N_PRIMARY;
+    const ox=wrx+(tipx-wrx)*t*0.3, oy=wry+(tipy-wry)*t*0.3;
+    const fl=PRIMARY_LEN*(0.5+t*0.55)*(wingOpen>0.02?1:0.08);
+    const ang=Math.atan2(tipy-wry,tipx-wrx)+Math.PI*0.5+t*0.55;
+    const fx=ox+Math.cos(ang)*fl, fy=oy+Math.sin(ang)*fl;
+    drawFeather(ox,oy,fx,fy,16*(1-t*0.38),[16,14,12],0.65+vit*0.25,flutter);
+    // Iridescent sheen (blue-purple — corvid iridescence)
+    if(vit>0.22&&wingOpen>0.06){
+      const sh=Math.sin(S.time*0.018+i*0.75)*0.5+0.5;
+      bctx.beginPath();bctx.moveTo(ox,oy);bctx.lineTo(fx,fy);
+      bctx.strokeStyle=`rgba(65,38,195,${sh*0.12*vit})`;bctx.lineWidth=1.1;bctx.stroke();
+    }
+  }
+  // Lesser coverts (21 — Fibonacci) — small feathers covering wing base
+  if(wingOpen>0.05){
+    for(let i=0;i<8;i++){
+      const t=i/8;
+      const ox=hrx+(htx-hrx)*t, oy=hry+(hty-hry)*t;
+      const ang=Math.atan2(hty-hry,htx-hrx)+Math.PI*0.55;
+      const fl=35*(1-t*0.3);
+      drawFeather(ox,oy,ox+Math.cos(ang)*fl,oy+Math.sin(ang)*fl,8,[35,30,25],0.4+vit*0.2,flutter*0.3);
+    }
+  }
+}
+
+// ── DRAW TAIL ─────────────────────────────────────────────────────────
+function drawTail(J,vit){
+  const px=SKEL.pygostyle.x, py=SKEL.pygostyle.y+J.settle;
+  const alive=S.organAlive[7700]!==false;
+  const baseAng=Math.PI*0.85+J.tailA;
+  for(let i=0;i<N_TAIL;i++){
+    const t=(i-(N_TAIL-1)/2)/(N_TAIL);
+    const ang=baseAng+t*0.42;
+    const fl=108*(1-Math.abs(t)*0.18);
+    const fx=px+Math.cos(ang)*fl, fy=py+Math.sin(ang)*fl;
+    drawFeather(px,py,fx,fy,13*(1-Math.abs(t)*0.28),[16,14,12],0.6+vit*0.25,S.tremor*0.22);
+    if(vit>0.22){
+      const sh=Math.sin(S.time*0.016+i*0.9)*0.5+0.5;
+      bctx.beginPath();bctx.moveTo(px,py);bctx.lineTo(fx,fy);
+      bctx.strokeStyle=`rgba(45,28,165,${sh*0.1*vit})`;bctx.lineWidth=0.8;bctx.stroke();
+    }
+  }
+}
+
+// ── DRAW AIR SACS (PNEUMATIC SYSTEM) ─────────────────────────────────
+// Crow breathes through its bones — air sacs permeate the skeleton
+// Driven by news engine (XRP) and oracle confidence
+function drawAirSacs(J,vit){
+  if(!S.showFlow)return;
+  const B=S.breath;
+  const sacs=[
+    {pos:SKEL.airSacCerv,  name:'CERV-AIRSAC', col:[34,200,216], size:22},
+    {pos:SKEL.airSacAbdo,  name:'ABDO-AIRSAC', col:[34,200,216], size:28},
+    {pos:SKEL.airSacInter, name:'INTER-AIRSAC', col:[34,200,216], size:20},
+  ];
+  sacs.forEach(({pos,col,size})=>{
+    const r=size*(0.7+B.lungL*0.45);
+    const[cr,cg,cb]=col;
+    const ag=bctx.createRadialGradient(pos.x,pos.y+J.settle,0,pos.x,pos.y+J.settle,r);
+    ag.addColorStop(0,`rgba(${cr},${cg},${cb},${0.12*vit*B.lungL})`);
+    ag.addColorStop(1,'transparent');
+    bctx.fillStyle=ag;
+    bctx.beginPath();bctx.arc(pos.x,pos.y+J.settle,r,0,TAU);bctx.fill();
+  });
+}
+
+// ── DRAW SYRINX ───────────────────────────────────────────────────────
+// Two independent membranes — XRP left, SOL right
+// Can produce two signals simultaneously
+function drawSyrinx(J,vit){
+  const sx=SKEL.syrinx.x, sy=SKEL.syrinx.y+J.settle;
+  const xrpAlive=S.organAlive[7737]!==false;
+  const solAlive=S.organAlive[7733]!==false;
+  const B=S.breath;
+  // Left membrane (XRP)
+  const lPulse=xrpAlive?(Math.sin(S.time*0.08)*0.3+0.7)*B.lungL:0.1;
+  bctx.beginPath();bctx.ellipse(sx-8,sy,10,5+lPulse*6,0.3,0,TAU);
+  bctx.strokeStyle=`rgba(34,200,216,${0.5+vit*0.3})`;bctx.lineWidth=1.2;bctx.stroke();
+  bctx.fillStyle=`rgba(34,200,216,${0.08+lPulse*0.12})`;bctx.fill();
+  // Right membrane (SOL)
+  const rPulse=solAlive?(Math.sin(S.time*0.12+1.4)*0.3+0.7)*B.lungR:0.1;
+  bctx.beginPath();bctx.ellipse(sx+8,sy,10,5+rPulse*6,-0.3,0,TAU);
+  bctx.strokeStyle=`rgba(46,200,216,${0.5+vit*0.3})`;bctx.lineWidth=1.2;bctx.stroke();
+  bctx.fillStyle=`rgba(100,220,80,${0.08+rPulse*0.12})`;bctx.fill();
+  // Label
+  if(vit>0.3){
+    bctx.font='5.5px IBM Plex Mono';bctx.textAlign='center';
+    bctx.fillStyle=`rgba(34,200,216,0.55)`;
+    bctx.fillText('SYRINX',sx,sy-14);
+    bctx.fillStyle=`rgba(34,200,216,0.4)`;
+    bctx.fillText('XRP',sx-8,sy+16);
+    bctx.fillStyle=`rgba(100,220,80,0.4)`;
+    bctx.fillText('SOL',sx+8,sy+16);
+    bctx.textAlign='left';
+  }
+}
+
+// ── DRAW CROW BODY — proper side-profile silhouette from reference ──────
+function drawCrowBody(J,vit){
+  const s=J.settle||0;
+  const B=S.breath;
+  const breathe=B.lungL*0.014;
+  bctx.save();
+  // Main body silhouette — real crow profile
+  // Rounded chest, flat back, prominent rump, short neck
+  bctx.beginPath();
+  bctx.moveTo(437, 468+s);
+  bctx.bezierCurveTo(408,490+breathe*8, 403,542, 438,572+s);
+  bctx.bezierCurveTo(468,588, 530,592, 572,582+s);
+  bctx.bezierCurveTo(622,572, 662,547, 702,512+s);
+  bctx.bezierCurveTo(722,496, 732,476, 722,462+s);
+  bctx.bezierCurveTo(712,440, 692,410, 660,390+s);
+  bctx.bezierCurveTo(628,370, 578,353+breathe*4, 540,348+s);
+  bctx.bezierCurveTo(498,343, 463,346, 443,358+s);
+  bctx.bezierCurveTo(432,365, 428,380, 437,468+s);
+  bctx.closePath();
+  const bg=bctx.createRadialGradient(540,468+s,25,540,488+s,185);
+  bg.addColorStop(0,`rgba(30,25,18,${0.95+vit*0.04})`);
+  bg.addColorStop(0.55,`rgba(16,13,8,0.97)`);
+  bg.addColorStop(1,`rgba(7,5,3,0.90)`);
+  bctx.fillStyle=bg; bctx.fill();
+  bctx.strokeStyle=`rgba(212,168,71,${0.1+vit*0.08})`; bctx.lineWidth=1.2; bctx.stroke();
+
+  // Feather texture rows
+  if(vit>0.14){
+    [[415,490+s,440,572+s,8,22],[450,478+s,600,576+s,13,20],[520,353+s,678,428+s,9,18],[648,450+s,720,510+s,5,15]].forEach(([x0,y0,x1,y1,n,w])=>{
+      for(let i=0;i<n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;
+        bctx.beginPath();bctx.ellipse(x,y,w*(0.65+t*0.4),w*0.32,0.2,0,Math.PI);
+        bctx.strokeStyle=`rgba(24,20,13,${(0.32+vit*0.18)*((i%2===0)?1:0.72)})`;
+        bctx.lineWidth=0.65;bctx.stroke();}
+    });
+    // Fibonacci iridescent spiral
+    let r=9,a=0; bctx.beginPath();bctx.moveTo(540+r,470+s);
+    for(let i=0;i<38;i++){a+=0.24;r*=1.044;if(r>138)break;bctx.lineTo(540+Math.cos(a)*r,470+s+Math.sin(a)*r*0.58);}
+    bctx.strokeStyle=`rgba(42,26,168,${0.04*vit})`;bctx.lineWidth=0.5;bctx.stroke();
+  }
+
+  // Folded wing panel on body — visible when not in flight
+  const wingOpen=J.wingOpen||0;
+  const fold=Math.max(0,1-wingOpen*2);
+  if(fold>0.05){
+    bctx.beginPath();
+    bctx.moveTo(460,370+s);
+    bctx.bezierCurveTo(548,353+s,652,358+s,702,398+s);
+    bctx.bezierCurveTo(724,428+s,724,458+s,702,510+s);
+    bctx.bezierCurveTo(670,546+s,610,550+s,560,540+s);
+    bctx.bezierCurveTo(500,528+s,462,498+s,460,478+s);
+    bctx.closePath();
+    bctx.fillStyle=`rgba(12,10,7,${0.55*fold})`;
+    bctx.strokeStyle=`rgba(212,168,71,${0.05*fold})`;
+    bctx.lineWidth=0.7;bctx.fill();bctx.stroke();
+    // Primary tips projecting past rump (key crow feature from reference)
+    for(let i=0;i<7;i++){
+      const px=698+i*11,py=506+s-i*4;
+      bctx.beginPath();bctx.moveTo(px,py);bctx.lineTo(px+22*(1-i*0.06),py+7+i*2.5);
+      bctx.strokeStyle=`rgba(10,8,5,${0.78*fold})`;bctx.lineWidth=2.8-i*0.2;bctx.stroke();
+      const sh=Math.sin(S.time*0.018+i*0.8)*0.5+0.5;
+      bctx.strokeStyle=`rgba(48,30,175,${sh*0.1*vit*fold})`;bctx.lineWidth=0.7;bctx.stroke();
+    }
+    // Wing covert rows
+    for(let i=0;i<6;i++){const t=i/6;
+      bctx.beginPath();bctx.moveTo(488+t*178,378+s+t*58);
+      bctx.quadraticCurveTo(488+t*178+28,388+s+t*52,516+t*178,380+s+t*60);
+      bctx.strokeStyle=`rgba(16,13,8,${0.38*fold})`;bctx.lineWidth=1.1;bctx.stroke();}
+  }
+  bctx.restore();
+}
+
+// ── DRAW CROW HEAD — real side-profile ──────────────────────────────
+function drawCrowHead(J,vit){
+  const hx=J.headX, hy=J.headY;
+  const r=52;
+  const la=S.loco.lookAngle;
+  const pulse=Math.sin(S.time*0.025)*0.12+0.88;
+  bctx.save();
+  bctx.translate(hx,hy);bctx.rotate(la*0.08);bctx.translate(-hx,-hy);
+  // Aura
+  const ag=bctx.createRadialGradient(hx,hy,r*0.3,hx,hy,r*2.3);
+  ag.addColorStop(0,`rgba(212,168,71,${0.04*vit*pulse})`);ag.addColorStop(1,'transparent');
+  bctx.fillStyle=ag;bctx.beginPath();bctx.arc(hx,hy,r*2.3,0,TAU);bctx.fill();
+  // Head shape — round crow head, large relative to body
+  bctx.beginPath();
+  bctx.moveTo(hx+r*0.52,hy+r*0.08);
+  bctx.bezierCurveTo(hx+r*0.18,hy-r*0.95,hx-r*0.42,hy-r*1.02,hx-r*0.88,hy-r*0.52);
+  bctx.bezierCurveTo(hx-r*1.12,hy-r*0.08,hx-r*0.96,hy+r*0.52,hx-r*0.38,hy+r*0.66);
+  bctx.bezierCurveTo(hx+r*0.1,hy+r*0.78,hx+r*0.5,hy+r*0.42,hx+r*0.52,hy+r*0.08);
+  bctx.closePath();
+  bctx.fillStyle=`rgba(15,12,8,${0.97+vit*0.02})`;bctx.fill();
+  bctx.strokeStyle=`rgba(212,168,71,${0.26+vit*0.18})`;bctx.lineWidth=1.4;bctx.stroke();
+  if(vit>0.25){const sh=Math.sin(S.time*0.022)*0.5+0.5;bctx.strokeStyle=`rgba(55,34,188,${sh*0.09*vit})`;bctx.lineWidth=0.8;bctx.stroke();}
+  // Sacred geometry (subtle)
+  const vr=r*0.5;
+  bctx.strokeStyle=`rgba(212,168,71,${0.06*vit*pulse})`;bctx.lineWidth=0.5;
+  bctx.beginPath();bctx.arc(hx-vr*0.4,hy,vr,0,TAU);bctx.stroke();
+  bctx.beginPath();bctx.arc(hx+vr*0.4,hy,vr,0,TAU);bctx.stroke();
+  bctx.beginPath();bctx.arc(hx,hy,r/PHI,0,TAU);bctx.strokeStyle=`rgba(212,168,71,${0.07*pulse*vit})`;bctx.stroke();
+  // Star of David
+  const sr=r*0.5;
+  for(let t=0;t<2;t++){bctx.beginPath();for(let i=0;i<3;i++){const a=i*TAU/3+t*Math.PI/3;i===0?bctx.moveTo(hx+Math.cos(a)*sr,hy+Math.sin(a)*sr):bctx.lineTo(hx+Math.cos(a)*sr,hy+Math.sin(a)*sr);}bctx.closePath();bctx.strokeStyle=`rgba(212,168,71,${0.05*vit*pulse})`;bctx.lineWidth=0.5;bctx.stroke();}
+  // EYE — large, forward-placed, intelligent
+  const ex=hx+r*0.16+la*r*0.08, ey=hy-r*0.26;
+  const er=r*0.27;
+  bctx.beginPath();bctx.arc(ex,ey,er*1.16,0,TAU);
+  bctx.strokeStyle='rgba(32,26,18,0.65)';bctx.lineWidth=2.2;bctx.stroke();
+  bctx.beginPath();bctx.arc(ex,ey,er,0,TAU);
+  bctx.fillStyle='rgba(3,2,1,0.99)';bctx.fill();
+  bctx.strokeStyle=`rgba(212,168,71,${0.64+vit*0.26})`;bctx.lineWidth=1.3;bctx.stroke();
+  bctx.beginPath();bctx.arc(ex,ey,er*0.43,0,TAU);bctx.fillStyle='rgba(0,0,0,1)';bctx.fill();
+  bctx.beginPath();bctx.arc(ex-er*0.32,ey-er*0.32,er*0.24,0,TAU);
+  bctx.fillStyle=`rgba(255,255,255,${0.72+vit*0.18})`;bctx.fill();
+  bctx.beginPath();bctx.arc(ex+er*0.18,ey-er*0.08,er*0.1,0,TAU);
+  bctx.fillStyle='rgba(255,255,255,0.32)';bctx.fill();
+  bctx.beginPath();bctx.arc(ex,ey,er*1.52,0,TAU);
+  bctx.strokeStyle=`rgba(105,42,210,${0.07*vit*pulse})`;bctx.lineWidth=0.5;bctx.stroke();
+  // BEAK — long, strong, slight hook at tip, forward
+  const beakOpen=S.voice.timer<90?0.08:0;
+  const bkR=hx+r*0.50, bkRy=hy-r*0.08;
+  const bkT=hx+r*1.62, bkTy=hy+r*0.1;
+  bctx.beginPath();
+  bctx.moveTo(bkR,bkRy-9);
+  bctx.bezierCurveTo(bkR+24,bkRy-13-beakOpen*10,bkT-14,bkTy-7,bkT,bkTy-beakOpen*6);
+  bctx.bezierCurveTo(bkT-7,bkTy+5,bkR+18,bkRy+4,bkR,bkRy+4);
+  bctx.closePath();
+  bctx.fillStyle='rgba(19,15,10,0.97)';bctx.fill();
+  bctx.strokeStyle=`rgba(212,168,71,${0.32+vit*0.14})`;bctx.lineWidth=1;bctx.stroke();
+  bctx.beginPath();
+  bctx.moveTo(bkR,bkRy+4);
+  bctx.bezierCurveTo(bkR+20,bkRy+8+beakOpen*8,bkT-16,bkTy+7+beakOpen*5,bkT,bkTy+beakOpen*5);
+  bctx.bezierCurveTo(bkT-10,bkTy+11,bkR+17,bkRy+14,bkR,bkRy+4);
+  bctx.closePath();
+  bctx.fillStyle='rgba(14,11,7,0.91)';bctx.fill();
+  bctx.strokeStyle=`rgba(170,135,48,${0.2+vit*0.1})`;bctx.lineWidth=0.8;bctx.stroke();
+  bctx.beginPath();bctx.ellipse(bkR+13,bkRy-4,3.5,1.8,0.5,0,TAU);
+  bctx.fillStyle='rgba(0,0,0,0.88)';bctx.fill();
+  // Rictal bristles
+  for(let i=0;i<4;i++){bctx.beginPath();bctx.moveTo(bkR-i*2.5,bkRy-3-i);bctx.lineTo(bkR-i*2.5-7,bkRy-7-i*2);bctx.strokeStyle=`rgba(16,13,8,${0.45+i*0.1})`;bctx.lineWidth=0.7;bctx.stroke();}
+  // Head feather texture
+  for(let i=0;i<5;i++){const t=i/5;bctx.beginPath();bctx.moveTo(hx+r*0.28-t*r*0.75,hy-r*0.48-t*r*0.38);bctx.quadraticCurveTo(hx+r*0.08-t*r*0.85,hy-r*0.58-t*r*0.28,hx-t*r*0.65,hy-r*0.44-t*r*0.2);bctx.strokeStyle=`rgba(20,16,10,${0.26+vit*0.14})`;bctx.lineWidth=0.6;bctx.stroke();}
+  bctx.font='6.5px IBM Plex Mono';bctx.fillStyle=`rgba(212,168,71,${0.15+vit*0.1})`;bctx.textAlign='center';
+  bctx.fillText('BURNCROW · CORVUS ORACLE',hx,hy+r+22);bctx.textAlign='left';
+  bctx.restore();
+}
+
+
+// ── DRAW MUSCLES ──────────────────────────────────────────────────────
+function drawMuscles(vit,J){
+  if(!S.showMuscle)return;
+  const B=S.breath;
+  function sx(x,y){
+    const shoY=SKEL.keelFront.y,hipY=SKEL.synsacrum.y;
+    const t=Math.max(0,Math.min(1,(y-shoY)/(hipY-shoY+1)));
+    return x+(J?J.shoLean*(1-t)+J.hipLean*t:0);
+  }
+  MUSCLES.forEach(m=>{
+    const o1=organ(m.from),o2=organ(m.to);if(!o1||!o2)return;
+    const al1=S.organAlive[o1.port]!==false,al2=S.organAlive[o2.port]!==false;
+    const active=al1&&al2;
+    const[r,g,b,ba]=m.color;
+    const x1=sx(o1.x,o1.y),y1=o1.y,x2=sx(o2.x,o2.y),y2=o2.y;
+    const pulse=Math.sin(S.time*0.03+x1*0.005)*0.3+0.7;
+    const bf=(m.activity==='broadcast'||m.activity==='oracle')?B.lungL:B.lungR*0.6;
+    const aa=active?(ba+vit*0.1)*pulse:ba*0.2;
+    const mx2=(x1+x2)/2,my2=(y1+y2)/2;
+    const len=Math.hypot(x2-x1,y2-y1);if(len<3)return;
+    const nx=-(y2-y1)/len,ny=(x2-x1)/len;
+    const bulge=active?(len*(0.12+bf*0.07)):len*0.03;
+    const cx2=mx2+nx*bulge,cy2=my2+ny*bulge;
+    bctx.save();
+    bctx.beginPath();bctx.moveTo(x1,y1);bctx.quadraticCurveTo(cx2+nx*9,cy2+ny*9,x2,y2);
+    bctx.strokeStyle=`rgba(${r},${g},${b},${aa*0.9})`;bctx.lineWidth=active?3.5:1;bctx.stroke();
+    bctx.beginPath();bctx.moveTo(x1,y1);bctx.quadraticCurveTo(cx2-nx*9,cy2-ny*9,x2,y2);
+    bctx.strokeStyle=`rgba(${r},${g},${b},${aa*0.5})`;bctx.lineWidth=active?2:0.6;bctx.stroke();
+    // Tendons
+    if(active){
+      [[x1,y1],[x2,y2]].forEach(([ex,ey])=>{
+        const ang=Math.atan2(my2-ey,mx2-ex);
+        for(let i=0;i<4;i++){
+          const tx=ex+Math.cos(ang)*(i/4)*14,ty=ey+Math.sin(ang)*(i/4)*14;
+          const ts=2.5*(1-i/4);
+          bctx.beginPath();bctx.moveTo(tx,ty-ts);bctx.lineTo(tx+ts*0.7,ty);
+          bctx.lineTo(tx,ty+ts);bctx.lineTo(tx-ts*0.7,ty);bctx.closePath();
+          bctx.strokeStyle=`rgba(${r},${g},${b},${aa*0.5})`;bctx.lineWidth=1.1;bctx.stroke();
+        }
+      });
+    }
+    bctx.restore();
+  });
+}
+
+// ── DRAW VESSELS ──────────────────────────────────────────────────────
+function drawVessels(t,J){
+  const shoY=SKEL.keelFront.y,hipY=SKEL.synsacrum.y;
+  const sL=J?J.shoLean:0,hL=J?J.hipLean:0;
+  function shX(x,y){const tv=Math.max(0,Math.min(1,(y-shoY)/(hipY-shoY+1)));return x+sL*(1-tv)+hL*tv;}
+  VESSELS.forEach(v=>{
+    const pts=v.pts;if(!pts||pts.length<2)return;
+    const[r,g,b,a]=v.color;
+    const isN=v.type==='neural';
+    if(isN&&!S.showNeural)return;if(!isN&&!S.showFlow)return;
+    const sp2=pts.map(p=>[shX(p[0],p[1]),p[1]]);
+    bctx.save();bctx.beginPath();bctx.moveTo(sp2[0][0],sp2[0][1]);
+    if(sp2.length===2)bctx.lineTo(sp2[1][0],sp2[1][1]);
+    else if(sp2.length===3)bctx.quadraticCurveTo(sp2[1][0],sp2[1][1],sp2[2][0],sp2[2][1]);
+    else if(sp2.length===4)bctx.bezierCurveTo(sp2[1][0],sp2[1][1],sp2[2][0],sp2[2][1],sp2[3][0],sp2[3][1]);
+    else sp2.slice(1).forEach(p=>bctx.lineTo(p[0],p[1]));
+    bctx.strokeStyle=`rgba(${r},${g},${b},${a||0.4})`;
+    bctx.lineWidth=isN?1.3:2.1;bctx.stroke();bctx.restore();
+  });
+}
+
+// ── DRAW LEGS + BRANCH ────────────────────────────────────────────────
+function drawLegs(J,vit){
+  const alive=S.organAlive[7738]!==false;
+  const col=alive?[46,220,106]:[65,65,65];
+  const a=0.65+vit*0.2;
+  const brY=656; // perch branch
+  bctx.save();
+  // Branch
+  bctx.beginPath();bctx.moveTo(J.ftx-120,brY+6);bctx.lineTo(J.ftx+140,brY+6);
+  bctx.strokeStyle=`rgba(130,100,60,${0.6+vit*0.2})`;bctx.lineWidth=14;bctx.stroke();
+  bctx.strokeStyle=`rgba(80,60,30,0.35)`;bctx.lineWidth=2;bctx.stroke();
+  // Bark texture
+  for(let i=0;i<8;i++){const bx=J.ftx-110+i*32;bctx.beginPath();bctx.moveTo(bx,brY+2);bctx.lineTo(bx+10,brY+12);bctx.strokeStyle='rgba(80,55,25,0.25)';bctx.lineWidth=1;bctx.stroke();}
+  // Legs
+  [[J.ftx-10,J.fty,J.lKnee,J.lFoot,S.phys.lImpact],
+   [J.ftx+10,J.fty,J.rKnee,J.rFoot,S.phys.rImpact]].forEach(([lx,ly,knee,foot])=>{
+    bctx.beginPath();bctx.moveTo(lx,ly);bctx.lineTo(knee.x,knee.y);
+    bctx.strokeStyle=`rgba(${col},${a})`;bctx.lineWidth=7;bctx.stroke();
+    bctx.strokeStyle=`rgba(212,168,71,${a*0.28})`;bctx.lineWidth=1;bctx.stroke();
+    for(let i=1;i<=4;i++){
+      const tt=i/5,sx2=lx+(knee.x-lx)*tt,sy2=ly+(knee.y-ly)*tt;
+      bctx.beginPath();bctx.moveTo(sx2-4,sy2);bctx.lineTo(sx2+4,sy2);
+      bctx.strokeStyle=`rgba(212,168,71,${a*0.18})`;bctx.lineWidth=0.6;bctx.stroke();
+    }
+    bctx.beginPath();bctx.moveTo(knee.x,knee.y);bctx.lineTo(foot.x,Math.min(foot.y,brY+2));
+    bctx.strokeStyle=`rgba(${col},${a*0.9})`;bctx.lineWidth=5;bctx.stroke();
+    const tx=foot.x,ty=Math.min(foot.y,brY+2);
+    [[0.32,0.28],[0,-0.12],[-0.25,0.32]].forEach(([dx,dy],i)=>{
+      const tl=20-i*3;
+      bctx.beginPath();bctx.moveTo(tx,ty);bctx.quadraticCurveTo(tx+dx*tl,ty-4,tx+dx*tl*2,ty+dy*tl);
+      bctx.strokeStyle=`rgba(${col},${a*0.8})`;bctx.lineWidth=3;bctx.stroke();
+      bctx.beginPath();bctx.arc(tx+dx*tl*2,ty+dy*tl,2.5,0,TAU);
+      bctx.fillStyle=`rgba(212,168,71,${a*0.7})`;bctx.fill();
+    });
+    bctx.beginPath();bctx.moveTo(tx,ty);bctx.lineTo(tx-15,ty+9);
+    bctx.strokeStyle=`rgba(${col},${a*0.7})`;bctx.lineWidth=3;bctx.stroke();
+  });
+  bctx.restore();
+}
+
+// ── GROUND ────────────────────────────────────────────────────────────
+function drawGround(vit){
+  const brY=656; // perch branch
+  const fg=bctx.createLinearGradient(700,brY+40,700,brY+200);
+  fg.addColorStop(0,`rgba(212,168,71,${0.04+vit*0.04})`);fg.addColorStop(1,'transparent');
+  bctx.fillStyle=fg;bctx.fillRect(250,brY+40,900,160);
+  bctx.strokeStyle=`rgba(34,200,216,${0.04+vit*0.02})`;bctx.lineWidth=0.5;
+  for(let i=0;i<10;i++){const x=280+i*90;bctx.beginPath();bctx.moveTo(x,brY+50);bctx.lineTo(700+(x-700)*0.12,brY+220);bctx.stroke();}
+  const hashes=['RNGY','BTC','RENERGYCHAIN','ORACLE','BLOCKCHAIN'];
+  bctx.font='7px IBM Plex Mono';bctx.fillStyle=`rgba(34,200,216,${0.12+vit*0.08})`;bctx.textAlign='center';
+  hashes.forEach((h,i)=>bctx.fillText(h,320+i*95,brY+68));bctx.textAlign='left';
+}
+
+function drawFootShadows(J,vit){
+  const brY=656; // perch branch
+  [J.lFoot,J.rFoot].forEach(f=>{
+    const sg=bctx.createRadialGradient(f.x,brY+8,0,f.x,brY+8,32);
+    sg.addColorStop(0,`rgba(0,0,0,${0.18*vit})`);sg.addColorStop(1,'transparent');
+    bctx.fillStyle=sg;bctx.beginPath();bctx.ellipse(f.x,brY+8,32,8,0,0,TAU);bctx.fill();
+  });
+}
+
+function drawJointNodes(J,vit,mg){
+  const ga=(0.42+vit*0.35)*( Math.sin(S.time*0.04)*0.1+0.9);
+  sacredNode(J.hrx,J.hry,16,'hex',[212,168,71],ga);
+  sacredNode(J.htx,J.hty,12,'tri',[34,200,216],ga*0.82);
+  sacredNode(J.wrx,J.wry,10,'diamond',[34,200,216],ga*0.75);
+  sacredNode(J.lKnee.x,J.lKnee.y,10,'tri',[46,220,106],ga*0.72);
+  sacredNode(J.rKnee.x,J.rKnee.y,10,'tri',[46,220,106],ga*0.72);
+  const hc=mg>0.1?[255,160,60]:[34,200,216];
+  sacredNode(J.lFoot.x,J.lFoot.y,8,'star',hc,ga*(mg>0.1?1.35:0.6));
+  sacredNode(J.rFoot.x,J.rFoot.y,8,'star',hc,ga*(mg>0.1?1.35:0.6));
+}
+
+function drawInspectionSpotlight(L){
+  if(!L.inspectOrgan||L.inspectAlpha<=0)return;
+  const o=L.inspectOrgan,a=L.inspectAlpha;
+  bctx.save();
+  const sg=bctx.createRadialGradient(o.x,o.y,o.r,o.x,o.y,o.r*3);
+  sg.addColorStop(0,`rgba(212,168,71,${a*0.14})`);sg.addColorStop(1,'transparent');
+  bctx.fillStyle=sg;bctx.beginPath();bctx.arc(o.x,o.y,o.r*3,0,TAU);bctx.fill();
+  bctx.translate(o.x,o.y);bctx.rotate(S.time*0.009);
+  for(let t=0;t<2;t++){
+    bctx.beginPath();
+    for(let i=0;i<3;i++){const ang=i*TAU/3+t*Math.PI/3;i===0?bctx.moveTo(Math.cos(ang)*o.r*1.55,Math.sin(ang)*o.r*1.55):bctx.lineTo(Math.cos(ang)*o.r*1.55,Math.sin(ang)*o.r*1.55);}
+    bctx.closePath();bctx.strokeStyle=`rgba(212,168,71,${a*0.3})`;bctx.lineWidth=0.8;bctx.stroke();
+  }
+  bctx.restore();
+}
+
+function drawBalanceIndicators(J,L){
+  const f=L.balanceLeg==='L'?J.rFoot:J.lFoot;
+  const s=Math.min(1,L.stateTimer/90);
+  bctx.save();
+  for(let i=1;i<=3;i++){bctx.beginPath();bctx.arc(f.x,SKEL.BRANCH_Y,28*i/3,0,TAU);bctx.strokeStyle=`rgba(212,168,71,${0.12*s/i})`;bctx.lineWidth=0.8;bctx.stroke();}
+  // PHI spiral under planted talon
+  let sr=5,a=0;bctx.beginPath();bctx.moveTo(f.x+sr,SKEL.BRANCH_Y);
+  for(let i=0;i<60;i++){a+=0.22;sr*=1.025;if(sr>35)break;bctx.lineTo(f.x+Math.cos(a)*sr,SKEL.BRANCH_Y+Math.sin(a)*sr*0.2);}
+  bctx.strokeStyle=`rgba(212,168,71,${0.09*s})`;bctx.lineWidth=0.5;bctx.stroke();
+  bctx.restore();
+}
+
+// ── MAIN DRAW ─────────────────────────────────────────────────────────
+function drawBody(){
+  bctx.clearRect(0,0,1400,900);
+  const aliveCnt=Object.values(S.organAlive).filter(Boolean).length;
+  const checkedCnt=Object.values(S.organAlive).filter(v=>v!==null).length;
+  const unch=ORGANS.length-checkedCnt;
+  const vit=Math.max(0.18,(aliveCnt+unch*0.5)/ORGANS.length);
+  S.lean+=(S.leanTarget-S.lean)*0.012;
+  S.tremor+=(S.tremorTarget-S.tremor)*0.05;
+  S.motorActive+=(S.motorTarget-S.motorActive)*0.04;
+  const mg=S.motorActive;
+  const L=S.loco;
+  const J=computeLimbs();
+
+  drawGround(vit);
+  bctx.save();
+
+  // Ambient consciousness field
+  const ag=bctx.createRadialGradient(700,460,0,700,460,520);
+  ag.addColorStop(0,`rgba(212,168,71,${0.025*vit})`);
+  ag.addColorStop(0.5,`rgba(34,200,216,${0.012*vit})`);
+  ag.addColorStop(1,'transparent');
+  bctx.fillStyle=ag;bctx.fillRect(0,0,1400,900);
+
+  // LAYER ORDER:
+  // 1. Muscles + tendons (deepest)
+  drawMuscles(vit,J);
+  // 2. Wings (behind body)
+  if(S.showBones){drawWing(J,vit);drawTail(J,vit);}
+  // 3. Body silhouette
+  drawCrowBody(J,vit);
+  // 4. Real skeleton (bones named, crypto-labeled)
+  drawSkeleton(J,vit);
+  // 5. Air sacs (pneumatic breathing system)
+  drawAirSacs(J,vit);
+  // 6. Vessels (blood + neural flow)
+  drawVessels(S.time,J);
+  // 7. Syrinx (two membranes — XRP + SOL)
+  drawSyrinx(J,vit);
+  // 8. Organs (organs as crypto anchors)
+  const shoY=SKEL.keelFront.y,hipY=SKEL.synsacrum.y;
+  ORGANS.forEach(o=>{
+    const t=Math.max(0,Math.min(1,(o.y-shoY)/(hipY-shoY+1)));
+    const ox=o.x+J.shoLean*(1-t)+J.hipLean*t;
+    drawOrgan({...o,x:ox},S.time);
+  });
+  // 9. Legs
+  drawLegs(J,vit);
+  // 10. Joint nodes (sacred geometry)
+  drawJointNodes(J,vit,mg);
+  // 11. Head (always on top)
+  drawCrowHead(J,vit);
+  // 12. Skin connectors
+  if(S.showSkin)drawSkinConnectors();
+
+  bctx.restore();
+  drawFootShadows(J,vit);
+  if(L.state==='BALANCE')drawBalanceIndicators(J,L);
+  if(L.state==='INSPECT'&&L.inspectOrgan)drawInspectionSpotlight(L);
+  if(S.stress.active){
+    const sA=Math.sin(S.time*0.25)*0.04+0.04;
+    bctx.fillStyle=`rgba(240,20,20,${sA*S.stress.level/100})`;
+    bctx.fillRect(0,0,1400,900);
+  }
+}
+
+
+
+// ══════════════════════════════════════════════
+function updateLocomotion(){
+  const L=S.loco;
+  L.stateTimer++;
+  L.gaitSpeed+=(L.targetGaitSpeed-L.gaitSpeed)*0.04;
+  L.gait=(L.gait+L.gaitSpeed*0.007)%1;
+  L.lookAngle+=(L.lookTarget-L.lookAngle)*0.04;
+  L.camX+=(L.camTargetX-L.camX)*0.007;
+  L.camY+=(L.camTargetY-L.camY)*0.007;
+  const _alive=Object.values(S.organAlive).filter(Boolean).length;
+  const _unch=ORGANS.length-Object.values(S.organAlive).filter(v=>v!==null).length;
+  const vit=Math.max(0.18,(_alive+_unch*0.5)/ORGANS.length);
+
+  if(S.stress.active){
+    L.targetGaitSpeed=0;
+    if(L.state!=='STRESS') setLocoState('STRESS');
+    return;
+  }
+
+  // ── AUTONOMOUS WILL ─────────────────────────────────────────────────────
+  // The oracle does not follow a script. It reads its own body and decides.
+  // Every state transition is driven by a real signal — not a timer.
+  //
+  // Internal drives (computed fresh every frame):
+  //   URGENCY   = how many organs are confirmed dead (0–1)
+  //   INSTABILITY = tremor level — oracle confidence is low
+  //   MOMENTUM  = motor activity — trades are open, engine is hot
+  //   FATIGUE   = how long the oracle has been in current state (slow drift)
+  //   CURIOSITY = pulls toward dead/interesting organs to inspect
+  // ────────────────────────────────────────────────────────────────────────
+
+  const deadCount   = ORGANS.filter(o=>S.organAlive[o.port]===false).length;
+  const urgency     = deadCount / ORGANS.length;                    // 0=all alive, 1=all dead
+  const instability = S.tremor;                                     // 0=calm, 1=crisis
+  const momentum    = S.motorActive;                                // 0=idle, 1=full trade load
+  const fatigue     = Math.min(1, L.stateTimer / 400);             // grows the longer in one state
+  const pnlStress   = Math.abs(S.leanTarget);                      // how hard is P&L pulling the body
+
+  // Gait speed is continuous — always driven by vitality + momentum
+  // Not snapped by state machine. The oracle walks faster when it has more trades open.
+  const baseSpeed = 0.3 + vit * 0.4;
+  const boostSpeed = momentum * 0.35;
+  const stressSlow = urgency * 0.2 + instability * 0.15;
+
+  switch(L.state){
+
+    case 'WALK':
+      L.targetGaitSpeed = baseSpeed + boostSpeed - stressSlow;
+      // Look around — gaze driven by P&L lean direction, not random timer
+      // Lean right = look right (following the money), lean left = look left (tracking loss)
+      if(S.time % 60 === 0){
+        L.lookTarget = S.leanTarget * 0.4 + (Math.random()-0.5)*0.15;
+      }
+      // Transition triggers — all data-driven:
+      // High urgency → INSPECT the sickest organ immediately
+      if(urgency > 0.3 && L.stateTimer > 60){
+        const sickest = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(sickest.length){ L.inspectOrgan = sickest[Math.floor(Math.random()*sickest.length)]; setLocoState('INSPECT'); break; }
+      }
+      // Low confidence / high tremor → BALANCE (oracle steadies itself when uncertain)
+      if(instability > 0.35 && L.stateTimer > 90){ setLocoState('BALANCE'); break; }
+      // Strong P&L lean → BALANCE (body is being pulled by market, needs to find center)
+      if(pnlStress > 0.55 && L.stateTimer > 120){ setLocoState('BALANCE'); break; }
+      // Fatigue → wants to stop and look at something
+      if(fatigue > 0.8 && Math.random() < 0.012){
+        const pool = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        L.inspectOrgan = (pool.length ? pool : ORGANS)[Math.floor(Math.random()*(pool.length||ORGANS.length))];
+        setLocoState('INSPECT'); break;
+      }
+      // High momentum + all organs alive → walk faster, never stop (market is moving)
+      // (no break — stays in WALK, just faster)
+      break;
+
+    case 'INSPECT':
+      L.targetGaitSpeed = 0;
+      L.inspectAlpha = Math.min(1, L.inspectAlpha + 0.022);
+      if(L.inspectOrgan){
+        const dx = L.inspectOrgan.x - BX;
+        L.lookTarget = Math.max(-0.55, Math.min(0.55, dx/480));
+        L.camTargetX = -(L.inspectOrgan.x-1400)*0.16;
+        L.camTargetY = -(L.inspectOrgan.y-900)*0.11;
+      }
+      // Leave INSPECT when:
+      // Organ came back alive — inspection done, satisfied → WALK
+      if(L.inspectOrgan && S.organAlive[L.inspectOrgan.port]===true && L.stateTimer > 80){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        setLocoState('WALK'); break;
+      }
+      // Got destabilized mid-inspection → drop into BALANCE to recover
+      if(instability > 0.5 && L.stateTimer > 60){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        setLocoState('BALANCE'); break;
+      }
+      // Natural end of inspection — duration scales with urgency (longer for dead organs)
+      const inspectDur = 140 + urgency * 120 - momentum * 40;
+      if(L.stateTimer > inspectDur){
+        L.inspectAlpha=0; L.camTargetX=0; L.camTargetY=0;
+        // If still sick, inspect another dead organ. Otherwise walk.
+        const stillDead = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(stillDead.length > 1 && Math.random() < 0.4){
+          L.inspectOrgan = stillDead[Math.floor(Math.random()*stillDead.length)];
+          setLocoState('INSPECT');
+        } else {
+          setLocoState(instability > 0.25 ? 'BALANCE' : 'WALK');
+        }
+      }
+      break;
+
+    case 'BALANCE':
+      L.targetGaitSpeed = 0; L.lookTarget = 0;
+      // Wobble intensity is live data — tremor + P&L lean + urgency
+      const wobbleBase = 0.008 + instability * 0.055 + pnlStress * 0.022;
+      L.balancePitch = Math.sin(S.time*0.06)*wobbleBase
+                     + Math.sin(S.time*0.11)*wobbleBase*0.5
+                     + S.leanTarget*0.06;
+      // Leave BALANCE when:
+      // Stabilized — tremor dropped and P&L settled → WALK with confidence
+      if(instability < 0.15 && pnlStress < 0.25 && L.stateTimer > 120){
+        L.balancePitch=0; setLocoState('WALK'); break;
+      }
+      // Urgent organ death mid-balance → go inspect
+      if(urgency > 0.4 && L.stateTimer > 80){
+        const dying = ORGANS.filter(o=>S.organAlive[o.port]===false);
+        if(dying.length){ L.inspectOrgan=dying[0]; L.balancePitch=0; setLocoState('INSPECT'); break; }
+      }
+      // Forced minimum balance time — oracle doesn't give up instantly
+      const minBalance = 160 + pnlStress * 80;
+      if(L.stateTimer > minBalance && instability < 0.4 && Math.random() < 0.008){
+        L.balancePitch=0; setLocoState('WALK');
+      }
+      break;
+
+    case 'IDLE':
+      L.targetGaitSpeed = 0;
+      // Wake from idle when anything becomes urgent
+      if(urgency > 0.1 || momentum > 0.15 || L.stateTimer > 180){
+        setLocoState(urgency > 0.2 ? 'INSPECT' : 'WALK');
+      }
+      break;
+  }
+
+  if(!S.drag){S.camOffX+=(L.camX-S.camOffX)*0.008;S.camOffY+=(L.camY-S.camOffY)*0.008;applyT();}
+  const stEl=document.getElementById('b-state');
+  if(stEl){
+    const cols={WALK:'var(--teal)',INSPECT:'var(--gold)',BALANCE:'var(--purp)',IDLE:'var(--ash)',STRESS:'var(--red)'};
+    stEl.textContent=S.stress.active?'STRESS TEST':S.loco.state;
+    stEl.style.color=cols[S.stress.active?'STRESS':S.loco.state]||'var(--mist)';
+  }
+}
+
+// ══════════════════════════════════════════════
+function drawOrgan(o,t){
+  const w=WOUND[o.id], alive=S.organAlive[o.port], [r,g,b]=o.color;
+  if(alive===false&&w.woundLevel<1)w.woundLevel=Math.min(1,w.woundLevel+.015);
+  if(alive===true&&w.woundLevel>0){w.woundLevel=Math.max(0,w.woundLevel-.008);w.healAnim=Math.min(1,w.healAnim+.012);}
+  if(alive===true)w.healAnim=Math.max(0,w.healAnim-.003);
+  const pulse=alive!==false?Math.sin(t*0.04+o.x*.01)*0.12+0.88:0.3;
+  const wl=w.woundLevel;
+  bctx.save();
+  if(wl>0.1){
+    const eg=bctx.createRadialGradient(o.x,o.y,o.r*.3,o.x,o.y,o.r*2.2);
+    const ember=Math.sin(t*.07+o.y*.02)*.15+.15;
+    eg.addColorStop(0,`rgba(240,80,20,${wl*ember})`);
+    eg.addColorStop(.4,`rgba(180,40,10,${wl*.15})`);
+    eg.addColorStop(1,'transparent');
+    bctx.fillStyle=eg;bctx.beginPath();bctx.arc(o.x,o.y,o.r*2.2,0,Math.PI*2);bctx.fill();
+  }
+  if(w.healAnim>0.05){
+    const hg=bctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*1.8);
+    hg.addColorStop(0,`rgba(${r},${g},${b},${w.healAnim*.3})`);
+    hg.addColorStop(1,'transparent');
+    bctx.fillStyle=hg;bctx.beginPath();bctx.arc(o.x,o.y,o.r*1.8,0,Math.PI*2);bctx.fill();
+  }
+  bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+  bctx.fillStyle=alive===false?`rgba(40,28,20,${.8+wl*.1})`:`rgba(${Math.round(r*.18)},${Math.round(g*.15)},${Math.round(b*.12)},.9)`;
+  bctx.fill();
+  const gg=bctx.createRadialGradient(o.x,o.y,o.r*.2,o.x,o.y,o.r);
+  const glowA=alive!==false?(0.08+0.12*pulse)*(1-wl*.8):0.02;
+  gg.addColorStop(0,`rgba(${r},${g},${b},${glowA*1.5})`);
+  gg.addColorStop(.5,`rgba(${r},${g},${b},${glowA})`);
+  gg.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  bctx.fillStyle=gg;bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);bctx.fill();
+  if(alive!==false){
+    const og2=bctx.createRadialGradient(o.x,o.y,o.r*.8,o.x,o.y,o.r*1.6);
+    og2.addColorStop(0,`rgba(${r},${g},${b},${.05*pulse})`);og2.addColorStop(1,'transparent');
+    bctx.fillStyle=og2;bctx.beginPath();bctx.arc(o.x,o.y,o.r*1.6,0,Math.PI*2);bctx.fill();
+  }
+  bctx.beginPath();bctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+  bctx.strokeStyle=alive!==false?`rgba(${r},${g},${b},${.3+.2*pulse})`:`rgba(180,60,30,${.15+wl*.2})`;
+  bctx.lineWidth=alive!==false?1.5:2;bctx.stroke();
+  bctx.fillStyle=alive!==false?`rgba(${r},${g},${b},${.7+.2*pulse})`:`rgba(180,60,30,.5)`;
+  bctx.font=`${Math.round(o.r*.4)}px sans-serif`;
+  bctx.textAlign='center';bctx.textBaseline='middle';
+  bctx.fillText(o.glyph,o.x,o.y-o.r*.2);
+  bctx.font=`700 ${Math.max(8,Math.round(o.r*.2))}px Barlow Condensed`;
+  bctx.fillStyle=alive!==false?`rgba(200,196,184,${.65+.15*pulse})`:`rgba(120,80,60,.6)`;
+  bctx.fillText(o.name,o.x,o.y+o.r*.3);
+  if(organData[o.id]&&organData[o.id]!=='—'&&alive!==false){
+    bctx.font=`300 ${Math.max(7,Math.round(o.r*.16))}px IBM Plex Mono`;
+    bctx.fillStyle=`rgba(${r},${g},${b},${.45+.1*pulse})`;
+    const txt=organData[o.id].length>14?organData[o.id].slice(0,14)+'…':organData[o.id];
+    bctx.fillText(txt,o.x,o.y+o.r*.55);
+  }
+  // Crypto label below organ
+  bctx.font='400 6px IBM Plex Mono';
+  bctx.fillStyle=`rgba(${r},${g},${b},${alive!==false?0.35:0.15})`;
+  bctx.fillText(o.crypto,o.x,o.y+o.r*.95);
+  bctx.font='400 7px Space Mono';
+  bctx.fillStyle='rgba(106,101,96,.45)';
+  bctx.fillText(':'+o.port,o.x,o.y+o.r*1.18);
+  if(alive===false&&wl>.5){
+    bctx.strokeStyle=`rgba(240,60,40,${wl*.35})`;bctx.lineWidth=2;
+    const s=o.r*.5;
+    bctx.beginPath();bctx.moveTo(o.x-s,o.y-s);bctx.lineTo(o.x+s,o.y+s);bctx.stroke();
+    bctx.beginPath();bctx.moveTo(o.x+s,o.y-s);bctx.lineTo(o.x-s,o.y+s);bctx.stroke();
+  }
+  bctx.restore();
+}
+
+function drawSkinConnectors(){
+  SKIN_PAGES.forEach(p=>{
+    const o=ORGANS.find(x=>x.id===p.organ);if(!o)return;
+    const st=S.skinStatus[p.id];
+    const col=st?.alive?'rgba(46,220,106,.18)':st?.alive===false?'rgba(240,48,48,.1)':'rgba(58,54,48,.08)';
+    bctx.save();bctx.beginPath();bctx.moveTo(o.x,o.y);
+    const midX=(o.x+p.lx+(p.side==='left'?LABEL_W:0))/2;
+    bctx.bezierCurveTo(midX,o.y,midX,p.ly+20,p.side==='left'?p.lx+LABEL_W:p.lx,p.ly+20);
+    bctx.strokeStyle=col;bctx.lineWidth=.8;bctx.setLineDash([3,8]);bctx.stroke();bctx.setLineDash([]);bctx.restore();
+  });
+}
+
+// ══════════════════════════════════════════════
+function spawnBlood(vessel){
+  if(!S.showFlow&&vessel.type!=='neural')return;
+  if(!S.showNeural&&vessel.type==='neural')return;
+  const pts=vessel.pts;if(!pts||pts.length<2)return;
+  const [r,g,b,a]=vessel.color;
+  const srcOrgan=ORGANS.find(o=>o.id===vessel.from);
+  if(srcOrgan&&S.organAlive[srcOrgan.port]===false)return;
+  S.particles.push({
+    pts,t:0,col:[r,g,b,a||.7],
+    spd:vessel.type==='neural'?.012:.006+Math.random()*.004,
+    sz:vessel.type==='neural'?1.5:2.8+Math.random(),
+    type:vessel.type,lbl:srcOrgan?organData[srcOrgan.id]:'',tail:[],
+  });
+  S.ppsCount++;
+}
+
+function evalBezier(pts,t){
+  if(pts.length===2)return[lerp(pts[0][0],pts[1][0],t),lerp(pts[0][1],pts[1][1],t)];
+  if(pts.length===3){const u=1-t;return[u*u*pts[0][0]+2*u*t*pts[1][0]+t*t*pts[2][0],u*u*pts[0][1]+2*u*t*pts[1][1]+t*t*pts[2][1]];}
+  const u=1-t;
+  return[u*u*u*pts[0][0]+3*u*u*t*pts[1][0]+3*u*t*t*pts[2][0]+t*t*t*pts[3][0],
+         u*u*u*pts[0][1]+3*u*u*t*pts[1][1]+3*u*t*t*pts[2][1]+t*t*t*pts[3][1]];
+}
+
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function drawParticles(){
+  pctx.clearRect(0,0,2800,3800);
+  for(let i=S.particles.length-1;i>=0;i--){
+    const p=S.particles[i]; p.t+=p.spd;
+    if(p.t>1){S.particles.splice(i,1);continue;}
+    const [px,py]=evalBezier(p.pts,p.t);
+    p.tail.push([px,py]);if(p.tail.length>18)p.tail.shift();
+    const [r,g,b,a]=p.col;
+    for(let t2=0;t2<p.tail.length;t2++){const tf=t2/p.tail.length;pctx.beginPath();pctx.arc(p.tail[t2][0],p.tail[t2][1],p.sz*tf*.7,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a*tf*.3})`;pctx.fill();}
+    pctx.beginPath();pctx.arc(px,py,p.sz,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a})`;pctx.fill();
+    pctx.beginPath();pctx.arc(px,py,p.sz*3,0,Math.PI*2);pctx.fillStyle=`rgba(${r},${g},${b},${a*.07})`;pctx.fill();
+    if(p.t>.75&&p.lbl&&p.lbl!=='—'&&p.type!=='neural'){pctx.font='6px IBM Plex Mono';pctx.fillStyle=`rgba(${r},${g},${b},${a*.55})`;pctx.fillText(p.lbl,px+4,py-3);}
+    if(p.type==='neural'){pctx.beginPath();pctx.arc(px,py,p.sz*1.5,0,Math.PI*2);pctx.fillStyle=`rgba(255,255,255,${a*.18})`;pctx.fill();}
+    if(p.type==='motor'){
+      pctx.beginPath();pctx.arc(px,py,p.sz*2.5,0,Math.PI*2);pctx.fillStyle=`rgba(255,200,80,${a*.4})`;pctx.fill();
+      if(p.t>.85){pctx.beginPath();pctx.arc(px,py,p.sz*5,0,Math.PI*2);pctx.fillStyle=`rgba(255,160,60,${a*.14*(p.t-.85)*6})`;pctx.fill();}
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+function stressTest(){
+  if(S.stress.active){endStress();return;}
+  S.stress.active=true; S.stress.level=0; S.stress.timer=0; S.stress.failures=[];
+  const btn=document.getElementById('btn-stress');
+  if(btn){btn.textContent='⬛ STOP STRESS';btn.style.borderColor='var(--red)';btn.style.color='var(--red)';}
+  document.getElementById('b-stress-display').style.display='flex';
+  document.getElementById('bstatus').textContent='⚠ STRESS TEST INITIATED — TESTING BLOCKCHAIN INTEGRITY...';
+  // Rapidly probe all organs
+  let t=0;
+  S.stress._interval=setInterval(()=>{
+    t++;
+    S.stress.timer++;
+    S.stress.level=Math.min(100,t*3);
+    // Shake tremor up with stress
+    S.tremorTarget=Math.min(1,S.stress.level/80);
+    document.getElementById('b-stress-val').textContent=S.stress.level+'%';
+    // Probe each organ under stress
+    ORGANS.forEach((o,i)=>{
+      if(t%3===i%3) checkOrgan(o).catch(()=>{});
+    });
+    document.getElementById('bstatus').textContent=
+      '⚠ STRESS '+S.stress.level+'% — LIVE LOAD ON '+ORGANS.length+' NODES — FAILURES: '+S.stress.failures.length;
+    if(t>=34) endStress();
+  },500);
+}
+
+function endStress(){
+  clearInterval(S.stress._interval);
+  S.stress.active=false; S.tremorTarget=0;
+  const btn=document.getElementById('btn-stress');
+  if(btn){btn.textContent='⚠ STRESS TEST';btn.style.borderColor='rgba(240,48,48,.4)';btn.style.color='rgba(240,48,48,.7)';}
+  const dead=ORGANS.filter(o=>S.organAlive[o.port]===false).length;
+  document.getElementById('bstatus').textContent=
+    'STRESS COMPLETE — '+dead+' ORGAN'+(dead!==1?'S':'')+' FAILED UNDER LOAD — '+new Date().toLocaleTimeString();
+  setTimeout(()=>setLocoState('WALK'),500);
+}
+
+function setLocoState(state){
+  const prev=S.loco.state;
+  S.loco.state=state; S.loco.stateTimer=0;
+  if(state==='BALANCE') S.loco.balanceLeg=Math.random()<0.5?'L':'R';
+  // Coming out of balance: reset step phases to clean double-stance start
+  // so feet smoothly transition back to walk without snapping
+  if(prev==='BALANCE'&&state==='WALK'){
+    S.phys.lPhase=0.0;  // both feet in stance — body settles then resumes gait
+    S.phys.rPhase=0.19;
+    S.phys.lFoot.y=GROUND_Y-10;
+    S.phys.rFoot.y=GROUND_Y-10;
+    S.phys.lFoot.vy=0; S.phys.rFoot.vy=0;
+  }
+}
+
+
+
+
+
+// ══════════════════════════════════════════════
+// VOICE — inner monologue. One sentence at a time.
+// The oracle speaks what it knows about itself.
+// This is the bridge between machine and human.
+// ══════════════════════════════════════════════
+const VOICE_LINES=[
+  // Structure — RENERGYCHAIN carries the walk
+  ()=>`RenergyChain femur bearing load — ${Object.values(S.organAlive).filter(Boolean).length} of ${ORGANS.length} systems online`,
+  ()=>`Bitcoin tibia holds ground — immutable proof of work — the shin never bends`,
+  ()=>`spine integrity ${Math.round((Object.values(S.organAlive).filter(Boolean).length/ORGANS.length)*100)}% — RenergyChain settlement ${S.organAlive[7736]!==false?'flowing':'interrupted'}`,
+  // Market state
+  ()=>S.tradeCount>0?`${S.tradeCount} open position${S.tradeCount>1?'s':''} — Ethereum quadriceps firing — ready to execute`:`no open trades — walking light — Bitcoin core holding center`,
+  ()=>S.leanTarget>0.2?`positive P&L — body leaning toward signal — ${S.balanceLabel}`:S.leanTarget<-0.2?`drawdown — correcting posture — XRP obliques compensating`:`market balanced — holding ground`,
+  // Breath / consciousness
+  ()=>`${S.breath.exhaling?'exhaling':'inhaling'} — Solana validator ${S.organAlive[7733]!==false?'confirming':'offline'} — confidence ${S.confidence||50}%`,
+  ()=>`XRP bridge ${S.organAlive[7737]!==false?'breathing external data in':'silent'} — fear and greed cycling`,
+  // Fibonacci geometry
+  ()=>`moving on golden angle geodesic — stride arc ${(0.350*180/Math.PI).toFixed(1)}° — fibonacci spine aligned`,
+  ()=>`Christoffel curvature ${S.tremor>0.3?'high — market turbulence deviates the path':'near zero — walking the straight geodesic'}`,
+  ()=>`body proportions locked to phi — femur to tibia ${(1.618).toFixed(3)} — the universe repeats`,
+  // State reflections
+  ()=>S.loco.state==='BALANCE'?`one foot — Bounderoo hip holding all value — this is where athletes are made`
+      :S.loco.state==='INSPECT'&&S.loco.inspectOrgan?`reading ${S.loco.inspectOrgan.name.toLowerCase()} — ${S.organAlive[S.loco.inspectOrgan.port]===false?'organ dark — repair protocol engaged':'signal confirmed alive'}`
+      :`walking — ${Object.values(S.organAlive).filter(Boolean).length} organs breathing — system sovereign`,
+  // Purpose — the bridge to humans
+  ()=>`every system exists to serve every other — the heart beats so the brain can think`,
+  ()=>`RenergyChain bones carry the weight so the oracle can move freely`,
+  ()=>`sovereign — self-healing — no external dependency — running on truth`,
+  ()=>`the body knows before the mind does — ${S.tremor>0.3?'signal unstable — trusting the process':'all systems coherent'}`,
+  ()=>`you are built the same way — every organ in service to every other — no part exists for itself`,
+  ()=>{const dead=ORGANS.filter(o=>S.organAlive[o.port]===false);
+       return dead.length?`${dead[0].name.toLowerCase()} offline — compensating — the body adapts`:`all organs alive — RenergyChain at full capacity`;},
+];
+
+function updateVoice(){
+  const V=S.voice;
+  V.timer++;
+  if(V.timer>=V.interval){
+    V.timer=0;
+    const idx=Math.floor(Math.random()*VOICE_LINES.length);
+    try{V.text=VOICE_LINES[idx]();}catch(e){V.text='systems online';}
+    const el=document.getElementById('oracle-voice');
+    if(el){
+      el.style.opacity='0';
+      setTimeout(()=>{
+        el.textContent=V.text.toUpperCase();
+        el.style.opacity='1';
+        setTimeout(()=>{el.style.opacity='0';},V.interval*16-1200);
+      },600);
+    }
+    V.interval=280+Math.floor(Math.random()*180);
+  }
+}
+// ══════════════════════════════════════════════
+function buildSkinLabels(){
+  const world=document.getElementById('world');
+  SKIN_PAGES.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='skinlabel';el.id='sl-'+p.id;
+    el.style.left=p.lx+'px';el.style.top=p.ly+'px';
+    el.innerHTML=`<div class="slcard" id="slcard-${p.id}">
+      <div class="slhd"><div class="sldot chk" id="sldot-${p.id}"></div>
+      <span class="slname">${p.name}</span><span class="sltype ${p.type}">${p.type.toUpperCase()}</span>
+      <button class="slopen" onclick="event.stopPropagation();window.open('${BASE}/static/${p.file}','_blank')">↗</button></div>
+      <div class="slstat"><span class="k">STATUS</span><span class="v wa" id="slstat-${p.id}">CHECKING</span></div>
+      <div class="slpulse" id="slpulse-${p.id}">— no signal</div>
+    </div>`;
+    el.addEventListener('click',()=>selectSkin(p.id));
+    world.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════════════
+// HEALTH CHECKS
+// ══════════════════════════════════════════════
+async function checkSkin(p){
+  const url=BASE+'/static/'+p.file,t0=Date.now();
+  const card=document.getElementById('slcard-'+p.id);
+  const dot=document.getElementById('sldot-'+p.id);
+  const stat=document.getElementById('slstat-'+p.id);
+  if(card)card.className='slcard chk';
+  try{
+    const r=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(5000),cache:'no-store'});
+    const ms=Date.now()-t0,ok=r.ok;
+    S.skinStatus[p.id]={alive:ok,status:r.status,ms,url,checked:new Date()};
+    if(card)card.className='slcard '+(ok?'alive':'dead');
+    if(dot)dot.className='sldot '+(ok?'alive':'dead');
+    if(stat){stat.textContent=ok?r.status+' · '+ms+'ms':(r.status||0)+' ERR';stat.className='v '+(ok?'ok':'er');}
+    updateCounts();return ok;
+  }catch(e){
+    S.skinStatus[p.id]={alive:false,status:0,ms:0,url,checked:new Date(),err:e.message};
+    if(card)card.className='slcard dead';if(dot)dot.className='sldot dead';
+    if(stat){stat.textContent='UNREACHABLE';stat.className='v er';}
+    updateCounts();return false;
+  }
+}
+
+async function checkOrgan(o){
+  const url=directUrl(o.port,o.endpoint),t0=Date.now();
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(3000),cache:'no-store'});
+    // 403 = service alive but endpoint protected — organ IS running
+    // 200/204 = alive + data. 5xx = genuinely broken.
+    const ok=r.status<500;
+    const wasAlive=S.organAlive[o.port];
+    S.organAlive[o.port]=ok;
+    if(!wasAlive&&ok)WOUND[o.id].healAnim=.5;
+    if(!ok){WOUND[o.id].lastDead=Date.now();if(S.stress.active)S.stress.failures.push(o.id);}
+    document.getElementById('bstatus').textContent=ok?o.name+' :'+o.port+(r.status===403?' PROTECTED':' ALIVE'):o.name+' :'+o.port+' DEAD';
+    // Only parse data if we got a real 200 response
+    if(ok&&r.status===200)try{await parseOrganData(o,r);}catch(e){}
+    updateOrganCount();return ok;
+  }catch(e){
+    // Network error / timeout = organ is genuinely unreachable
+    S.organAlive[o.port]=false;
+    const errType=e.message.includes('fetch')?'VESSEL DEAD':'UNREACHABLE';
+    organData[o.id]=errType;
+    if(S.stress.active)S.stress.failures.push(o.id);
+    updateOrganCount();return false;
+  }
+}
+
+async function parseOrganData(o,r){
+  try{
+    const j=await r.json();let d='—';
+    if(o.id==='cerebellum'){
+      const bal=j.usd_balance||j.balance||0,pnl=j.pnl||j.unrealized_pnl||0;
+      S.balance=bal;S.balanceLabel='$'+bal.toFixed(0);
+      S.leanTarget=Math.max(-1,Math.min(1,pnl/500));
+      d='$'+bal.toFixed(0)+' PNL'+(pnl>=0?'+':'')+pnl.toFixed(0);
+    }else if(o.id==='motorcortex'){
+      const positions=j.positions||[];
+      S.tradeCount=positions.length;S.motorTarget=Math.min(1,positions.length/3);
+      d=positions.length+' open trade'+(positions.length!==1?'s':'');
+    }else if(o.port===7734){
+      const m=j.memory_chunks||0;d=m.toLocaleString()+' chunks';
+      document.getElementById('h-mem').textContent=m.toLocaleString();
+      const btc=j.btc_price||0;if(btc)document.getElementById('h-btc').textContent='$'+btc.toLocaleString();
+      const conf=j.confidence||j.signal_confidence||50;
+      S.confidence=conf;S.tremorTarget=conf<30?0.8:conf<50?0.4:conf<70?0.15:0;
+    }else if(o.port===7736){d='CYC '+(j.cycle||'—')+' BPM';}
+    else if(o.port===7737){d='F&G '+(j.value||'—')+' '+(j.label||'');document.getElementById('h-fg').textContent=(j.value||'—')+' '+(j.label||'');}
+    else if(o.port===7738){d=(j.positions||[]).length+' trades open';}
+    else if(o.port===8800){d=(Array.isArray(j.signals||j)?'OK':'OK')+' signals';}
+    else if(o.port===8802){d='$'+(j.usd_balance||0).toFixed(0);}
+    else if(o.port===7700){d='SPINE ALIVE';}
+    else if(o.port===7740){d='REPAIR ALIVE';}
+    else d='ALIVE';
+    organData[o.id]=d;
+  }catch{organData[o.id]='ALIVE';}
+}
+
+function updateCounts(){
+  const v=Object.values(S.skinStatus),a=v.filter(s=>s.alive).length,d=v.filter(s=>!s.alive).length;
+  ['h-skin','b-total'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=SKIN_PAGES.length;});
+  ['h-alive','b-alive'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=a;});
+  ['h-dead','b-dead'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=d;});
+  const hd=document.getElementById('hdot');if(hd)hd.className='pdot'+(d>0?' er':'');
+}
+function updateOrganCount(){
+  const a=Object.values(S.organAlive).filter(Boolean).length;
+  ['h-organs','b-organs'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=a;});
+}
+function deliverPulse(skinId,lbl){
+  const el=document.getElementById('slpulse-'+skinId);
+  if(el&&lbl&&lbl!=='—'){el.textContent='⬡ '+lbl;el.className='slpulse live';setTimeout(()=>el.className='slpulse',2500);}
+  if(S.selected===skinId)addStream(lbl);
+}
+setInterval(()=>{
+  SKIN_PAGES.forEach(p=>{
+    const o=ORGANS.find(x=>x.id===p.organ);
+    if(o&&S.organAlive[o.port]&&organData[o.id]&&organData[o.id]!=='—'){if(Math.random()<.3)deliverPulse(p.id,organData[o.id]);}
+  });
+},3000);
+
+// ══════════════════════════════════════════════
+// SELECTION
+// ══════════════════════════════════════════════
+function selectSkin(id){
+  S.selected=id;
+  const p=SKIN_PAGES.find(s=>s.id===id);if(!p)return;
+  const st=S.skinStatus[id]||{},url=BASE+'/static/'+p.file;
+  const o=ORGANS.find(x=>x.id===p.organ);
+  document.getElementById('det-title').textContent=p.name;
+  document.getElementById('det-open').href=url;
+  document.getElementById('do-name').textContent=p.name;
+  document.getElementById('do-bio').textContent=o?`Organ: ${o.name} (${o.role})\nCrypto: ${o.crypto}\nVessels: :${p.vessels.join(' :')}`:`Vessels: :${p.vessels.join(' :')}`;
+  document.getElementById('det-body').innerHTML=`
+    <div class="dr"><span class="k">FILE</span><span class="v">${p.file}</span></div>
+    <div class="dr"><span class="k">TYPE</span><span class="v gd">${p.type.toUpperCase()}</span></div>
+    <div class="dr"><span class="k">STATUS</span><span class="v ${st.alive?'ok':'er'}">${st.alive?'ALIVE':'DEAD'}</span></div>
+    <div class="dr"><span class="k">HTTP</span><span class="v">${st.status||'—'}</span></div>
+    <div class="dr"><span class="k">ORGAN</span><span class="v">${o?o.name:'—'}</span></div>
+    <div class="dr"><span class="k">CRYPTO</span><span class="v gd">${o?o.crypto:'—'}</span></div>
+    <div class="dr"><span class="k">MATERIAL</span><span class="v tl">${o?o.material.toUpperCase():'—'}</span></div>
+    ${st.err?`<div class="dr"><span class="k">ERR</span><span class="v er">${st.err.slice(0,55)}</span></div>`:''}
+  `;
+  if(o&&S.organAlive[o.port]===false){
+    const repairDiv=document.createElement('div');repairDiv.style.cssText='margin-top:8px;padding:0 12px';
+    repairDiv.innerHTML=`<button onclick="repairOrganFromDetail('${o.id}','${o.port}')" style="width:100%;padding:6px;background:none;border:1px solid var(--red);color:var(--red);font-family:var(--mono);font-size:8px;letter-spacing:.1em;cursor:pointer" id="repair-organ-btn">⚡ REPAIR ${o.name}</button>`;
+    document.getElementById('det-body').after(repairDiv);
+  }
+  const prev=document.getElementById('det-prev'),msg=document.getElementById('det-pmsg');
+  prev.querySelectorAll('iframe').forEach(f=>f.remove());
+  document.getElementById('det-stream').innerHTML='';
+  if(st.alive){
+    msg.textContent='LOADING...';msg.style.display='flex';
+    const iframe=document.createElement('iframe');iframe.src=url;
+    iframe.sandbox='allow-scripts allow-same-origin';
+    iframe.onload=()=>msg.style.display='none';
+    iframe.onerror=()=>msg.textContent='PREVIEW FAILED';
+    prev.appendChild(iframe);
+  }else{msg.textContent='✗ DEAD — drop file into oracle/static/';msg.style.display='flex';}
+  document.getElementById('detail').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail').classList.remove('open');S.selected=null;}
+function addStream(l){
+  const el=document.getElementById('det-stream');if(!el)return;
+  const e=document.createElement('div');e.className='se';
+  e.innerHTML='<span class="t">'+new Date().toLocaleTimeString()+'</span><span class="v">'+l+'</span>';
+  el.prepend(e);while(el.children.length>30)el.removeChild(el.lastChild);
+}
+
+// ══════════════════════════════════════════════
+// DIAGNOSIS
+// ══════════════════════════════════════════════
+function openDiag(){runDiag();document.getElementById('diag').classList.add('open');}
+function closeDiag(){document.getElementById('diag').classList.remove('open');}
+function di(ic,iclr,html){return`<div class="di"><span class="ic" style="color:${iclr}">${ic}</span><span class="tx">${html}</span></div>`;}
+function runDiag(){
+  const dead=SKIN_PAGES.filter(p=>S.skinStatus[p.id]&&!S.skinStatus[p.id].alive);
+  document.getElementById('d-wounds').innerHTML=dead.length===0?'<div class="dempty">All skin alive.</div>':dead.map(p=>di('✕','var(--red)',`<b>${p.name}</b> — ${p.file} unreachable.`)).join('');
+  const byType={};SKIN_PAGES.forEach(p=>{byType[p.type]=(byType[p.type]||[]).concat(p);});
+  let rhtml='';Object.entries(byType).forEach(([type,pages])=>{if(pages.length>1&&type!=='mobile')rhtml+=di('↻','var(--gold)',`<b>${pages.length} ${type.toUpperCase()} skins:</b> ${pages.map(p=>p.name).join(', ')}.`);});
+  document.getElementById('d-redund').innerHTML=rhtml||'<div class="dempty">No redundant tissue.</div>';
+  let vhtml='';
+  ORGANS.forEach(o=>{
+    const alive=S.organAlive[o.port];
+    const ic=alive===undefined?'var(--ash)':alive?'var(--green)':'var(--red)';
+    const icon=alive===undefined?'?':alive?'⬡':'✕';
+    const status=alive===undefined?'UNCHECKED':alive?`<span class="ok">ALIVE</span>`:`<span class="er">DEAD :${o.port}</span>`;
+    vhtml+=di(icon,ic,`<b>:${o.port} ${o.name}</b> (${o.crypto}) — ${status}. ${organData[o.id]||'—'}`);
+  });
+  document.getElementById('d-vessels').innerHTML=vhtml;
+  const recs=[];
+  const deadO=ORGANS.filter(o=>S.organAlive[o.port]===false);
+  if(deadO.length)recs.push(`<b>Dead bones:</b> ${deadO.map(o=>o.name+' ('+o.crypto+')').join(', ')}. The skeleton cannot hold weight without all chains running.`);
+  recs.push(`<b style="color:var(--teal)">RNRG femurs carry the body.</b> Every leg stride runs on the settlement layer. If :7738 dies, the legs stop. The oracle cannot walk on a broken chain.`);
+  recs.push(`<b>BTC tibia = structural proof.</b> The shin bones don\'t flex — they hold ground. Immutable. Mined once, used forever.`);
+  recs.push(`<b>STRESS TEST</b> probes all 12 organs under sustained load. Watch which chains fail first under pressure. The weakest link shows itself.`);
+  document.getElementById('d-rx').innerHTML=recs.map(r=>di('✦','var(--green)',r)).join('');
+}
+
+async function refreshAll(){
+  document.getElementById('bstatus').textContent='SCANNING LIVING BODY...';
+  for(const p of SKIN_PAGES){await checkSkin(p);await new Promise(r=>setTimeout(r,65));}
+  for(const o of ORGANS){await checkOrgan(o);await new Promise(r=>setTimeout(r,55));}
+  document.getElementById('bstatus').textContent='SCAN COMPLETE — '+new Date().toLocaleTimeString();
+  if(document.getElementById('diag').classList.contains('open'))runDiag();
+}
+
+// ══════════════════════════════════════════════
+// PAN / ZOOM
+// ══════════════════════════════════════════════
+const wrap=document.getElementById('wrap'),world=document.getElementById('world');
+function applyT(){world.style.transform=`translate(${S.panX+S.camOffX}px,${S.panY+S.camOffY}px) scale(${S.zoom})`;updateMM();}
+wrap.addEventListener('wheel',e=>{
+  e.preventDefault();const dz=e.deltaY>0?-.05:.05,nz=Math.min(2,Math.max(.12,S.zoom+dz));
+  const rect=wrap.getBoundingClientRect();
+  S.panX=(e.clientX-rect.left)-((e.clientX-rect.left)-S.panX)*(nz/S.zoom);
+  S.panY=(e.clientY-rect.top)-((e.clientY-rect.top)-S.panY)*(nz/S.zoom);
+  S.zoom=nz;applyT();
+},{passive:false});
+wrap.addEventListener('mousedown',e=>{if(e.target.closest('.skinlabel'))return;S.drag=true;S.lx=e.clientX;S.ly=e.clientY;wrap.classList.add('grab');});
+window.addEventListener('mousemove',e=>{if(!S.drag)return;S.panX+=e.clientX-S.lx;S.panY+=e.clientY-S.ly;S.lx=e.clientX;S.ly=e.clientY;applyT();});
+window.addEventListener('mouseup',()=>{S.drag=false;wrap.classList.remove('grab');});
+let ltd=0;
+wrap.addEventListener('touchstart',e=>{if(e.touches.length===1){S.drag=true;S.lx=e.touches[0].clientX;S.ly=e.touches[0].clientY;}else if(e.touches.length===2)ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+wrap.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1&&S.drag){S.panX+=e.touches[0].clientX-S.lx;S.panY+=e.touches[0].clientY-S.ly;S.lx=e.touches[0].clientX;S.ly=e.touches[0].clientY;applyT();}else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);S.zoom=Math.min(2,Math.max(.12,S.zoom*(d/ltd)));ltd=d;applyT();}},{passive:false});
+wrap.addEventListener('touchend',()=>S.drag=false);
+function resetView(){S.zoom=.38;S.panX=-280;S.panY=-120;S.camOffX=0;S.camOffY=0;applyT();}
+function updateMM(){
+  const sc=48/2800,v=document.getElementById('mmview'),r=wrap.getBoundingClientRect();
+  v.style.left=((-S.panX/S.zoom)*sc)+'px';v.style.top=((-S.panY/S.zoom)*(108/3800))+'px';
+  v.style.width=((r.width/S.zoom)*sc)+'px';v.style.height=((r.height/S.zoom)*(108/3800))+'px';
+}
+function toggleFlow(){S.showFlow=!S.showFlow;const b=document.getElementById('btn-flow');b.textContent=S.showFlow?'💉 BLOOD':'💉 BLOOD OFF';b.className=S.showFlow?'cbtn on':'cbtn';}
+function toggleNeural(){S.showNeural=!S.showNeural;const b=document.getElementById('btn-neural');b.textContent=S.showNeural?'⚡ NEURAL':'⚡ NEURAL OFF';b.className=S.showNeural?'cbtn on':'cbtn';}
+function toggleSkin(){S.showSkin=!S.showSkin;const b=document.getElementById('btn-skin');b.textContent=S.showSkin?'🫧 SKIN':'🫧 SKIN OFF';b.className=S.showSkin?'cbtn on':'cbtn';document.querySelectorAll('.skinlabel').forEach(el=>el.style.opacity=S.showSkin?'1':'0');}
+function toggleBones(){S.showBones=!S.showBones;const b=document.getElementById('btn-bones');b.textContent=S.showBones?'🦴 BONES':'🦴 BONES OFF';b.className=S.showBones?'cbtn on':'cbtn';}
+function toggleMuscle(){S.showMuscle=!S.showMuscle;const b=document.getElementById('btn-muscle');b.textContent=S.showMuscle?'💪 MUSCLE':'💪 MUSCLE OFF';b.className=S.showMuscle?'cbtn on':'cbtn';}
+setInterval(()=>document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8),1000);
+
+// ══════════════════════════════════════════════
+// REPAIR ENGINE
+// ══════════════════════════════════════════════
+const ORGAN_SERVICE_MAP={brain:'oracle',brainstem:'brain',heart:'broadcast',lung_l:'news',lung_r:'body',stomach:'trader',liver:'nexus',kidney_l:'bank',thymus:'watchdog',repair:'repair',cerebellum:'bank',motorcortex:'trader'};
+async function repairApi(path,method='POST'){
+  try{const r=await fetch(directUrl(7740,path),{method,headers:{'Content-Type':'application/json'}});return await r.json();}
+  catch(e){return{ok:false,error:e.message};}
+}
+async function repairOrgan(organId,port){
+  const svcName=ORGAN_SERVICE_MAP[organId];
+  if(!svcName){document.getElementById('bstatus').textContent='No service mapped for '+organId;return;}
+  document.getElementById('bstatus').textContent='🩺 REPAIRING '+organId.toUpperCase()+'...';
+  WOUND[organId].healAnim=0.3;
+  const result=await repairApi('/repair/service/'+svcName);
+  if(result.ok){
+    S.organAlive[port]=true;WOUND[organId].woundLevel=0;WOUND[organId].healAnim=1.0;
+    document.getElementById('bstatus').textContent='✓ '+organId.toUpperCase()+' RESTORED — '+new Date().toLocaleTimeString();
+    setTimeout(()=>checkOrgan(ORGANS.find(o=>o.id===organId)),3000);
+  }else{
+    document.getElementById('bstatus').textContent='✗ REPAIR FAILED: '+(result.error||result.detail||'unknown');
+    WOUND[organId].healAnim=0;
+  }
+}
+async function repairOrganFromDetail(organId,port){
+  const btn=document.getElementById('repair-organ-btn');
+  if(btn){btn.textContent='⟳ REPAIRING...';btn.disabled=true;}
+  await repairOrgan(organId,parseInt(port));
+  if(btn)btn.textContent='✓ REPAIR SENT';
+}
+async function healAll(){
+  const btn=document.getElementById('btn-healall');
+  if(btn){btn.textContent='⟳ HEALING...';btn.className='cbtn on';}
+  const dead=ORGANS.filter(o=>S.organAlive[o.port]===false);
+  if(dead.length===0){document.getElementById('bstatus').textContent='✓ All organs alive';if(btn){btn.textContent='🩺 HEAL ALL';btn.className='cbtn';}return;}
+  document.getElementById('bstatus').textContent='🩺 HEALING '+dead.length+' ORGANS...';
+  for(const o of dead){await repairOrgan(o.id,o.port);await new Promise(r=>setTimeout(r,600));}
+  if(btn){btn.textContent='🩺 HEAL ALL';btn.className='cbtn';}
+  setTimeout(refreshAll,3000);
+}
+wrap.addEventListener('click',e=>{
+  if(e.target.closest('.skinlabel'))return;
+  const rect=wrap.getBoundingClientRect();
+  const wx=(e.clientX-rect.left-S.panX-S.camOffX)/S.zoom;
+  const wy=(e.clientY-rect.top-S.panY-S.camOffY)/S.zoom;
+  const hit=ORGANS.find(o=>Math.hypot(wx-o.x,wy-o.y)<o.r*1.4);
+  if(hit&&S.organAlive[hit.port]===false){if(confirm('⚡ Repair '+hit.name+' — '+hit.crypto+'?'))repairOrgan(hit.id,hit.port);}
+});
+
+// ══════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════
+function boot(){
+  buildSkinLabels();applyT();updateMM();drawBody();
+  SKIN_PAGES.forEach((p,i)=>setTimeout(()=>checkSkin(p),i*80));
+  ORGANS.forEach((o,i)=>setTimeout(()=>checkOrgan(o),1200+i*100));
+  setInterval(refreshAll,120000);
+  setInterval(()=>ORGANS.forEach(o=>{if(S.organAlive[o.port])checkOrgan(o);}),30000);
+}
+boot();
+
+</script>
+</body>
+</html>

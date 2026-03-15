@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — SELF HEAL</title>
+<style>
+:root{
+  --bg:#0a0a0a;--bg2:#111;--bg3:#161616;--border:#222;
+  --text:#e8e6df;--muted:#666;--dim:#333;
+  --gold:#c9a84c;--blood:#c94c4c;--green:#4cc97a;--blue:#4c8ec9;
+  --amber:#c9874c;--pulse:rgba(201,168,76,0.15);
+  font-family:'SF Mono','Fira Code',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ── */
+.header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.header-title{font-size:11px;letter-spacing:3px;color:var(--gold)}
+.header-sub{font-size:10px;color:var(--muted);margin-left:auto}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.status-dot.alive{background:var(--green);box-shadow:0 0 6px var(--green)}
+.status-dot.dead{background:var(--blood);box-shadow:0 0 6px var(--blood)}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);flex:1}
+.panel{background:var(--bg2);padding:16px}
+.panel-title{font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:12px;text-transform:uppercase}
+
+/* ── SERVICE CARDS ── */
+.svc-list{display:flex;flex-direction:column;gap:6px}
+.svc-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:border-color .15s}
+.svc-card:hover{border-color:var(--dim)}
+.svc-card.repairing{border-color:var(--amber);animation:pulse 1s ease-in-out infinite}
+.svc-card.repaired{border-color:var(--green)}
+.svc-card.failed{border-color:var(--blood)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.svc-name{font-size:11px;font-weight:600;flex:1}
+.svc-port{font-size:10px;color:var(--muted);min-width:48px}
+.svc-state{font-size:9px;padding:2px 8px;border-radius:2px;letter-spacing:1px}
+.svc-state.alive{background:rgba(76,201,122,0.15);color:var(--green)}
+.svc-state.dead{background:rgba(201,76,76,0.15);color:var(--blood)}
+.svc-state.unknown{background:rgba(102,102,102,0.15);color:var(--muted)}
+.svc-state.repairing{background:rgba(201,135,76,0.15);color:var(--amber)}
+.repair-btn{font-size:9px;padding:3px 10px;border:1px solid var(--dim);background:transparent;color:var(--muted);cursor:pointer;border-radius:2px;letter-spacing:1px;transition:all .15s}
+.repair-btn:hover{border-color:var(--gold);color:var(--gold)}
+.repair-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ── ACTION BUTTONS ── */
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.action-btn{font-size:10px;padding:8px 16px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;border-radius:3px;letter-spacing:1px;font-family:inherit;transition:all .15s}
+.action-btn:hover{border-color:var(--gold);color:var(--gold)}
+.action-btn.danger:hover{border-color:var(--blood);color:var(--blood)}
+.action-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── LOG ── */
+.log-area{background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:12px;height:260px;overflow-y:auto;font-size:10px;line-height:1.7}
+.log-entry{display:flex;gap:10px;align-items:baseline}
+.log-ts{color:var(--muted);white-space:nowrap;flex-shrink:0}
+.log-action{color:var(--blue)}
+.log-ok{color:var(--green)}
+.log-fail{color:var(--blood)}
+.log-detail{color:var(--muted);font-size:9px}
+
+/* ── SCAN RESULT ── */
+.scan-result{margin-top:12px;font-size:10px;line-height:1.8;color:var(--muted)}
+.scan-result .ok{color:var(--green)}
+.scan-result .bad{color:var(--blood)}
+.scan-result .warn{color:var(--amber)}
+
+/* ── AUTO-HEAL TOGGLE ── */
+.heal-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;margin-bottom:12px}
+.heal-label{font-size:10px;color:var(--text);flex:1}
+.heal-sub{font-size:9px;color:var(--muted)}
+.toggle{position:relative;width:36px;height:20px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--dim);border-radius:10px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:var(--muted);border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:rgba(76,201,122,0.3);border:1px solid var(--green)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px);background:var(--green)}
+
+/* ── SUMMARY BAR ── */
+.summary{display:flex;gap:20px;padding:12px 20px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px}
+.summary-item{display:flex;gap:6px;align-items:center}
+.summary-count{font-size:16px;font-weight:600}
+.summary-count.green{color:var(--green)}
+.summary-count.red{color:var(--blood)}
+.summary-count.amber{color:var(--amber)}
+
+/* ── LAYOUT ── */
+.main{display:flex;flex-direction:column;height:calc(100vh - 49px)}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;background:var(--border)}
+.col{background:var(--bg2);padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="status-dot" id="server-dot"></div>
+  <div class="header-title">◈ BURNCROW SELF-HEAL</div>
+  <div class="header-sub" id="server-status">connecting to repair server...</div>
+</div>
+
+<div class="summary" id="summary" style="display:none">
+  <div class="summary-item"><div class="summary-count green" id="cnt-alive">0</div><div>alive</div></div>
+  <div class="summary-item"><div class="summary-count red" id="cnt-dead">0</div><div>dead</div></div>
+  <div class="summary-item"><div class="summary-count amber" id="cnt-unknown">0</div><div>unknown</div></div>
+  <div style="margin-left:auto;color:var(--muted)" id="last-scan"></div>
+</div>
+
+<div class="main">
+<div class="body">
+
+<!-- LEFT: SERVICES -->
+<div class="col">
+  <div class="panel-title">◈ SERVICES</div>
+
+  <div class="heal-bar">
+    <div>
+      <div class="heal-label">Auto-Heal</div>
+      <div class="heal-sub">Automatically restart dead services every 30s</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="auto-heal-toggle" onchange="toggleAutoHeal(this.checked)">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="scanAll()">⟳ SCAN ALL</button>
+    <button class="action-btn" onclick="repairAll()">⚡ REPAIR DEAD</button>
+    <button class="action-btn" onclick="doSync()">↑ SYNC FILES</button>
+    <button class="action-btn" onclick="reloadNginx()">↺ NGINX</button>
+  </div>
+
+  <div class="svc-list" id="svc-list">
+    <div style="color:var(--muted);font-size:11px">scanning...</div>
+  </div>
+</div>
+
+<!-- RIGHT: LOG -->
+<div class="col">
+  <div class="panel-title">◈ REPAIR LOG</div>
+
+  <div class="scan-result" id="scan-result"></div>
+
+  <div class="log-area" id="log-area">
+    <div style="color:var(--muted)">awaiting activity...</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+const REPAIR_HOST = `http://${location.hostname}:7700/proxy/7740`;
+
+// Try direct first, fall back to proxy
+async function api(path, method='GET', body=null) {
+  const opts = {method, headers:{'Content-Type':'application/json'}};
+  if (body) opts.body = JSON.stringify(body);
+  // Try proxy path through nexus first
+  try {
+    const r = await fetch(`http://${location.hostname}:7700/proxy/7740${path}`, opts);
+    if (r.ok || r.status < 500) return r.json();
+  } catch {}
+  // Direct fallback
+  const r = await fetch(`http://${location.hostname}:7740${path}`, opts);
+  return r.json();
+}
+
+let autoHealTimer = null;
+let services = {};
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const health = await api('/health');
+    setServerStatus(true, `repair server alive`);
+    scanAll();
+  } catch(e) {
+    setServerStatus(false, `repair server offline — start it in WSL`);
+    addLog('connect', 'FAILED', 'is burncrow_repair_server.py running?');
+  }
+}
+
+function setServerStatus(alive, msg) {
+  document.getElementById('server-dot').className = `status-dot ${alive ? 'alive' : 'dead'}`;
+  document.getElementById('server-status').textContent = msg;
+}
+
+// ── SCAN ──────────────────────────────────────────────────────────────────
+async function scanAll() {
+  try {
+    const data = await api('/repair/status');
+    services = data.services || {};
+    renderServices();
+    updateSummary();
+    document.getElementById('summary').style.display = 'flex';
+    document.getElementById('last-scan').textContent = `last scan: ${new Date().toLocaleTimeString()}`;
+
+    // Surface problems in scan result
+    const dead = Object.entries(services).filter(([n,s]) => s.alive === false);
+    const noScript = Object.entries(services).filter(([n,s]) => !s.exists);
+    let html = '';
+    if (dead.length === 0) html += `<span class="ok">✓ All services alive</span><br>`;
+    dead.forEach(([n,s]) => html += `<span class="bad">✗ ${n} dead${s.port ? ` (:${s.port})` : ''}</span><br>`);
+    noScript.forEach(([n,s]) => html += `<span class="warn">⚠ ${n} script not found</span><br>`);
+    document.getElementById('scan-result').innerHTML = html;
+
+    setServerStatus(true, `repair server alive`);
+  } catch(e) {
+    setServerStatus(false, 'repair server unreachable');
+  }
+}
+
+function renderServices() {
+  const list = document.getElementById('svc-list');
+  list.innerHTML = Object.entries(services).map(([name, s]) => {
+    const state = s.alive === true ? 'alive' : s.alive === false ? 'dead' : 'unknown';
+    const port  = s.port ? `:${s.port}` : '—';
+    return `
+      <div class="svc-card" id="card-${name}">
+        <div class="status-dot ${state}"></div>
+        <div class="svc-name">${name.toUpperCase()}</div>
+        <div class="svc-port">${port}</div>
+        <div class="svc-state ${state}" id="state-${name}">${state.toUpperCase()}</div>
+        <button class="repair-btn" id="btn-${name}"
+          onclick="repairService('${name}')"
+          ${!s.exists ? 'disabled title="script not found"' : ''}>
+          REPAIR
+        </button>
+      </div>`;
+  }).join('');
+}
+
+function updateSummary() {
+  const vals = Object.values(services);
+  document.getElementById('cnt-alive').textContent   = vals.filter(s => s.alive === true).length;
+  document.getElementById('cnt-dead').textContent    = vals.filter(s => s.alive === false).length;
+  document.getElementById('cnt-unknown').textContent = vals.filter(s => s.alive === null || s.alive === undefined).length;
+}
+
+// ── REPAIR ONE ─────────────────────────────────────────────────────────────
+async function repairService(name) {
+  const card  = document.getElementById(`card-${name}`);
+  const state = document.getElementById(`state-${name}`);
+  const btn   = document.getElementById(`btn-${name}`);
+
+  card.className  = 'svc-card repairing';
+  state.className = 'svc-state repairing';
+  state.textContent = 'REPAIRING';
+  btn.disabled = true;
+
+  addLog(`repair:${name}`, '...', '');
+
+  try {
+    const r = await api(`/repair/service/${name}`, 'POST');
+    const ok = r.ok;
+    card.className  = `svc-card ${ok ? 'repaired' : 'failed'}`;
+    state.className = `svc-state ${ok ? 'alive' : 'dead'}`;
+    state.textContent = ok ? 'ALIVE' : 'FAILED';
+    addLog(`repair:${name}`, ok ? 'ok' : 'FAILED', r.detail || r.error || '');
+
+    // Update local state
+    if (services[name]) services[name].alive = ok;
+    updateSummary();
+  } catch(e) {
+    card.className  = 'svc-card failed';
+    state.className = 'svc-state dead';
+    state.textContent = 'ERROR';
+    addLog(`repair:${name}`, 'ERROR', e.message);
+  }
+
+  btn.disabled = false;
+  setTimeout(() => { card.className = 'svc-card'; }, 3000);
+}
+
+// ── REPAIR ALL DEAD ────────────────────────────────────────────────────────
+async function repairAll() {
+  const dead = Object.entries(services).filter(([n,s]) => s.alive === false && s.exists);
+  if (dead.length === 0) {
+    addLog('repair-all', 'nothing to repair', '');
+    return;
+  }
+  addLog('repair-all', 'start', `${dead.length} dead services`);
+  for (const [name] of dead) {
+    await repairService(name);
+    await sleep(500);
+  }
+  setTimeout(scanAll, 2000);
+}
+
+// ── SYNC ──────────────────────────────────────────────────────────────────
+async function doSync() {
+  addLog('sync', '...', 'copying static → /var/www/burncrow');
+  try {
+    const r = await api('/repair/sync', 'POST');
+    addLog('sync', r.ok ? 'ok' : 'FAILED', r.detail || r.error || '');
+  } catch(e) {
+    addLog('sync', 'ERROR', e.message);
+  }
+}
+
+// ── NGINX ─────────────────────────────────────────────────────────────────
+async function reloadNginx() {
+  addLog('nginx', '...', 'reloading');
+  try {
+    const r = await api('/repair/nginx', 'POST');
+    addLog('nginx', r.ok ? 'ok' : 'FAILED', r.detail || r.error || '');
+  } catch(e) {
+    addLog('nginx', 'ERROR', e.message);
+  }
+}
+
+// ── AUTO-HEAL ─────────────────────────────────────────────────────────────
+function toggleAutoHeal(on) {
+  if (autoHealTimer) { clearInterval(autoHealTimer); autoHealTimer = null; }
+  if (on) {
+    addLog('auto-heal', 'enabled', 'scanning every 30s');
+    autoHealTimer = setInterval(async () => {
+      await scanAll();
+      const dead = Object.entries(services).filter(([n,s]) => s.alive === false && s.exists);
+      if (dead.length > 0) {
+        addLog('auto-heal', 'repairing', `${dead.length} dead`);
+        for (const [name] of dead) {
+          await repairService(name);
+          await sleep(500);
+        }
+      }
+    }, 30000);
+  } else {
+    addLog('auto-heal', 'disabled', '');
+  }
+}
+
+// ── LOG ───────────────────────────────────────────────────────────────────
+function addLog(action, result, detail) {
+  const area = document.getElementById('log-area');
+  const ts = new Date().toLocaleTimeString();
+  const isOk = result === 'ok' || result === 'enabled' || result === 'start';
+  const isFail = result.includes('FAIL') || result.includes('ERROR');
+  const resClass = isFail ? 'log-fail' : isOk ? 'log-ok' : 'log-action';
+
+  // Clear placeholder
+  if (area.querySelector('[style]')) area.innerHTML = '';
+
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `
+    <span class="log-ts">${ts}</span>
+    <span class="log-action">${action}</span>
+    <span class="${resClass}">${result}</span>
+    ${detail ? `<span class="log-detail">${detail}</span>` : ''}`;
+  area.appendChild(entry);
+  area.scrollTop = area.scrollHeight;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+init();
+// Auto-scan every 60s
+setInterval(scanAll, 60000);
+</script>
+</body>
+</html>

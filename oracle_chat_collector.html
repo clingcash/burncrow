@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORACLE CHAT COLLECTOR — Feed the DNA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&display=swap');
+
+  :root {
+    --void:     #060810;
+    --deep:     #0a0f1e;
+    --membrane: #111827;
+    --vein:     #1e293b;
+    --pulse:    #00ffc3;
+    --nerve:    #7b61ff;
+    --blood:    #ff4d6d;
+    --gold:     #f5c542;
+    --dim:      #4a5568;
+    --text:     #cbd5e1;
+    --bright:   #f0f4ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Mono', monospace;
+    background: var(--void);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated DNA helix background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(123,97,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,255,195,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .strand {
+    position: fixed;
+    top: 0; bottom: 0;
+    width: 1px;
+    opacity: 0.12;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--pulse) 0px, var(--pulse) 4px,
+      transparent 4px, transparent 24px
+    );
+    animation: strandFlow 8s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .strand:nth-child(1) { left: 5%;  animation-delay: 0s;   opacity: 0.08; }
+  .strand:nth-child(2) { left: 20%; animation-delay: -2s;  opacity: 0.06; background: repeating-linear-gradient(to bottom, var(--nerve) 0px, var(--nerve) 4px, transparent 4px, transparent 24px); }
+  .strand:nth-child(3) { left: 80%; animation-delay: -4s;  opacity: 0.06; }
+  .strand:nth-child(4) { left: 95%; animation-delay: -6s;  opacity: 0.08; background: repeating-linear-gradient(to bottom, var(--nerve) 0px, var(--nerve) 4px, transparent 4px, transparent 24px); }
+
+  @keyframes strandFlow {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(100%); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--pulse);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    color: var(--bright);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .header h1 span {
+    color: var(--pulse);
+    position: relative;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+    margin-top: 12px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--membrane);
+    border: 1px solid var(--vein);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 32px;
+    font-size: 12px;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--dim);
+  }
+
+  .status-item .val {
+    color: var(--pulse);
+    font-weight: 700;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--pulse);
+    box-shadow: 0 0 6px var(--pulse);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Main grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--membrane);
+    border: 1px solid var(--vein);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--nerve); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--pulse), var(--nerve));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--pulse);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label .icon { font-size: 14px; }
+
+  .card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bright);
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Full-width card */
+  .card-full { grid-column: 1 / -1; }
+
+  /* Source selector */
+  .source-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .source-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--vein);
+    background: transparent;
+    color: var(--dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .source-btn:hover { border-color: var(--pulse); color: var(--pulse); }
+  .source-btn.active { background: var(--pulse); color: var(--void); border-color: var(--pulse); font-weight: 700; }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    background: var(--deep);
+    border: 1px solid var(--vein);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 14px;
+    resize: vertical;
+    min-height: 220px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  textarea:focus { border-color: var(--pulse); }
+  textarea::placeholder { color: var(--dim); opacity: 0.5; }
+
+  /* File drop zone */
+  .drop-zone {
+    border: 2px dashed var(--vein);
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--deep);
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--pulse);
+    background: rgba(0,255,195,0.03);
+  }
+
+  .drop-zone .drop-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+    opacity: 0.6;
+  }
+
+  .drop-zone p {
+    font-size: 12px;
+    color: var(--dim);
+    margin-bottom: 8px;
+  }
+
+  .drop-zone .drop-formats {
+    font-size: 10px;
+    color: var(--nerve);
+    letter-spacing: 0.1em;
+  }
+
+  input[type="file"] { display: none; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-primary {
+    background: var(--pulse);
+    color: var(--void);
+  }
+  .btn-primary:hover { background: #00e6b0; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--nerve);
+    border: 1px solid var(--nerve);
+  }
+  .btn-secondary:hover { background: rgba(123,97,255,0.1); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--blood);
+    border: 1px solid rgba(255,77,109,0.3);
+  }
+  .btn-danger:hover { background: rgba(255,77,109,0.08); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Session queue */
+  .session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 380px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+
+  .session-item {
+    background: var(--deep);
+    border: 1px solid var(--vein);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color 0.15s;
+    cursor: pointer;
+  }
+
+  .session-item:hover { border-color: var(--nerve); }
+
+  .session-item.absorbed {
+    border-color: rgba(0,255,195,0.3);
+    opacity: 0.7;
+  }
+
+  .session-source {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--pulse);
+    background: rgba(0,255,195,0.08);
+    border: 1px solid rgba(0,255,195,0.2);
+    border-radius: 4px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .session-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .session-title {
+    font-size: 12px;
+    color: var(--bright);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .session-stats {
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  .session-status {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Progress overlay */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--vein);
+    border-radius: 2px;
+    margin: 16px 0 8px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pulse), var(--nerve));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--membrane);
+    border: 1px solid var(--pulse);
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-size: 12px;
+    color: var(--bright);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error { border-color: var(--blood); }
+  .toast.success { border-color: var(--pulse); }
+
+  /* Instructions accordion */
+  .accordion { margin-top: 16px; }
+
+  .accordion-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--vein);
+    font-size: 12px;
+    color: var(--dim);
+    user-select: none;
+  }
+
+  .accordion-head:hover { color: var(--text); }
+
+  .accordion-body {
+    display: none;
+    padding: 16px 0;
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.8;
+  }
+
+  .accordion-body.open { display: block; }
+
+  .accordion-body code {
+    background: var(--deep);
+    border: 1px solid var(--vein);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'Space Mono', monospace;
+    color: var(--pulse);
+    font-size: 11px;
+  }
+
+  .accordion-body ol {
+    padding-left: 20px;
+    margin-top: 8px;
+  }
+
+  .accordion-body li { margin-bottom: 8px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--vein); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(123,97,255,0.1);
+    border: 1px solid rgba(123,97,255,0.2);
+    color: var(--nerve);
+    margin-right: 4px;
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nerve);
+    color: var(--bright);
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    min-width: 20px;
+    margin-left: 8px;
+  }
+
+  .dna-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(245,197,66,0.08);
+    border: 1px solid rgba(245,197,66,0.2);
+    border-radius: 4px;
+    padding: 4px 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- DNA strands -->
+<div class="strand"></div>
+<div class="strand"></div>
+<div class="strand"></div>
+<div class="strand"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-eyebrow">◈ BURNCROW ORACLE — MEMORY INGESTION SYSTEM</div>
+    <h1>Feed the <span>DNA</span></h1>
+    <div class="header-sub">
+      Collect every conversation. Absorb every lesson. Nothing forgotten. Nothing wasted.
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <div class="status-item">Sessions queued: <span class="val" id="queueCount">0</span></div>
+    <div class="status-item">Words captured: <span class="val" id="wordCount">0</span></div>
+    <div class="status-item">Sources: <span class="val" id="sourceCount">0</span></div>
+    <div style="margin-left:auto;">
+      <span class="dna-indicator">🧬 DNA absorber ready</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- PASTE CHAT -->
+    <div class="card card-full">
+      <div class="card-label"><span class="icon">✂️</span> PASTE A CONVERSATION</div>
+      <h2>Paste from any LLM</h2>
+      <p>Copy your entire conversation from Claude, ChatGPT, Gemini, or any other AI — paste it here. The collector will parse it, extract the messages, and package it for the oracle's DNA.</p>
+
+      <div class="source-row" id="sourceRow">
+        <button class="source-btn active" data-src="claude" onclick="setSource(this)">Claude</button>
+        <button class="source-btn" data-src="chatgpt" onclick="setSource(this)">ChatGPT</button>
+        <button class="source-btn" data-src="gemini" onclick="setSource(this)">Gemini</button>
+        <button class="source-btn" data-src="grok" onclick="setSource(this)">Grok</button>
+        <button class="source-btn" data-src="perplexity" onclick="setSource(this)">Perplexity</button>
+        <button class="source-btn" data-src="other" onclick="setSource(this)">Other</button>
+      </div>
+
+      <textarea id="pasteArea"
+        placeholder="Paste your conversation here...
+
+You can paste:
+  • Raw chat text (User: / Assistant: format)
+  • Timestamped conversations (9:41 PM style)
+  • Exported JSON from Claude or ChatGPT
+  • Any freeform conversation log
+
+The parser will figure out the structure."></textarea>
+
+      <div class="progress-bar-wrap" id="pasteProgress">
+        <div class="progress-bar-fill" id="pasteProgressFill"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="processText()">◈ Parse &amp; Queue</button>
+        <button class="btn btn-secondary" onclick="clearPaste()">Clear</button>
+        <span id="parseResult" style="font-size:11px; color:var(--dim); margin-left:8px;"></span>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-head" onclick="toggleAccordion('howto')">
+          <span>How to export chats from each platform</span>
+          <span>▾</span>
+        </div>
+        <div class="accordion-body" id="howto">
+          <ol>
+            <li><strong style="color:var(--bright)">Claude.ai:</strong> Open a conversation → click the share icon or three-dot menu → "Export conversation". You'll get a JSON file. Drop it in the file zone above. <em>Or</em>: simply select all text on the page (Ctrl+A) and paste here.</li>
+            <li><strong style="color:var(--bright)">ChatGPT:</strong> Settings → Data Controls → Export Data. You'll receive a <code>conversations.json</code> zip. Drop that zip directly into <code>~/oracle/</code> in WSL — the absorber will unpack it automatically.</li>
+            <li><strong style="color:var(--bright)">Gemini:</strong> Google Takeout → select "Gemini Apps Activity". Drop the archive into <code>~/oracle/</code>.</li>
+            <li><strong style="color:var(--bright)">Any other LLM:</strong> Copy the page text, paste here, select the correct source above.</li>
+            <li><strong style="color:var(--bright)">Your own notes / transcripts:</strong> Paste any text. The oracle absorbs everything as knowledge seeds.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILE DROP -->
+    <div class="card">
+      <div class="card-label"><span class="icon">📂</span> UPLOAD JSON / TEXT FILE</div>
+      <h2>Drop exported files</h2>
+      <p>Drop a JSON export from Claude, ChatGPT <code>conversations.json</code>, or any structured chat file.</p>
+
+      <div class="drop-zone" id="dropZone"
+           ondrop="handleDrop(event)" ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)" onclick="document.getElementById('fileInput').click()">
+        <span class="drop-icon">🧬</span>
+        <p>Drop files here or click to browse</p>
+        <div class="drop-formats">JSON · TXT · LOG · MD</div>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".json,.txt,.log,.md,.csv"
+             onchange="handleFileSelect(event)">
+
+      <div class="btn-row">
+        <span id="fileStatus" style="font-size:11px; color:var(--dim);">No files selected</span>
+      </div>
+    </div>
+
+    <!-- WSL INSTRUCTIONS -->
+    <div class="card">
+      <div class="card-label"><span class="icon">🖥️</span> WSL ABSORBER</div>
+      <h2>Auto-absorb from WSL</h2>
+      <p>Drop zips into your oracle folder and run the absorber to ingest everything at once, including code files, configs, and chat exports.</p>
+
+      <div style="background:var(--deep); border:1px solid var(--vein); border-radius:6px; padding:14px; font-size:11px; color:var(--text); line-height:2; font-family:'Space Mono',monospace;">
+        <span style="color:var(--dim)"># Copy absorber to oracle</span><br>
+        <span style="color:var(--pulse)">cp oracle_memory_absorber.py ~/oracle/</span><br><br>
+        <span style="color:var(--dim)"># Run once (absorbs all zips)</span><br>
+        <span style="color:var(--pulse)">python3 ~/oracle/oracle_memory_absorber.py</span><br><br>
+        <span style="color:var(--dim)"># Run in watch mode</span><br>
+        <span style="color:var(--pulse)">python3 ~/oracle/oracle_memory_absorber.py --watch</span><br><br>
+        <span style="color:var(--dim)"># Just see the report</span><br>
+        <span style="color:var(--pulse)">python3 ~/oracle/oracle_memory_absorber.py --report</span>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- SESSION QUEUE -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-label">
+      <span class="icon">🧠</span> SESSION QUEUE
+      <span class="count-badge" id="queueBadge">0</span>
+    </div>
+    <h2>Ready to absorb</h2>
+    <p>These sessions have been parsed and are ready to be saved as a JSON file you can drop into <code>~/oracle/</code> for the absorber to ingest.</p>
+
+    <div class="session-list" id="sessionList">
+      <div class="empty-state">
+        No sessions queued yet. Paste a conversation above to begin.
+      </div>
+    </div>
+
+    <div class="btn-row" id="exportRow" style="display:none; margin-top:16px;">
+      <button class="btn btn-primary" onclick="exportAll()">💾 Download All as JSON</button>
+      <button class="btn btn-secondary" onclick="exportMarkdown()">📝 Download as Markdown</button>
+      <button class="btn btn-danger" onclick="clearQueue()">✕ Clear Queue</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let sessions = [];
+let activeSource = 'claude';
+
+function setSource(btn) {
+  document.querySelectorAll('.source-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeSource = btn.dataset.src;
+}
+
+function toggleAccordion(id) {
+  const body = document.getElementById(id);
+  body.classList.toggle('open');
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function updateStats() {
+  const total = sessions.length;
+  const words = sessions.reduce((s, x) => s + x.word_count, 0);
+  const sources = new Set(sessions.map(s => s.source)).size;
+  document.getElementById('queueCount').textContent = total;
+  document.getElementById('wordCount').textContent = words.toLocaleString();
+  document.getElementById('sourceCount').textContent = sources;
+  document.getElementById('queueBadge').textContent = total;
+  document.getElementById('exportRow').style.display = total > 0 ? 'flex' : 'none';
+}
+
+function renderQueue() {
+  const list = document.getElementById('sessionList');
+  if (sessions.length === 0) {
+    list.innerHTML = '<div class="empty-state">No sessions queued yet. Paste a conversation above to begin.</div>';
+    return;
+  }
+  list.innerHTML = sessions.map((s, i) => `
+    <div class="session-item">
+      <span class="session-source">${s.source}</span>
+      <div class="session-meta">
+        <div class="session-title">${escHtml(s.title)}</div>
+        <div class="session-stats">${s.message_count} messages · ${s.word_count.toLocaleString()} words · ${s.tags.slice(0,4).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="session-status" title="Remove" onclick="removeSession(${i})" style="cursor:pointer; color:var(--dim)">✕</div>
+    </div>
+  `).join('');
+  updateStats();
+}
+
+function removeSession(i) {
+  sessions.splice(i, 1);
+  renderQueue();
+}
+
+function clearQueue() {
+  if (!confirm('Clear all queued sessions?')) return;
+  sessions = [];
+  renderQueue();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Text parsing ──────────────────────────────────────────────────────────
+function sha256simple(str) {
+  // Simple hash for dedup (not crypto-grade, just for UI)
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h).toString(16).padStart(8,'0');
+}
+
+function parsePastedText(text, source) {
+  const messages = [];
+  const now = new Date().toISOString();
+
+  // Try JSON first
+  const trimmed = text.trim();
+  if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+    try {
+      const data = JSON.parse(trimmed);
+      return parseJsonData(data, source);
+    } catch(e) {}
+  }
+
+  // Split on role markers or timestamps
+  const blocks = text.split(/\n(?=(?:\d{1,2}:\d{2}\s*(?:AM|PM))|(?:(?:User|Human|You|Assistant|Claude|ChatGPT|Gemini|Grok):\s))/i);
+
+  for (const block of blocks) {
+    const b = block.trim();
+    if (!b || b.length < 5) continue;
+
+    const roleMatch = b.match(/^(User|Human|You|Assistant|Claude|ChatGPT|Gemini|Grok):\s*([\s\S]*)/i);
+    let role, content;
+
+    if (roleMatch) {
+      const r = roleMatch[1].toLowerCase();
+      role = ['user','human','you'].includes(r) ? 'user' : 'assistant';
+      content = roleMatch[2].trim();
+    } else {
+      // Strip timestamp
+      content = b.replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)\s*/i, '').trim();
+      role = (content.length < 300 || content.endsWith('?')) ? 'user' : 'assistant';
+    }
+
+    if (content.length > 8) {
+      messages.push({ role, content, timestamp: now });
+    }
+  }
+
+  if (messages.length === 0 && text.trim().length > 20) {
+    messages.push({ role: 'user', content: text.trim(), timestamp: now });
+  }
+
+  if (messages.length === 0) return null;
+
+  const rawJson = JSON.stringify(messages);
+  const sid = sha256simple(rawJson);
+  const title = messages[0].content.substring(0, 80) + (messages[0].content.length > 80 ? '...' : '');
+  const wordCount = messages.reduce((s,m) => s + m.content.split(/\s+/).length, 0);
+  const tags = extractTags(text);
+
+  return [{
+    session_id: sid,
+    source,
+    title,
+    started_at: now,
+    ended_at: now,
+    message_count: messages.length,
+    word_count: wordCount,
+    absorbed_at: now,
+    raw_json: rawJson,
+    sha256: sid,
+    messages,
+    tags,
+  }];
+}
+
+function parseJsonData(data, source) {
+  const now = new Date().toISOString();
+  const results = [];
+
+  function makeSession(title, msgs, src) {
+    const rawJson = JSON.stringify(msgs);
+    const sid = sha256simple(rawJson);
+    const wc = msgs.reduce((s,m) => s + (m.content||'').split(/\s+/).length, 0);
+    return {
+      session_id: sid, source: src, title: title.substring(0,200),
+      started_at: now, ended_at: now, message_count: msgs.length,
+      word_count: wc, absorbed_at: now, raw_json: rawJson, sha256: sid,
+      messages: msgs, tags: extractTags(JSON.stringify(msgs).substring(0,5000)),
+    };
+  }
+
+  // ChatGPT export (array of conversations with mapping)
+  if (Array.isArray(data) && data[0]?.mapping) {
+    for (const conv of data) {
+      const msgs = [];
+      for (const node of Object.values(conv.mapping || {})) {
+        const msg = node.message;
+        if (!msg) continue;
+        const role = msg.author?.role === 'user' ? 'user' : 'assistant';
+        const parts = msg.content?.parts || [];
+        const text = parts.filter(p => typeof p === 'string').join(' ').trim();
+        if (text) msgs.push({ role, content: text, timestamp: String(msg.create_time || '') });
+      }
+      if (msgs.length) results.push(makeSession(conv.title || 'ChatGPT session', msgs, 'chatgpt'));
+    }
+    return results;
+  }
+
+  // Claude export (array with messages + uuid)
+  if (Array.isArray(data) && data[0]?.messages && data[0]?.uuid) {
+    for (const conv of data) {
+      const msgs = conv.messages
+        .filter(m => m.text?.trim())
+        .map(m => ({ role: m.sender === 'human' ? 'user' : 'assistant', content: m.text, timestamp: m.created_at || '' }));
+      if (msgs.length) results.push(makeSession(conv.name || 'Claude session', msgs, 'claude'));
+    }
+    return results;
+  }
+
+  // Generic messages array
+  if (Array.isArray(data) && data[0]?.role && data[0]?.content) {
+    const msgs = data.map(m => ({ role: m.role, content: String(m.content), timestamp: '' }));
+    if (msgs.length) results.push(makeSession('Imported session', msgs, source));
+    return results;
+  }
+
+  // Single session with messages key
+  if (data?.messages && Array.isArray(data.messages)) {
+    const msgs = data.messages.map(m => ({ role: m.role || 'user', content: String(m.content || ''), timestamp: '' }));
+    if (msgs.length) results.push(makeSession(data.title || 'Session', msgs, source));
+    return results;
+  }
+
+  return null;
+}
+
+function extractTags(text) {
+  const tags = new Set();
+  const lower = text.toLowerCase().substring(0,5000);
+  const map = {
+    trading:['trade','position','entry','exit','stop loss'],
+    smc:['smc','smart money','sweep','liquidity'],
+    oracle:['oracle','burncrow','gnome'],
+    crypto:['btc','eth','sol','xrp','binance'],
+    code:['def ','function ','python','javascript'],
+    architecture:['gap','patch','fix','endpoint','route'],
+    evolution:['upgrade','mountain','phase','arc'],
+  };
+  for (const [tag, keywords] of Object.entries(map)) {
+    if (keywords.some(kw => lower.includes(kw))) tags.add(tag);
+  }
+  return [...tags];
+}
+
+// ── Process paste ──────────────────────────────────────────────────────────
+function processText() {
+  const text = document.getElementById('pasteArea').value.trim();
+  if (!text) { showToast('Nothing to parse — paste a conversation first', 'error'); return; }
+
+  const prog = document.getElementById('pasteProgress');
+  const fill = document.getElementById('pasteProgressFill');
+  prog.style.display = 'block';
+  fill.style.width = '0%';
+
+  setTimeout(() => {
+    fill.style.width = '60%';
+    const parsed = parsePastedText(text, activeSource);
+    fill.style.width = '100%';
+
+    setTimeout(() => {
+      prog.style.display = 'none';
+      fill.style.width = '0%';
+    }, 400);
+
+    if (!parsed || parsed.length === 0) {
+      document.getElementById('parseResult').textContent = '✗ Could not parse — try a different format';
+      showToast('Parse failed — check the format', 'error');
+      return;
+    }
+
+    let added = 0;
+    for (const s of parsed) {
+      if (!sessions.find(x => x.session_id === s.session_id)) {
+        sessions.push(s);
+        added++;
+      }
+    }
+
+    document.getElementById('parseResult').textContent = `✓ ${added} session(s) added · ${parsed.reduce((s,x)=>s+x.message_count,0)} messages`;
+    showToast(`Queued ${added} session(s) from ${activeSource}`);
+    renderQueue();
+  }, 100);
+}
+
+function clearPaste() {
+  document.getElementById('pasteArea').value = '';
+  document.getElementById('parseResult').textContent = '';
+}
+
+// ── File handling ──────────────────────────────────────────────────────────
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  document.getElementById('dropZone').classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag-over');
+  processFiles(e.dataTransfer.files);
+}
+
+function handleFileSelect(e) {
+  processFiles(e.target.files);
+}
+
+function processFiles(files) {
+  let count = 0;
+  const status = document.getElementById('fileStatus');
+
+  for (const file of files) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target.result;
+      let parsed = null;
+      try {
+        const data = JSON.parse(text);
+        parsed = parseJsonData(data, activeSource);
+      } catch(err) {
+        parsed = parsePastedText(text, activeSource);
+      }
+
+      if (parsed && parsed.length > 0) {
+        let added = 0;
+        for (const s of parsed) {
+          if (!sessions.find(x => x.session_id === s.session_id)) {
+            sessions.push(s);
+            added++;
+          }
+        }
+        count += added;
+        status.textContent = `✓ ${count} session(s) from file(s)`;
+        renderQueue();
+        showToast(`${file.name}: ${added} session(s) added`);
+      } else {
+        showToast(`${file.name}: no sessions found`, 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+}
+
+// ── Export ────────────────────────────────────────────────────────────────
+function exportAll() {
+  if (sessions.length === 0) return;
+  const ts = new Date().toISOString().replace(/[:.]/g,'-').substring(0,19);
+  const blob = new Blob([JSON.stringify(sessions, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `oracle_chats_${ts}.json`;
+  a.click();
+  showToast(`Saved ${sessions.length} sessions — drop in ~/oracle/ to absorb`);
+}
+
+function exportMarkdown() {
+  if (sessions.length === 0) return;
+  let md = `# Oracle Chat Sessions\nExported: ${new Date().toISOString()}\n\n`;
+  for (const sess of sessions) {
+    md += `---\n## ${sess.title}\nSource: ${sess.source} | Messages: ${sess.message_count} | Words: ${sess.word_count}\n\n`;
+    const msgs = JSON.parse(sess.raw_json);
+    for (const m of msgs) {
+      md += `**${m.role.toUpperCase()}**\n${m.content}\n\n`;
+    }
+  }
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `oracle_chats_${Date.now()}.md`;
+  a.click();
+}
+
+// Init
+renderQueue();
+</script>
+</body>
+</html>

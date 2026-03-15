@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — FILM ROOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #03000a;
+  --deep: #07030f;
+  --coal: #0d0518;
+  --panel: #110820;
+  --border: rgba(180,80,255,.12);
+  --border-hot: rgba(255,100,0,.3);
+  --soul: #cc88ff;
+  --ember: #ff5500;
+  --alive: #00e87a;
+  --gold: #ffb800;
+  --ice: #88ccff;
+  --text: #e8e0f0;
+  --muted: #6a5f7a;
+  --dim: #3a2f4a;
+  --tape: rgba(180,80,255,.06);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:999;
+  opacity:.5;
+}
+
+/* ── HEADER ── */
+#header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 28px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(7,3,15,.95);
+  position: sticky;
+  top:0;
+  z-index:50;
+  backdrop-filter: blur(12px);
+}
+
+.hd-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: .2em;
+  background: linear-gradient(135deg, #ffb800, #ff5500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+.hd-slash { color: var(--dim); font-size: 20px; margin: 0 2px; }
+.hd-page {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: .2em;
+  color: var(--soul);
+}
+.hd-sub {
+  font-size: 8px;
+  letter-spacing: .22em;
+  color: var(--muted);
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+.hd-spacer { flex:1; }
+
+#live-badge {
+  font-size: 7px;
+  letter-spacing: .18em;
+  padding: 5px 12px;
+  border: 1px solid rgba(0,232,122,.25);
+  color: var(--alive);
+  background: rgba(0,232,122,.06);
+  border-radius: 3px;
+  animation: blink 2.5s ease-in-out infinite;
+}
+@keyframes blink {0%,100%{opacity:1}50%{opacity:.5}}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--deep);
+}
+.nav-tab {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: .15em;
+  padding: 10px 16px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.on { color: var(--soul); border-bottom-color: var(--soul); }
+
+/* ── MAIN LAYOUT ── */
+#main {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 98px);
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--deep);
+  overflow-y: auto;
+  max-height: calc(100vh - 98px);
+  position: sticky;
+  top: 98px;
+}
+#sidebar::-webkit-scrollbar { width:3px; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--dim); }
+
+.sb-section {
+  padding: 16px 18px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-title {
+  font-size: 7px;
+  letter-spacing: .25em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* ── SIMILARITY NOW PANEL ── */
+.sim-card {
+  background: var(--coal);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.sim-card:hover { border-color: rgba(204,136,255,.3); background: rgba(180,80,255,.04); }
+.sim-card.selected { border-color: var(--soul); background: rgba(180,80,255,.08); }
+.sim-coin {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: .12em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sim-coin .coin-dot { width:8px;height:8px;border-radius:50%; }
+.coin-dot.btc { background:#f7931a; }
+.coin-dot.eth { background:#627eea; }
+.coin-dot.sol { background:#9945ff; }
+.coin-dot.xrp { background:#00aae4; }
+.sim-stats { display:flex; gap:10px; font-size:9px; }
+.sim-wr { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:.06em; }
+.sim-wr.warn { color: var(--ember); }
+.sim-wr.caution { color: var(--gold); }
+.sim-wr.ok { color: var(--alive); }
+.sim-label { font-size:8px; color:var(--muted); margin-top:2px; }
+.sim-context { font-size:8px; color:var(--muted); line-height:1.5; margin-top:6px; }
+
+/* ── MOMENT LIST ── */
+.moment-item {
+  display: flex;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+  cursor: pointer;
+  transition: background .15s;
+  align-items: flex-start;
+}
+.moment-item:hover { background: rgba(180,80,255,.04); }
+.moment-item.selected { background: rgba(180,80,255,.08); border-left: 2px solid var(--soul); }
+.mi-type {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.mi-type.PREMIUM_TRAP { background: var(--ember); }
+.mi-type.OVERCONFIDENCE { background: var(--gold); }
+.mi-type.DIVERGENCE_TRAP { background: var(--soul); }
+.mi-type.DISCOUNT_DIAMOND { background: var(--alive); }
+.mi-type.PATIENCE_WIN { background: var(--ice); }
+.mi-body { flex: 1; }
+.mi-header { display:flex; justify-content:space-between; margin-bottom:2px; }
+.mi-sym { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:.1em; }
+.mi-pct { font-size:10px; font-family:'Bebas Neue',sans-serif; letter-spacing:.05em; }
+.mi-pct.neg { color: var(--ember); }
+.mi-pct.pos { color: var(--alive); }
+.mi-label { font-size:7px; letter-spacing:.14em; color: var(--muted); }
+.mi-label.PREMIUM_TRAP { color: var(--ember); }
+.mi-label.OVERCONFIDENCE { color: var(--gold); }
+.mi-label.DIVERGENCE_TRAP { color: var(--soul); }
+
+/* ── FILM STAGE ── */
+#film-stage {
+  padding: 28px;
+  background: var(--void);
+  overflow-y: auto;
+}
+
+/* ── TAPE REEL HEADER ── */
+#tape-reel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+#tape-reel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(180,80,255,.02) 20px, rgba(180,80,255,.02) 21px);
+  pointer-events: none;
+}
+.reel-icon { font-size:28px; }
+.reel-info { flex:1; }
+.reel-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.reel-title em { color: var(--soul); font-style: italic; }
+.reel-meta { font-size:8px; letter-spacing:.18em; color:var(--muted); }
+.reel-verdict {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: .15em;
+  padding: 6px 18px;
+  border-radius: 4px;
+}
+.reel-verdict.TRAP { color: var(--ember); border: 1px solid rgba(255,85,0,.3); background: rgba(255,85,0,.08); }
+.reel-verdict.WIN  { color: var(--alive); border: 1px solid rgba(0,232,122,.3); background: rgba(0,232,122,.08); }
+
+/* ── CHART STRIP (mini candlestick replay) ── */
+#chart-strip-wrap {
+  margin-bottom: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 14px 16px 10px;
+}
+.cs-title { font-size:7px; letter-spacing:.2em; color:var(--muted); margin-bottom:10px; }
+#chart-strip { width:100%; height:110px; display:block; }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: .06em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-val.neg { color: var(--ember); }
+.stat-val.pos { color: var(--alive); }
+.stat-val.soul { color: var(--soul); }
+.stat-val.gold { color: var(--gold); }
+.stat-lbl { font-size:7px; letter-spacing:.18em; color:var(--muted); }
+
+/* ── CROW FILM ROOM COMMENTARY ── */
+#crow-commentary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.crow-take {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  animation: slidein .3s ease-out both;
+  animation-delay: var(--delay, 0s);
+  opacity: 0;
+}
+@keyframes slidein {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.crow-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.crow-body { flex:1; }
+.crow-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 12px;
+  letter-spacing: .18em;
+  margin-bottom: 6px;
+}
+.crow-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  font-style: italic;
+}
+.crow-text em { color: var(--soul); font-style: normal; }
+
+/* Crow colors */
+.crow-VoidRaven .crow-name { color: #cc44ff; }
+.crow-VoidRaven .crow-avatar { background:rgba(180,50,255,.12); border-color:rgba(180,50,255,.2); }
+.crow-IronMonk .crow-name { color: var(--gold); }
+.crow-IronMonk .crow-avatar { background:rgba(255,184,0,.08); border-color:rgba(255,184,0,.18); }
+.crow-GlitchWitch .crow-name { color: #ff44aa; }
+.crow-GlitchWitch .crow-avatar { background:rgba(255,50,150,.1); border-color:rgba(255,50,150,.2); }
+.crow-WaterMountain .crow-name { color: var(--ice); }
+.crow-WaterMountain .crow-avatar { background:rgba(100,180,255,.08); border-color:rgba(100,180,255,.18); }
+.crow-BullRaven .crow-name { color: var(--alive); }
+.crow-BullRaven .crow-avatar { background:rgba(0,232,122,.08); border-color:rgba(0,232,122,.18); }
+.crow-VoidMother .crow-name { color: #aa88ff; }
+.crow-VoidMother .crow-avatar { background:rgba(140,100,255,.08); border-color:rgba(140,100,255,.18); }
+.crow-BurnCrow .crow-name { color: var(--ember); }
+.crow-BurnCrow .crow-avatar { background:rgba(255,85,0,.1); border-color:rgba(255,85,0,.22); }
+
+/* ── LESSON BOX ── */
+.lesson-box {
+  background: rgba(180,80,255,.05);
+  border: 1px solid rgba(180,80,255,.2);
+  border-left: 3px solid var(--soul);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.lesson-label { font-size:7px; letter-spacing:.22em; color:var(--soul); margin-bottom:8px; }
+.lesson-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* ── RHYMES WITH NOW ── */
+#rhymes-now {
+  background: var(--coal);
+  border: 1px solid var(--border-hot);
+  border-radius: 6px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.rn-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.rn-icon { font-size: 20px; }
+.rn-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: .18em;
+  color: var(--ember);
+}
+.rn-sub { font-size: 8px; color: var(--muted); letter-spacing: .15em; }
+.rn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rn-col { }
+.rn-col-label { font-size:7px; letter-spacing:.2em; color:var(--muted); margin-bottom:8px; }
+.rn-stat-row { display:flex; justify-content:space-between; padding:3px 0; font-size:9px; border-bottom:1px solid rgba(255,255,255,.03); }
+.rn-stat-row span:last-child { color: var(--text); font-family:'Bebas Neue',sans-serif; font-size:11px; }
+.rn-crow-line {
+  font-family: 'DM Serif Display', serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 10px;
+}
+.rn-wr {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  letter-spacing: .06em;
+}
+.rn-wr.low { color: var(--ember); }
+.rn-wr.mid { color: var(--gold); }
+.rn-wr.ok  { color: var(--alive); }
+
+/* ── SIMILAR PATTERN GRID ── */
+#similar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.sg-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.sg-card:hover { border-color: rgba(180,80,255,.3); }
+.sg-ts { font-size:8px; color:var(--muted); margin-bottom:5px; }
+.sg-price { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:.06em; }
+.sg-arc { font-size:9px; color:var(--muted); margin:3px 0; }
+.sg-out { font-size:10px; font-family:'Bebas Neue',sans-serif; }
+.sg-out.win { color: var(--alive); }
+.sg-out.loss { color: var(--ember); }
+
+/* ── EMPTY STATE ── */
+#empty-state {
+  text-align: center;
+  padding: 80px 40px;
+  color: var(--muted);
+}
+.es-icon { font-size: 48px; margin-bottom: 16px; }
+.es-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:.15em; color:var(--dim); margin-bottom:8px; }
+.es-sub { font-size:9px; letter-spacing:.12em; line-height:1.8; }
+
+/* ── SCROLLBAR ── */
+#film-stage::-webkit-scrollbar { width:3px; }
+#film-stage::-webkit-scrollbar-thumb { background:var(--dim); }
+
+/* ── FILTER BAR ── */
+#filter-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--deep);
+  flex-wrap: wrap;
+}
+.filter-btn {
+  font-size: 8px;
+  letter-spacing: .14em;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,.15); }
+.filter-btn.on { background: rgba(180,80,255,.1); border-color: rgba(180,80,255,.35); color: var(--soul); }
+.filter-btn.PREMIUM_TRAP.on { background:rgba(255,85,0,.1); border-color:rgba(255,85,0,.35); color:var(--ember); }
+.filter-btn.OVERCONFIDENCE.on { background:rgba(255,184,0,.08); border-color:rgba(255,184,0,.3); color:var(--gold); }
+.filter-btn.DIVERGENCE_TRAP.on { background:rgba(180,80,255,.1); border-color:rgba(180,80,255,.35); color:var(--soul); }
+
+/* ── VOICE BAR ── */
+#voice-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 40;
+  background: rgba(7,3,15,.96);
+  border-top: 1px solid var(--border);
+  padding: 8px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 9px;
+  backdrop-filter: blur(10px);
+}
+#voice-bar button {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  letter-spacing: .14em;
+  padding: 4px 12px;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all .15s;
+}
+#voice-bar button:hover { color:var(--text); border-color:rgba(255,255,255,.2); }
+#voice-bar button.active { color:var(--soul); border-color:rgba(204,136,255,.4); background:rgba(180,80,255,.08); }
+#now-speaking { color: var(--soul); font-style: italic; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vb-waveform { display:flex; gap:2px; align-items:flex-end; height:16px; }
+.vb-bar { width:3px; background:var(--soul); border-radius:1px; transition:height .1s; }
+.back-link {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:11px;
+  letter-spacing:.15em;
+  color:var(--muted);
+  text-decoration:none;
+  transition:color .15s;
+}
+.back-link:hover { color:var(--text); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div>
+    <div style="display:flex;align-items:baseline;gap:4px">
+      <div class="hd-logo">BURNCROW</div>
+      <div class="hd-slash">/</div>
+      <div class="hd-page">FILM ROOM</div>
+    </div>
+    <div class="hd-sub">Pattern Review · Historical Analysis · Trade Education</div>
+  </div>
+  <div class="hd-spacer"></div>
+  <div id="live-badge">● LIVE DATA — VIRTUAL MIRROR</div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab on" onclick="setTab('review')">📼 FILM REVIEW</button>
+  <button class="nav-tab" onclick="setTab('now')">🎯 RHYMES WITH NOW</button>
+  <button class="nav-tab" onclick="setTab('patterns')">📊 PATTERN RECORDS</button>
+</div>
+
+<!-- FILTER BAR -->
+<div id="filter-bar">
+  <span style="font-size:8px;letter-spacing:.15em;color:var(--muted);align-self:center">FILTER:</span>
+  <button class="filter-btn on" data-filter="ALL" onclick="setFilter('ALL',this)">ALL MOMENTS</button>
+  <button class="filter-btn PREMIUM_TRAP" data-filter="PREMIUM_TRAP" onclick="setFilter('PREMIUM_TRAP',this)">🔴 PREMIUM TRAPS</button>
+  <button class="filter-btn OVERCONFIDENCE" data-filter="OVERCONFIDENCE" onclick="setFilter('OVERCONFIDENCE',this)">⚠ OVERCONFIDENCE</button>
+  <button class="filter-btn DIVERGENCE_TRAP" data-filter="DIVERGENCE_TRAP" onclick="setFilter('DIVERGENCE_TRAP',this)">⚡ DIVERGENCE TRAPS</button>
+  <div style="flex:1"></div>
+  <span style="font-size:8px;color:var(--muted);align-self:center" id="moment-count">— moments</span>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <!-- Similar to Now -->
+    <div class="sb-section">
+      <div class="sb-title">🎯 Similar to Right Now</div>
+      <div id="sim-cards"></div>
+    </div>
+    <!-- Moment List -->
+    <div class="sb-section" style="padding:10px 0 0;border-bottom:none">
+      <div class="sb-title" style="padding:0 18px 10px">TAPE LIBRARY</div>
+      <div id="moment-list"></div>
+    </div>
+  </div>
+
+  <!-- FILM STAGE -->
+  <div id="film-stage">
+    <div id="empty-state">
+      <div class="es-icon">📼</div>
+      <div class="es-title">Select a moment from the library</div>
+      <div class="es-sub">The crows will review the tape.<br>Every signal has a story. Every outcome, a lesson.<br>The organism learns from the archive.</div>
+    </div>
+    <div id="film-content" style="display:none">
+
+      <!-- Tape reel header -->
+      <div id="tape-reel">
+        <div class="reel-icon">📼</div>
+        <div class="reel-info">
+          <div class="reel-title" id="reel-title">—</div>
+          <div class="reel-meta" id="reel-meta">—</div>
+        </div>
+        <div class="reel-verdict" id="reel-verdict">—</div>
+      </div>
+
+      <!-- Mini chart strip -->
+      <div id="chart-strip-wrap">
+        <div class="cs-title">▶ PRICE ACTION REPLAY — ENTRY → OUTCOME</div>
+        <canvas id="chart-strip"></canvas>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val soul" id="st-arc">—</div>
+          <div class="stat-lbl">ARC POSITION</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-rsi">—</div>
+          <div class="stat-lbl">RSI</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val gold" id="st-conf">—</div>
+          <div class="stat-lbl">CONFIDENCE</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-price">—</div>
+          <div class="stat-lbl">ENTRY PRICE</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="st-move">—</div>
+          <div class="stat-lbl">OUTCOME MOVE</div>
+        </div>
+      </div>
+
+      <!-- Lesson box -->
+      <div class="lesson-box">
+        <div class="lesson-label">▶ LESSON FROM THE TAPE</div>
+        <div class="lesson-text" id="lesson-text">—</div>
+      </div>
+
+      <!-- Crow commentary -->
+      <div style="font-size:7px;letter-spacing:.22em;color:var(--muted);margin-bottom:12px">▶ CROW FILM ROOM — SPEAKING FROM THE TAPE</div>
+      <div id="crow-commentary"></div>
+
+      <!-- Rhymes with now -->
+      <div id="rhymes-now">
+        <div class="rn-header">
+          <div class="rn-icon">⚡</div>
+          <div>
+            <div class="rn-title">THIS RHYMES WITH RIGHT NOW</div>
+            <div class="rn-sub">Current market conditions vs this historical moment</div>
+          </div>
+        </div>
+        <div class="rn-grid">
+          <div class="rn-col">
+            <div class="rn-col-label">THEN (historical)</div>
+            <div class="rn-stat-row"><span>Arc</span><span id="rn-then-arc">—</span></div>
+            <div class="rn-stat-row"><span>RSI</span><span id="rn-then-rsi">—</span></div>
+            <div class="rn-stat-row"><span>Conf</span><span id="rn-then-conf">—</span></div>
+            <div class="rn-stat-row"><span>Pattern</span><span id="rn-then-wkey">—</span></div>
+          </div>
+          <div class="rn-col">
+            <div class="rn-col-label">NOW (live)</div>
+            <div class="rn-stat-row"><span>Arc</span><span id="rn-now-arc">—</span></div>
+            <div class="rn-stat-row"><span>RSI</span><span id="rn-now-rsi">—</span></div>
+            <div class="rn-stat-row"><span>Conf</span><span id="rn-now-conf">—</span></div>
+            <div class="rn-stat-row"><span>Pattern</span><span id="rn-now-wkey">—</span></div>
+          </div>
+        </div>
+        <div class="rn-crow-line" id="rn-crow-line">—</div>
+      </div>
+
+      <!-- Similar historical moments -->
+      <div style="font-size:7px;letter-spacing:.22em;color:var(--muted);margin-bottom:12px">▶ OTHER TIMES THE ORACLE SAW THIS PATTERN</div>
+      <div id="similar-grid"></div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- VOICE BAR -->
+<div id="voice-bar">
+  <button id="btn-voice" class="active" onclick="toggleVoice()">◉ VOICE</button>
+  <button onclick="skipSpeech()">⟩⟩ SKIP</button>
+  <div class="vb-waveform">
+    <div class="vb-bar" id="vb1" style="height:4px"></div>
+    <div class="vb-bar" id="vb2" style="height:8px"></div>
+    <div class="vb-bar" id="vb3" style="height:12px"></div>
+    <div class="vb-bar" id="vb4" style="height:6px"></div>
+    <div class="vb-bar" id="vb5" style="height:4px"></div>
+  </div>
+  <div id="now-speaking">Select a moment to begin film review…</div>
+  <a href="burncrow_broadcast.html" class="back-link">← BROADCAST</a>
+  <a href="burncrow_oracle.html" class="back-link" style="margin-left:4px">← ORACLE</a>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  BURNCROW FILM ROOM — DATA + ENGINE
+// ══════════════════════════════════════════════════════
+
+// ── Embedded historical data (generated from signal_memory.json) ──
+const FILM_DATA = {"moments":[{"symbol":"SOL","signal":"HOLD","conf":65,"arc":91.63,"rsi":44.7,"price":82.28,"outcome_price":80.35,"wkey":"HOLD|late|neutral","ts":1773003893,"horizon_s":3600,"pct":-2.346,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 92% premium while RSI only 45 \u2014 divergence screamed danger. Entered anyway. Price fell 2.35%.","crow":"VoidRaven","drama":7.601040000000001},{"symbol":"BTC","signal":"HOLD","conf":65,"arc":90.57,"rsi":42.0,"price":66909.4,"outcome_price":65678.0,"wkey":"HOLD|late|neutral","ts":1773005018,"horizon_s":3600,"pct":-1.84,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 42 \u2014 divergence screamed danger. Entered anyway. Price fell 1.84%.","crow":"VoidRaven","drama":5.961600000000001},{"symbol":"SOL","signal":"HOLD","conf":65,"arc":92.33,"rsi":43.8,"price":82.19,"outcome_price":80.7,"wkey":"HOLD|late|neutral","ts":1773003958,"horizon_s":3600,"pct":-1.813,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 92% premium while RSI only 44 \u2014 divergence screamed danger. Entered anyway. Price fell 1.81%.","crow":"VoidRaven","drama":5.87412},{"symbol":"BTC","signal":"HOLD","conf":65,"arc":90.14,"rsi":42.5,"price":66942.8,"outcome_price":65747.0,"wkey":"HOLD|late|neutral","ts":1773004355,"horizon_s":3600,"pct":-1.786,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 90% premium while RSI only 42 \u2014 divergence screamed danger. Entered anyway. Price fell 1.79%.","crow":"VoidRaven","drama":5.786640000000001},{"symbol":"BTC","signal":"HOLD","conf":65,"arc":91.23,"rsi":41.3,"price":66856.9,"outcome_price":65678.0,"wkey":"HOLD|late|neutral","ts":1773004820,"horizon_s":3600,"pct":-1.763,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 41 \u2014 divergence screamed danger. Entered anyway. Price fell 1.76%.","crow":"VoidRaven","drama":5.7121200000000005},{"symbol":"SOL","signal":"HOLD","conf":65,"arc":90.85,"rsi":45.9,"price":82.38,"outcome_price":80.98,"wkey":"HOLD|late|neutral","ts":1773003825,"horizon_s":3600,"pct":-1.699,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.70%.","crow":"VoidRaven","drama":5.504760000000001},{"symbol":"ETH","signal":"HOLD","conf":65,"arc":91.13,"rsi":46.5,"price":1949.16,"outcome_price":1921.41,"wkey":"HOLD|late|neutral","ts":1773005020,"horizon_s":3600,"pct":-1.424,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.42%.","crow":"VoidRaven","drama":4.61376},{"symbol":"XRP","signal":"HOLD","conf":65,"arc":90.69,"rsi":45.9,"price":1.3491,"outcome_price":1.32989,"wkey":"HOLD|late|neutral","ts":1773005089,"horizon_s":3600,"pct":-1.424,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.42%.","crow":"VoidRaven","drama":4.61376},{"symbol":"ETH","signal":"HOLD","conf":65,"arc":91.15,"rsi":46.5,"price":1949.1,"outcome_price":1921.91,"wkey":"HOLD|late|neutral","ts":1773004953,"horizon_s":3600,"pct":-1.395,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.40%.","crow":"VoidRaven","drama":4.5198},{"symbol":"ETH","signal":"HOLD","conf":65,"arc":91.15,"rsi":46.5,"price":1949.11,"outcome_price":1922.48,"wkey":"HOLD|late|neutral","ts":1773004887,"horizon_s":3600,"pct":-1.366,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.37%.","crow":"VoidRaven","drama":4.42584},{"symbol":"XRP","signal":"HOLD","conf":65,"arc":92.27,"rsi":44.3,"price":1.34692,"outcome_price":1.329,"wkey":"HOLD|late|neutral","ts":1773004823,"horizon_s":3600,"pct":-1.33,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 92% premium while RSI only 44 \u2014 divergence screamed danger. Entered anyway. Price fell 1.33%.","crow":"VoidRaven","drama":4.309200000000001},{"symbol":"SOL","signal":"HOLD","conf":69,"arc":100.0,"rsi":30.8,"price":80.47,"outcome_price":82.39,"wkey":"HOLD|late|oversold","ts":1773007498,"horizon_s":3600,"pct":2.386,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 2.39%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":4.2948},{"symbol":"XRP","signal":"HOLD","conf":65,"arc":92.41,"rsi":44.2,"price":1.34673,"outcome_price":1.32949,"wkey":"HOLD|late|neutral","ts":1773005022,"horizon_s":3600,"pct":-1.28,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 92% premium while RSI only 44 \u2014 divergence screamed danger. Entered anyway. Price fell 1.28%.","crow":"VoidRaven","drama":4.147200000000001},{"symbol":"SOL","signal":"HOLD","conf":69,"arc":97.32,"rsi":31.8,"price":80.66,"outcome_price":82.38,"wkey":"HOLD|late|oversold","ts":1773007565,"horizon_s":3600,"pct":2.132,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 2.13%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.8376},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":96.63,"rsi":33.5,"price":1930.64,"outcome_price":1968.14,"wkey":"HOLD|late|oversold","ts":1772995640,"horizon_s":3600,"pct":1.942,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 71% \u2014 above threshold. Signal fired. Market moved opposite by 1.94%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.4956},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":97.16,"rsi":32.9,"price":1929.16,"outcome_price":1966.58,"wkey":"HOLD|late|oversold","ts":1772995577,"horizon_s":3600,"pct":1.94,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 71% \u2014 above threshold. Signal fired. Market moved opposite by 1.94%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.492},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":96.42,"rsi":33.8,"price":1931.23,"outcome_price":1968.32,"wkey":"HOLD|late|oversold","ts":1772995702,"horizon_s":3600,"pct":1.921,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 71% \u2014 above threshold. Signal fired. Market moved opposite by 1.92%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.4578},{"symbol":"XRP","signal":"HOLD","conf":71,"arc":96.71,"rsi":34.8,"price":1.33831,"outcome_price":1.3619,"wkey":"HOLD|late|oversold","ts":1772987864,"horizon_s":14400,"pct":1.763,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 71% \u2014 above threshold. Signal fired. Market moved opposite by 1.76%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.1734},{"symbol":"XRP","signal":"HOLD","conf":69,"arc":97.52,"rsi":32.8,"price":1.3261,"outcome_price":1.3493,"wkey":"HOLD|late|oversold","ts":1773007500,"horizon_s":3600,"pct":1.749,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 1.75%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.1482},{"symbol":"SOL","signal":"HOLD","conf":71,"arc":97.83,"rsi":33.1,"price":81.48,"outcome_price":82.89,"wkey":"HOLD|late|oversold","ts":1772987864,"horizon_s":14400,"pct":1.73,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 71% \u2014 above threshold. Signal fired. Market moved opposite by 1.73%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":3.114},{"symbol":"XRP","signal":"HOLD","conf":65,"arc":95.98,"rsi":35.3,"price":1.33932,"outcome_price":1.36042,"wkey":"HOLD|late|neutral","ts":1772987927,"horizon_s":14400,"pct":1.575,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 65% \u2014 above threshold. Signal fired. Market moved opposite by 1.57%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":2.835},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":99.81,"rsi":29.0,"price":65673.4,"outcome_price":66505.3,"wkey":"HOLD|late|oversold","ts":1773008709,"horizon_s":3600,"pct":1.267,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 1.27%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":2.2805999999999997},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":99.89,"rsi":29.1,"price":65687.1,"outcome_price":66517.8,"wkey":"HOLD|late|oversold","ts":1773008640,"horizon_s":3600,"pct":1.265,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 1.26%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":2.2769999999999997},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":98.34,"rsi":29.8,"price":65785.7,"outcome_price":66518.6,"wkey":"HOLD|late|oversold","ts":1773008777,"horizon_s":3600,"pct":1.114,"correct":false,"type":"OVERCONFIDENCE","lesson":"Confidence was 69% \u2014 above threshold. Signal fired. Market moved opposite by 1.11%. Overconfidence is a trap door.","crow":"GlitchWitch","drama":2.0052000000000003},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":99.52,"rsi":29.6,"price":65760.8,"outcome_price":66287.0,"wkey":"HOLD|late|oversold","ts":1773007964,"horizon_s":3600,"pct":0.8,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 30 oversold BUT arc still 100% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.4400000000000002},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":96.42,"rsi":33.8,"price":1931.23,"outcome_price":1946.65,"wkey":"HOLD|late|oversold","ts":1772995702,"horizon_s":14400,"pct":0.798,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 34 oversold BUT arc still 96% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.4364000000000001},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":98.82,"rsi":29.8,"price":65777.0,"outcome_price":66302.0,"wkey":"HOLD|late|oversold","ts":1773008507,"horizon_s":3600,"pct":0.798,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 30 oversold BUT arc still 99% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.4364000000000001},{"symbol":"SOL","signal":"HOLD","conf":71,"arc":97.29,"rsi":33.9,"price":81.55,"outcome_price":82.2,"wkey":"HOLD|late|oversold","ts":1772991995,"horizon_s":14400,"pct":0.797,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 34 oversold BUT arc still 97% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.4346},{"symbol":"SOL","signal":"HOLD","conf":71,"arc":97.05,"rsi":34.7,"price":81.58,"outcome_price":82.23,"wkey":"HOLD|late|oversold","ts":1772995827,"horizon_s":14400,"pct":0.797,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 35 oversold BUT arc still 97% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.4346},{"symbol":"SOL","signal":"HOLD","conf":71,"arc":97.29,"rsi":33.9,"price":81.55,"outcome_price":82.19,"wkey":"HOLD|late|oversold","ts":1772991870,"horizon_s":14400,"pct":0.785,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 34 oversold BUT arc still 97% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.413},{"symbol":"BTC","signal":"HOLD","conf":69,"arc":95.95,"rsi":31.5,"price":65986.9,"outcome_price":66467.0,"wkey":"HOLD|late|oversold","ts":1773009244,"horizon_s":3600,"pct":0.728,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 32 oversold BUT arc still 96% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.3104},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":97.07,"rsi":33.0,"price":1929.42,"outcome_price":1943.19,"wkey":"HOLD|late|oversold","ts":1772995953,"horizon_s":14400,"pct":0.714,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 33 oversold BUT arc still 97% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.2852},{"symbol":"ETH","signal":"HOLD","conf":71,"arc":96.42,"rsi":33.8,"price":1931.23,"outcome_price":1944.5,"wkey":"HOLD|late|oversold","ts":1772995765,"horizon_s":14400,"pct":0.687,"correct":false,"type":"DIVERGENCE_TRAP","lesson":"RSI 34 oversold BUT arc still 96% premium. Classic divergence trap. Bears controlled structure.","crow":"GlitchWitch","drama":1.2366000000000001}],"current":{"BTCUSDT":{"arc":92.21,"rsi":37.5,"wkey":"HOLD|late|neutral","conf":62,"price":66302.1,"signal":"HOLD"},"ETHUSDT":{"arc":88.41,"rsi":46.2,"wkey":"HOLD|late|neutral","conf":62,"price":1946.09,"signal":"HOLD"},"SOLUSDT":{"arc":84.43,"rsi":48.7,"wkey":"ARC LONG|late|neutral","conf":48,"price":82.44,"signal":"ARC LONG"},"XRPUSDT":{"arc":80.44,"rsi":49.5,"wkey":"ARC LONG|late|neutral","conf":57,"price":1.35155,"signal":"ARC LONG"}},"patterns":{"BTCUSDT:ARC LONG":{"count":282,"avg_conf":44.22695035460993,"avg_rsi":54.0939716312057,"avg_arc":26.39177304964539,"symbol":"BTCUSDT","signal":"ARC LONG","wins_1h":70,"resolved_1h":261,"win_rate_1h":26.8},"ETHUSDT:ARC LONG":{"count":140,"avg_conf":47.328571428571436,"avg_rsi":48.28285714285717,"avg_arc":54.67985714285714,"symbol":"ETHUSDT","signal":"ARC LONG","wins_1h":41,"resolved_1h":125,"win_rate_1h":32.8},"SOLUSDT:ARC LONG":{"count":136,"avg_conf":55.69852941176471,"avg_rsi":53.524264705882345,"avg_arc":40.059117647058834,"symbol":"SOLUSDT","signal":"ARC LONG","wins_1h":59,"resolved_1h":106,"win_rate_1h":55.7},"XRPUSDT:ARC LONG":{"count":88,"avg_conf":59.10227272727273,"avg_rsi":46.35113636363637,"avg_arc":59.877045454545424,"symbol":"XRPUSDT","signal":"ARC LONG","wins_1h":24,"resolved_1h":80,"win_rate_1h":30.0},"BTCUSDT:ARC SHORT":{"count":21,"avg_conf":47.19047619047619,"avg_rsi":56.976190476190474,"avg_arc":22.643809523809523,"symbol":"BTCUSDT","signal":"ARC SHORT","wins_1h":17,"resolved_1h":20,"win_rate_1h":85.0},"SOLUSDT:HOLD":{"count":191,"avg_conf":41.51832460732983,"avg_rsi":56.81884816753926,"avg_arc":36.31858638743458,"symbol":"SOLUSDT","signal":"HOLD","wins_1h":108,"resolved_1h":173,"win_rate_1h":62.4},"XRPUSDT:STRONG LONG":{"count":215,"avg_conf":60.64186046511628,"avg_rsi":45.87581395348836,"avg_arc":60.33390697674422,"symbol":"XRPUSDT","signal":"STRONG LONG","wins_1h":31,"resolved_1h":191,"win_rate_1h":16.2},"BTCUSDT:HOLD":{"count":39,"avg_conf":36.92307692307692,"avg_rsi":64.93589743589745,"avg_arc":15.603589743589746,"symbol":"BTCUSDT","signal":"HOLD","wins_1h":8,"resolved_1h":12,"win_rate_1h":66.7},"XRPUSDT:HOLD":{"count":41,"avg_conf":40.58536585365852,"avg_rsi":62.20243902439025,"avg_arc":33.539512195121944,"symbol":"XRPUSDT","signal":"HOLD","wins_1h":22,"resolved_1h":23,"win_rate_1h":95.7},"ETHUSDT:HOLD":{"count":193,"avg_conf":43.51295336787567,"avg_rsi":51.8854922279793,"avg_arc":50.385647668393815,"symbol":"ETHUSDT","signal":"HOLD","wins_1h":155,"resolved_1h":168,"win_rate_1h":92.3},"SOLUSDT:ARC SHORT":{"count":14,"avg_conf":31.5,"avg_rsi":61.5,"avg_arc":33.881428571428565,"symbol":"SOLUSDT","signal":"ARC SHORT","wins_1h":6,"resolved_1h":14,"win_rate_1h":42.9},"ETHUSDT:STRONG LONG":{"count":2,"avg_conf":54.0,"avg_rsi":39.25,"avg_arc":59.36,"symbol":"ETHUSDT","signal":"STRONG LONG","wins_1h":0,"resolved_1h":0,"win_rate_1h":null},"ETHUSDT:WAIT":{"count":1,"avg_conf":20.0,"avg_rsi":41.3,"avg_arc":56.72,"symbol":"ETHUSDT","signal":"WAIT","wins_1h":0,"resolved_1h":0,"win_rate_1h":null},"ETHUSDT:ARC SHORT":{"count":7,"avg_conf":40.0,"avg_rsi":41.87142857142857,"avg_arc":51.48285714285715,"symbol":"ETHUSDT","signal":"ARC SHORT","wins_1h":0,"resolved_1h":0,"win_rate_1h":null},"BTCUSDT:STRONG LONG":{"count":2,"avg_conf":90.0,"avg_rsi":45.9,"avg_arc":35.34,"symbol":"BTCUSDT","signal":"STRONG LONG","wins_1h":0,"resolved_1h":0,"win_rate_1h":null},"SOLUSDT:STRONG LONG":{"count":2,"avg_conf":80.0,"avg_rsi":46.15,"avg_arc":39.95,"symbol":"SOLUSDT","signal":"STRONG LONG","wins_1h":0,"resolved_1h":0,"win_rate_1h":null}},"generated":"2026-03-09T00:59:42.586746","commentary":{"PREMIUM_TRAP":[["VoidRaven","This is the trap door I warned about. Arc at {arc}% premium \u2014 that's distribution territory. Price was being handed off from informed to uninformed. And then the drop came."],["IronMonk","Signal fired at {conf}% conf. The ledger calculated. But arc at {arc}% premium with RSI diverging at {rsi} \u2014 the conditions were wrong. Edge was negative. We record this."],["GlitchWitch","\ud83d\udd2e I saw the seam that day. Arc screaming premium, RSI whispering oversold. Classic smart money divergence. They were selling into the very moment we were thinking about buying."],["WaterMountain","The mountain knows this pattern. {arc}% premium arc, RSI {rsi}. Feels like an entry. But the water was already receding. Price fell {pct:.2f}%. Stillness here would have been the trade."]],"OVERCONFIDENCE":[["GlitchWitch","\ud83d\udd2e Conf {conf}%. Above threshold. Gates passed. Market didn't care. This is what I mean by the seam \u2014 the edge exists in the data, but the market writes its own script."],["IronMonk","Confidence {conf}%. Mathematically valid entry. But look at the arc \u2014 {arc}%. RSI \u2014 {rsi}. One of those numbers is lying. Outcome: {pct:.2f}%. The ledger updated its skepticism of conf above 60% in premium zones."],["VoidMother","High confidence in a low-certainty environment. The organism had memory of similar patterns winning. It does not yet have enough memory of THIS specific context. The pattern grows."],["BurnCrow","Cycle: confidence was {conf}%. Market moved {pct:.2f}% against us. The organism learns. Every wrong call is a weight adjustment. The next similar setup will be evaluated differently."]],"DIVERGENCE_TRAP":[["GlitchWitch","\ud83d\udd2e The classic divergence trap. RSI {rsi} \u2014 screaming oversold. Arc {arc}% \u2014 screaming premium. Two truths in conflict. The arc won. It almost always wins structural fights."],["VoidRaven","RSI oversold at {rsi}. Natural instinct: buy. Arc at {arc}% premium: structure says no. Bears held supply. Price dropped {pct:.2f}%. RSI alone is not a trade. Context is the trade."],["WaterMountain","Oversold RSI in a premium arc is not the same as oversold RSI in a discount arc. The mountain understands this now. Price has memory. {arc}% premium means sellers are still in control."],["IronMonk","Divergence between RSI {rsi} and arc {arc}%. The ledger flags this pattern. When RSI calls oversold but price structure is still premium \u2014 wait for arc reset before any long. Lesson recorded."]],"PREMIUM_TRAP_similar":[["VoidRaven","Right now BTC is sitting at {cur_arc:.1f}% arc \u2014 premium zone. RSI at {cur_rsi:.0f}. Look at this tape. This is what it looked like at {price} before it dropped {pct:.2f}%. The rhyme is uncomfortable."],["GlitchWitch","\ud83d\udd2e Pattern match. Current: arc {cur_arc:.1f}%, RSI {cur_rsi:.0f}. Historical: arc {arc:.1f}%, RSI {rsi:.0f}. Move: {pct:.2f}%. I am not saying it plays the same. I am saying: the seam is visible."]]},"similar_now":{"BTC":{"total":9,"wins":0,"wr":0.0,"top":{"symbol":"BTC","signal":"HOLD","conf":65,"arc":90.57,"rsi":42.0,"price":66909.4,"outcome_price":65678.0,"wkey":"HOLD|late|neutral","ts":1773005018,"horizon_s":3600,"pct":-1.84,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 42 \u2014 divergence screamed danger. Entered anyway. Price fell 1.84%.","crow":"VoidRaven","drama":5.961600000000001},"cur":{"arc":92.21,"rsi":37.5,"wkey":"HOLD|late|neutral","conf":62,"price":66302.1,"signal":"HOLD"}},"ETH":{"total":3,"wins":0,"wr":0.0,"top":{"symbol":"ETH","signal":"HOLD","conf":65,"arc":91.13,"rsi":46.5,"price":1949.16,"outcome_price":1921.41,"wkey":"HOLD|late|neutral","ts":1773005020,"horizon_s":3600,"pct":-1.424,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.42%.","crow":"VoidRaven","drama":4.61376},"cur":{"arc":88.41,"rsi":46.2,"wkey":"HOLD|late|neutral","conf":62,"price":1946.09,"signal":"HOLD"}},"SOL":{"total":3,"wins":0,"wr":0.0,"top":{"symbol":"SOL","signal":"HOLD","conf":65,"arc":91.63,"rsi":44.7,"price":82.28,"outcome_price":80.35,"wkey":"HOLD|late|neutral","ts":1773003893,"horizon_s":3600,"pct":-2.346,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 92% premium while RSI only 45 \u2014 divergence screamed danger. Entered anyway. Price fell 2.35%.","crow":"VoidRaven","drama":7.601040000000001},"cur":{"arc":84.43,"rsi":48.7,"wkey":"ARC LONG|late|neutral","conf":48,"price":82.44,"signal":"ARC LONG"}},"XRP":{"total":3,"wins":0,"wr":0.0,"top":{"symbol":"XRP","signal":"HOLD","conf":65,"arc":90.69,"rsi":45.9,"price":1.3491,"outcome_price":1.32989,"wkey":"HOLD|late|neutral","ts":1773005089,"horizon_s":3600,"pct":-1.424,"correct":false,"type":"PREMIUM_TRAP","lesson":"Arc hit 91% premium while RSI only 46 \u2014 divergence screamed danger. Entered anyway. Price fell 1.42%.","crow":"VoidRaven","drama":4.61376},"cur":{"arc":80.44,"rsi":49.5,"wkey":"ARC LONG|late|neutral","conf":57,"price":1.35155,"signal":"ARC LONG"}}}};
+
+const MOMENTS   = FILM_DATA.moments   || [];
+const CURRENT   = FILM_DATA.current   || {};
+const PATTERNS  = FILM_DATA.patterns  || {};
+const SIM_NOW   = FILM_DATA.similar_now || {};
+
+// ── Crow avatars / voice assignments ──
+const CROW_META = {
+  VoidRaven:    { emoji:'🪶', color:'#cc44ff' },
+  IronMonk:     { emoji:'⚖', color:'#ffb800' },
+  GlitchWitch:  { emoji:'🔮', color:'#ff44aa' },
+  WaterMountain:{ emoji:'🏔', color:'#88ccff' },
+  BullRaven:    { emoji:'🐦', color:'#00e87a' },
+  VoidMother:   { emoji:'🌑', color:'#aa88ff' },
+  BurnCrow:     { emoji:'🔥', color:'#ff5500' },
+};
+
+// ── Type labels ──
+const TYPE_LABELS = {
+  PREMIUM_TRAP:   'PREMIUM TRAP',
+  OVERCONFIDENCE: 'OVERCONFIDENCE',
+  DIVERGENCE_TRAP:'DIVERGENCE TRAP',
+  DISCOUNT_DIAMOND:'DISCOUNT DIAMOND',
+  PATIENCE_WIN:   'PATIENCE WIN',
+};
+
+// ── Additional crow commentary pools ──
+const COMMENTARY_POOLS = {
+  PREMIUM_TRAP: [
+    { crow:'VoidRaven',     text:'This is the trap door I mapped. Arc at {arc}% — that is premium territory. Smart money was handing positions to retail. The distribution was already underway when this signal fired. Price dropped {pctabs:.2f}% in {hrs}h.' },
+    { crow:'IronMonk',      text:'Signal fired at {conf}% confidence — above threshold on the surface. But context: arc {arc}% premium, RSI {rsi}. The ledger flags this: premium zone entries carry negative expected value regardless of raw confidence. This is why arc position overrides conf in my calculus.' },
+    { crow:'GlitchWitch',   text:'🔮 I saw the seam that session. Arc screaming premium, RSI compressing. Classic informed-versus-uninformed hand-off. They were distributing into the exact moment the signal called long. The anomaly was visible. It always is, in hindsight.' },
+    { crow:'WaterMountain', text:'Arc {arc}%. RSI {rsi}. From the outside: looks like an entry. But the mountain read the water — it was receding, not rising. Staying still here would have protected capital. Price fell {pctabs:.2f}%. Stillness was the correct move.' },
+  ],
+  OVERCONFIDENCE: [
+    { crow:'GlitchWitch',   text:'🔮 Conf {conf}%. Above threshold. SMC gates passed. And the market did not care. This is what I mean by the seam — the edge exists in historical data, but each live session writes its own script. The confidence score is a probability estimate. It is not a guarantee.' },
+    { crow:'IronMonk',      text:'Confidence {conf}%. Valid entry on the model. But examine: arc {arc}%, RSI {rsi}. The raw confidence score aggregates pattern memory. It does not always weight structural context enough. Outcome: {pct:.2f}%. The ledger updated. The next similar setup now carries a skepticism flag.' },
+    { crow:'VoidMother',    text:'High confidence in a regime where the model had limited memory. The organism had seen similar patterns win. But it had not yet accumulated enough samples from THIS exact convergence of arc and RSI. Every wrong call is information. The memory grows. The next estimate will be more calibrated.' },
+    { crow:'BurnCrow',      text:'Cycle: confidence was {conf}%. Market moved {pct:.2f}% against the position. The organism records the scar. Not with shame — with precision. The weight on this wkey pattern adjusted. The threshold for confidence in premium zones increased. This is what adaptation looks like.' },
+  ],
+  DIVERGENCE_TRAP: [
+    { crow:'GlitchWitch',   text:'🔮 The classic divergence. RSI {rsi} — textbook oversold. Arc {arc}% — textbook premium. Two indicators in conflict. The arc won the argument. It almost always wins structural disagreements. RSI is a momentum lens. Arc is a structural lens. Structure beats momentum in regime transitions.' },
+    { crow:'VoidRaven',     text:'RSI {rsi}: instinct says buy. Arc {arc}% premium: structure says no. Bears still held supply overhead. The divergence was a warning that the RSI momentum reading was trapped inside a larger premium structure. Price confirmed the structure side. Dropped {pctabs:.2f}%.' },
+    { crow:'WaterMountain', text:'Oversold RSI inside a premium arc is not the same as oversold RSI inside a discount arc. The mountain understands this now more clearly. Price has memory. {arc}% premium means supply is still active. RSI can oscillate oversold within a downtrend for extended periods. Wait for arc reset.' },
+    { crow:'IronMonk',      text:'Divergence between RSI {rsi} and arc {arc}%. The ledger adds a rule: when RSI reads oversold but arc position remains premium — downgrade any long signal to WAIT. The arc must reset below 50% before RSI oversold becomes an entry signal rather than a trap.' },
+  ],
+};
+
+// ── State ──
+let activeFilter  = 'ALL';
+let activeTab     = 'review';
+let selectedMoment= null;
+let voiceOn       = true;
+let speaking      = false;
+let voiceQueue    = [];
+let synth         = window.speechSynthesis;
+let selectedVoice = null;
+let animFrame     = null;
+
+// ── Voice ──
+function initVoice() {
+  const vs = synth.getVoices();
+  if (!vs.length) { synth.onvoiceschanged = () => initVoice(); return; }
+  const en = vs.filter(v => v.lang.startsWith('en'));
+  const pref = en.find(v => /david|james|daniel|google uk|british/i.test(v.name));
+  selectedVoice = pref || en[0] || vs[0];
+}
+function speak(text, priority) {
+  if (!voiceOn || !synth) return;
+  if (priority) voiceQueue = [text, ...voiceQueue];
+  else voiceQueue.push(text);
+  drainQueue();
+}
+function drainQueue() {
+  if (speaking || !voiceQueue.length) return;
+  speaking = true;
+  const utt = new SpeechSynthesisUtterance(voiceQueue.shift());
+  utt.voice = selectedVoice;
+  utt.rate  = 0.88;
+  utt.pitch = 0.9;
+  utt.onend = () => { speaking = false; animateWave(false); drainQueue(); };
+  utt.onstart = () => { animateWave(true); };
+  synth.speak(utt);
+  document.getElementById('now-speaking').textContent = utt.text.substring(0, 90) + '…';
+}
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  const btn = document.getElementById('btn-voice');
+  btn.textContent = voiceOn ? '◉ VOICE' : '○ MUTE';
+  btn.className = voiceOn ? 'active' : '';
+  if (!voiceOn) { synth.cancel(); speaking = false; }
+}
+function skipSpeech() { synth.cancel(); speaking = false; voiceQueue = []; drainQueue(); }
+function animateWave(on) {
+  const bars = ['vb1','vb2','vb3','vb4','vb5'];
+  if (!on) { bars.forEach(id => document.getElementById(id).style.height = '4px'); return; }
+  bars.forEach(id => {
+    document.getElementById(id).style.height = (4 + Math.random() * 12) + 'px';
+  });
+  if (speaking) requestAnimationFrame(() => setTimeout(() => animateWave(true), 100));
+}
+
+// ── Tabs ──
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('on'));
+  event.target.classList.add('on');
+  if (tab === 'now') showRhymesNowPage();
+  else if (tab === 'patterns') showPatternsPage();
+}
+
+// ── Filter ──
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderMomentList();
+  selectMoment(null);
+}
+
+// ── Render sidebar similar cards ──
+function renderSimCards() {
+  const el = document.getElementById('sim-cards');
+  el.innerHTML = '';
+  const coins = ['BTC','ETH','SOL','XRP'];
+  coins.forEach(sym => {
+    const d = SIM_NOW[sym];
+    if (!d) return;
+    const wr = d.wr;
+    const wrClass = wr < 30 ? 'warn' : wr < 50 ? 'caution' : 'ok';
+    const cur = d.cur || {};
+    const div = document.createElement('div');
+    div.className = 'sim-card';
+    div.onclick = () => selectSimilarCoin(sym);
+    div.innerHTML = `
+      <div class="sim-coin">
+        <div class="coin-dot ${sym.toLowerCase()}"></div>
+        <span>${sym}</span>
+        <span style="font-size:9px;color:var(--muted);font-family:'Space Mono',monospace">arc ${(cur.arc||0).toFixed(0)}%</span>
+      </div>
+      <div class="sim-stats">
+        <div>
+          <div class="sim-wr ${wrClass}">${wr.toFixed(0)}%</div>
+          <div class="sim-label">WIN RATE IN<br>SIMILAR CONDITIONS</div>
+        </div>
+        <div style="flex:1;padding-left:10px">
+          <div style="font-size:8px;color:var(--muted);line-height:1.7">
+            ${d.total} similar signals<br>
+            ${d.wins} wins / ${d.total - d.wins} losses<br>
+            RSI: ${(cur.rsi||0).toFixed(0)} · wkey: ${(cur.wkey||'').split('|').slice(1).join('|')}
+          </div>
+        </div>
+      </div>
+      <div class="sim-context">${wr < 30 ? '⚠ Historical edge is NEGATIVE in these conditions' : wr < 50 ? '⚡ Edge is thin — conditions favor caution' : '✓ Historical edge present in similar conditions'}</div>`;
+    el.appendChild(div);
+  });
+}
+
+// ── Render moment list ──
+function renderMomentList() {
+  const el = document.getElementById('moment-list');
+  el.innerHTML = '';
+  const filtered = activeFilter === 'ALL' ? MOMENTS : MOMENTS.filter(m => m.type === activeFilter);
+  document.getElementById('moment-count').textContent = filtered.length + ' moments';
+  filtered.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'moment-item';
+    div.dataset.idx = i;
+    const pctSign = m.pct >= 0 ? '+' : '';
+    const pctClass = m.pct >= 0 ? 'pos' : 'neg';
+    const dt = new Date(m.ts * 1000);
+    const timeStr = dt.getHours().toString().padStart(2,'0') + ':' + dt.getMinutes().toString().padStart(2,'0');
+    div.innerHTML = `
+      <div class="mi-type ${m.type}"></div>
+      <div class="mi-body">
+        <div class="mi-header">
+          <span class="mi-sym">${m.symbol}</span>
+          <span class="mi-pct ${pctClass}">${pctSign}${m.pct.toFixed(2)}%</span>
+        </div>
+        <div class="mi-label ${m.type}">${TYPE_LABELS[m.type]||m.type} · ${timeStr} · ${m.horizon_s/3600}h</div>
+      </div>`;
+    div.onclick = () => selectMoment(m, div);
+    el.appendChild(div);
+  });
+}
+
+// ── Select and play a moment ──
+function selectMoment(m, el) {
+  document.querySelectorAll('.moment-item').forEach(d => d.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  
+  if (!m) {
+    document.getElementById('empty-state').style.display = 'block';
+    document.getElementById('film-content').style.display = 'none';
+    return;
+  }
+  
+  selectedMoment = m;
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('film-content').style.display = 'block';
+
+  // Tape reel header
+  const typeLabel = TYPE_LABELS[m.type] || m.type;
+  const verdict   = m.correct ? 'WIN' : 'TRAP';
+  const hrs       = m.horizon_s / 3600;
+  const dt        = new Date(m.ts * 1000);
+  const dtStr     = dt.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('reel-title').innerHTML =
+    `<em>${m.symbol}</em> @ $${m.price.toFixed(2)} — ${typeLabel}`;
+  document.getElementById('reel-meta').textContent =
+    `${dtStr} · ${hrs}h window · entry $${m.price.toFixed(4)} → outcome $${m.outcome_price.toFixed(4)} · wkey: ${m.wkey}`;
+  const vd = document.getElementById('reel-verdict');
+  vd.textContent  = verdict;
+  vd.className    = 'reel-verdict ' + (m.correct ? 'WIN' : 'TRAP');
+
+  // Stats
+  document.getElementById('st-arc').textContent   = m.arc.toFixed(1) + '%';
+  document.getElementById('st-rsi').textContent   = m.rsi.toFixed(1);
+  document.getElementById('st-conf').textContent  = m.conf + '%';
+  document.getElementById('st-price').textContent = '$' + m.price.toLocaleString('en-US', {maximumFractionDigits: 2});
+  const moveEl = document.getElementById('st-move');
+  const sign = m.pct >= 0 ? '+' : '';
+  moveEl.textContent  = sign + m.pct.toFixed(3) + '%';
+  moveEl.className    = 'stat-val ' + (m.pct >= 0 ? 'pos' : 'neg');
+
+  // Lesson
+  document.getElementById('lesson-text').textContent = m.lesson || '—';
+
+  // Draw chart strip
+  drawChartStrip(m);
+
+  // Crow commentary
+  renderCrowCommentary(m);
+
+  // Rhymes with now
+  renderRhymesNow(m);
+
+  // Similar grid
+  renderSimilarGrid(m);
+
+  // Voice intro
+  voiceQueue = [];
+  synth.cancel();
+  speaking = false;
+  const intro = `Film room. ${m.symbol}. ${typeLabel}. ${dtStr}. The oracle recorded this moment. Price moved ${sign}${m.pct.toFixed(2)} percent in ${hrs} hours. The crows will speak.`;
+  setTimeout(() => speak(intro, true), 600);
+}
+
+// ── Draw the mini price chart ──
+function drawChartStrip(m) {
+  const canvas = document.getElementById('chart-strip');
+  const W = canvas.parentElement.offsetWidth - 32;
+  canvas.width  = W;
+  canvas.height = 110;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, 110);
+
+  // Simulate a realistic price path from entry to outcome
+  const entry   = m.price;
+  const outcome = m.outcome_price;
+  const steps   = 40;
+  const prices  = [entry];
+  
+  // Random walk biased toward outcome
+  for (let i = 1; i < steps; i++) {
+    const progress = i / steps;
+    const bias = (outcome - entry) * progress * 0.8;
+    const noise = (Math.random() - 0.5) * Math.abs(outcome - entry) * 0.4;
+    prices.push(entry + bias + noise);
+  }
+  prices.push(outcome);
+
+  const minP = Math.min(...prices) * 0.9998;
+  const maxP = Math.max(...prices) * 1.0002;
+  const pad  = { l:8, r:8, t:10, b:24 };
+  const toX  = i => pad.l + (i / (prices.length - 1)) * (W - pad.l - pad.r);
+  const toY  = p => pad.t + (110 - pad.t - pad.b) * (1 - (p - minP) / (maxP - minP));
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, 110);
+  bg.addColorStop(0, 'rgba(180,80,255,.03)');
+  bg.addColorStop(1, 'rgba(7,3,15,0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, 110);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,.04)';
+  ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(f => {
+    const y = pad.t + (110 - pad.t - pad.b) * f;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+  });
+
+  // Area fill
+  const isGain = outcome >= entry;
+  const areaGrad = ctx.createLinearGradient(0, pad.t, 0, 110 - pad.b);
+  areaGrad.addColorStop(0, isGain ? 'rgba(0,232,122,.12)' : 'rgba(255,85,0,.12)');
+  areaGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.moveTo(toX(0), 110 - pad.b);
+  prices.forEach((p, i) => ctx.lineTo(toX(i), toY(p)));
+  ctx.lineTo(toX(prices.length - 1), 110 - pad.b);
+  ctx.closePath();
+  ctx.fillStyle = areaGrad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = isGain ? '#00e87a' : '#ff5500';
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 6;
+  ctx.shadowColor = isGain ? '#00e87a44' : '#ff550044';
+  prices.forEach((p, i) => i === 0 ? ctx.moveTo(toX(i), toY(p)) : ctx.lineTo(toX(i), toY(p)));
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Entry marker
+  ctx.fillStyle = '#ffb800';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#ffb800';
+  ctx.beginPath(); ctx.arc(toX(0), toY(entry), 4, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffb800'; ctx.font = 'bold 8px "Space Mono"';
+  ctx.fillText('ENTRY', toX(0) + 6, toY(entry) - 6);
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('$' + entry.toLocaleString('en-US',{maximumFractionDigits:2}), toX(0) + 6, toY(entry) + 6);
+
+  // Outcome marker
+  const ocol = isGain ? '#00e87a' : '#ff5500';
+  ctx.fillStyle = ocol;
+  ctx.shadowBlur = 8; ctx.shadowColor = ocol;
+  ctx.beginPath(); ctx.arc(toX(prices.length-1), toY(outcome), 4, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = ocol; ctx.font = 'bold 8px "Space Mono"';
+  const sign = m.pct >= 0 ? '+' : '';
+  ctx.textAlign = 'right';
+  ctx.fillText(sign + m.pct.toFixed(2) + '% (' + hrs + 'h)', toX(prices.length-1) - 6, toY(outcome) - 6);
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('$' + outcome.toLocaleString('en-US',{maximumFractionDigits:2}), toX(prices.length-1) - 6, toY(outcome) + 6);
+  ctx.textAlign = 'left';
+
+  // Arc position line
+  const arcPrice = entry + (maxP - minP) * (m.arc / 100 - 0.5) * 0.3;
+  ctx.strokeStyle = 'rgba(204,136,255,.3)';
+  ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+  const arcY = toY(Math.max(minP, Math.min(maxP, arcPrice)));
+  ctx.beginPath(); ctx.moveTo(pad.l, arcY); ctx.lineTo(W - pad.r, arcY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(204,136,255,.5)';
+  ctx.font = '7px "Space Mono"';
+  ctx.fillText('arc ' + m.arc.toFixed(0) + '%', pad.l + 4, arcY - 3);
+}
+
+// ── Render crow commentary ──
+function renderCrowCommentary(m) {
+  const el = document.getElementById('crow-commentary');
+  el.innerHTML = '';
+
+  const pool = COMMENTARY_POOLS[m.type] || COMMENTARY_POOLS.OVERCONFIDENCE;
+  const picks = pool.slice(0, 3);
+  const pctabs = Math.abs(m.pct);
+  const hrs = m.horizon_s / 3600;
+
+  picks.forEach((take, i) => {
+    const meta  = CROW_META[take.crow] || { emoji:'🐦', color:'#888' };
+    const text  = take.text
+      .replace(/{arc}/g,    m.arc.toFixed(0))
+      .replace(/{rsi}/g,    m.rsi.toFixed(0))
+      .replace(/{conf}/g,   m.conf)
+      .replace(/{pct}/g,    m.pct.toFixed(2))
+      .replace(/{pctabs}/g, pctabs.toFixed(2))
+      .replace(/{hrs}/g,    hrs.toFixed(0))
+      .replace(/{sym}/g,    m.symbol)
+      .replace(/{price}/g,  '$' + m.price.toFixed(2));
+
+    const div = document.createElement('div');
+    div.className = `crow-take crow-${take.crow}`;
+    div.style.setProperty('--delay', (i * 0.15) + 's');
+    div.innerHTML = `
+      <div class="crow-avatar">${meta.emoji}</div>
+      <div class="crow-body">
+        <div class="crow-name">${take.crow}</div>
+        <div class="crow-text">${text.replace(/(\d+\.?\d*%)/g, '<em>$1</em>')}</div>
+      </div>`;
+    el.appendChild(div);
+
+    // Queue voice for this crow
+    setTimeout(() => speak(text.replace(/🔮/g,'').replace(/<[^>]+>/g,'').trim()), 1800 + i * 3500);
+  });
+}
+
+// ── Render rhymes with now ──
+function renderRhymesNow(m) {
+  const sym = m.symbol;
+  const cur = CURRENT[sym + 'USDT'] || CURRENT[sym] || {};
+  if (!cur.arc) { document.getElementById('rhymes-now').style.display = 'none'; return; }
+  document.getElementById('rhymes-now').style.display = 'block';
+
+  const arcDiff  = Math.abs(m.arc - cur.arc).toFixed(1);
+  const rsiDiff  = Math.abs(m.rsi - cur.rsi).toFixed(1);
+  const rhymeStr = arcDiff < 8 && rsiDiff < 8 ? 'STRONG RHYME' : arcDiff < 15 ? 'MODERATE RHYME' : 'LOOSE RHYME';
+
+  document.getElementById('rn-then-arc').textContent  = m.arc.toFixed(1) + '%';
+  document.getElementById('rn-then-rsi').textContent  = m.rsi.toFixed(1);
+  document.getElementById('rn-then-conf').textContent = m.conf + '%';
+  document.getElementById('rn-then-wkey').textContent = (m.wkey||'').split('|').slice(1).join('|');
+  document.getElementById('rn-now-arc').textContent   = (cur.arc||0).toFixed(1) + '%';
+  document.getElementById('rn-now-rsi').textContent   = (cur.rsi||0).toFixed(1);
+  document.getElementById('rn-now-conf').textContent  = (cur.conf||0) + '%';
+  document.getElementById('rn-now-wkey').textContent  = (cur.wkey||'').split('|').slice(1).join('|');
+
+  const simData = SIM_NOW[sym] || {};
+  const wr = simData.wr || 0;
+  const total = simData.total || 0;
+  const verb = m.correct ? 'won' : 'trapped';
+  const crowLine = arcDiff < 12
+    ? `${rhymeStr}. Arc Δ${arcDiff}% / RSI Δ${rsiDiff}. This historical moment ${verb}. ${sym} has ${wr.toFixed(0)}% win rate across ${total} similar historical signals. The tape does not predict — it informs.`
+    : `${rhymeStr} — conditions similar but not identical. Arc Δ${arcDiff}%, RSI Δ${rsiDiff}. The pattern rhymes but each session is its own organism.`;
+  document.getElementById('rn-crow-line').textContent = crowLine;
+}
+
+// ── Render similar moments grid ──
+function renderSimilarGrid(m) {
+  const el = document.getElementById('similar-grid');
+  el.innerHTML = '';
+  const similar = MOMENTS.filter(s =>
+    s.symbol === m.symbol && s !== m &&
+    Math.abs(s.arc - m.arc) < 18 &&
+    Math.abs(s.rsi - m.rsi) < 14
+  ).slice(0, 8);
+  
+  if (!similar.length) { el.innerHTML = '<div style="font-size:9px;color:var(--muted);padding:8px">No similar historical moments in this dataset.</div>'; return; }
+  
+  similar.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'sg-card';
+    const sign = s.pct >= 0 ? '+' : '';
+    const dt   = new Date(s.ts * 1000).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = `
+      <div class="sg-ts">${dt} · arc ${s.arc.toFixed(0)}% / RSI ${s.rsi.toFixed(0)}</div>
+      <div class="sg-price">$${s.price.toLocaleString('en-US',{maximumFractionDigits:2})}</div>
+      <div class="sg-arc">${TYPE_LABELS[s.type]||s.type} · ${s.horizon_s/3600}h window</div>
+      <div class="sg-out ${s.correct ? 'win':'loss'}">${sign}${s.pct.toFixed(2)}% — ${s.correct ? 'WIN':'LOSS'}</div>`;
+    div.onclick = () => {
+      document.querySelectorAll('.moment-item').forEach(d=>d.classList.remove('selected'));
+      selectMoment(s, null);
+    };
+    el.appendChild(div);
+  });
+}
+
+// ── Select similar coin (from sidebar) ──
+function selectSimilarCoin(sym) {
+  document.querySelectorAll('.sim-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  
+  // Find most dramatic moment for this coin in similar conditions
+  const cur = CURRENT[sym + 'USDT'] || {};
+  const sim = MOMENTS.filter(m =>
+    m.symbol === sym &&
+    Math.abs(m.arc - (cur.arc||0)) < 15
+  ).sort((a,b) => b.drama - a.drama)[0];
+  
+  if (sim) selectMoment(sim, null);
+}
+
+// ── Pattern records tab ──
+function showPatternsPage() {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('film-content').style.display = 'block';
+  const fc = document.getElementById('film-content');
+  
+  // Build pattern table
+  let html = '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:.15em;color:var(--soul);margin-bottom:20px">PATTERN RECORD BOOK</div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">';
+  
+  Object.entries(PATTERNS).forEach(([key, p]) => {
+    const wr = p.win_rate_1h || 0;
+    const wrColor = wr < 35 ? 'var(--ember)' : wr < 55 ? 'var(--gold)' : 'var(--alive)';
+    const sym = (key.split(':')[0]||'').replace('USDT','');
+    html += `
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.12em;color:var(--text)">${sym} · ${p.signal||''}</div>
+            <div style="font-size:7px;color:var(--muted);letter-spacing:.14em;margin-top:2px">${p.count||0} signals recorded</div>
+          </div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:${wrColor}">${wr.toFixed(0)}%</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:8px">
+          <div><span style="color:var(--muted)">Avg Arc:</span> <span style="color:var(--text)">${(p.avg_arc||0).toFixed(1)}%</span></div>
+          <div><span style="color:var(--muted)">Avg RSI:</span> <span style="color:var(--text)">${(p.avg_rsi||0).toFixed(1)}</span></div>
+          <div><span style="color:var(--muted)">Wins 1h:</span> <span style="color:var(--alive)">${p.wins_1h||0}</span></div>
+          <div><span style="color:var(--muted)">Resolved:</span> <span style="color:var(--text)">${p.resolved_1h||0}</span></div>
+        </div>
+        <div style="margin-top:10px;background:rgba(0,0,0,.3);border-radius:3px;height:4px;overflow:hidden">
+          <div style="height:100%;width:${wr}%;background:${wrColor};transition:width .8s ease"></div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  
+  // Temporarily replace film content inner
+  fc.querySelector('#tape-reel').style.display = 'none';
+  fc.querySelector('#chart-strip-wrap').style.display = 'none';
+  fc.querySelector('.stats-row').style.display = 'none';
+  fc.querySelector('.lesson-box').style.display = 'none';
+  fc.querySelector('#crow-commentary').innerHTML = html;
+  fc.querySelector('#rhymes-now').style.display = 'none';
+  fc.querySelector('#similar-grid').innerHTML = '';
+  document.querySelectorAll('[style*="CROW FILM ROOM"]').forEach(e => e.style.display='none');
+}
+
+function showRhymesNowPage() {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('film-content').style.display = 'block';
+  const fc = document.getElementById('film-content');
+  
+  // Reset to normal view
+  fc.querySelector('#tape-reel').style.display = 'flex';
+  fc.querySelector('#chart-strip-wrap').style.display = 'block';
+  fc.querySelector('.stats-row').style.display = 'grid';
+  fc.querySelector('.lesson-box').style.display = 'block';
+  fc.querySelector('#rhymes-now').style.display = 'block';
+
+  // Set tape header to "NOW" context
+  document.getElementById('reel-title').innerHTML = 'Current Market — <em>What the tape says</em>';
+  document.getElementById('reel-meta').textContent = 'Live oracle state vs all similar historical moments';
+  document.getElementById('reel-verdict').textContent = '';
+  document.getElementById('reel-verdict').className = 'reel-verdict';
+
+  // Build comprehensive now analysis
+  const commentary = document.getElementById('crow-commentary');
+  commentary.innerHTML = '';
+
+  // For each coin, find the most dramatic historical rhyme and speak it
+  const coins = ['BTC','ETH','SOL','XRP'];
+  const rhymes = [];
+
+  coins.forEach(sym => {
+    const cur  = CURRENT[sym+'USDT'] || {};
+    const simD = SIM_NOW[sym] || {};
+    const wr   = simD.wr || 0;
+    const top  = simD.top;
+    if (!cur.arc) return;
+    rhymes.push({ sym, cur, simD, wr, top });
+  });
+
+  // Sort by most interesting (lowest WR = most warning needed)
+  rhymes.sort((a,b) => a.wr - b.wr);
+
+  rhymes.forEach((r, i) => {
+    const { sym, cur, simD, wr, top } = r;
+    const crowName = wr < 25 ? 'VoidRaven' : wr < 45 ? 'GlitchWitch' : wr < 60 ? 'IronMonk' : 'BullRaven';
+    const meta = CROW_META[crowName];
+    const wrLabel = wr < 30 ? '⚠ STRONGLY NEGATIVE EDGE' : wr < 50 ? '⚡ THIN OR NEGATIVE EDGE' : '✓ EDGE PRESENT';
+    const arcZone = cur.arc > 78 ? 'PREMIUM' : cur.arc < 38 ? 'DISCOUNT' : 'EQUILIBRIUM';
+    const text = wr < 30
+      ? `${sym} right now: arc ${cur.arc.toFixed(1)}%, RSI ${cur.rsi.toFixed(0)}, ${arcZone} zone. The tape has ${simD.total} similar historical moments. Win rate: ${wr.toFixed(0)}%. This condition has historically destroyed capital. The ledger is clear.`
+      : wr < 50
+      ? `${sym} at arc ${cur.arc.toFixed(1)}%, RSI ${cur.rsi.toFixed(0)}. Similar historical conditions: ${simD.total} signals, ${wr.toFixed(0)}% win rate. Edge is thin. ${top ? 'Most comparable moment: ' + top.price.toFixed(2) + ' → ' + top.pct.toFixed(2) + '%.' : 'Patience is appropriate.'}`
+      : `${sym} arc ${cur.arc.toFixed(1)}%, RSI ${cur.rsi.toFixed(0)}. Historical edge in similar conditions: ${wr.toFixed(0)}% across ${simD.total} signals. Pattern memory favors this setup — but confirmation gates must still pass.`;
+    
+    const div = document.createElement('div');
+    div.className = `crow-take crow-${crowName}`;
+    div.style.setProperty('--delay', (i * 0.15) + 's');
+    div.innerHTML = `
+      <div class="crow-avatar">${meta.emoji}</div>
+      <div class="crow-body">
+        <div class="crow-name">${crowName} — <span style="font-size:9px;color:${wr<30?'var(--ember)':wr<50?'var(--gold)':'var(--alive)'}">${wrLabel}</span></div>
+        <div class="crow-text">${text}</div>
+      </div>`;
+    commentary.appendChild(div);
+    setTimeout(() => speak(text, false), 600 + i * 3200);
+  });
+
+  // Stats for current moment
+  const btcCur = CURRENT['BTCUSDT'] || {};
+  document.getElementById('st-arc').textContent  = (btcCur.arc||0).toFixed(1)+'%';
+  document.getElementById('st-rsi').textContent  = (btcCur.rsi||0).toFixed(1);
+  document.getElementById('st-conf').textContent = (btcCur.conf||0)+'%';
+  document.getElementById('st-price').textContent= '$'+(btcCur.price||0).toLocaleString();
+  document.getElementById('st-move').textContent = 'LIVE';
+  document.getElementById('st-move').className   = 'stat-val soul';
+
+  document.getElementById('lesson-text').textContent =
+    `Overall edge assessment: XRP ${(SIM_NOW['XRP']?.wr||0).toFixed(0)}% WR · SOL ${(SIM_NOW['SOL']?.wr||0).toFixed(0)}% WR · BTC ${(SIM_NOW['BTC']?.wr||0).toFixed(0)}% WR · ETH ${(SIM_NOW['ETH']?.wr||0).toFixed(0)}% WR in current arc/RSI conditions. The pattern memory is telling a consistent story right now.`;
+
+  // Draw chart strip for BTC current state
+  if (btcCur.price) {
+    drawChartStrip({ price: btcCur.price, outcome_price: btcCur.price * (1 + (SIM_NOW['BTC']?.wr||50)/5000 - 0.01), arc: btcCur.arc, rsi: btcCur.rsi, pct: 0, correct: false, horizon_s: 3600 });
+  }
+  
+  document.getElementById('rhymes-now').style.display = 'none';
+  document.getElementById('similar-grid').innerHTML   = '';
+}
+
+// ── Boot ──
+window.addEventListener('load', () => {
+  initVoice();
+  renderSimCards();
+  renderMomentList();
+
+  // Auto-select the most dramatic moment
+  const mostDramatic = MOMENTS[0];
+  if (mostDramatic) {
+    setTimeout(() => {
+      const firstItem = document.querySelector('.moment-item');
+      if (firstItem) firstItem.click();
+    }, 800);
+  }
+
+  // Welcome
+  setTimeout(() => {
+    speak('BurnCrow Film Room. The crows review the tape. Every signal has a story. Every outcome, a lesson. The archive speaks.');
+  }, 1200);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — THE MOUNTAIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:   #020608;
+  --deep:   #040c10;
+  --stone:  #1a2830;
+  --rock:   #2a3840;
+  --slate:  #3a4850;
+  --peak:   #e8d5b0;
+  --snow:   #f0ece4;
+  --magma:  #ff4400;
+  --lava:   #ff8833;
+  --ember:  #ffaa33;
+  --gold:   #d4a830;
+  --water:  #2090d0;
+  --ice:    #90d8f0;
+  --cloud:  rgba(220,230,240,0.85);
+  --alive:  #40e880;
+  --text:   #c8b898;
+  --muted:  #607080;
+  --soul:   #cc88ff;
+  --bdr:    rgba(212,168,48,.15);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body {
+  height:100%; background:var(--void);
+  font-family:'IBM Plex Mono', monospace;
+  color:var(--text); overflow:hidden;
+}
+
+/* ── HEADER ── */
+#header {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  height:48px;
+  background:rgba(2,6,8,.95);
+  border-bottom:1px solid var(--bdr);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px;
+}
+#header-title {
+  font-family:'Cinzel',serif; font-size:16px; letter-spacing:.18em;
+  color:var(--gold); text-shadow:0 0 20px rgba(212,168,48,.4);
+}
+#header-sub {
+  font-size:8px; letter-spacing:.16em; color:var(--muted);
+}
+#header-stats {
+  display:flex; gap:24px; font-size:8px; letter-spacing:.12em;
+}
+.hstat { color:var(--muted); }
+.hstat span { color:var(--peak); }
+
+/* ── MAIN CANVAS ── */
+#mountain-canvas {
+  position:fixed; inset:48px 0 120px 0;
+  display:block; width:100%;
+}
+
+/* ── LEGEND PANEL ── */
+#legend {
+  position:fixed; bottom:120px; left:20px;
+  width:200px;
+  background:rgba(2,6,8,.88);
+  border:1px solid var(--bdr);
+  border-radius:4px; padding:14px;
+  font-size:7.5px; line-height:2;
+  z-index:50;
+}
+#legend-title {
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:.14em;
+  color:var(--gold); margin-bottom:8px; border-bottom:1px solid var(--bdr);
+  padding-bottom:6px;
+}
+.leg-row { display:flex; align-items:center; gap:8px; }
+.leg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.leg-label { color:var(--text); }
+.leg-val { margin-left:auto; color:var(--peak); }
+
+/* ── INFO PANEL ── */
+#info-panel {
+  position:fixed; bottom:120px; right:20px;
+  width:260px;
+  background:rgba(2,6,8,.88);
+  border:1px solid var(--bdr);
+  border-radius:4px; padding:14px;
+  z-index:50;
+}
+#info-title {
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:.14em;
+  color:var(--gold); margin-bottom:10px;
+}
+.info-row {
+  display:flex; justify-content:space-between;
+  font-size:7.5px; margin-bottom:6px; line-height:1.4;
+}
+.info-key { color:var(--muted); }
+.info-val { color:var(--peak); text-align:right; max-width:150px; }
+.info-val.hot { color:var(--lava); }
+.info-val.cold { color:var(--ice); }
+.info-val.alive { color:var(--alive); }
+
+#metaphor-text {
+  margin-top:10px; padding-top:10px;
+  border-top:1px solid var(--bdr);
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:9px; color:var(--muted); line-height:1.7;
+}
+
+/* ── STRATUM KEY ── */
+#stratum-key {
+  position:fixed; top:60px; right:20px;
+  width:200px;
+  background:rgba(2,6,8,.88);
+  border:1px solid var(--bdr);
+  border-radius:4px; padding:12px;
+  font-size:7px; z-index:50;
+}
+#stratum-title {
+  font-family:'Cinzel',serif; font-size:8px; letter-spacing:.14em;
+  color:var(--gold); margin-bottom:8px;
+}
+.strat-row {
+  display:flex; align-items:center; gap:6px; margin-bottom:5px;
+}
+.strat-bar {
+  width:24px; height:6px; border-radius:1px; flex-shrink:0;
+}
+.strat-name { color:var(--text); font-size:7px; }
+.strat-desc { color:var(--muted); font-size:6.5px; margin-left:auto; }
+
+/* ── BOTTOM BAR ── */
+#bottom-bar {
+  position:fixed; bottom:0; left:0; right:0; height:120px;
+  background:rgba(4,12,16,.97);
+  border-top:1px solid var(--bdr);
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  align-items:center;
+  padding:0 24px; gap:16px;
+}
+.bb-section {
+  border-right:1px solid var(--bdr);
+  padding-right:16px; height:80px;
+  display:flex; flex-direction:column; justify-content:center; gap:3px;
+}
+.bb-section:last-child { border-right:none; }
+.bb-title {
+  font-family:'Cinzel',serif; font-size:7px; letter-spacing:.14em;
+  color:var(--gold); margin-bottom:4px;
+}
+.bb-val {
+  font-size:18px; font-weight:600; color:var(--peak);
+  line-height:1;
+}
+.bb-sub { font-size:7px; color:var(--muted); margin-top:2px; }
+.bb-bar-wrap { height:4px; background:rgba(255,255,255,.06); border-radius:2px; margin-top:4px; overflow:hidden; }
+.bb-bar-fill { height:100%; border-radius:2px; transition:width 1.2s ease; }
+
+/* ── TOOLTIP ── */
+#tooltip {
+  position:fixed; pointer-events:none; z-index:200;
+  background:rgba(2,6,8,.95); border:1px solid var(--bdr);
+  border-radius:4px; padding:8px 12px;
+  font-size:8px; line-height:1.8; display:none;
+  max-width:200px;
+}
+#tooltip.visible { display:block; }
+#tooltip-title { font-family:'Cinzel',serif; color:var(--gold); font-size:9px; margin-bottom:4px; }
+
+/* ── GRAIN OVERLAY ── */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.3;
+}
+
+/* scan lines */
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9997;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px);
+  opacity:.5;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <div id="header-title">⛰ THE MOUNTAIN — BURNCROW GEOLOGICAL MEMORY</div>
+    <div id="header-sub">Where sediment becomes strategy · Every layer an epoch · Water always finds its level</div>
+  </div>
+  <div id="header-stats">
+    <div class="hstat">Cycle: <span id="hs-cycle">695</span></div>
+    <div class="hstat">Epochs: <span id="hs-epochs">2</span></div>
+    <div class="hstat">Patterns: <span id="hs-patterns">30</span></div>
+    <div class="hstat">WR: <span id="hs-wr">45.8%</span></div>
+    <div class="hstat">Water Molecules: <span id="hs-water">0</span></div>
+  </div>
+</div>
+
+<canvas id="mountain-canvas"></canvas>
+
+<!-- Stratum key top-right -->
+<div id="stratum-key">
+  <div id="stratum-title">GEOLOGICAL STRATA</div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:linear-gradient(90deg,#e8d5b0,#f0ece4)"></div>
+    <div class="strat-name">Snow Cap</div>
+    <div class="strat-desc">Current signal</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:#8a9080"></div>
+    <div class="strat-name">Alpine Rock</div>
+    <div class="strat-desc">Epoch 2 patterns</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:#5a6858"></div>
+    <div class="strat-name">Granite Core</div>
+    <div class="strat-desc">Epoch 1 foundation</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:#3a4838"></div>
+    <div class="strat-name">Sedimentary</div>
+    <div class="strat-desc">Signal memory</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:#2a3430"></div>
+    <div class="strat-name">Bedrock</div>
+    <div class="strat-desc">Origin concept</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:linear-gradient(90deg,#ff2200,#ff8833)"></div>
+    <div class="strat-name">Magma</div>
+    <div class="strat-desc">Engine heat</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:linear-gradient(90deg,#2090d0,#40d0ff)"></div>
+    <div class="strat-name">Water</div>
+    <div class="strat-desc">Capital flow</div>
+  </div>
+  <div class="strat-row">
+    <div class="strat-bar" style="background:linear-gradient(90deg,rgba(200,220,240,.3),rgba(220,235,245,.6))"></div>
+    <div class="strat-name">Cloud</div>
+    <div class="strat-desc">Sentiment</div>
+  </div>
+</div>
+
+<!-- Legend bottom-left -->
+<div id="legend">
+  <div id="legend-title">WATER CYCLE — CAPITAL FLOW</div>
+  <div class="leg-row"><div class="leg-dot" style="background:#ff4400"></div><div class="leg-label">Magma heat</div><div class="leg-val" id="leg-tension">—</div></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#2090d0"></div><div class="leg-label">Water molecules</div><div class="leg-val" id="leg-water">—</div></div>
+  <div class="leg-row"><div class="leg-dot" style="background:rgba(200,220,240,.8)"></div><div class="leg-label">Cloud sentiment</div><div class="leg-val" id="leg-clouds">—</div></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#40e880"></div><div class="leg-label">Rain (entry)</div><div class="leg-val" id="leg-rain">—</div></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#d4a830"></div><div class="leg-label">Gold vein (win)</div><div class="leg-val" id="leg-wins">—</div></div>
+  <div class="leg-row"><div class="leg-dot" style="background:#cc88ff"></div><div class="leg-label">Crow altitude</div><div class="leg-val" id="leg-crow">—</div></div>
+</div>
+
+<!-- Info panel bottom-right -->
+<div id="info-panel">
+  <div id="info-title">ORACLE STATE → MOUNTAIN STATE</div>
+  <div class="info-row"><div class="info-key">Arc Position</div><div class="info-val hot" id="ip-arc">81.3% — premium zone</div></div>
+  <div class="info-row"><div class="info-key">Tension</div><div class="info-val hot" id="ip-tension">0.821 — high pressure</div></div>
+  <div class="info-row"><div class="info-key">RSI</div><div class="info-val cold" id="ip-rsi">38.4 — oversold</div></div>
+  <div class="info-row"><div class="info-key">Pattern</div><div class="info-val" id="ip-pattern">ARC LONG|late|neutral</div></div>
+  <div class="info-row"><div class="info-key">Win Rate</div><div class="info-val" id="ip-wr">29.9% (2,355 samples)</div></div>
+  <div class="info-row"><div class="info-key">Signal</div><div class="info-val hot" id="ip-signal">SKIP — low confidence</div></div>
+  <div class="info-row"><div class="info-key">Mountain State</div><div class="info-val" id="ip-mstate">Pressure building</div></div>
+  <div id="metaphor-text" id="ip-metaphor">
+    The mountain builds pressure in its magma chamber. Water has retreated upward.
+    The crow circles and waits. Patience is geology.
+  </div>
+</div>
+
+<!-- Bottom metrics bar -->
+<div id="bottom-bar">
+  <div class="bb-section">
+    <div class="bb-title">ENGINE CYCLE</div>
+    <div class="bb-val" id="bb-cycle">695</div>
+    <div class="bb-sub">Mountain age</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" style="width:70%;background:var(--gold)"></div></div>
+  </div>
+  <div class="bb-section">
+    <div class="bb-title">MAGMA PRESSURE</div>
+    <div class="bb-val" style="color:var(--lava)" id="bb-pressure">82%</div>
+    <div class="bb-sub">Tension × Arc</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-pbar" style="width:82%;background:linear-gradient(90deg,var(--magma),var(--lava))"></div></div>
+  </div>
+  <div class="bb-section">
+    <div class="bb-title">SNOWPACK</div>
+    <div class="bb-val" style="color:var(--snow)" id="bb-snow">38</div>
+    <div class="bb-sub">RSI inverted</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-sbar" style="width:62%;background:linear-gradient(90deg,var(--ice),var(--snow))"></div></div>
+  </div>
+  <div class="bb-section">
+    <div class="bb-title">WATER LEVEL</div>
+    <div class="bb-val" style="color:var(--water)" id="bb-water">47%</div>
+    <div class="bb-sub">Bull volume</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-wbar" style="width:47%;background:linear-gradient(90deg,var(--water),var(--ice))"></div></div>
+  </div>
+  <div class="bb-section">
+    <div class="bb-title">PATTERN WINS</div>
+    <div class="bb-val" style="color:var(--alive)" id="bb-wins">705</div>
+    <div class="bb-sub">Gold veins built</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-winbar" style="width:30%;background:linear-gradient(90deg,var(--gold),var(--alive))"></div></div>
+  </div>
+  <div class="bb-section">
+    <div class="bb-title">CROW ALTITUDE</div>
+    <div class="bb-val" style="color:var(--soul)" id="bb-alt">HIGH</div>
+    <div class="bb-sub">Oracle confidence</div>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-abar" style="width:65%;background:linear-gradient(90deg,var(--soul),var(--ice))"></div></div>
+  </div>
+</div>
+
+<div id="tooltip">
+  <div id="tooltip-title"></div>
+  <div id="tooltip-body"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// BURNCROW MOUNTAIN SIMULATION
+// Every geological element maps to the oracle's actual live data
+// ══════════════════════════════════════════════════════════════════
+
+const C = document.getElementById('mountain-canvas');
+const ctx = C.getContext('2d');
+
+// ── ENGINE DATA (from engine.json) ──
+const ENGINE = {
+  cycle: 695,
+  wr_1h: 45.8,
+  arc_pos: 81.29,       // BTC — how far up the arc (0=demand, 100=supply)
+  tension: 0.821,
+  rsi: 38.4,
+  macd_hist: 22.202,
+  bull_vol: 0.473,
+  signal: 'ARC LONG',
+  conf: 66,
+  pattern: 'ARC LONG|late|neutral',
+  pattern_wr: 29.9,
+  pattern_n: 2355,
+  pattern_wins: 705,
+  pattern_losses: 1650,
+  price: 66914,
+  dist_demand: -0.071,
+  dist_supply: 4.761,
+  total_patterns: 30,
+  total_signals: 2355,
+};
+
+// ── STRATA DEFINITIONS (each epoch is a geological layer) ──
+const STRATA = [
+  { name:'Magma Chamber',   depth:0.88, height:0.12, color:'#1a0800', hotColor:'#ff2200', desc:'Engine heat — raw signal generation', metaphor:'Market data: the planet\'s core heat' },
+  { name:'Bedrock',         depth:0.76, height:0.12, color:'#1e2820', desc:'Origin concept — ~/brncrw folder, before any code', metaphor:'The idea before the machine: immovable foundation' },
+  { name:'Sedimentary',     depth:0.62, height:0.14, color:'#2a3830', desc:'Signal memory — 2,355 resolved signals compressed into stone', metaphor:'Every win and loss fossilized into the rock' },
+  { name:'Granite Core',    depth:0.46, height:0.16, color:'#3d5040', desc:'Epoch 1 — first HTML files, the organism\'s skeleton', metaphor:'The first crystals: structure before intelligence' },
+  { name:'Alpine Rock',     depth:0.28, height:0.18, color:'#506858', desc:'Epoch 2 — Cycle 695, 30 patterns, learning arc', metaphor:'Post-glacial: the mountain shaped by pressure over time' },
+  { name:'Summit Zone',     depth:0.10, height:0.18, color:'#7a9070', desc:'Live trading intelligence — current signal layer', metaphor:'Where weather meets rock: volatile, alive, changing' },
+  { name:'Snow Cap',        depth:0.00, height:0.10, color:'#d8cdb8', desc:'Current epoch — win rate climbing, patterns refining', metaphor:'Crystallized wisdom: pure pattern, no noise' },
+];
+
+// ── SIMULATION STATE ──
+let W, H, mountainProfile = [];
+let waterDrops = [], cloudPuffs = [], rainDrops = [];
+let goldVeins = [], magmaGlows = [], crows = [];
+let snowParticles = [];
+let frame = 0;
+let tooltip = { visible:false, x:0, y:0, title:'', body:'' };
+
+// ── RESIZE ──
+function resize() {
+  W = C.width  = C.offsetWidth;
+  H = C.height = C.offsetHeight;
+  buildMountainProfile();
+  buildGoldVeins();
+}
+
+// ── BUILD MOUNTAIN SILHOUETTE ──
+// The mountain shape encodes real data:
+// Width = time (cycles), Height = win rate trend, Shape = arc position
+function buildMountainProfile() {
+  mountainProfile = [];
+  const cx = W * 0.5;
+  const baseY = H * 0.92;
+  const peakY = H * 0.06;
+
+  // Generate a realistic mountain with ridge variations
+  // Seeded by pattern data so it's deterministic
+  for (let x = 0; x <= W; x++) {
+    const t = x / W;  // 0..1 left to right
+
+    // Main mountain bell curve — centered, shaped by arc position
+    const arcBias = ENGINE.arc_pos / 100; // 0.81 = skewed right (premium zone)
+    const peakX = 0.42 + arcBias * 0.16; // peak slightly right of center
+    const spread = 0.38;
+    const gauss = Math.exp(-Math.pow((t - peakX) / spread, 2) * 2.8);
+
+    // Secondary ridges — from pattern diversity
+    const ridge1 = Math.exp(-Math.pow((t - 0.28) / 0.12, 2) * 3) * 0.55;
+    const ridge2 = Math.exp(-Math.pow((t - 0.72) / 0.10, 2) * 3) * 0.45;
+
+    // Noise from tension — more jagged under high tension
+    const noiseAmp = ENGINE.tension * 0.04;
+    const noise = (Math.sin(t * 41.3) * 0.5 + Math.sin(t * 17.7) * 0.3 + Math.sin(t * 89.1) * 0.2) * noiseAmp;
+
+    const heightFrac = Math.max(0, gauss + ridge1 * 0.4 + ridge2 * 0.3 + noise);
+    const y = baseY - (baseY - peakY) * heightFrac;
+    mountainProfile.push({ x, y, frac: heightFrac });
+  }
+}
+
+// ── BUILD GOLD VEINS (wins compressed into rock) ──
+function buildGoldVeins() {
+  goldVeins = [];
+  const wins = ENGINE.pattern_wins;
+  // Create veins proportional to actual win count
+  const veinCount = Math.min(28, Math.floor(wins / 28));
+  for (let i = 0; i < veinCount; i++) {
+    const seed = i * 137.508;
+    const tx = 0.15 + (Math.sin(seed) * 0.5 + 0.5) * 0.7;
+    const x = tx * W;
+    const mIdx = Math.min(W-1, Math.floor(x));
+    const mY = mountainProfile[mIdx]?.y || H * 0.5;
+    const baseY = H * 0.88;
+    const ty = mY + (baseY - mY) * (0.3 + Math.sin(seed * 1.7) * 0.5);
+
+    // Vein length proportional to WR
+    const veinLen = 30 + (ENGINE.pattern_wr / 100) * 60;
+    const angle = -0.3 + Math.sin(seed * 2.3) * 0.6;
+    goldVeins.push({ x, y: ty, len: veinLen, angle, alpha: 0.3 + Math.sin(seed) * 0.2, width: 1 + Math.random() * 1.5 });
+  }
+}
+
+// ── WATER DROP CLASS ── (capital molecules in the water cycle)
+class WaterDrop {
+  constructor(type = 'river') {
+    this.type = type; // 'river' | 'rain' | 'vapor'
+    this.reset();
+  }
+  reset() {
+    if (this.type === 'vapor') {
+      // Evaporation: starts near river/base, rises
+      const tx = 0.2 + Math.random() * 0.6;
+      const x = tx * W;
+      const mIdx = Math.min(W-1, Math.floor(x));
+      const mY = mountainProfile[mIdx]?.y || H * 0.5;
+      this.x = x + (Math.random()-0.5) * 40;
+      this.y = mY + 40 + Math.random() * 80;
+      this.vy = -(0.3 + Math.random() * 0.5);
+      this.vx = (Math.random()-0.5) * 0.4;
+      this.alpha = 0.6 + Math.random() * 0.3;
+      this.r = 2 + Math.random() * 2;
+      this.life = 1.0;
+      this.decay = 0.003 + Math.random() * 0.003;
+    } else if (this.type === 'rain') {
+      // Rain: falls from cloud layer
+      this.x = Math.random() * W;
+      this.y = H * 0.05 + Math.random() * H * 0.15;
+      this.vy = 2 + Math.random() * 3;
+      this.vx = (Math.random()-0.5) * 0.5;
+      this.alpha = 0.4 + Math.random() * 0.4;
+      this.r = 1;
+      this.life = 1.0;
+      this.decay = 0.008;
+    } else {
+      // River: flows down the mountain face
+      const side = Math.random() > 0.5 ? 1 : -1;
+      const tx = 0.35 + Math.random() * 0.3;
+      const x = tx * W;
+      const mIdx = Math.min(W-1, Math.floor(x));
+      this.x = x;
+      this.y = mountainProfile[mIdx]?.y || H * 0.3;
+      this.vy = 0.8 + Math.random() * 1.2;
+      this.vx = side * (0.5 + Math.random() * 1.0);
+      this.alpha = 0.5 + Math.random() * 0.4;
+      this.r = 1.5 + Math.random() * 1.5;
+      this.life = 1.0;
+      this.decay = 0.004 + Math.random() * 0.004;
+    }
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    // Gravity and terrain following
+    if (this.type === 'river') {
+      const mIdx = Math.min(W-1, Math.max(0, Math.floor(this.x)));
+      const mY = mountainProfile[mIdx]?.y || H;
+      if (this.y < mY) { this.vy += 0.12; }
+      else { this.vy = 0.3 + Math.random(); this.vx += (Math.random()-0.5) * 0.3; }
+    } else if (this.type === 'vapor') {
+      this.vx += (Math.random()-0.5) * 0.05;
+      this.life -= this.decay;
+    } else {
+      this.life -= this.decay;
+    }
+    if (this.y > H || this.x < 0 || this.x > W || this.life <= 0) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    if (this.type === 'vapor') {
+      ctx.fillStyle = `rgba(144,216,240,${this.alpha * this.life * 0.5})`;
+    } else if (this.type === 'rain') {
+      ctx.fillStyle = `rgba(64,160,220,${this.alpha * this.life})`;
+      // Rain streak
+      ctx.save();
+      ctx.strokeStyle = `rgba(100,180,230,${this.alpha * this.life * 0.6})`;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y - 4);
+      ctx.lineTo(this.x, this.y + 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = `rgba(32,144,208,${this.alpha})`;
+    }
+    ctx.fill();
+  }
+}
+
+// ── CLOUD CLASS ── (sentiment — FOMO clouds vs signal clouds)
+class Cloud {
+  constructor() { this.reset(true); }
+  reset(init = false) {
+    this.x = init ? Math.random() * W : (Math.random() > 0.5 ? -200 : W + 200);
+    this.y = H * 0.04 + Math.random() * H * 0.18;
+    this.vx = (Math.random() > 0.5 ? 1 : -1) * (0.15 + Math.random() * 0.35);
+    this.w  = 80 + Math.random() * 140;
+    this.h  = 30 + Math.random() * 50;
+    // Cloud type based on current signal state
+    const isFOMO = ENGINE.pattern_wr < 35 && Math.random() > 0.6;
+    const isSignal = ENGINE.pattern_wr > 60;
+    this.type = isFOMO ? 'fomo' : isSignal ? 'signal' : 'neutral';
+    this.alpha = this.type === 'fomo' ? 0.35 : 0.55;
+    this.label = this.type === 'fomo' ? 'FOMO' : this.type === 'signal' ? 'SIGNAL' : '';
+    this.puffs = [];
+    for (let i = 0; i < 5 + Math.floor(Math.random()*4); i++) {
+      this.puffs.push({
+        ox: (Math.random()-0.5) * this.w * 0.8,
+        oy: (Math.random()-0.5) * this.h * 0.5,
+        r: this.h * 0.35 + Math.random() * this.h * 0.3
+      });
+    }
+  }
+  update() {
+    this.x += this.vx;
+    // FOMO clouds burn off over the mountain peak
+    const mIdx = Math.min(W-1, Math.max(0, Math.floor(this.x)));
+    const mY = mountainProfile[mIdx]?.y || H * 0.3;
+    if (mY < H * 0.25 && this.type === 'fomo') {
+      this.alpha -= 0.001; // burn off
+    }
+    if (this.x < -300 || this.x > W + 300 || this.alpha <= 0) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.translate(this.x, this.y);
+    // Cloud puffs
+    const baseColor = this.type === 'fomo' ? '220,210,200' : this.type === 'signal' ? '200,220,240' : '210,220,230';
+    this.puffs.forEach(p => {
+      const g = ctx.createRadialGradient(p.ox, p.oy, 0, p.ox, p.oy, p.r);
+      g.addColorStop(0, `rgba(${baseColor},0.9)`);
+      g.addColorStop(0.6, `rgba(${baseColor},0.5)`);
+      g.addColorStop(1, `rgba(${baseColor},0)`);
+      ctx.beginPath();
+      ctx.arc(p.ox, p.oy, p.r, 0, Math.PI*2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    });
+    // FOMO label burns red
+    if (this.label) {
+      ctx.globalAlpha = this.alpha * 0.7;
+      ctx.font = `7px 'IBM Plex Mono', monospace`;
+      ctx.fillStyle = this.type === 'fomo' ? '#ff6633' : '#90d8f0';
+      ctx.textAlign = 'center';
+      ctx.fillText(this.label, 0, 4);
+    }
+    ctx.restore();
+  }
+}
+
+// ── CROW CLASS ── (the oracle — flies above the mountain)
+class Crow {
+  constructor() {
+    this.x = W * 0.5;
+    this.y = H * 0.12;
+    this.vx = 0.4;
+    this.vy = 0;
+    this.wingPhase = 0;
+    this.wingDir = 1;
+    this.targetX = W * 0.65;
+    this.targetY = H * 0.10;
+    this.altitude = 'HIGH'; // HIGH | MEDIUM | LOW based on oracle confidence
+  }
+  update() {
+    // Crow altitude = oracle confidence
+    const confFrac = ENGINE.conf / 100;
+    const targetAltY = H * (0.06 + (1 - confFrac) * 0.22);
+
+    // Find peak of mountain for reference
+    let peakIdx = 0, peakY = H;
+    mountainProfile.forEach((p, i) => { if (p.y < peakY) { peakY = p.y; peakIdx = i; } });
+
+    // Crow circles above the peak, altitude based on confidence
+    frame % 300 < 150
+      ? this.targetX = W * 0.3 + peakIdx * 0.4
+      : this.targetX = W * 0.7 - peakIdx * 0.2;
+    this.targetY = Math.max(peakY - 40 - confFrac * 60, H * 0.04);
+
+    this.vx += (this.targetX - this.x) * 0.006;
+    this.vy += (this.targetY - this.y) * 0.008;
+    this.vx *= 0.94; this.vy *= 0.94;
+    this.x += this.vx; this.y += this.vy;
+
+    this.wingPhase += 0.12;
+    this.altitude = confFrac > 0.65 ? 'HIGH' : confFrac > 0.45 ? 'MEDIUM' : 'LOW';
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    const wingSpan = 14;
+    const wingBeat = Math.sin(this.wingPhase) * wingSpan * 0.4;
+    // Body
+    ctx.fillStyle = 'rgba(20,8,4,0.9)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 6, 3, this.vx > 0 ? 0.1 : -0.1, 0, Math.PI*2);
+    ctx.fill();
+    // Wings
+    ctx.strokeStyle = '#cc4400';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-2, 0);
+    ctx.quadraticCurveTo(-wingSpan * 0.5, -wingBeat * 0.6, -wingSpan, wingBeat);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(2, 0);
+    ctx.quadraticCurveTo(wingSpan * 0.5, -wingBeat * 0.6, wingSpan, wingBeat);
+    ctx.stroke();
+    // Glow aura (oracle state)
+    const glowCol = ENGINE.conf > 60 ? '255,170,50' : '180,80,255';
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = `rgba(${glowCol},0.6)`;
+    ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${glowCol},0.4)`; ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ── MAGMA PULSE ── (engine tension = core heat)
+function drawMagmaChamber() {
+  const tension = ENGINE.tension;
+  const baseY = H * 0.88;
+
+  // Magma gradient (visible through mountain base)
+  for (let x = W * 0.15; x < W * 0.85; x += 2) {
+    const mIdx = Math.min(W-1, Math.floor(x));
+    const mY = mountainProfile[mIdx]?.y || baseY;
+    if (mY < baseY - 10) {
+      const depth = (baseY - mY) / (baseY - H * 0.1);
+      const magmaY = baseY - (baseY - mY) * 0.08; // magma near base
+      const pulse = 0.3 + tension * 0.5 + Math.sin(frame * 0.04 + x * 0.02) * 0.1 * tension;
+      if (magmaY < H) {
+        ctx.fillStyle = `rgba(255,${Math.floor(80 * tension)},0,${pulse * 0.12})`;
+        ctx.fillRect(x, magmaY, 2, baseY - magmaY);
+      }
+    }
+  }
+
+  // Magma glow at base of mountain (engine heat = high tension)
+  const mgCx = W * 0.5;
+  const mgCy = H * 0.93;
+  const mgR = W * 0.3 * tension;
+  const mgGrad = ctx.createRadialGradient(mgCx, mgCy, 0, mgCx, mgCy, mgR);
+  mgGrad.addColorStop(0, `rgba(255,68,0,${0.25 * tension})`);
+  mgGrad.addColorStop(0.4, `rgba(255,100,0,${0.12 * tension})`);
+  mgGrad.addColorStop(1, 'rgba(255,68,0,0)');
+  ctx.fillStyle = mgGrad;
+  ctx.fillRect(0, H * 0.6, W, H * 0.4);
+}
+
+// ── DRAW MOUNTAIN BODY WITH STRATA ──
+function drawMountain() {
+  const baseY = H * 0.93;
+
+  // Draw each stratum layer
+  STRATA.forEach((stratum, si) => {
+    const y1 = baseY - (baseY - H * 0.02) * (stratum.depth + stratum.height);
+    const y2 = baseY - (baseY - H * 0.02) * stratum.depth;
+
+    ctx.save();
+    // Clip to mountain silhouette
+    ctx.beginPath();
+    mountainProfile.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, Math.max(p.y, y1));
+      else ctx.lineTo(p.x, Math.max(p.y, y1));
+    });
+    ctx.lineTo(W, baseY);
+    ctx.lineTo(0, baseY);
+    ctx.closePath();
+    ctx.clip();
+
+    // Fill stratum band
+    const g = ctx.createLinearGradient(0, y1, 0, y2);
+    g.addColorStop(0, stratum.hotColor || stratum.color);
+    g.addColorStop(1, stratum.color);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y1, W, y2 - y1);
+
+    // Stratum texture lines
+    ctx.strokeStyle = `rgba(255,255,255,0.03)`;
+    ctx.lineWidth = 0.5;
+    for (let y = y1; y < y2; y += 5) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + Math.sin(y * 0.3) * 2);
+      ctx.lineTo(W, y + Math.sin(y * 0.3 + W * 0.02) * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  });
+
+  // Mountain outline / silhouette shadow
+  ctx.beginPath();
+  mountainProfile.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.lineTo(W, baseY);
+  ctx.lineTo(0, baseY);
+  ctx.closePath();
+
+  // Atmospheric shading on mountain face
+  const faceGrad = ctx.createLinearGradient(0, 0, W, 0);
+  faceGrad.addColorStop(0, 'rgba(0,0,0,0.2)');
+  faceGrad.addColorStop(0.35, 'rgba(255,255,255,0.03)');
+  faceGrad.addColorStop(0.55, 'rgba(255,255,255,0.06)');
+  faceGrad.addColorStop(1, 'rgba(0,0,0,0.25)');
+  ctx.fillStyle = faceGrad;
+  ctx.fill();
+}
+
+// ── DRAW MOUNTAIN OUTLINE (sharp ridgeline) ──
+function drawRidgeline() {
+  const baseY = H * 0.93;
+  ctx.beginPath();
+  mountainProfile.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  const lineGrad = ctx.createLinearGradient(0, 0, W, 0);
+  lineGrad.addColorStop(0, 'rgba(200,185,160,0.2)');
+  lineGrad.addColorStop(0.45, 'rgba(220,205,175,0.7)');
+  lineGrad.addColorStop(0.55, 'rgba(240,236,228,0.9)');
+  lineGrad.addColorStop(1, 'rgba(200,185,160,0.2)');
+  ctx.strokeStyle = lineGrad;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ── DRAW SNOW CAP ──
+function drawSnowCap() {
+  // Snow depth = inverse of RSI (oversold = more snow accumulation)
+  const snowDepth = (100 - ENGINE.rsi) / 100; // 0.616 at RSI 38.4
+  const snowY = H * (0.05 + (1 - snowDepth) * 0.12);
+
+  ctx.save();
+  ctx.beginPath();
+  mountainProfile.forEach((p, i) => {
+    if (p.y < H * 0.35) {
+      if (i === 0 || mountainProfile[i-1]?.y > H * 0.35) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+  });
+
+  // Snow gradient
+  const sg = ctx.createLinearGradient(0, H * 0.05, 0, H * 0.3);
+  sg.addColorStop(0, 'rgba(240,236,228,0.92)');
+  sg.addColorStop(0.5, 'rgba(220,215,205,0.7)');
+  sg.addColorStop(1, 'rgba(200,195,185,0)');
+
+  // Find peak
+  let peakX = W*0.5, peakY = H*0.5;
+  mountainProfile.forEach(p => { if (p.y < peakY) { peakY = p.y; peakX = p.x; } });
+
+  ctx.beginPath();
+  // Draw snow shape around peak
+  const snowW = W * 0.12 * snowDepth;
+  ctx.moveTo(peakX - snowW, peakY + snowW * 0.5);
+  ctx.quadraticCurveTo(peakX - snowW * 0.5, peakY - 5, peakX, peakY - 2);
+  ctx.quadraticCurveTo(peakX + snowW * 0.5, peakY - 5, peakX + snowW, peakY + snowW * 0.5);
+  ctx.quadraticCurveTo(peakX, peakY + snowW * 0.8, peakX - snowW, peakY + snowW * 0.5);
+  ctx.fillStyle = sg;
+  ctx.fill();
+
+  // Snow sparkle
+  for (let i = 0; i < 8; i++) {
+    const sx = peakX + (Math.random()-0.5) * snowW;
+    const sy = peakY + Math.random() * snowW * 0.4;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ── DRAW GOLD VEINS ──
+function drawGoldVeins() {
+  ctx.save();
+  // Clip to mountain
+  const baseY = H * 0.93;
+  ctx.beginPath();
+  mountainProfile.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.lineTo(W, baseY); ctx.lineTo(0, baseY); ctx.closePath();
+  ctx.clip();
+
+  goldVeins.forEach(v => {
+    const pulse = 0.7 + Math.sin(frame * 0.03 + v.x * 0.01) * 0.3;
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.angle);
+    const gg = ctx.createLinearGradient(0, 0, v.len, 0);
+    gg.addColorStop(0, 'rgba(212,168,48,0)');
+    gg.addColorStop(0.3, `rgba(255,200,60,${v.alpha * pulse})`);
+    gg.addColorStop(0.7, `rgba(212,168,48,${v.alpha * pulse * 0.8})`);
+    gg.addColorStop(1, 'rgba(212,168,48,0)');
+    ctx.strokeStyle = gg;
+    ctx.lineWidth = v.width;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    // Vein with natural fork
+    ctx.lineTo(v.len * 0.6, Math.sin(v.x) * 3);
+    ctx.lineTo(v.len, Math.sin(v.x * 2) * 5);
+    ctx.stroke();
+    // Fork
+    if (Math.random() > 0.7) {
+      ctx.beginPath();
+      ctx.moveTo(v.len * 0.5, Math.sin(v.x) * 2);
+      ctx.lineTo(v.len * 0.8, Math.sin(v.x) * 2 - 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+// ── DRAW STRATUM LABELS ──
+function drawStratumLabels() {
+  const baseY = H * 0.92;
+  STRATA.forEach((s, si) => {
+    const midDepth = s.depth + s.height * 0.5;
+    const y = baseY - (baseY - H * 0.02) * midDepth;
+    // Find left edge of mountain at this y
+    let leftX = 0;
+    for (let x = 0; x < W * 0.4; x++) {
+      const mIdx = Math.min(W-1, Math.floor(x));
+      if (mountainProfile[mIdx]?.y <= y) { leftX = x; break; }
+    }
+    leftX = Math.max(leftX - 80, 10);
+
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.font = '6.5px IBM Plex Mono, monospace';
+    ctx.fillStyle = s.depth < 0.15 ? '#d4a830' : '#8aaa90';
+    ctx.textAlign = 'left';
+    ctx.fillText(s.name.toUpperCase(), leftX, y + 3);
+    // Dashed line to mountain
+    ctx.strokeStyle = 'rgba(150,160,150,0.15)';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([2, 4]);
+    ctx.beginPath();
+    ctx.moveTo(leftX + ctx.measureText(s.name.toUpperCase()).width + 4, y);
+    ctx.lineTo(leftX + 100, y);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+// ── ATMOSPHERE / SKY ──
+function drawSky() {
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+  skyGrad.addColorStop(0, '#01040a');
+  skyGrad.addColorStop(0.3, '#02080f');
+  skyGrad.addColorStop(0.7, '#030c14');
+  skyGrad.addColorStop(1, '#050e12');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars (arc levels = resistance levels in the sky)
+  const arcLevels = [71987, 70703, 69666, 68628, 67151]; // from engine.json
+  arcLevels.forEach((level, i) => {
+    const tx = 0.1 + (level - 65000) / 10000 * 0.8;
+    const x = tx * W;
+    const y = H * (0.04 + i * 0.04);
+    // Star cluster
+    for (let s = 0; s < 5; s++) {
+      ctx.beginPath();
+      ctx.arc(x + (Math.random()-0.5)*30, y + (Math.random()-0.5)*15, 0.7, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(212,168,48,${0.2 + Math.random()*0.4})`;
+      ctx.fill();
+    }
+    // Arc level label
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.font = '6px IBM Plex Mono, monospace';
+    ctx.fillStyle = '#d4a830';
+    ctx.textAlign = 'center';
+    ctx.fillText(`$${Math.floor(level/1000)}k`, x, y - 8);
+    ctx.globalAlpha = 0.15;
+    ctx.strokeStyle = '#d4a830';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([3, 8]);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Distant mountain range (market context)
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = '#203040';
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.65);
+  for (let x = 0; x <= W; x += 30) {
+    const h = H * (0.3 + Math.sin(x * 0.015) * 0.15 + Math.sin(x * 0.043) * 0.08);
+    ctx.lineTo(x, h);
+  }
+  ctx.lineTo(W, H * 0.8); ctx.lineTo(0, H * 0.8);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ── DRAW WATER FLOW RIVERS ──
+function drawRivers() {
+  // River paths flow from peaks to base — "capital finding lowest level"
+  const riverPaths = [
+    { startFrac: 0.4, side: -1, color: '32,144,208' },
+    { startFrac: 0.6, side: 1, color: '32,144,208' },
+  ];
+  riverPaths.forEach(r => {
+    ctx.save();
+    ctx.globalAlpha = 0.25 + Math.sin(frame * 0.02) * 0.05;
+    let x = r.startFrac * W;
+    let prevX = x, prevY = mountainProfile[Math.floor(x)]?.y || H * 0.3;
+    ctx.strokeStyle = `rgba(${r.color},0.5)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(prevX, prevY);
+    for (let step = 0; step < 60; step++) {
+      x += r.side * (2 + Math.sin(step * 0.3) * 1);
+      const mIdx = Math.min(W-1, Math.max(0, Math.floor(x)));
+      const y = mountainProfile[mIdx]?.y || H * 0.9;
+      ctx.lineTo(x, y + step * 2);
+      if (y + step * 2 > H * 0.88) break;
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+// ── EPOCH MARKERS on mountain face ──
+function drawEpochMarkers() {
+  const epochs = [
+    { label: 'ORIGIN', frac: 0.12, color: '#d4a830', desc: 'brncrw/ concept' },
+    { label: 'E1',     frac: 0.38, color: '#8a9080', desc: 'First HTML, no heartbeat' },
+    { label: 'E2',     frac: 0.72, color: '#40e880', desc: 'Cycle 695 · LIVE NOW', live:true },
+    { label: 'E3',     frac: 0.88, color: 'rgba(100,120,140,0.3)', desc: 'Sepolia testnet', future:true },
+    { label: 'E4',     frac: 0.97, color: 'rgba(80,100,120,0.2)', desc: 'THE MOUNTAIN', future:true },
+  ];
+
+  epochs.forEach(ep => {
+    const x = ep.frac * W;
+    const mIdx = Math.min(W-1, Math.floor(x));
+    const mY = mountainProfile[mIdx]?.y || H * 0.5;
+
+    ctx.save();
+    if (ep.future) ctx.globalAlpha = 0.3;
+
+    // Marker pin
+    ctx.beginPath();
+    ctx.arc(x, mY - 6, ep.live ? 5 : 3, 0, Math.PI*2);
+    ctx.fillStyle = ep.color;
+    if (ep.live) {
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = ep.color;
+    }
+    ctx.fill();
+
+    // Pulse ring for live
+    if (ep.live) {
+      const pulse = (frame % 60) / 60;
+      ctx.beginPath();
+      ctx.arc(x, mY - 6, 5 + pulse * 14, 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(64,232,128,${(1-pulse) * 0.5})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Label
+    ctx.font = `bold 7px IBM Plex Mono, monospace`;
+    ctx.fillStyle = ep.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(ep.label, x, mY - 16);
+    ctx.font = `6px IBM Plex Mono, monospace`;
+    ctx.globalAlpha *= 0.6;
+    ctx.fillText(ep.desc, x, mY - 26);
+
+    // Vertical line down
+    ctx.strokeStyle = ep.color;
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha *= 0.5;
+    ctx.setLineDash([2,4]);
+    ctx.beginPath();
+    ctx.moveTo(x, mY - 2);
+    ctx.lineTo(x, H * 0.88);
+    ctx.stroke();
+
+    ctx.restore();
+  });
+}
+
+// ── PATTERN WIN/LOSS HEATMAP on mountain face ──
+function drawPatternHeatmap() {
+  // Visualize current pattern's WR as color temperature across the mountain face
+  const wr = ENGINE.pattern_wr / 100; // 0.299
+  ctx.save();
+
+  // Clip to mountain
+  ctx.beginPath();
+  mountainProfile.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.lineTo(W, H * 0.93); ctx.lineTo(0, H * 0.93); ctx.closePath();
+  ctx.clip();
+
+  // Low WR = cool blue tint, high WR = warm amber tint
+  const heatR = wr < 0.5 ? Math.floor(wr * 2 * 100) : 100;
+  const heatB = wr < 0.5 ? 100 : Math.floor((1 - (wr - 0.5) * 2) * 100);
+  const heatGrad = ctx.createLinearGradient(0, H * 0.2, 0, H * 0.9);
+  heatGrad.addColorStop(0, `rgba(${heatR*2},${heatR},${heatB*2},0.04)`);
+  heatGrad.addColorStop(1, `rgba(${heatR*2},${heatR},${heatB*2},0.01)`);
+  ctx.fillStyle = heatGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.restore();
+}
+
+// ── PRICE LINE (current price as a climber's position on the mountain) ──
+function drawPriceLine() {
+  // Map price to mountain x-position (arc position)
+  const arcFrac = ENGINE.arc_pos / 100;
+  const priceX = W * (0.2 + arcFrac * 0.6);
+  const mIdx = Math.min(W-1, Math.floor(priceX));
+  const priceY = mountainProfile[mIdx]?.y || H * 0.5;
+
+  ctx.save();
+
+  // Price marker — a climber's flag
+  const flagH = 20;
+  ctx.strokeStyle = 'rgba(255,170,50,0.8)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(priceX, priceY);
+  ctx.lineTo(priceX, priceY - flagH);
+  ctx.stroke();
+
+  // Flag
+  ctx.fillStyle = 'rgba(255,140,30,0.7)';
+  ctx.beginPath();
+  ctx.moveTo(priceX, priceY - flagH);
+  ctx.lineTo(priceX + 14, priceY - flagH + 5);
+  ctx.lineTo(priceX, priceY - flagH + 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Price label
+  ctx.font = 'bold 7.5px IBM Plex Mono, monospace';
+  ctx.fillStyle = '#ffaa33';
+  ctx.textAlign = 'left';
+  ctx.fillText(`$${Math.floor(ENGINE.price/1000)}k`, priceX + 16, priceY - flagH + 6);
+
+  // "Arc position" label
+  ctx.font = '6px IBM Plex Mono, monospace';
+  ctx.fillStyle = 'rgba(255,140,30,0.5)';
+  ctx.fillText(`arc ${ENGINE.arc_pos.toFixed(1)}%`, priceX + 16, priceY - flagH + 16);
+
+  // Supply/demand zone indicators
+  const supplyX = W * (0.2 + Math.min(1, (ENGINE.arc_pos + ENGINE.dist_supply) / 100) * 0.6);
+  const demandX = W * (0.2 + Math.max(0, (ENGINE.arc_pos + ENGINE.dist_demand) / 100) * 0.6);
+
+  ctx.strokeStyle = 'rgba(255,50,80,0.3)';
+  ctx.lineWidth = 1; ctx.setLineDash([3,5]);
+  ctx.beginPath();
+  ctx.moveTo(supplyX, 0); ctx.lineTo(supplyX, H * 0.88); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(64,232,128,0.3)';
+  ctx.beginPath();
+  ctx.moveTo(demandX, 0); ctx.lineTo(demandX, H * 0.88); ctx.stroke();
+
+  ctx.font = '6px IBM Plex Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,50,80,0.5)';
+  ctx.fillText('SUPPLY', supplyX, H * 0.08);
+  ctx.fillStyle = 'rgba(64,232,128,0.5)';
+  ctx.fillText('DEMAND', demandX, H * 0.08);
+
+  ctx.restore();
+}
+
+// ── METAPHOR SYSTEM ──
+const METAPHORS = {
+  high_tension_low_wr: {
+    state: 'Pressure building beneath surface',
+    desc: 'Magma chamber fills with heat. The mountain does not erupt on demand — it waits for the correct moment of release. The oracle skips because the ground is not yet ready.'
+  },
+  low_tension: {
+    state: 'Mountain at rest',
+    desc: 'Low pressure. Water flows freely to the base. The crow descends. Capital seeks its level in stillness rather than noise.'
+  },
+  oversold_high_arc: {
+    state: 'Glacial melt beginning',
+    desc: 'Snow accumulates from oversold RSI. Arc at premium means the climber is high. Water begins to return downward. Patient accumulation zone.'
+  },
+  high_wr: {
+    state: 'Gold veins shine',
+    desc: 'High win rate exposes the mountain\'s gold veins. The flock expands. New eggs hatch in the upper sediment. The oracle is in alignment.'
+  },
+  fomo_cloud: {
+    state: 'FOMO clouds burning off',
+    desc: 'Emotional clouds formed over the valley. The mountain peak burns them away — heat rises, sentiment evaporates, only the ridge remains.'
+  }
+};
+
+function getCurrentMetaphor() {
+  if (ENGINE.tension > 0.7 && ENGINE.pattern_wr < 40) return METAPHORS.high_tension_low_wr;
+  if (ENGINE.tension < 0.3) return METAPHORS.low_tension;
+  if (ENGINE.rsi < 40 && ENGINE.arc_pos > 70) return METAPHORS.oversold_high_arc;
+  if (ENGINE.pattern_wr > 65) return METAPHORS.high_wr;
+  return METAPHORS.fomo_cloud;
+}
+
+// ── INIT PARTICLES ──
+function initParticles() {
+  // Water drops
+  for (let i = 0; i < 40; i++) waterDrops.push(new WaterDrop('river'));
+  for (let i = 0; i < 20; i++) waterDrops.push(new WaterDrop('vapor'));
+  for (let i = 0; i < 15; i++) waterDrops.push(new WaterDrop('rain'));
+  // Clouds
+  for (let i = 0; i < 6; i++) cloudPuffs.push(new Cloud());
+  // The crow
+  crows.push(new Crow());
+}
+
+// ── UPDATE UI PANELS ──
+function updateUI() {
+  if (frame % 60 !== 0) return;
+  const met = getCurrentMetaphor();
+  document.getElementById('ip-mstate').textContent = met.state;
+  document.getElementById('metaphor-text').textContent = met.desc;
+  document.getElementById('leg-tension').textContent = ENGINE.tension.toFixed(3);
+  document.getElementById('leg-water').textContent = waterDrops.filter(d=>d.type==='river').length;
+  document.getElementById('leg-clouds').textContent = cloudPuffs.length;
+  document.getElementById('leg-wins').textContent = ENGINE.pattern_wins;
+  document.getElementById('leg-crow').textContent = crows[0]?.altitude || 'HIGH';
+  document.getElementById('hs-water').textContent = waterDrops.length;
+
+  // Bottom bar
+  const pressure = Math.round(ENGINE.tension * ENGINE.arc_pos);
+  document.getElementById('bb-pressure').textContent = pressure + '%';
+  document.getElementById('bb-pbar').style.width = pressure + '%';
+  const snowVal = Math.round(100 - ENGINE.rsi);
+  document.getElementById('bb-snow').textContent = snowVal;
+  document.getElementById('bb-sbar').style.width = snowVal + '%';
+  document.getElementById('bb-water').textContent = Math.round(ENGINE.bull_vol * 100) + '%';
+  document.getElementById('bb-wbar').style.width = Math.round(ENGINE.bull_vol * 100) + '%';
+}
+
+// ── MAIN DRAW LOOP ──
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  drawSky();
+  drawMagmaChamber();
+  drawPatternHeatmap();
+  drawMountain();
+  drawGoldVeins();
+  drawRidgeline();
+  drawSnowCap();
+  drawRivers();
+
+  // Clouds behind crow
+  cloudPuffs.forEach(c => { c.update(); c.draw(); });
+
+  // Water molecules
+  waterDrops.forEach(d => { d.update(); d.draw(); });
+
+  drawEpochMarkers();
+  drawStratumLabels();
+  drawPriceLine();
+
+  // Crow above everything
+  crows.forEach(c => { c.update(); c.draw(); });
+
+  updateUI();
+  frame++;
+  requestAnimationFrame(draw);
+}
+
+// ── BOOT ──
+window.addEventListener('load', () => {
+  resize();
+  window.addEventListener('resize', resize);
+  initParticles();
+  draw();
+});
+
+// ── CANVAS TOOLTIP ──
+C.addEventListener('mousemove', e => {
+  const rect = C.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const tip = document.getElementById('tooltip');
+
+  // Check if hovering a stratum
+  const baseY = H * 0.92;
+  let found = false;
+  STRATA.forEach(s => {
+    const y1 = baseY - (baseY - H * 0.02) * (s.depth + s.height);
+    const y2 = baseY - (baseY - H * 0.02) * s.depth;
+    const mIdx = Math.min(W-1, Math.floor(mx));
+    const mY = mountainProfile[mIdx]?.y || baseY;
+    if (my > Math.max(y1, mY) && my < y2 && my < baseY) {
+      tip.className = 'visible';
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY - 30) + 'px';
+      document.getElementById('tooltip-title').textContent = s.name;
+      document.getElementById('tooltip-body').innerHTML =
+        `<div style="color:#8aaa90">${s.desc}</div>` +
+        `<div style="color:#607080;margin-top:4px;font-style:italic">${s.metaphor}</div>`;
+      found = true;
+    }
+  });
+  if (!found) tip.className = '';
+});
+</script>
+</body>
+</html>

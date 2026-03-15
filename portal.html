@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BurnCrow // Dev Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050508;--surface:#0a0a12;--card:#0e0e1a;--border:#1a1a2e;--accent:#ff3c00;--accent2:#ff7a00;--cyan:#00ffe0;--dim:#3a3a5c;--text:#c8c8e8;--text-bright:#eeeeff;--font-mono:'Share Tech Mono',monospace;--font-display:'Orbitron',sans-serif;--font-body:'Rajdhani',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:1000}
+body::after{content:'';position:fixed;top:-20vh;left:50%;transform:translateX(-50%);width:80vw;height:60vh;background:radial-gradient(ellipse,rgba(255,60,0,0.07) 0%,transparent 70%);pointer-events:none;z-index:0}
+.portal{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.header{display:flex;flex-direction:column;align-items:center;padding:32px 0 28px}
+.logo-mark{font-family:var(--font-display);font-size:clamp(28px,8vw,48px);font-weight:900;letter-spacing:0.1em;color:var(--text-bright);text-shadow:0 0 30px rgba(255,60,0,0.5),0 0 60px rgba(255,60,0,0.2)}
+.logo-mark span{color:var(--accent)}
+.logo-sub{font-family:var(--font-mono);font-size:11px;color:var(--dim);letter-spacing:0.4em;margin-top:6px}
+.header-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin-top:24px;opacity:0.6}
+.status-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-top:1px solid rgba(255,60,0,0.3);padding:10px 16px;margin-bottom:28px;font-family:var(--font-mono);font-size:11px}
+.status-item{display:flex;align-items:center;gap:8px;color:var(--dim)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex-shrink:0}
+.status-dot.live{background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s infinite}
+.status-dot.warn{background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.section-label{font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:12px;padding-left:2px}
+.card-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:32px}
+@media(min-width:600px){.card-grid{grid-template-columns:1fr 1fr}.card-grid .card-full{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--border);padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:border-color 0.2s,transform 0.15s;text-decoration:none;display:block;-webkit-tap-highlight-color:transparent}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity 0.2s}
+.card:hover,.card:active{border-color:rgba(255,60,0,0.4);transform:translateY(-1px)}
+.card:hover::before,.card:active::before{opacity:1}
+.card-corner{position:absolute;bottom:10px;right:12px;font-family:var(--font-mono);font-size:9px;color:var(--dim);letter-spacing:0.1em}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text-bright);letter-spacing:0.12em;margin-bottom:6px}
+.card-desc{font-family:var(--font-body);font-size:14px;color:var(--dim);font-weight:300;line-height:1.5;margin-bottom:16px}
+.card-url{font-family:var(--font-mono);font-size:10px;color:var(--accent);background:rgba(255,60,0,0.08);border:1px solid rgba(255,60,0,0.2);padding:6px 10px;word-break:break-all;display:block}
+.card-badge{display:inline-block;font-family:var(--font-mono);font-size:9px;padding:2px 8px;border:1px solid;letter-spacing:0.2em;margin-bottom:12px}
+.badge-live{color:var(--cyan);border-color:rgba(0,255,224,0.3);background:rgba(0,255,224,0.05)}
+.badge-ide{color:var(--accent2);border-color:rgba(255,122,0,0.3);background:rgba(255,122,0,0.05)}
+.badge-term{color:#b388ff;border-color:rgba(179,136,255,0.3);background:rgba(179,136,255,0.05)}
+.ip-block{background:var(--card);border:1px solid var(--border);padding:16px 20px;margin-bottom:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ip-label{font-family:var(--font-mono);font-size:10px;color:var(--dim);margin-bottom:4px}
+.ip-value{font-family:var(--font-display);font-size:16px;color:var(--text-bright);letter-spacing:0.08em}
+.copy-btn{font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);background:transparent;border:1px solid rgba(255,60,0,0.4);padding:8px 16px;cursor:pointer;transition:all 0.15s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.copy-btn:active{background:rgba(255,60,0,0.15);border-color:var(--accent)}
+.quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:32px}
+.quick-link{background:var(--surface);border:1px solid var(--border);padding:12px 8px;text-align:center;text-decoration:none;font-family:var(--font-mono);font-size:9px;color:var(--dim);letter-spacing:0.15em;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.quick-link:hover,.quick-link:active{color:var(--text-bright);border-color:var(--dim);background:var(--card)}
+.quick-link-icon{display:block;font-size:18px;margin-bottom:6px}
+.terminal-box{background:#020204;border:1px solid var(--border);border-left:2px solid var(--accent);padding:16px;font-family:var(--font-mono);font-size:11px;color:#5a5a8a;line-height:1.8;margin-bottom:32px;position:relative}
+.terminal-box .t-cyan{color:var(--cyan)}
+.terminal-box .t-dim{color:#3a3a5a}
+.terminal-title{position:absolute;top:-10px;left:12px;background:var(--bg);padding:0 8px;font-size:9px;color:var(--accent);letter-spacing:0.3em}
+.footer{text-align:center;font-family:var(--font-mono);font-size:9px;color:var(--dim);letter-spacing:0.3em;padding-top:24px;border-top:1px solid var(--border)}
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card,.ip-block,.terminal-box,.quick-links{animation:fadein 0.4s ease both}
+.card:nth-child(1){animation-delay:0.05s}.card:nth-child(2){animation-delay:0.1s}.card:nth-child(3){animation-delay:0.15s}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid rgba(0,255,224,0.4);color:var(--cyan);font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;padding:10px 20px;z-index:9999;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="portal">
+<div class="header">
+<div class="logo-mark">BURN<span>CROW</span></div>
+<div class="logo-sub">// oracle dev portal — wafflzpc</div>
+<div class="header-line"></div>
+</div>
+<div class="status-bar">
+<div class="status-item"><div class="status-dot live" id="dot-dash"></div><span id="lbl-dash">DASHBOARD</span></div>
+<div class="status-item"><div class="status-dot live" id="dot-ide"></div><span id="lbl-ide">IDE</span></div>
+<div class="status-item"><div class="status-dot live" id="dot-term"></div><span id="lbl-term">TERMINAL</span></div>
+<div class="status-item"><div class="status-dot warn"></div><span id="clock">--:--:--</span></div>
+</div>
+<div class="ip-block">
+<div><div class="ip-label">HOST ADDRESS</div><div class="ip-value">192.168.1.18</div></div>
+<button class="copy-btn" onclick="navigator.clipboard.writeText('192.168.1.18').then(()=>{const t=document.getElementById('toast');t.textContent='IP COPIED';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)})">COPY IP</button>
+</div>
+<div class="section-label">// services</div>
+<div class="card-grid">
+<a class="card card-full" href="http://192.168.1.18:7700/burncrow_app.html" target="_blank">
+<span class="card-icon">🔥</span>
+<div class="card-badge badge-live">LIVE</div>
+<div class="card-title">ORACLE DASHBOARD</div>
+<div class="card-desc">Main BurnCrow control surface. Monitor agents, oracle state, signals, and live data feeds.</div>
+<span class="card-url">192.168.1.18:7700/burncrow_app.html</span>
+<div class="card-corner">PORT 7700</div>
+</a>
+<a class="card" href="http://192.168.1.18:7787" target="_blank">
+<span class="card-icon">💻</span>
+<div class="card-badge badge-ide">IDE</div>
+<div class="card-title">CODE SERVER</div>
+<div class="card-desc">Full VS Code in browser. Edit oracle files from any device.</div>
+<span class="card-url">192.168.1.18:7787</span>
+<div class="card-corner">PORT 7787</div>
+</a>
+<a class="card" href="http://192.168.1.18:7788" target="_blank">
+<span class="card-icon">⚡</span>
+<div class="card-badge badge-term">SHELL</div>
+<div class="card-title">WEB TERMINAL</div>
+<div class="card-desc">Live bash shell into WafflzPC. Run scripts, restart services, check logs.</div>
+<span class="card-url">192.168.1.18:7788</span>
+<div class="card-corner">PORT 7788</div>
+</a>
+</div>
+<div class="section-label">// quick access</div>
+<div class="quick-links">
+<a class="quick-link" href="http://192.168.1.18:7700/burncrow_app.html" target="_blank"><span class="quick-link-icon">🔥</span>ORACLE</a>
+<a class="quick-link" href="http://192.168.1.18:7787" target="_blank"><span class="quick-link-icon">💻</span>VS CODE</a>
+<a class="quick-link" href="http://192.168.1.18:7788" target="_blank"><span class="quick-link-icon">⚡</span>SHELL</a>
+</div>
+<div class="section-label">// terminal cheatsheet</div>
+<div class="terminal-box">
+<div class="terminal-title">COMMON COMMANDS</div>
+<div><span class="t-dim">$</span> <span class="t-cyan">systemctl status burncrow-codeserver</span></div>
+<div><span class="t-dim">$</span> <span class="t-cyan">systemctl restart burncrow-terminal</span></div>
+<div><span class="t-dim">$</span> <span class="t-cyan">tail -f ~/oracle/burncrow.log</span></div>
+<div><span class="t-dim">$</span> <span class="t-cyan">ps aux | grep burncrow</span></div>
+<div><span class="t-dim">$</span> <span class="t-cyan">ls ~/oracle/static/</span></div>
+<div><span class="t-dim">$</span> <span class="t-cyan">curl http://localhost:7700/burncrow_app.html</span></div>
+</div>
+<div class="footer">BURNCROW ORACLE SYSTEM // WAFFLZPC // 192.168.1.18</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false})}
+tick();setInterval(tick,1000);
+async function ping(url,dotId,lblId,label){
+const dot=document.getElementById(dotId),lbl=document.getElementById(lblId);
+try{const c=new AbortController();setTimeout(()=>c.abort(),4000);
+await fetch(url,{mode:'no-cors',signal:c.signal});
+dot.className='status-dot live';lbl.textContent=label+' ●'}
+catch{dot.className='status-dot';lbl.textContent=label+' ✕'}}
+function pingAll(){
+ping('http://192.168.1.18:7700/','dot-dash','lbl-dash','DASHBOARD');
+ping('http://192.168.1.18:7787/','dot-ide','lbl-ide','IDE');
+ping('http://192.168.1.18:7788/','dot-term','lbl-term','TERMINAL')}
+pingAll();setInterval(pingAll,30000);
+</script>
+</body>
+</html>

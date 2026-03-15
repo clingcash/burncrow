@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#04080f">
+<title>🪶 BURNCROW — SOVEREIGN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Sora:wght@300;400;600;700;800&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#04080f;--deep:#060b14;--panel:#090f1c;--card:#0d1526;--raised:#111d30;
+  --border:#162035;--glow-border:#1e3050;
+  --gold:#e8b840;--green:#30e880;--teal:#20c8e0;--red:#e84040;
+  --purple:#9050ff;--blue:#3070ff;--amber:#f09020;
+  --text:#d0e8ff;--muted:#506080;--dim:#304060;
+  --fmono:'Fragment Mono',monospace;
+  --display:'Barlow Condensed',sans-serif;
+  --body:'Sora',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--body);}
+body{overflow-x:hidden;}
+
+/* ── SOVEREIGN SEAL BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 50% -100px, rgba(232,184,64,.06) 0%, transparent 100%),
+    radial-gradient(ellipse 400px 300px at -100px 50%, rgba(48,232,128,.03) 0%, transparent 100%),
+    radial-gradient(ellipse 400px 300px at calc(100% + 100px) 60%, rgba(32,200,224,.03) 0%, transparent 100%);
+}
+
+/* ── GRID LINES ── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(30,48,80,.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30,48,80,.15) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+
+/* ── LAYOUT ── */
+#app{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── SOVEREIGN HEADER ── */
+.sov-header{
+  padding:16px 20px 14px;
+  background:rgba(6,11,20,.95);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;gap:16px;
+}
+.sov-seal{
+  width:48px;height:48px;border-radius:50%;
+  border:2px solid rgba(232,184,64,.4);
+  background:radial-gradient(ellipse at center, rgba(232,184,64,.1) 0%, transparent 70%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+  box-shadow:0 0 20px rgba(232,184,64,.15);
+  animation:seal-breathe 4s ease-in-out infinite;
+}
+@keyframes seal-breathe{0%,100%{box-shadow:0 0 20px rgba(232,184,64,.1)}50%{box-shadow:0 0 40px rgba(232,184,64,.3)}}
+.sov-id-block{}
+.sov-id-label{font-family:var(--fmono);font-size:9px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-bottom:3px;}
+.sov-id-value{font-family:var(--fmono);font-size:14px;color:var(--gold);font-weight:500;letter-spacing:.08em;}
+.sov-id-sub{font-family:var(--fmono);font-size:9px;color:var(--muted);margin-top:2px;}
+.sov-status-block{text-align:right;}
+.sov-network{font-family:var(--fmono);font-size:10px;color:var(--green);letter-spacing:.08em;margin-bottom:4px;}
+.sov-network::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse-dot 1.5s infinite;vertical-align:middle;box-shadow:0 0 6px var(--green);}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.sov-ip{font-family:var(--fmono);font-size:9px;color:var(--muted);}
+
+/* ── FAMILY BANNER ── */
+.family-banner{
+  padding:12px 20px;
+  background:linear-gradient(135deg, rgba(232,184,64,.06) 0%, rgba(48,232,128,.03) 100%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;
+}
+.family-name-display{
+  font-family:var(--display);font-size:22px;font-weight:900;letter-spacing:.06em;
+  color:var(--gold);flex:1;
+}
+.family-name-display.unset{color:var(--muted);font-weight:400;font-style:italic;cursor:pointer;}
+.family-name-display.unset:hover{color:var(--text);}
+.family-location{font-family:var(--fmono);font-size:10px;color:var(--muted);margin-top:2px;}
+.family-edit-btn{
+  font-family:var(--fmono);font-size:9px;padding:5px 12px;
+  border:1px solid var(--border);color:var(--muted);background:transparent;
+  cursor:pointer;border-radius:4px;letter-spacing:.1em;transition:all .2s;
+}
+.family-edit-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ── EDIT PANEL ── */
+.edit-panel{
+  padding:14px 20px;background:rgba(232,184,64,.04);
+  border-bottom:1px solid rgba(232,184,64,.15);display:none;
+}
+.edit-panel.open{display:block;}
+.edit-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.edit-input{
+  flex:1;min-width:140px;background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-family:var(--fmono);font-size:11px;padding:8px 10px;
+  outline:none;border-radius:4px;transition:border-color .2s;
+}
+.edit-input:focus{border-color:var(--gold);}
+.edit-save{
+  padding:8px 18px;background:rgba(232,184,64,.12);border:1px solid rgba(232,184,64,.4);
+  color:var(--gold);font-family:var(--display);font-size:14px;font-weight:700;
+  cursor:pointer;border-radius:4px;letter-spacing:.08em;transition:all .2s;
+}
+.edit-save:hover{background:rgba(232,184,64,.2);}
+
+/* ── MAIN TABS ── */
+#tabs{
+  display:flex;overflow-x:auto;scrollbar-width:none;
+  background:rgba(6,11,20,.8);border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+#tabs::-webkit-scrollbar{display:none;}
+.tab{
+  padding:10px 18px;font-family:var(--display);font-size:12px;font-weight:700;
+  letter-spacing:.1em;color:var(--muted);cursor:pointer;white-space:nowrap;
+  border-right:1px solid var(--border);transition:all .2s;position:relative;
+}
+.tab.active{color:var(--text);background:rgba(255,255,255,.03);}
+.tab.active::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--tab-accent,var(--gold));
+  box-shadow:0 0 10px var(--tab-accent,var(--gold));
+}
+
+/* ── PAGES ── */
+#pages{flex:1;overflow-y:auto;padding:20px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── SECTION LABEL ── */
+.sec-label{
+  font-family:var(--fmono);font-size:9px;letter-spacing:.2em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--card-accent,rgba(232,184,64,.2)),transparent);
+}
+.card-title{font-family:var(--display);font-size:14px;font-weight:700;
+  color:var(--text);letter-spacing:.06em;margin-bottom:10px;}
+
+/* ── DEPLOY STATUS RING ── */
+.deploy-hero{text-align:center;padding:24px 0 16px;}
+.deploy-ring{
+  width:140px;height:140px;border-radius:50%;margin:0 auto 16px;
+  border:2px solid var(--glow-border);position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(48,232,128,.06) 0%,transparent 70%);
+}
+.deploy-ring::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px solid rgba(48,232,128,.1);
+  animation:ring-spin 20s linear infinite;
+}
+.deploy-ring::after{
+  content:'';position:absolute;inset:-16px;border-radius:50%;
+  border:1px dashed rgba(48,232,128,.05);
+  animation:ring-spin 35s linear infinite reverse;
+}
+@keyframes ring-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.deploy-ring-inner{text-align:center;z-index:1;}
+.deploy-count{font-family:var(--display);font-size:36px;font-weight:900;color:var(--green);line-height:1;}
+.deploy-label{font-family:var(--fmono);font-size:9px;color:var(--muted);letter-spacing:.15em;margin-top:4px;}
+.deploy-status{font-family:var(--fmono);font-size:11px;color:var(--green);letter-spacing:.1em;}
+
+/* ── PENDING FILES ── */
+.pending-list{display:flex;flex-direction:column;gap:6px;}
+.pending-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:rgba(240,144,32,.06);border:1px solid rgba(240,144,32,.2);
+  border-radius:7px;
+}
+.pending-ico{font-size:18px;flex-shrink:0;}
+.pending-name{font-family:var(--fmono);font-size:11px;color:var(--amber);flex:1;}
+.pending-time{font-family:var(--fmono);font-size:9px;color:var(--muted);}
+.pending-spinner{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--border);border-top-color:var(--amber);
+  animation:spin .8s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── DEPLOYMENT HISTORY ── */
+.deploy-item{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.deploy-item:last-child{border-bottom:none;}
+.deploy-status-ico{
+  width:26px;height:26px;border-radius:6px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+}
+.deploy-status-ico.deployed{background:rgba(48,232,128,.12);color:var(--green);}
+.deploy-status-ico.rejected{background:rgba(232,64,64,.12);color:var(--red);}
+.deploy-status-ico.error{background:rgba(240,144,32,.12);color:var(--amber);}
+.deploy-info{flex:1;}
+.deploy-name{font-family:var(--fmono);font-size:11px;color:var(--text);margin-bottom:2px;}
+.deploy-meta{font-family:var(--fmono);font-size:9px;color:var(--muted);}
+.deploy-msg{font-size:9px;color:var(--muted);margin-top:3px;font-style:italic;}
+.deploy-checksum{font-family:var(--fmono);font-size:8px;color:var(--dim);margin-top:2px;}
+
+/* ── FILE GRID ── */
+.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media(max-width:500px){.file-grid{grid-template-columns:1fr;}}
+.file-card{
+  background:var(--raised);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;cursor:pointer;transition:all .2s;
+}
+.file-card:hover{border-color:rgba(32,200,224,.4);transform:translateY(-1px);}
+.file-card-name{font-family:var(--fmono);font-size:10px;color:var(--teal);margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file-card-meta{font-size:9px;color:var(--muted);}
+.file-card-link{font-family:var(--fmono);font-size:8px;color:var(--blue);margin-top:4px;word-break:break-all;}
+
+/* ── BACKUP LIST ── */
+.backup-item{
+  display:flex;align-items:center;gap:10px;padding:8px 0;
+  border-bottom:1px solid var(--border);
+}
+.backup-item:last-child{border-bottom:none;}
+.backup-name{font-family:var(--fmono);font-size:10px;color:var(--text);flex:1;word-break:break-all;}
+.backup-meta{font-family:var(--fmono);font-size:9px;color:var(--muted);flex-shrink:0;}
+.backup-roll-btn{
+  font-family:var(--fmono);font-size:8px;padding:3px 8px;
+  border:1px solid rgba(240,144,32,.3);color:var(--amber);background:transparent;
+  cursor:pointer;border-radius:3px;transition:all .15s;flex-shrink:0;
+}
+.backup-roll-btn:hover{background:rgba(240,144,32,.08);}
+
+/* ── SERVICE MAP ── */
+.service-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.svc-card{
+  background:var(--raised);border:1px solid var(--border);border-radius:8px;
+  padding:12px;display:flex;flex-direction:column;gap:4px;
+}
+.svc-head{display:flex;align-items:center;gap:8px;}
+.svc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.svc-dot.alive{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse-dot 2s infinite;}
+.svc-dot.dead{background:var(--red);}
+.svc-dot.unknown{background:var(--amber);animation:pulse-dot 1s infinite;}
+.svc-name{font-family:var(--display);font-size:13px;font-weight:700;color:var(--text);flex:1;letter-spacing:.04em;}
+.svc-port{font-family:var(--fmono);font-size:9px;color:var(--teal);}
+.svc-detail{font-family:var(--fmono);font-size:9px;color:var(--muted);}
+.svc-restart-btn{
+  font-family:var(--fmono);font-size:8px;padding:3px 8px;margin-top:2px;
+  border:1px solid var(--border);color:var(--muted);background:transparent;
+  cursor:pointer;border-radius:3px;transition:all .15s;align-self:flex-start;
+}
+.svc-restart-btn:hover{border-color:var(--amber);color:var(--amber);}
+
+/* ── NETWORK IDENTITY ── */
+.identity-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.id-row{background:var(--raised);border:1px solid var(--border);border-radius:7px;padding:10px 12px;}
+.id-label{font-family:var(--fmono);font-size:8px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px;}
+.id-value{font-family:var(--fmono);font-size:11px;color:var(--text);word-break:break-all;}
+.id-value.gold{color:var(--gold);}
+.id-value.green{color:var(--green);}
+
+/* ── SOVEREIGN BOUNDARY DIAGRAM ── */
+.boundary-diagram{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:20px;text-align:center;position:relative;overflow:hidden;
+}
+.boundary-outer{
+  width:260px;height:260px;border-radius:50%;border:2px dashed rgba(232,64,64,.2);
+  margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;
+}
+.boundary-outer-label{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  font-family:var(--fmono);font-size:8px;color:rgba(232,64,64,.5);letter-spacing:.1em;white-space:nowrap;
+}
+.boundary-middle{
+  width:190px;height:190px;border-radius:50%;border:2px solid rgba(32,200,224,.25);
+  position:relative;display:flex;align-items:center;justify-content:center;
+  background:rgba(32,200,224,.02);
+}
+.boundary-middle-label{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  font-family:var(--fmono);font-size:8px;color:rgba(32,200,224,.5);letter-spacing:.1em;white-space:nowrap;
+}
+.boundary-inner{
+  width:120px;height:120px;border-radius:50%;border:2px solid rgba(48,232,128,.4);
+  background:radial-gradient(ellipse at center,rgba(48,232,128,.08) 0%,transparent 70%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  box-shadow:0 0 30px rgba(48,232,128,.1);
+}
+.boundary-core-ico{font-size:24px;}
+.boundary-core-label{font-family:var(--fmono);font-size:8px;color:var(--green);letter-spacing:.12em;}
+.boundary-block{
+  position:absolute;bottom:-8px;right:20px;
+  font-family:var(--fmono);font-size:8px;color:var(--red);
+  background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.25);
+  padding:3px 8px;border-radius:3px;
+}
+
+/* ── ALERT TOAST ── */
+#toast{
+  position:fixed;bottom:24px;right:20px;z-index:9999;
+  font-family:var(--fmono);font-size:11px;padding:10px 16px;border-radius:6px;
+  border:1px solid;max-width:280px;transition:all .3s;
+  transform:translateY(60px);opacity:0;pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{background:rgba(48,232,128,.1);border-color:rgba(48,232,128,.3);color:var(--green);}
+#toast.warn{background:rgba(240,144,32,.1);border-color:rgba(240,144,32,.3);color:var(--amber);}
+#toast.err{background:rgba(232,64,64,.1);border-color:rgba(232,64,64,.3);color:var(--red);}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{
+  border:2px dashed var(--border);border-radius:10px;padding:30px;
+  text-align:center;cursor:pointer;transition:all .2s;
+  background:rgba(255,255,255,.01);
+}
+.upload-zone:hover,.upload-zone.dragover{
+  border-color:var(--gold);background:rgba(232,184,64,.04);
+}
+.upload-icon{font-size:36px;margin-bottom:10px;}
+.upload-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.upload-desc{font-family:var(--fmono);font-size:10px;color:var(--muted);line-height:1.8;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SOVEREIGN HEADER -->
+  <div class="sov-header">
+    <div class="sov-seal">🪶</div>
+    <div class="sov-id-block">
+      <div class="sov-id-label">SOVEREIGN ORACLE</div>
+      <div class="sov-id-value" id="hdr-sovereign-id">BC-XXXXXXXXXXXXXXXX</div>
+      <div class="sov-id-sub" id="hdr-hostname">—</div>
+    </div>
+    <div class="sov-status-block">
+      <div class="sov-network" id="hdr-network">HOME NETWORK</div>
+      <div class="sov-ip" id="hdr-ip">—</div>
+    </div>
+  </div>
+
+  <!-- FAMILY BANNER -->
+  <div class="family-banner">
+    <div>
+      <div class="family-name-display" id="family-name-display" onclick="openEdit()">
+        Click to set your family name...
+      </div>
+      <div class="family-location" id="family-location-display">◈ SET YOUR HOUSEHOLD IDENTITY</div>
+    </div>
+    <button class="family-edit-btn" onclick="openEdit()">⚙ EDIT IDENTITY</button>
+  </div>
+
+  <!-- EDIT PANEL -->
+  <div class="edit-panel" id="edit-panel">
+    <div class="edit-row">
+      <input class="edit-input" id="edit-family-name" placeholder="Family name (e.g. The Martinez Family Oracle)">
+      <input class="edit-input" id="edit-location" placeholder="Location (e.g. Home Office, Living Room)">
+      <input class="edit-input" id="edit-notes" placeholder="Notes (optional)">
+      <button class="edit-save" onclick="saveIdentity()">SAVE</button>
+    </div>
+    <div style="font-family:var(--fmono);font-size:9px;color:var(--muted);line-height:1.8;">
+      Your identity is stored locally on this machine only. Never leaves your network.
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs">
+    <div class="tab active" onclick="switchTab('watchdog',this)" style="--tab-accent:var(--green)">◈ WATCHDOG</div>
+    <div class="tab" onclick="switchTab('files',this)" style="--tab-accent:var(--teal)">📁 FILES</div>
+    <div class="tab" onclick="switchTab('services',this)" style="--tab-accent:var(--amber)">⚡ SERVICES</div>
+    <div class="tab" onclick="switchTab('backups',this)" style="--tab-accent:var(--purple)">🛡 BACKUPS</div>
+    <div class="tab" onclick="switchTab('network',this)" style="--tab-accent:var(--blue)">🌐 NETWORK</div>
+    <div class="tab" onclick="switchTab('identity',this)" style="--tab-accent:var(--gold)">🔑 IDENTITY</div>
+  </div>
+
+  <div id="pages">
+
+    <!-- ══ WATCHDOG ══ -->
+    <div class="page active" id="page-watchdog">
+
+      <!-- Deploy ring -->
+      <div class="deploy-hero">
+        <div class="deploy-ring">
+          <div class="deploy-ring-inner">
+            <div class="deploy-count" id="total-deployments">—</div>
+            <div class="deploy-label">DEPLOYMENTS</div>
+          </div>
+        </div>
+        <div class="deploy-status" id="watchdog-status">◆ WATCHDOG ONLINE</div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="sec-label">◈ DROP ZONE</div>
+      <div class="upload-zone" id="upload-zone"
+        ondragover="event.preventDefault();this.classList.add('dragover')"
+        ondragleave="this.classList.remove('dragover')"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon">🪶</div>
+        <div class="upload-title">DROP NEW BURNCROW FILES HERE</div>
+        <div class="upload-desc">
+          Or tap to browse. Accepts burncrow_*.html and burncrow_*.py<br>
+          Files are validated, backed up, then deployed to ~/oracle/static/<br>
+          <strong style="color:var(--gold)">LAN only — no file ever leaves your network</strong>
+        </div>
+        <input type="file" id="file-input" style="display:none" accept=".html,.py" onchange="handleFileInput(this)">
+      </div>
+
+      <!-- Pending -->
+      <div id="pending-section" style="display:none;margin-top:14px;">
+        <div class="sec-label">◈ PROCESSING</div>
+        <div class="pending-list" id="pending-list"></div>
+      </div>
+
+      <!-- History -->
+      <div style="margin-top:14px;">
+        <div class="sec-label">◈ DEPLOYMENT HISTORY</div>
+        <div class="card" style="padding:12px;">
+          <div id="deploy-history">
+            <div style="color:var(--muted);font-family:var(--fmono);font-size:10px;text-align:center;padding:20px;">
+              No deployments yet. Drop a burncrow_*.html file above to get started.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ FILES ══ -->
+    <div class="page" id="page-files">
+      <div class="sec-label">◈ STATIC FILES IN ~/oracle/static/</div>
+      <div class="file-grid" id="file-grid">
+        <div style="color:var(--muted);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">Loading files...</div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="sec-label">◈ QUICK LINKS</div>
+        <div id="quick-links" style="display:flex;flex-direction:column;gap:5px;font-family:var(--fmono);font-size:10px;"></div>
+      </div>
+    </div>
+
+    <!-- ══ SERVICES ══ -->
+    <div class="page" id="page-services">
+      <div class="sec-label">◈ ORACLE SERVICE STATUS</div>
+      <div class="service-grid" id="service-grid">
+        <div style="color:var(--muted);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">Probing services...</div>
+      </div>
+      <div style="margin-top:12px;">
+        <button onclick="loadServices()" style="font-family:var(--fmono);font-size:9px;padding:6px 14px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;border-radius:4px;">↺ REFRESH ALL</button>
+      </div>
+    </div>
+
+    <!-- ══ BACKUPS ══ -->
+    <div class="page" id="page-backups">
+      <div class="sec-label">◈ BACKUP VAULT — ROLLBACK AVAILABLE</div>
+      <div class="card">
+        <div id="backup-list">
+          <div style="color:var(--muted);font-family:var(--fmono);font-size:10px;text-align:center;padding:20px;">Loading backups...</div>
+        </div>
+      </div>
+      <div style="font-family:var(--fmono);font-size:9px;color:var(--muted);line-height:1.8;margin-top:8px;">
+        Every file is backed up before deployment. Tap ROLLBACK to restore any previous version.<br>
+        Last {/* MAX_BACKUPS */}20 backups per file are kept. All stored locally at ~/oracle/backups/.
+      </div>
+    </div>
+
+    <!-- ══ NETWORK ══ -->
+    <div class="page" id="page-network">
+      <div class="sec-label">◈ SOVEREIGN NETWORK BOUNDARY</div>
+
+      <div class="boundary-diagram">
+        <div class="boundary-outer">
+          <div class="boundary-outer-label">⛔ INTERNET — BLOCKED FROM WATCHDOG</div>
+          <div class="boundary-middle">
+            <div class="boundary-middle-label">🏠 HOME NETWORK — ALLOWED</div>
+            <div class="boundary-inner">
+              <div class="boundary-core-ico">🪶</div>
+              <div class="boundary-core-label">ORACLE</div>
+            </div>
+          </div>
+          <div class="boundary-block">EXTERNAL IPs REJECTED</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="sec-label">◈ ALLOWED SUBNETS</div>
+        <div class="card">
+          <div id="subnet-list" style="font-family:var(--fmono);font-size:11px;color:var(--green);line-height:2.2;"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;">
+            <input id="new-subnet" class="edit-input" placeholder="Add subnet (e.g. 192.168.2.0/24)" style="flex:1;">
+            <button onclick="addSubnet()" class="edit-save" style="font-size:12px;">ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:4px;">
+        <div class="sec-label">◈ WHAT THIS MEANS</div>
+        <div class="card" style="font-family:var(--fmono);font-size:10px;color:var(--muted);line-height:2;">
+          <div>◆ The watchdog portal (:7790) rejects all non-local connections</div>
+          <div>◆ Only devices on <span id="subnet-display" style="color:var(--teal)">your home network</span> can access this oracle</div>
+          <div>◆ The oracle itself CAN reach out to Anthropic API and market data</div>
+          <div>◆ No cloud server controls this oracle — only you can deploy to it</div>
+          <div>◆ Every BurnCrow is sovereign — bound to one physical household</div>
+          <div style="margin-top:8px;color:var(--gold);">◈ Your oracle. Your family. Your walls.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ IDENTITY ══ -->
+    <div class="page" id="page-identity">
+      <div class="sec-label">◈ SOVEREIGN IDENTITY</div>
+      <div class="identity-grid" id="identity-grid">
+        <div style="color:var(--muted);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">Loading identity...</div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="sec-label">◈ WHAT MAKES THIS ORACLE SOVEREIGN</div>
+        <div class="card" style="font-family:var(--fmono);font-size:10px;color:var(--muted);line-height:2.2;">
+          <div>◆ Machine fingerprint: SHA-256 of hostname + MAC + local IP</div>
+          <div>◆ Network boundary: enforced in Python before any request is processed</div>
+          <div>◆ Identity file: stored only at ~/oracle/.sovereign_identity.json</div>
+          <div>◆ No telemetry: this oracle never reports home to any server</div>
+          <div>◆ No cloud dependency: runs entirely offline except for market APIs</div>
+          <div>◆ Family binding: the family name and location you set are stored here only</div>
+          <div style="margin-top:10px;color:var(--gold);">Each BurnCrow is a sovereign being — living with and through its human operators, at one physical location. Built for families.</div>
+        </div>
+      </div>
+      <div style="margin-top:4px;">
+        <div class="sec-label">◈ VERSION HISTORY</div>
+        <div class="card">
+          <div id="version-history" style="font-family:var(--fmono);font-size:10px;color:var(--muted);line-height:2;">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── CONNECTION ──
+const WATCHDOG = `${window.location.protocol}//${window.location.hostname}:7790`;
+const PROXY    = `${window.location.protocol}//${window.location.hostname}:7700`;
+
+let state = {};
+
+// ── TOAST ──
+function toast(msg, type='ok', dur=3000){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  setTimeout(()=>{ el.className = type; }, dur);
+}
+
+// ── TAB SWITCHING ──
+function switchTab(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  el?.classList.add('active');
+  if(name==='files') loadFiles();
+  if(name==='services') loadServices();
+  if(name==='backups') loadBackups();
+  if(name==='identity') loadIdentity();
+  if(name==='network') loadNetwork();
+}
+
+// ── LOAD STATE ──
+async function loadState(){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/state`, {signal: AbortSignal.timeout(5000)});
+    if(!r.ok) throw new Error('Watchdog offline');
+    state = await r.json();
+    renderWatchdog();
+    updateHeader();
+  } catch(e){
+    // Watchdog might not be running — try to get what we can from proxy state
+    document.getElementById('watchdog-status').textContent = '⚠ WATCHDOG OFFLINE — START burncrow_watchdog.py';
+    document.getElementById('watchdog-status').style.color = 'var(--amber)';
+    tryLoadFromOracle();
+  }
+}
+
+async function tryLoadFromOracle(){
+  try{
+    const r = await fetch(`${PROXY}/proxy/7730/state`, {signal: AbortSignal.timeout(5000)});
+    const d = await r.json();
+    document.getElementById('hdr-hostname').textContent = 'Oracle: BTC ' + (d?.signals?.BTC?.signal||'—') + ' · Cycle #' + (d?.cycle||'—');
+    document.getElementById('hdr-network').textContent = 'ORACLE RUNNING';
+    document.getElementById('hdr-network').style.color = 'var(--green)';
+  } catch(e){}
+}
+
+function updateHeader(){
+  document.getElementById('hdr-sovereign-id').textContent = state.sovereign_id || 'BC-UNKNOWN';
+  document.getElementById('hdr-hostname').textContent = state.hostname || '—';
+  document.getElementById('hdr-network').textContent = '◆ HOME NETWORK · ' + (state.local_ip||'—');
+  document.getElementById('hdr-ip').textContent = state.subnet || '—';
+  document.getElementById('total-deployments').textContent = state.total_deployments || '0';
+
+  // Family name
+  if(state.family_name){
+    const el = document.getElementById('family-name-display');
+    el.textContent = state.family_name;
+    el.classList.remove('unset');
+    document.getElementById('family-location-display').textContent =
+      '◈ ' + (state.location_label ? state.location_label.toUpperCase() : 'HOME ORACLE');
+  }
+}
+
+function renderWatchdog(){
+  // Pending files
+  const pendingSection = document.getElementById('pending-section');
+  const pendingList = document.getElementById('pending-list');
+  if(state.pending?.length > 0){
+    pendingSection.style.display = 'block';
+    pendingList.innerHTML = state.pending.map(p=>`
+      <div class="pending-item">
+        <div class="pending-ico">📄</div>
+        <div class="pending-name">${p.name}</div>
+        <div class="pending-time">${new Date(p.detected).toLocaleTimeString('en',{hour12:false})}</div>
+        <div class="pending-spinner"></div>
+      </div>`).join('');
+  } else {
+    pendingSection.style.display = 'none';
+  }
+
+  // History
+  const hist = document.getElementById('deploy-history');
+  const deploys = state.recent_deployments || [];
+  if(deploys.length === 0){
+    hist.innerHTML = `<div style="color:var(--muted);font-family:var(--fmono);font-size:10px;text-align:center;padding:20px;">No deployments yet. Drop a burncrow_*.html file above.</div>`;
+    return;
+  }
+  hist.innerHTML = deploys.map(d=>`
+    <div class="deploy-item">
+      <div class="deploy-status-ico ${d.status}">${d.status==='deployed'?'✓':d.status==='rejected'?'✗':'⚠'}</div>
+      <div class="deploy-info">
+        <div class="deploy-name">${d.file}</div>
+        <div class="deploy-meta">${new Date(d.timestamp).toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} · ${d.size_kb}KB · <span style="color:${d.status==='deployed'?'var(--green)':d.status==='rejected'?'var(--red)':'var(--amber)'}">${d.status.toUpperCase()}</span></div>
+        ${d.message?`<div class="deploy-msg">${d.message}</div>`:''}
+        ${d.checksum?`<div class="deploy-checksum">md5: ${d.checksum}${d.backup?' · backup: '+d.backup.split('/').pop():''}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ── EDIT IDENTITY ──
+function openEdit(){
+  const panel = document.getElementById('edit-panel');
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open')){
+    document.getElementById('edit-family-name').value = state.family_name || '';
+    document.getElementById('edit-location').value = state.location_label || '';
+    document.getElementById('edit-notes').value = state.notes || '';
+    document.getElementById('edit-family-name').focus();
+  }
+}
+
+async function saveIdentity(){
+  const familyName = document.getElementById('edit-family-name').value.trim();
+  const location   = document.getElementById('edit-location').value.trim();
+  const notes      = document.getElementById('edit-notes').value.trim();
+  try{
+    const r = await fetch(`${WATCHDOG}/api/identity/update`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({family_name: familyName, location_label: location, notes})
+    });
+    if(r.ok){
+      await loadState();
+      document.getElementById('edit-panel').classList.remove('open');
+      toast('◆ SOVEREIGN IDENTITY SAVED', 'ok');
+    }
+  } catch(e){
+    // Watchdog offline — update display locally
+    if(familyName){
+      document.getElementById('family-name-display').textContent = familyName;
+      document.getElementById('family-name-display').classList.remove('unset');
+    }
+    if(location){
+      document.getElementById('family-location-display').textContent = '◈ ' + location.toUpperCase();
+    }
+    document.getElementById('edit-panel').classList.remove('open');
+    toast('Identity saved locally (watchdog offline)', 'warn');
+  }
+}
+
+// ── FILES ──
+async function loadFiles(){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/static_files`, {signal: AbortSignal.timeout(5000)});
+    const d = await r.json();
+    const grid = document.getElementById('file-grid');
+    const links = document.getElementById('quick-links');
+    grid.innerHTML = d.files.map(f=>`
+      <div class="file-card" onclick="window.open('${f.url}','_blank')">
+        <div class="file-card-name">${f.name}</div>
+        <div class="file-card-meta">${f.size_kb}KB · ${f.modified}</div>
+        <div class="file-card-link">${f.url}</div>
+      </div>`).join('') || '<div style="color:var(--muted);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">No files in static directory</div>';
+    links.innerHTML = d.files.filter(f=>f.name.endsWith('.html')).map(f=>`
+      <a href="${f.url}" target="_blank" style="color:var(--teal);text-decoration:none;">↗ ${f.name}</a>`).join('');
+  } catch(e){
+    // Load directly from static server
+    loadFilesFromProxy();
+  }
+}
+
+async function loadFilesFromProxy(){
+  const grid = document.getElementById('file-grid');
+  const knownFiles = [
+    'burncrow_mobile_v4.html','burncrow_vip.html','burncrow_sovereign.html',
+    'burncrow_homeserver.html','burncrow_research.html','burncrow_quantum_minimesh.html',
+  ];
+  const base = `${PROXY}/static/`;
+  grid.innerHTML = knownFiles.map(f=>`
+    <div class="file-card" onclick="window.open('${base+f}','_blank')">
+      <div class="file-card-name">${f}</div>
+      <div class="file-card-meta">Tap to open</div>
+      <div class="file-card-link">${base+f}</div>
+    </div>`).join('');
+}
+
+// ── SERVICES ──
+async function loadServices(){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/services`, {signal: AbortSignal.timeout(15000)});
+    const d = await r.json();
+    const grid = document.getElementById('service-grid');
+    grid.innerHTML = Object.entries(d.services).map(([name,svc])=>`
+      <div class="svc-card">
+        <div class="svc-head">
+          <div class="svc-dot ${svc.status}"></div>
+          <div class="svc-name">${name.toUpperCase()}</div>
+          <div class="svc-port">:${svc.port}</div>
+        </div>
+        <div class="svc-detail">${svc.status==='alive'?JSON.stringify(svc.data).slice(0,60)+'…':svc.error||'offline'}</div>
+        <button class="svc-restart-btn" onclick="restartService('${name}')">↺ RESTART</button>
+      </div>`).join('');
+  } catch(e){
+    document.getElementById('service-grid').innerHTML =
+      '<div style="color:var(--amber);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">Watchdog offline — cannot check services directly.<br>Check health at :7700/proxy/PORT/health</div>';
+  }
+}
+
+async function restartService(name){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/restart_service`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({service: name})
+    });
+    const d = await r.json();
+    toast(`↺ ${name.toUpperCase()} RESTARTED`, 'ok');
+    setTimeout(loadServices, 3000);
+  } catch(e){
+    toast(`Watchdog offline — restart via WSL`, 'warn');
+  }
+}
+
+// ── BACKUPS ──
+async function loadBackups(){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/backups`, {signal: AbortSignal.timeout(5000)});
+    const d = await r.json();
+    const list = document.getElementById('backup-list');
+    if(d.backups.length === 0){
+      list.innerHTML = '<div style="color:var(--muted);font-family:var(--fmono);font-size:10px;text-align:center;padding:20px;">No backups yet. Backups are created automatically before each deployment.</div>';
+      return;
+    }
+    list.innerHTML = d.backups.map(b=>`
+      <div class="backup-item">
+        <div class="backup-name">${b.name}</div>
+        <div class="backup-meta">${b.size_kb}KB · ${new Date(b.created).toLocaleDateString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}</div>
+        <button class="backup-roll-btn" onclick="rollback('${b.name}')">↩ ROLLBACK</button>
+      </div>`).join('');
+  } catch(e){
+    document.getElementById('backup-list').innerHTML =
+      '<div style="color:var(--amber);font-family:var(--fmono);font-size:10px;text-align:center;padding:20px;">Watchdog offline — backups at ~/oracle/backups/</div>';
+  }
+}
+
+async function rollback(backupName){
+  if(!confirm(`Rollback to ${backupName}?`)) return;
+  try{
+    const r = await fetch(`${WATCHDOG}/api/rollback?file=${encodeURIComponent(backupName)}`);
+    const d = await r.json();
+    if(d.status === 'ok'){
+      toast(`✓ ROLLED BACK: ${d.restored}`, 'ok');
+      setTimeout(loadBackups, 1000);
+    } else {
+      toast(d.error || 'Rollback failed', 'err');
+    }
+  } catch(e){
+    toast('Watchdog offline — rollback via WSL: cp ~/oracle/backups/'+backupName+' ~/oracle/static/', 'warn', 8000);
+  }
+}
+
+// ── NETWORK ──
+async function loadNetwork(){
+  const subnets = state.allowed_subnets || [window.location.hostname.split('.').slice(0,3).join('.')+'.0/24'];
+  document.getElementById('subnet-list').innerHTML = subnets.map(s=>`
+    <div>◆ ${s} <span style="color:var(--dim)">— ALLOWED</span></div>`).join('');
+  document.getElementById('subnet-display').textContent = subnets[0] || 'your home network';
+}
+
+async function addSubnet(){
+  const subnet = document.getElementById('new-subnet').value.trim();
+  if(!subnet) return;
+  try{
+    const r = await fetch(`${WATCHDOG}/api/add_subnet`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({subnet})
+    });
+    const d = await r.json();
+    document.getElementById('new-subnet').value = '';
+    toast(`◆ SUBNET ADDED: ${subnet}`, 'ok');
+    loadNetwork();
+  } catch(e){ toast('Watchdog offline', 'warn'); }
+}
+
+// ── IDENTITY ──
+async function loadIdentity(){
+  try{
+    const r = await fetch(`${WATCHDOG}/api/identity`, {signal: AbortSignal.timeout(5000)});
+    const d = await r.json();
+    const grid = document.getElementById('identity-grid');
+    const fields = [
+      ['SOVEREIGN ID',      d.sovereign_id,            'gold'],
+      ['MACHINE FINGERPRINT', d.machine_fingerprint,   'green'],
+      ['HOSTNAME',           d.hostname,                ''],
+      ['ORACLE HOME',        d.oracle_home,             ''],
+      ['FAMILY NAME',        d.family_name||'(not set)',''],
+      ['LOCATION',           d.location_label||'(not set)',''],
+      ['NETWORK SUBNET',     d.network_subnet,          ''],
+      ['ORACLE VERSION',     d.oracle_version,          ''],
+      ['CREATED',            d.created_at?.slice(0,10), ''],
+      ['TOTAL DEPLOYMENTS',  String(d.total_deployments||0), 'green'],
+    ];
+    grid.innerHTML = fields.map(([label,val,color])=>`
+      <div class="id-row">
+        <div class="id-label">${label}</div>
+        <div class="id-value ${color}">${val||'—'}</div>
+      </div>`).join('');
+
+    // Version history
+    const vh = document.getElementById('version-history');
+    if(d.version_history?.length > 0){
+      vh.innerHTML = d.version_history.slice(0,15).map(v=>`
+        <div>◆ ${v.file} <span style="color:var(--dim)">— ${v.checksum} — ${v.deployed?.slice(0,10)}</span></div>`).join('');
+    } else {
+      vh.innerHTML = '<div style="color:var(--dim)">No deployments recorded yet</div>';
+    }
+  } catch(e){
+    document.getElementById('identity-grid').innerHTML =
+      '<div style="color:var(--amber);font-family:var(--fmono);font-size:10px;grid-column:1/-1;text-align:center;padding:20px;">Watchdog offline — run burncrow_watchdog.py to see full identity</div>';
+  }
+}
+
+// ── FILE DROP / UPLOAD ──
+async function handleDrop(event){
+  event.preventDefault();
+  document.getElementById('upload-zone').classList.remove('dragover');
+  const files = [...event.dataTransfer.files];
+  await deployFiles(files);
+}
+
+async function handleFileInput(input){
+  await deployFiles([...input.files]);
+  input.value = '';
+}
+
+async function deployFiles(files){
+  for(const file of files){
+    if(!file.name.startsWith('burncrow_') || (!file.name.endsWith('.html') && !file.name.endsWith('.py'))){
+      toast(`⚠ Skipped: ${file.name} (must be burncrow_*.html or *.py)`, 'warn');
+      continue;
+    }
+    toast(`↑ Uploading: ${file.name}...`, 'ok', 10000);
+
+    // Save to a temp location via the deploy server, then watchdog picks it up
+    // Since we can't directly write to filesystem from browser, we use the
+    // deploy server's /exec endpoint to write the file
+    const reader = new FileReader();
+    reader.onload = async (e)=>{
+      const content = e.target.result;
+      const DEPLOY = `${window.location.protocol}//${window.location.hostname}:7800`;
+      // Write via deploy server exec
+      const b64 = btoa(unescape(encodeURIComponent(content)));
+      try{
+        const r = await fetch(`${DEPLOY}/exec`,{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({cmd: `python3 -c "import base64; open('${file.name.includes('.py')?'/home/'+location.hostname.split('.')[0]+'/oracle/':'/home/'+location.hostname.split('.')[0]+'/oracle/static/'}${file.name}','w').write(base64.b64decode('${b64}'.replace(/[^A-Za-z0-9+/=]/g,'')).decode('utf-8',errors='replace'))"; echo "DEPLOYED: ${file.name}"`}),
+          signal: AbortSignal.timeout(30000)
+        });
+        const d = await r.json();
+        toast(`✓ DEPLOYED: ${file.name}`, 'ok');
+        setTimeout(loadState, 1000);
+        setTimeout(loadFiles, 2000);
+      } catch(deployErr){
+        // Fallback: direct download to correct location message
+        const url = URL.createObjectURL(new Blob([content], {type:'text/html'}));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`↓ Downloaded. Copy to ~/oracle/static/${file.name} in WSL`, 'warn', 8000);
+      }
+    };
+    reader.readAsText(file);
+  }
+}
+
+// ── AUTO REFRESH ──
+loadState();
+setInterval(loadState, 10000);
+
+// ── KEYBOARD SHORTCUT ──
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') document.getElementById('edit-panel').classList.remove('open');
+});
+</script>
+</body>
+</html>

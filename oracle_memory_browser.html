@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORACLE DNA — Evolutionary Memory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --void:    #04060d;
+    --deep:    #080d1a;
+    --shell:   #0e1525;
+    --wall:    #172035;
+    --edge:    #1e2d47;
+    --pulse:   #00ffe0;
+    --dim-p:   rgba(0,255,224,0.12);
+    --nerve:   #a78bfa;
+    --dim-n:   rgba(167,139,250,0.12);
+    --blood:   #f87171;
+    --gold:    #fbbf24;
+    --green:   #34d399;
+    --text:    #94a3b8;
+    --bright:  #e2e8f0;
+    --white:   #f8fafc;
+  }
+
+  * { box-sizing:border-box; margin:0; padding:0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--void);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,224,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,224,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 10%, rgba(167,139,250,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 90%, rgba(0,255,224,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Layout */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: 60px 1fr;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Top bar */
+  .topbar {
+    grid-column: 1 / -1;
+    background: rgba(8,13,26,0.95);
+    border-bottom: 1px solid var(--edge);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+
+  .topbar-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pulse);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-logo::before {
+    content: '◈';
+    animation: spinLogo 6s linear infinite;
+  }
+
+  @keyframes spinLogo {
+    0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; }
+  }
+
+  .topbar-pills {
+    display: flex;
+    gap: 6px;
+    margin-left: 8px;
+  }
+
+  .pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-green { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+  .pill-blue  { background: var(--dim-p); color: var(--pulse); border: 1px solid rgba(0,255,224,0.2); }
+  .pill-purple{ background: var(--dim-n); color: var(--nerve); border: 1px solid rgba(167,139,250,0.2); }
+
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .topbar-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--edge);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .topbar-btn:hover { border-color: var(--pulse); color: var(--pulse); }
+
+  /* Sidebar */
+  .sidebar {
+    background: rgba(8,13,26,0.8);
+    border-right: 1px solid var(--edge);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--edge);
+  }
+
+  .sidebar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--text);
+    opacity: 0.5;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text); }
+  .stat-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pulse);
+  }
+
+  .mini-bar {
+    height: 2px;
+    background: var(--edge);
+    border-radius: 1px;
+    margin-top: 2px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pulse), var(--nerve));
+    border-radius: 1px;
+    width: 0;
+    transition: width 1s ease;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+    color: var(--text);
+    border: 1px solid transparent;
+  }
+
+  .nav-tab:hover { background: var(--shell); color: var(--bright); }
+  .nav-tab.active { background: var(--dim-p); color: var(--pulse); border-color: rgba(0,255,224,0.2); }
+
+  .nav-tab .tab-icon { font-size: 14px; width: 20px; text-align: center; }
+  .nav-tab .tab-count { margin-left: auto; font-family: 'Space Mono', monospace; font-size: 10px; background: var(--wall); border-radius: 10px; padding: 1px 7px; color: var(--nerve); }
+
+  /* Main content */
+  .main {
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Panel cards */
+  .panel {
+    background: var(--shell);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .panel.active { display: block; }
+
+  .panel-head {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--edge);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .panel-head p {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .panel-head .ph-icon { font-size: 20px; }
+
+  .panel-body { padding: 24px; }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--pulse), var(--nerve), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 24px;
+    cursor: pointer;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -23px;
+    top: 5px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--shell);
+    border: 2px solid var(--edge);
+    transition: all 0.2s;
+  }
+
+  .timeline-item:hover::before { border-color: var(--pulse); background: var(--dim-p); }
+  .timeline-item.session::before { border-color: var(--nerve); }
+  .timeline-item.zip::before { border-color: var(--gold); }
+  .timeline-item.milestone::before { border-color: var(--green); background: rgba(52,211,153,0.2); }
+
+  .tl-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .tl-type {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .tl-type-session   { background: var(--dim-n); color: var(--nerve); border: 1px solid rgba(167,139,250,0.2); }
+  .tl-type-zip       { background: rgba(251,191,36,0.1); color: var(--gold); border: 1px solid rgba(251,191,36,0.2); }
+  .tl-type-file      { background: var(--dim-p); color: var(--pulse); border: 1px solid rgba(0,255,224,0.2); }
+  .tl-type-milestone { background: rgba(52,211,153,0.1); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+
+  .tl-title {
+    font-size: 13px;
+    color: var(--bright);
+    font-weight: 500;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .tl-detail { font-size: 11px; color: var(--text); opacity: 0.7; }
+
+  /* Session browser */
+  .session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .session-card {
+    background: var(--deep);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .session-card:hover {
+    border-color: var(--nerve);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .session-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--nerve), var(--pulse));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .session-card:hover::after { opacity: 1; }
+
+  .sc-source {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--nerve);
+    margin-bottom: 6px;
+  }
+
+  .sc-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--bright);
+    margin-bottom: 8px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sc-stats {
+    display: flex;
+    gap: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    opacity: 0.6;
+  }
+
+  /* Search bar */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--deep);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--bright);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+  }
+
+  .search-bar input::placeholder { color: var(--text); opacity: 0.4; }
+
+  .search-icon { color: var(--text); opacity: 0.4; font-size: 14px; }
+
+  /* Knowledge seeds */
+  .seed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .seed-item {
+    background: var(--deep);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 100px 1fr 60px;
+    gap: 12px;
+    align-items: center;
+    transition: border-color 0.15s;
+  }
+
+  .seed-item:hover { border-color: var(--nerve); }
+
+  .seed-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .seed-type-concept     { color: var(--pulse); }
+  .seed-type-intention   { color: var(--gold); }
+  .seed-type-architecture{ color: var(--nerve); }
+  .seed-type-lesson      { color: var(--green); }
+  .seed-type-pattern     { color: var(--blood); }
+
+  .seed-content {
+    font-size: 12px;
+    color: var(--bright);
+    line-height: 1.5;
+  }
+
+  .seed-conf {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    text-align: right;
+  }
+
+  /* Code explorer */
+  .file-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .file-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text);
+    opacity: 0.5;
+    border-bottom: 1px solid var(--edge);
+  }
+
+  .file-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(30,45,71,0.5);
+    color: var(--text);
+  }
+
+  .file-table tr:hover td { background: var(--deep); color: var(--bright); }
+
+  .file-table .fname { color: var(--bright); font-weight: 500; }
+  .file-table .lang-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--dim-n);
+    color: var(--nerve);
+    border: 1px solid rgba(167,139,250,0.2);
+  }
+
+  /* Overview cards */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .overview-grid { grid-template-columns: repeat(2, 1fr); }
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+
+  .ov-card {
+    background: var(--deep);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .ov-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--pulse);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .ov-label { font-size: 11px; color: var(--text); }
+
+  /* File type bars */
+  .type-bars { display: flex; flex-direction: column; gap: 8px; }
+
+  .type-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .type-bar-label { width: 80px; color: var(--text); font-family: 'Space Mono', monospace; font-size: 10px; }
+  .type-bar-track { flex: 1; height: 6px; background: var(--edge); border-radius: 3px; overflow: hidden; }
+  .type-bar-fill  { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--pulse), var(--nerve)); transition: width 1s ease; }
+  .type-bar-count { width: 40px; text-align: right; color: var(--nerve); font-family: 'Space Mono', monospace; font-size: 10px; }
+
+  /* Loading state */
+  .loading-state {
+    text-align: center;
+    padding: 60px;
+    color: var(--text);
+    opacity: 0.5;
+  }
+
+  .loading-state .l-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.95); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 2px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--dim-n);
+    border: 1px solid rgba(167,139,250,0.15);
+    color: var(--nerve);
+    margin-right: 3px;
+    margin-bottom: 3px;
+  }
+
+  .empty { text-align: center; padding: 40px; color: var(--text); opacity: 0.4; font-size: 13px; }
+
+  .highlight { color: var(--pulse); font-weight: 600; }
+
+  .refresh-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    opacity: 0.4;
+    text-align: center;
+    padding: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-logo">BURNCROW DNA</div>
+    <div class="topbar-pills">
+      <span class="pill pill-green" id="pillSessions">⬡ 0 sessions</span>
+      <span class="pill pill-blue"  id="pillArtifacts">◈ 0 artifacts</span>
+      <span class="pill pill-purple" id="pillSeeds">◉ 0 seeds</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" onclick="loadData()">⟳ Refresh</button>
+      <button class="topbar-btn" onclick="window.location='/static/oracle_chat_collector.html'" style="color:var(--pulse); border-color:rgba(0,255,224,0.3)">＋ Add Sessions</button>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Oracle Vitals</div>
+      <div class="stat-row"><span class="stat-label">Sessions</span><span class="stat-val" id="sbSessions">—</span></div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="sbSessionsBar" style="width:0%"></div></div>
+      <div class="stat-row" style="margin-top:8px"><span class="stat-label">Artifacts</span><span class="stat-val" id="sbArtifacts">—</span></div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="sbArtifactsBar" style="width:0%"></div></div>
+      <div class="stat-row" style="margin-top:8px"><span class="stat-label">Code files</span><span class="stat-val" id="sbCode">—</span></div>
+      <div class="stat-row" style="margin-top:8px"><span class="stat-label">Knowledge seeds</span><span class="stat-val" id="sbSeeds">—</span></div>
+    </div>
+
+    <div class="nav-tabs">
+      <div class="nav-tab active" data-panel="overview" onclick="switchPanel(this)">
+        <span class="tab-icon">🧬</span> Overview
+      </div>
+      <div class="nav-tab" data-panel="timeline" onclick="switchPanel(this)">
+        <span class="tab-icon">⏳</span> Evolution Timeline
+        <span class="tab-count" id="tcTimeline">0</span>
+      </div>
+      <div class="nav-tab" data-panel="sessions" onclick="switchPanel(this)">
+        <span class="tab-icon">💬</span> Chat Sessions
+        <span class="tab-count" id="tcSessions">0</span>
+      </div>
+      <div class="nav-tab" data-panel="seeds" onclick="switchPanel(this)">
+        <span class="tab-icon">🌱</span> Knowledge Seeds
+        <span class="tab-count" id="tcSeeds">0</span>
+      </div>
+      <div class="nav-tab" data-panel="code" onclick="switchPanel(this)">
+        <span class="tab-icon">⚡</span> Code Library
+        <span class="tab-count" id="tcCode">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="mainContent">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="panel-head">
+        <span class="ph-icon">🧬</span>
+        <div>
+          <h2>Evolutionary Overview</h2>
+          <p>The oracle's complete genetic history — every file, conversation, and lesson absorbed</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="overview-grid" id="overviewCards">
+          <div class="ov-card"><div class="ov-val" id="ovSessions">—</div><div class="ov-label">Chat Sessions</div></div>
+          <div class="ov-card"><div class="ov-val" id="ovMessages">—</div><div class="ov-label">Messages</div></div>
+          <div class="ov-card"><div class="ov-val" id="ovArtifacts">—</div><div class="ov-label">Artifacts</div></div>
+          <div class="ov-card"><div class="ov-val" id="ovSeeds">—</div><div class="ov-label">Knowledge Seeds</div></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+          <div>
+            <div style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.2em; color:var(--text); opacity:0.5; text-transform:uppercase; margin-bottom:12px;">File Type Distribution</div>
+            <div class="type-bars" id="typeBars"></div>
+          </div>
+          <div>
+            <div style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.2em; color:var(--text); opacity:0.5; text-transform:uppercase; margin-bottom:12px;">Recent Activity</div>
+            <div id="recentActivity"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px; background:var(--deep); border:1px solid var(--edge); border-radius:8px; padding:20px;">
+          <div style="font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.2em; color:var(--pulse); opacity:0.8; text-transform:uppercase; margin-bottom:12px;">◈ Oracle Intention</div>
+          <div id="intentionText" style="font-size:14px; color:var(--bright); line-height:1.7;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="panel" id="panel-timeline">
+      <div class="panel-head">
+        <span class="ph-icon">⏳</span>
+        <div>
+          <h2>Evolution Timeline</h2>
+          <p>Every file absorbed, every session added, every milestone in the oracle's development</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="timeline" id="timelineContent">
+          <div class="loading-state"><div class="l-icon">⏳</div><div>Loading timeline...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="panel" id="panel-sessions">
+      <div class="panel-head">
+        <span class="ph-icon">💬</span>
+        <div>
+          <h2>Chat Sessions</h2>
+          <p>Every conversation with every LLM — the oracle's spoken memory</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Search sessions by title, source, or topic..."
+                 oninput="filterSessions(this.value)">
+        </div>
+        <div class="session-grid" id="sessionGrid">
+          <div class="loading-state"><div class="l-icon">💬</div><div>Loading sessions...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEEDS -->
+    <div class="panel" id="panel-seeds">
+      <div class="panel-head">
+        <span class="ph-icon">🌱</span>
+        <div>
+          <h2>Knowledge Seeds</h2>
+          <p>Concepts, intentions, and lessons extracted from every conversation — the oracle's wisdom</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="seed-list" id="seedList">
+          <div class="loading-state"><div class="l-icon">🌱</div><div>Loading seeds...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODE -->
+    <div class="panel" id="panel-code">
+      <div class="panel-head">
+        <span class="ph-icon">⚡</span>
+        <div>
+          <h2>Code Library</h2>
+          <p>Every script, module, and configuration file ever seen by the oracle</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <table class="file-table" id="codeTable">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Language</th>
+              <th>Source</th>
+              <th>Functions</th>
+              <th>Absorbed</th>
+            </tr>
+          </thead>
+          <tbody id="codeTableBody">
+            <tr><td colspan="5" style="text-align:center; padding:40px; color:var(--text); opacity:0.4">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+let dnaState = null;
+let allSessions = [];
+
+// ── Panel navigation ─────────────────────────────────────────────────────
+function switchPanel(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById(`panel-${tab.dataset.panel}`).classList.add('active');
+}
+
+// ── Data loading ─────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const res = await fetch('/static/oracle_dna_state.json?t=' + Date.now());
+    if (!res.ok) throw new Error('not found');
+    dnaState = await res.json();
+    renderAll();
+  } catch(e) {
+    // No DNA state yet — show empty state with instructions
+    renderEmpty();
+  }
+}
+
+function renderEmpty() {
+  const t = dnaState?.totals || {sessions:0, messages:0, artifacts:0, knowledge_seeds:0};
+  document.getElementById('ovSessions').textContent = '0';
+  document.getElementById('ovMessages').textContent = '0';
+  document.getElementById('ovArtifacts').textContent = '0';
+  document.getElementById('ovSeeds').textContent = '0';
+  document.getElementById('intentionText').innerHTML = `
+    <span style="color:var(--text); opacity:0.6">The oracle's DNA has not been initialized yet.</span><br><br>
+    Run in WSL to begin absorption:<br>
+    <code style="background:var(--shell); color:var(--pulse); padding:8px 12px; display:inline-block; border-radius:4px; margin-top:8px; font-family:'Space Mono',monospace; font-size:12px;">
+      python3 ~/oracle/oracle_memory_absorber.py
+    </code>
+  `;
+}
+
+function renderAll() {
+  if (!dnaState) return renderEmpty();
+  const t = dnaState.totals;
+
+  // Topbar pills
+  document.getElementById('pillSessions').textContent = `⬡ ${t.sessions} sessions`;
+  document.getElementById('pillArtifacts').textContent = `◈ ${t.artifacts} artifacts`;
+  document.getElementById('pillSeeds').textContent = `◉ ${t.knowledge_seeds} seeds`;
+
+  // Sidebar stats
+  document.getElementById('sbSessions').textContent = t.sessions;
+  document.getElementById('sbArtifacts').textContent = t.artifacts;
+  document.getElementById('sbCode').textContent = t.code_files;
+  document.getElementById('sbSeeds').textContent = t.knowledge_seeds;
+
+  // Tab counts
+  document.getElementById('tcTimeline').textContent = dnaState.timeline?.length || 0;
+  document.getElementById('tcSessions').textContent = t.sessions;
+  document.getElementById('tcSeeds').textContent = t.knowledge_seeds;
+  document.getElementById('tcCode').textContent = t.code_files;
+
+  // Overview cards
+  document.getElementById('ovSessions').textContent = fmt(t.sessions);
+  document.getElementById('ovMessages').textContent = fmt(t.messages);
+  document.getElementById('ovArtifacts').textContent = fmt(t.artifacts);
+  document.getElementById('ovSeeds').textContent = fmt(t.knowledge_seeds);
+
+  // File type bars
+  const ftDiv = document.getElementById('typeBars');
+  const ft = dnaState.file_types || {};
+  const maxFt = Math.max(1, ...Object.values(ft));
+  const sorted = Object.entries(ft).sort((a,b) => b[1]-a[1]).slice(0,8);
+  ftDiv.innerHTML = sorted.map(([type, count]) => `
+    <div class="type-bar-row">
+      <div class="type-bar-label">${type}</div>
+      <div class="type-bar-track"><div class="type-bar-fill" style="width:${count/maxFt*100}%"></div></div>
+      <div class="type-bar-count">${count}</div>
+    </div>
+  `).join('');
+
+  // Recent activity
+  const ra = document.getElementById('recentActivity');
+  const recent = (dnaState.timeline || []).slice(0,8);
+  ra.innerHTML = recent.map(e => `
+    <div style="display:flex; gap:8px; margin-bottom:8px; align-items:flex-start;">
+      <span style="font-size:10px; color:var(--text); opacity:0.4; white-space:nowrap; margin-top:2px;">${(e.time||'').substring(0,10)}</span>
+      <span style="font-size:11px; color:var(--bright); line-height:1.4">${escHtml(e.description||'').substring(0,60)}</span>
+    </div>
+  `).join('') || '<div class="empty">No activity yet</div>';
+
+  // Intention
+  renderIntention();
+
+  // Timeline
+  renderTimeline();
+
+  // Sessions
+  allSessions = dnaState.recent_sessions || [];
+  renderSessions(allSessions);
+
+  // Seeds
+  renderSeeds();
+}
+
+function renderIntention() {
+  const seeds = (dnaState.key_seeds || []).filter(s => s.type === 'intention').slice(0,3);
+  const el = document.getElementById('intentionText');
+  if (!seeds.length) {
+    el.innerHTML = '<span style="color:var(--text); opacity:0.5">No intentions extracted yet. Run the absorber to seed the oracle\'s memory.</span>';
+    return;
+  }
+  el.innerHTML = seeds.map(s =>
+    `<div style="margin-bottom:12px; padding-left:12px; border-left:2px solid var(--pulse);">${escHtml(s.content)}</div>`
+  ).join('');
+}
+
+function renderTimeline() {
+  const tl = document.getElementById('timelineContent');
+  const events = dnaState.timeline || [];
+  if (!events.length) {
+    tl.innerHTML = '<div class="empty">No events yet</div>';
+    return;
+  }
+
+  const typeClass = {
+    session_added: 'session', zip_unpacked: 'zip',
+    file_absorbed: '', milestone: 'milestone'
+  };
+  const typePill = {
+    session_added: 'tl-type-session', zip_unpacked: 'tl-type-zip',
+    file_absorbed: 'tl-type-file', milestone: 'tl-type-milestone'
+  };
+
+  tl.innerHTML = events.map(e => {
+    let detail = '';
+    try {
+      const d = JSON.parse(e.detail || '{}');
+      if (d.messages) detail = `${d.messages} messages · ${d.words?.toLocaleString() || 0} words`;
+      else if (d.new !== undefined) detail = `${d.new} new files · ${d.skipped || 0} known`;
+      else if (d.tags) detail = d.tags.slice(0,4).join(', ');
+    } catch(err) {}
+
+    return `
+      <div class="timeline-item ${typeClass[e.type]||''}">
+        <div class="tl-time">${(e.time||'').replace('T',' ').substring(0,16)}</div>
+        <div><span class="tl-type ${typePill[e.type]||'tl-type-file'}">${(e.type||'').replace('_',' ')}</span></div>
+        <div class="tl-title">${escHtml((e.description||'').substring(0,100))}</div>
+        ${detail ? `<div class="tl-detail">${escHtml(detail)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSessions(sessions) {
+  const grid = document.getElementById('sessionGrid');
+  if (!sessions.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No sessions absorbed yet. Drop conversation files into ~/oracle/ and run the absorber, or use the Chat Collector.</div>';
+    return;
+  }
+  grid.innerHTML = sessions.map(s => `
+    <div class="session-card">
+      <div class="sc-source">${s.source || 'unknown'}</div>
+      <div class="sc-title">${escHtml(s.title||'Untitled')}</div>
+      <div class="sc-stats">
+        <span>${s.message_count||0} msgs</span>
+        <span>${(s.word_count||0).toLocaleString()} words</span>
+        <span>${(s.started_at||'').substring(0,10)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterSessions(query) {
+  if (!query.trim()) { renderSessions(allSessions); return; }
+  const q = query.toLowerCase();
+  const filtered = allSessions.filter(s =>
+    (s.title||'').toLowerCase().includes(q) ||
+    (s.source||'').toLowerCase().includes(q)
+  );
+  renderSessions(filtered);
+}
+
+function renderSeeds() {
+  const list = document.getElementById('seedList');
+  const seeds = dnaState.key_seeds || [];
+  if (!seeds.length) {
+    list.innerHTML = '<div class="empty">No seeds extracted yet</div>';
+    return;
+  }
+  list.innerHTML = seeds.map(s => `
+    <div class="seed-item">
+      <span class="seed-type seed-type-${s.type}">${s.type}</span>
+      <div class="seed-content">${escHtml((s.content||'').substring(0,200))}</div>
+      <div class="seed-conf">${Math.round((s.confidence||0)*100)}%</div>
+    </div>
+  `).join('');
+}
+
+// ── Utils ────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if (n >= 1000) return (n/1000).toFixed(1)+'k';
+  return String(n);
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────
+loadData();
+// Auto-refresh every 60s
+setInterval(loadData, 60000);
+</script>
+
+</body>
+</html>

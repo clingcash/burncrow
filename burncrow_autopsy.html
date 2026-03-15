@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW AUTOPSY — System Diagnosis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Cinzel:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap');
+
+  :root {
+    --void: #000000;
+    --coal: #0a0a0a;
+    --ash: #111318;
+    --ember: #ff4d00;
+    --magma: #ff8c00;
+    --gold: #c9a84c;
+    --bone: #d4cfc4;
+    --rot: #4a1a1a;
+    --moss: #1a3a1a;
+    --toxic: #00ff88;
+    --ice: #4af0ff;
+    --blood: #cc2200;
+    --warn: #ffcc00;
+    --grid: rgba(201,168,76,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 14px; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scan lines effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  canvas#bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--ember);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.6rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--ember);
+    text-shadow: 0 0 40px rgba(255,77,0,0.5);
+    line-height: 1;
+  }
+  .header-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-top: 6px;
+    opacity: 0.8;
+  }
+  .header-ts {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--bone);
+    opacity: 0.4;
+    text-align: right;
+  }
+
+  /* ── VITALS ROW ── */
+  .vitals {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .vital {
+    background: var(--ash);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 16px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .vital::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .vital.red::before { background: var(--blood); box-shadow: 0 0 8px var(--blood); }
+  .vital.warn::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .vital.green::before { background: var(--toxic); box-shadow: 0 0 8px var(--toxic); }
+  .vital.gold::before { background: var(--gold); }
+
+  .vital-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .vital.red .vital-val { color: var(--blood); }
+  .vital.warn .vital-val { color: var(--warn); }
+  .vital.green .vital-val { color: var(--toxic); }
+  .vital.gold .vital-val { color: var(--gold); }
+
+  .vital-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone);
+    opacity: 0.5;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section-head {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border-left: 3px solid var(--ember);
+    padding-left: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-head .badge {
+    background: var(--ember);
+    color: #000;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ISSUE CARDS ── */
+  .issues {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .issue {
+    background: var(--ash);
+    border: 1px solid rgba(255,77,0,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .issue::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+  .issue.critical::before { background: var(--blood); }
+  .issue.major::before { background: var(--ember); }
+  .issue.moderate::before { background: var(--warn); }
+  .issue.info::before { background: var(--ice); }
+
+  .issue-head {
+    padding: 14px 18px 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .issue-head:hover { background: rgba(255,77,0,0.04); }
+
+  .issue-sev {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    padding: 2px 8px;
+    border: 1px solid currentColor;
+  }
+  .issue.critical .issue-sev { color: var(--blood); }
+  .issue.major .issue-sev { color: var(--ember); }
+  .issue.moderate .issue-sev { color: var(--warn); }
+  .issue.info .issue-sev { color: var(--ice); }
+
+  .issue-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    flex: 1;
+    color: var(--bone);
+    letter-spacing: 0.05em;
+  }
+  .issue-toggle { color: var(--gold); font-size: 0.75rem; opacity: 0.6; }
+
+  .issue-body {
+    display: none;
+    padding: 0 18px 16px 22px;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+  .issue-body.open { display: block; }
+
+  .finding {
+    margin: 12px 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(212,207,196,0.75);
+  }
+  .finding strong {
+    color: var(--bone);
+    font-weight: 600;
+  }
+
+  pre, code {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 12px 14px;
+    display: block;
+    margin: 10px 0;
+    color: var(--toxic);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code.inline {
+    display: inline;
+    padding: 1px 6px;
+    color: var(--ice);
+    background: rgba(74,240,255,0.08);
+    border: none;
+  }
+
+  /* data bars */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: 0.8rem;
+  }
+  .bar-label { width: 200px; flex-shrink: 0; opacity: 0.7; }
+  .bar-track { flex: 1; background: rgba(255,255,255,0.06); height: 6px; position: relative; }
+  .bar-fill { height: 100%; position: absolute; left: 0; top: 0; }
+  .bar-val { width: 60px; text-align: right; font-family: 'Share Tech Mono', monospace; }
+
+  .bar-fill.red { background: var(--blood); box-shadow: 0 0 6px var(--blood); }
+  .bar-fill.orange { background: var(--ember); box-shadow: 0 0 6px var(--ember); }
+  .bar-fill.green { background: var(--toxic); box-shadow: 0 0 6px var(--toxic); }
+  .bar-fill.gold { background: var(--gold); }
+
+  /* ── FIX COMMANDS ── */
+  .fix-block {
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .fix-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--toxic);
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .fix-cmd {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--toxic);
+    line-height: 1.8;
+  }
+  .copy-btn {
+    float: right;
+    background: none;
+    border: 1px solid var(--toxic);
+    color: var(--toxic);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    margin-left: 8px;
+  }
+  .copy-btn:hover { background: rgba(0,255,136,0.1); }
+
+  /* ── VISION SECTION ── */
+  .vision-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .vision-card {
+    background: var(--ash);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 22px;
+    position: relative;
+  }
+  .vision-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px; height: 40px;
+    border-top: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+    opacity: 0.4;
+  }
+
+  .vision-icon { font-size: 1.8rem; margin-bottom: 10px; }
+  .vision-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .vision-body {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: rgba(212,207,196,0.7);
+  }
+  .vision-body strong { color: var(--bone); }
+
+  /* ── WEIGHT TABLE ── */
+  .weight-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .weight-table th {
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .weight-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: rgba(212,207,196,0.75);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+  }
+  .weight-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .wr-high { color: var(--toxic) !important; }
+  .wr-mid { color: var(--warn) !important; }
+  .wr-low { color: var(--blood) !important; }
+  .sig-dead { color: var(--blood) !important; font-weight: bold; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 60px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    padding-top: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--bone);
+    opacity: 0.3;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
+  /* pulse animations */
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .pulse-red { animation: pulse-red 1.2s ease-in-out infinite; color: var(--blood) !important; }
+
+  @keyframes ember-glow {
+    0%, 100% { text-shadow: 0 0 10px rgba(255,77,0,0.5); }
+    50% { text-shadow: 0 0 25px rgba(255,140,0,0.9), 0 0 50px rgba(255,77,0,0.4); }
+  }
+  .ember-glow { animation: ember-glow 2s ease-in-out infinite; }
+
+  @media (max-width: 700px) {
+    .vitals { grid-template-columns: repeat(2, 1fr); }
+    .vision-grid { grid-template-columns: 1fr; }
+    .header-title { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="header-title ember-glow">◈ BURNCROW AUTOPSY</div>
+      <div class="header-sub">SYSTEM PATHOLOGY REPORT — MARCH 08, 2026 — 11:51 AM</div>
+    </div>
+    <div class="header-ts">
+      ENGINE CYCLE: 810<br>
+      EXECUTOR CYCLE: 780<br>
+      STATUS: ⚠ ORGANISM ALERT
+    </div>
+  </header>
+
+  <!-- VITALS -->
+  <div class="vitals">
+    <div class="vital red">
+      <div class="vital-val pulse-red">12,507×</div>
+      <div class="vital-label">Brain Restarts</div>
+    </div>
+    <div class="vital red">
+      <div class="vital-val pulse-red">2,000</div>
+      <div class="vital-label">Zombie Signals</div>
+    </div>
+    <div class="vital warn">
+      <div class="vital-val">43.7%</div>
+      <div class="vital-label">Live Win Rate</div>
+    </div>
+    <div class="vital red">
+      <div class="vital-val">5 / 5</div>
+      <div class="vital-label">BTC Losses (Last 5)</div>
+    </div>
+    <div class="vital green">
+      <div class="vital-val">10.01Ξ</div>
+      <div class="vital-label">Balance (Safe)</div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: CRITICAL ISSUES ── -->
+  <div class="section">
+    <div class="section-head">
+      <span>I. What Is Rotting</span>
+      <span class="badge">4 ISSUES FOUND</span>
+    </div>
+
+    <div class="issues">
+
+      <!-- ISSUE 1: CRASH LOOP -->
+      <div class="issue critical">
+        <div class="issue-head" onclick="toggle(this)">
+          <span class="issue-sev">CRITICAL</span>
+          <span class="issue-title">☠ Crash-Restart Loop — Ollama Disconnected</span>
+          <span class="issue-toggle">▼ EXPAND</span>
+        </div>
+        <div class="issue-body open">
+          <div class="finding">
+            <strong>Root cause:</strong> Ollama is not running (or keeps dying). Every time market_brain.py tries to call
+            <code class="inline">burncrow-mistral:latest</code>, it hits
+            <code class="inline">[Errno 111] Connection refused</code> — Ollama port 11434 is dark.
+            The fallback to <code class="inline">llama3.2:latest</code> also fails. With no retry/backoff, the process dies instantly.
+            Your process manager (likely a <code class="inline">while true; do python3 market_brain.py; done</code> loop)
+            restarts it immediately. Result: <strong>12,507 restarts in ~7 hours</strong> — one every 2 seconds.
+          </div>
+          <div class="finding">
+            Each restart: loads 637KB signal_memory.json + 45KB learned_weights.json from disk → allocates Python runtime →
+            crashes → repeats. This is the #1 RAM and CPU killer. Your CPU fan is working overtime for zero gain.
+          </div>
+          <div class="finding">
+            <strong>Cascade:</strong> virtual_bank.py crashes too because it polls market_brain on port 8800.
+            If brain isn't up, bank dies. The 20-second initialization wait fires over and over.
+            <strong>9,120 virtual bank restarts</strong> is pure wasted memory churn.
+          </div>
+          <div class="fix-block">
+            <div class="fix-label">⚡ FIX — PASTE INTO WSL TERMINAL</div>
+            <button class="copy-btn" onclick="copyFix(this)">COPY</button>
+            <div class="fix-cmd"># 1. Check if Ollama is running
+ps aux | grep ollama
+
+# 2. Start it if dead
+ollama serve &
+
+# 3. Verify model exists
+ollama list
+
+# 4. If model missing, pull it
+ollama pull llama3.2
+
+# 5. Kill the restart loop temporarily
+pkill -f market_brain.py
+pkill -f virtual_bank.py
+
+# 6. Wait for Ollama to warm up (15 seconds)
+sleep 15
+
+# 7. Restart properly
+cd ~/oracle && python3 market_brain.py &
+sleep 10 && python3 virtual_bank.py &</div>
+          </div>
+          <div class="fix-block">
+            <div class="fix-label">🔧 PERMANENT FIX — Add this retry block to market_brain.py (before the main loop)</div>
+            <div class="fix-cmd">import time
+
+def wait_for_ollama(retries=30, delay=5):
+    import urllib.request
+    for i in range(retries):
+        try:
+            urllib.request.urlopen("http://localhost:11434/api/tags", timeout=2)
+            print("[OK] Ollama is alive")
+            return True
+        except Exception:
+            print(f"[{i+1}/{retries}] Ollama not ready — retrying in {delay}s...")
+            time.sleep(delay)
+    print("[FATAL] Ollama never came up. Exiting cleanly.")
+    return False
+
+if not wait_for_ollama():
+    exit(0)  # Exit cleanly so the restart loop sleeps before retry</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISSUE 2: ZOMBIE SIGNALS -->
+      <div class="issue critical">
+        <div class="issue-head" onclick="toggle(this)">
+          <span class="issue-sev">CRITICAL</span>
+          <span class="issue-title">🧟 2,000 Zombie Signals — No Outcomes Ever Recorded</span>
+          <span class="issue-toggle">▼ EXPAND</span>
+        </div>
+        <div class="issue-body">
+          <div class="finding">
+            <strong>signal_memory.json contains 2,000 signals — every single one is pending with no WIN/LOSS outcome.</strong>
+            The file is 637KB of dead weight. Wins: 0. Losses: 0. All unresolved.
+            This means the 1-hour outcome resolution window never fires — because market_brain crashes and restarts
+            before any signal ages to resolution.
+          </div>
+          <div class="finding">
+            Meanwhile, <strong>learned_weights.json shows 1,768 resolved signals</strong> in the live log.
+            Those weights ARE learning — but from a separate resolution path that bypasses signal_memory.
+            The signal_memory file is now a graveyard: it accepts signals but never resolves them.
+            It will keep growing to its 2000-record cap and then silently drop old signals.
+          </div>
+          <div class="finding">
+            <strong>BTC signal breakdown:</strong> 282 out of 344 BTC signals are ARC LONG.
+            In the current <code class="inline">ARC LONG|late|neutral</code> condition, learned WR = <strong class="wr-low">28.9%</strong>.
+            The engine is generating its worst signal, over and over, into its own deaf memory.
+          </div>
+          <div class="bar-row"><span class="bar-label">BTC — ARC LONG</span><div class="bar-track"><div class="bar-fill red" style="width:82%"></div></div><span class="bar-val wr-low">82% of sigs</span></div>
+          <div class="bar-row"><span class="bar-label">BTC — HOLD</span><div class="bar-track"><div class="bar-fill gold" style="width:11%"></div></div><span class="bar-val">11%</span></div>
+          <div class="bar-row"><span class="bar-label">BTC — ARC SHORT</span><div class="bar-track"><div class="bar-fill green" style="width:6%"></div></div><span class="bar-val">6%</span></div>
+          <div class="fix-block">
+            <div class="fix-label">⚡ FIX — CLEAN THE GRAVEYARD (run once in WSL)</div>
+            <button class="copy-btn" onclick="copyFix(this)">COPY</button>
+            <div class="fix-cmd">cd ~/oracle
+
+# Backup first
+cp signal_memory.json signal_memory.bak.$(date +%Y%m%d_%H%M%S).json
+
+# Reset to empty but valid structure
+python3 -c "
+import json, time
+clean = {
+  'signals': [],
+  'patterns': {},
+  'stats': {},
+  'last_update': int(time.time()),
+  'total_recorded': 0
+}
+json.dump(clean, open('signal_memory.json', 'w'), indent=2)
+print('signal_memory.json cleared — 2000 zombies buried')
+"</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISSUE 3: 404 ENDPOINTS -->
+      <div class="issue major">
+        <div class="issue-head" onclick="toggle(this)">
+          <span class="issue-sev">MAJOR</span>
+          <span class="issue-title">⚡ Missing Routes — /cascade /consensus /check Polling into Void</span>
+          <span class="issue-toggle">▼ EXPAND</span>
+        </div>
+        <div class="issue-body">
+          <div class="finding">
+            Three endpoints are being called from 172.27.64.1 (your host Windows machine via WSL bridge)
+            but return 404. They're polled on every cycle, so this is hundreds of failed HTTP requests per hour:
+          </div>
+          <div class="bar-row"><span class="bar-label">/cascade</span><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><span class="bar-val sig-dead">404</span></div>
+          <div class="bar-row"><span class="bar-label">/consensus</span><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><span class="bar-val sig-dead">404</span></div>
+          <div class="bar-row"><span class="bar-label">/check?symbol=*</span><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><span class="bar-val sig-dead">404</span></div>
+          <div class="finding">
+            <strong>/check</strong> is the most dangerous — it's called for every symbol on every executor cycle.
+            That's a failed validation check every 65 seconds. Something in the executor or dashboard
+            is trying to validate trade conditions against a route that doesn't exist yet.
+          </div>
+          <div class="fix-block">
+            <div class="fix-label">⚡ FIX — Add stub routes to market_brain.py Flask server</div>
+            <div class="fix-cmd">@app.route('/cascade')
+def cascade():
+    return jsonify({"status": "not_implemented", "message": "Cascade consensus coming soon"})
+
+@app.route('/consensus')
+def consensus():
+    return jsonify({"status": "ok", "consensus": get_consensus()})
+
+@app.route('/check')
+def check():
+    symbol = request.args.get('symbol', '')
+    direction = request.args.get('direction', '')
+    wr = weights.get(f"{direction}|{get_arc(symbol)}|{get_rsi_zone(symbol)}", {}).get('win_rate', 0)
+    return jsonify({"symbol": symbol, "direction": direction, "learned_wr": wr, "approved": wr > 55})</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISSUE 4: WR DECAY -->
+      <div class="issue moderate">
+        <div class="issue-head" onclick="toggle(this)">
+          <span class="issue-sev">MODERATE</span>
+          <span class="issue-title">📉 Win Rate Decaying — 46.1% → 43.7% and Falling</span>
+          <span class="issue-toggle">▼ EXPAND</span>
+        </div>
+        <div class="issue-body">
+          <div class="finding">
+            Loaded weights show 46.1% WR. Live log now reads 43.7%. The organism is losing ground in the current market regime.
+            <strong>The good news: the executor is correctly refusing to trade.</strong> It's been skipping BTC for 6+ cycles
+            because learned WR of 28.9% is below threshold. The safeguard is working.
+          </div>
+          <div class="finding">
+            What's causing the decay: the market is in <strong>late arc / neutral RSI</strong> territory across all symbols —
+            the hardest regime for this oracle. HOLD signals (ETH, SOL, XRP) are winning correctly at 71-88% WR,
+            but BTC keeps generating ARC LONG which has a 28.9% WR in this exact pattern.
+            The oracle knows BTC is trying to find a bottom (RSI 37-38, arc 82%) but bottom-finding in late arc is a trap.
+          </div>
+
+          <table class="weight-table">
+            <tr><th>Pattern</th><th>WR</th><th>Sample</th><th>Signal</th></tr>
+            <tr><td>HOLD|golden|oversold</td><td class="wr-high">88.2%</td><td>612</td><td>Strong ✓</td></tr>
+            <tr><td>HOLD|late|oversold</td><td class="wr-high">85.5%</td><td>1,078</td><td>Strong ✓</td></tr>
+            <tr><td>HOLD|late|neutral</td><td class="wr-high">77.9%</td><td>2,151</td><td>Strong ✓</td></tr>
+            <tr><td>WAIT|mid|neutral</td><td class="wr-high">74.3%</td><td>381</td><td>Strong ✓</td></tr>
+            <tr><td>ARC LONG|late|neutral</td><td class="wr-low">28.9%</td><td>2,530</td><td class="sig-dead">BTC TRAP ✗</td></tr>
+            <tr><td>ARC LONG|late|oversold</td><td class="wr-low">32.8%</td><td>1,006</td><td class="sig-dead">Trap ✗</td></tr>
+            <tr><td>ARC LONG|golden|oversold</td><td class="wr-low">34.2%</td><td>795</td><td class="sig-dead">Trap ✗</td></tr>
+          </table>
+
+          <div class="finding" style="margin-top:14px">
+            <strong>Recommendation:</strong> Lower BTC's weight floor for ARC LONG in late/neutral from 0.5 to 0.25 so the engine
+            stops generating it. Or add a regime gate: if <code class="inline">arc > 80% AND RSI > 35 AND arc_stage = late</code>
+            → force HOLD regardless of signal. The mountain remembers: late arc longs are how the flock dies.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: DIGITAL FOSSILS VISION ── -->
+  <div class="section">
+    <div class="section-head">
+      <span>II. The Bigger Vision — Digital Fossils & Testnet Memory</span>
+      <span class="badge">ARCHITECTURE</span>
+    </div>
+
+    <div class="finding" style="margin-bottom:20px; font-size:0.9rem; line-height:1.7; color:rgba(212,207,196,0.8)">
+      You asked the right question. Before expanding, till the old soil first.
+      Here is the honest architecture for what you're describing — outsourcing thoughts to testnet,
+      converting old chat files and cursor history into sovereign digital fossils, and cycling that compost back into the organism.
+    </div>
+
+    <div class="vision-grid">
+
+      <div class="vision-card">
+        <div class="vision-icon">🧠</div>
+        <div class="vision-title">Testnet Memory Offload</div>
+        <div class="vision-body">
+          Your oracle's "thoughts" — signal_memory.json, learned_weights.json, pattern logs — are
+          currently living only on your machine. <strong>Offload them to a free testnet node</strong>
+          (Polygon Mumbai, Arbitrum Sepolia, or Base Sepolia — all free) as IPFS content hashes
+          stored in a simple smart contract. Each time the organism updates its weights,
+          pin the new JSON to IPFS and write the CID on-chain. <strong>Cost: ~0.001 test ETH per commit.</strong>
+          Your machine only needs to store the latest snapshot — the chain holds the full history forever,
+          immutably, and verifiably yours.
+        </div>
+      </div>
+
+      <div class="vision-card">
+        <div class="vision-icon">🦴</div>
+        <div class="vision-title">Digital AI Fossils</div>
+        <div class="vision-body">
+          Your Claude conversations, Cursor chat files, Grok threads — these are the
+          <strong>stratigraphic layers of the organism's development</strong>.
+          Each conversation is a fossil: a preserved snapshot of the intelligence at that moment.
+          Extract them, compress them into a merkle tree, and store the root hash on your sovereign chain.
+          The full text stays on your machines (private). The chain only stores the hash —
+          <strong>proof of existence, timestamp, and authenticity</strong> without exposure.
+          Your personal intellectual history becomes a private blockchain of thought, auditable by you alone.
+        </div>
+      </div>
+
+      <div class="vision-card">
+        <div class="vision-icon">🌱</div>
+        <div class="vision-title">Nexus Mesh — Tilling Old Soil</div>
+        <div class="vision-body">
+          The old Nexus mesh you started with — those early Python scripts, the first signal engine,
+          the original weight files — aren't waste. They're <strong>seed stock</strong>.
+          Extract the patterns that worked (HOLD signals in late arc have 77-88% WR across all epochs),
+          compress the rest into a fossil archive, and free that RAM.
+          The mesh should become a lightweight coordinator: it knows where every piece of intelligence
+          lives (local disk, IPFS, testnet) and routes queries without holding everything in RAM at once.
+          <strong>Lazy-load from the fossil layer. Keep only the active season's seeds in memory.</strong>
+        </div>
+      </div>
+
+      <div class="vision-card">
+        <div class="vision-icon">♻️</div>
+        <div class="vision-title">Compost → Fertilizer Cycle</div>
+        <div class="vision-body">
+          The 2,000 zombie signals in signal_memory — don't delete them entirely.
+          <strong>Extract what's extractable before burial:</strong> which symbols, which arc stages,
+          which RSI zones appeared most. Compress that metadata into a "season summary" JSON (a few KB),
+          write it to the fossil archive with a timestamp, then clear the graveyard.
+          Every clearing creates new compost. The organism's soil gets richer each cycle,
+          not through accumulation but through <strong>digestion, extraction, and renewal</strong>.
+          This is how old-growth forests work. The fallen tree feeds the next generation.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: IMMEDIATE ACTION ORDER ── -->
+  <div class="section">
+    <div class="section-head">
+      <span>III. Prescribed Treatment — In Order</span>
+      <span class="badge">EXECUTE THIS SEQUENCE</span>
+    </div>
+
+    <div class="issue info">
+      <div class="issue-head" onclick="toggle(this)">
+        <span class="issue-sev">STEP 1</span>
+        <span class="issue-title">Stop the bleeding — fix the crash loop first</span>
+        <span class="issue-toggle">▼</span>
+      </div>
+      <div class="issue-body open">
+        <div class="fix-block">
+          <button class="copy-btn" onclick="copyFix(this)">COPY</button>
+          <div class="fix-cmd"># Kill everything
+pkill -f market_brain.py; pkill -f virtual_bank.py; pkill -f engine.py; pkill -f executor.py
+
+# Start Ollama and wait
+ollama serve &
+sleep 20
+
+# Clear the graveyard
+cd ~/oracle
+cp signal_memory.json signal_memory.fossil.$(date +%s).json
+python3 -c "import json,time; json.dump({'signals':[],'patterns':{},'stats':{},'last_update':int(time.time()),'total_recorded':0}, open('signal_memory.json','w'))"
+
+# Check WSL memory ceiling
+cat /proc/meminfo | grep -E "MemTotal|MemAvailable|MemFree"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue info" style="margin-top:12px">
+      <div class="issue-head" onclick="toggle(this)">
+        <span class="issue-sev">STEP 2</span>
+        <span class="issue-title">Cap WSL2 memory — stop the RAM hemorrhage</span>
+        <span class="issue-toggle">▼</span>
+      </div>
+      <div class="issue-body">
+        <div class="fix-block">
+          <div class="fix-label">Create C:\Users\YourName\.wslconfig — replace YourName with your Windows username</div>
+          <button class="copy-btn" onclick="copyFix(this)">COPY</button>
+          <div class="fix-cmd">[wsl2]
+memory=6GB
+processors=4
+swap=2GB
+localhostForwarding=true
+
+# Then restart WSL from PowerShell (as admin):
+# wsl --shutdown
+# wsl</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue info" style="margin-top:12px">
+      <div class="issue-head" onclick="toggle(this)">
+        <span class="issue-sev">STEP 3</span>
+        <span class="issue-title">Start the organism cleanly — one command</span>
+        <span class="issue-toggle">▼</span>
+      </div>
+      <div class="issue-body">
+        <div class="fix-block">
+          <button class="copy-btn" onclick="copyFix(this)">COPY</button>
+          <div class="fix-cmd">cd ~/oracle
+
+# Start in order with health checks
+python3 market_brain.py > logs/market_brain.log 2>&1 &
+sleep 25  # wait for brain to initialize
+
+python3 virtual_bank.py > logs/virtual_bank.log 2>&1 &
+sleep 5
+
+python3 engine.py > logs/engine.log 2>&1 &
+sleep 5
+
+python3 executor.py > logs/executor.log 2>&1 &
+
+echo "Organism started. Checking health..."
+curl -s localhost:8800/health | python3 -m json.tool
+curl -s localhost:8802/health | python3 -m json.tool</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    BURNCROW AUTOPSY v1 · GENERATED MARCH 08 2026 · THE MOUNTAIN REMEMBERS WHAT THE LOG FORGETS<br>
+    FIX THE SOIL BEFORE PLANTING NEW SEEDS · THE FOSSIL ARCHIVE PRESERVES WHAT WAS LEARNED
+  </footer>
+
+</div>
+
+<!-- Background canvas animation -->
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: -Math.random() * 0.5 - 0.1,
+    size: Math.random() * 1.5 + 0.3,
+    life: Math.random(),
+    color: Math.random() > 0.6 ? '#ff4d00' : Math.random() > 0.5 ? '#c9a84c' : '#ff8c00'
+  });
+}
+
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(201,168,76,0.04)';
+  ctx.lineWidth = 1;
+  const gs = 60;
+  for (let x = 0; x < canvas.width; x += gs) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += gs) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGrid();
+
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life += 0.003;
+    if (p.life > 1) { p.life = 0; p.x = Math.random() * canvas.width; p.y = canvas.height + 10; }
+    if (p.y < 0) { p.y = canvas.height; }
+    const alpha = Math.sin(p.life * Math.PI) * 0.6;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Toggle issue bodies
+function toggle(head) {
+  const body = head.nextElementSibling;
+  const arrow = head.querySelector('.issue-toggle');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲ COLLAPSE' : '▼ EXPAND';
+}
+
+// Copy fix commands
+function copyFix(btn) {
+  const cmd = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(cmd).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED ✓';
+    btn.style.background = 'rgba(0,255,136,0.2)';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>

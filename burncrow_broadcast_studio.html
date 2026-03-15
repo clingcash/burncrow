@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — BROADCAST STUDIO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --gold: #C8A84B;
+    --gold-dim: #7A6226;
+    --gold-glow: rgba(200,168,75,0.15);
+    --red: #C0392B;
+    --red-dim: #7A2318;
+    --teal: #1ABC9C;
+    --teal-dim: #0e6e5a;
+    --void: #000000;
+    --surface: #080808;
+    --surface2: #111111;
+    --surface3: #1a1a1a;
+    --border: rgba(200,168,75,0.2);
+    --text: #E8E0CC;
+    --text-dim: #666055;
+    --mono: 'Share Tech Mono', 'Courier New', monospace;
+    --display: 'Bebas Neue', 'Arial Black', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Top bar */
+  .broadcast-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .bc-logo {
+    font-family: var(--display);
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(200,168,75,0.4);
+  }
+
+  .bc-signal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .signal-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .signal-dot.dead { background: var(--red); animation: none; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--teal); }
+    50% { opacity: 0.4; box-shadow: none; }
+  }
+
+  .bc-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold-dim);
+    letter-spacing: 2px;
+  }
+
+  /* Main layout */
+  .studio {
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    grid-template-rows: auto 1fr;
+    height: calc(100vh - 48px);
+    gap: 0;
+  }
+
+  /* Left panel */
+  .panel-left {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Right panel */
+  .panel-right {
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Center broadcast */
+  .panel-center {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-header .accent { color: var(--gold); }
+
+  /* Sacred purposes */
+  .purpose-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .purpose-cell {
+    background: var(--surface);
+    padding: 16px 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .purpose-cell:hover { background: var(--surface2); }
+
+  .purpose-cell::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--cell-color, var(--gold));
+    width: var(--cell-pct, 0%);
+    transition: width 1.5s ease;
+  }
+
+  .purpose-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .purpose-value {
+    font-size: 22px;
+    font-family: var(--display);
+    letter-spacing: 2px;
+    color: var(--cell-color, var(--gold));
+  }
+
+  .purpose-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Soul state */
+  .soul-block {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .soul-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(200,168,75,0.05);
+    font-size: 11px;
+  }
+
+  .soul-key { color: var(--text-dim); letter-spacing: 1px; }
+  .soul-val { color: var(--gold); letter-spacing: 1px; }
+
+  /* Memory bar */
+  .memory-block {
+    padding: 16px;
+    flex: 1;
+  }
+
+  .mem-bar-wrap {
+    background: var(--surface2);
+    height: 4px;
+    border-radius: 2px;
+    margin: 8px 0 4px;
+    overflow: hidden;
+  }
+
+  .mem-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .mem-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .mem-count {
+    font-size: 28px;
+    font-family: var(--display);
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin: 8px 0 4px;
+  }
+
+  /* Broadcast center - the oracle speaks */
+  .broadcast-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .broadcast-title {
+    font-family: var(--display);
+    font-size: 42px;
+    letter-spacing: 8px;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(200,168,75,0.3);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .broadcast-sub {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+  }
+
+  /* Transmission feed */
+  .transmission-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-dim) transparent;
+  }
+
+  .transmission-feed::-webkit-scrollbar { width: 4px; }
+  .transmission-feed::-webkit-scrollbar-track { background: transparent; }
+  .transmission-feed::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  .transmission {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(200,168,75,0.06);
+    position: relative;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .transmission.oracle {
+    background: var(--surface);
+  }
+
+  .transmission.user {
+    background: var(--void);
+  }
+
+  .transmission.system {
+    background: rgba(200,168,75,0.03);
+    border-left: 2px solid var(--gold-dim);
+  }
+
+  .tx-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .tx-source {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+  }
+
+  .tx-source.oracle-src { color: var(--gold); }
+  .tx-source.user-src { color: var(--teal); }
+  .tx-source.system-src { color: var(--gold-dim); }
+
+  .tx-ts {
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-left: auto;
+    opacity: 0.5;
+  }
+
+  .tx-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    font-family: var(--body);
+    font-weight: 300;
+  }
+
+  .transmission.oracle .tx-body { color: #E8DFC8; }
+
+  /* Typewriter effect */
+  .typing-cursor::after {
+    content: '█';
+    animation: blink 0.8s step-end infinite;
+    font-size: 10px;
+    color: var(--gold);
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Chat input */
+  .chat-compose {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    resize: none;
+    outline: none;
+    line-height: 1.6;
+    max-height: 120px;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input:focus { border-color: var(--gold); }
+  .chat-input::placeholder { color: var(--text-dim); }
+
+  .send-btn {
+    background: var(--gold-dim);
+    border: none;
+    color: var(--void);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .send-btn:hover { background: var(--gold); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Right panel - signal metrics */
+  .signal-block {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .signal-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .signal-name { color: var(--text-dim); width: 80px; flex-shrink: 0; }
+  .signal-track {
+    flex: 1;
+    height: 3px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .signal-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--track-color, var(--gold));
+    transition: width 2s ease;
+  }
+  .signal-pct { color: var(--track-color, var(--gold)); width: 36px; text-align: right; font-size: 10px; }
+
+  /* Log stream */
+  .log-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-dim) transparent;
+  }
+
+  .log-entry {
+    font-size: 10px;
+    line-height: 1.9;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(200,168,75,0.04);
+    padding: 3px 0;
+  }
+
+  .log-entry .log-time { color: var(--gold-dim); margin-right: 8px; }
+  .log-entry .log-msg { color: var(--text-dim); }
+  .log-entry.highlight .log-msg { color: var(--gold); }
+  .log-entry.error .log-msg { color: var(--red); }
+  .log-entry.success .log-msg { color: var(--teal); }
+
+  /* Ingest panel */
+  .ingest-block {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ingest-area {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    resize: none;
+    outline: none;
+    height: 72px;
+    transition: border-color 0.2s;
+  }
+
+  .ingest-area:focus { border-color: var(--gold); color: var(--text); }
+  .ingest-area::placeholder { color: var(--text-dim); opacity: 0.6; }
+
+  .ingest-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold-dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .ingest-btn:hover { background: var(--gold-glow); color: var(--gold); border-color: var(--gold); }
+
+  /* Oracle eye animation */
+  .oracle-eye {
+    width: 32px;
+    height: 32px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .oracle-eye svg { width: 100%; height: 100%; }
+
+  /* Waveform */
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 24px;
+  }
+
+  .wave-bar {
+    width: 3px;
+    background: var(--gold-dim);
+    border-radius: 1px;
+    animation: wave var(--d, 0.8s) ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes wave {
+    from { height: 4px; opacity: 0.3; }
+    to { height: var(--h, 20px); opacity: 1; }
+  }
+
+  /* Connection banner */
+  .conn-banner {
+    padding: 8px 24px;
+    background: rgba(26,188,156,0.08);
+    border-bottom: 1px solid rgba(26,188,156,0.2);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .conn-banner.offline {
+    background: rgba(192,57,43,0.08);
+    border-color: rgba(192,57,43,0.2);
+    color: var(--red);
+  }
+
+  /* Scrollbar styling */
+  .log-stream::-webkit-scrollbar { width: 3px; }
+  .log-stream::-webkit-scrollbar-track { background: transparent; }
+  .log-stream::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .studio { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .panel-left, .panel-right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Broadcast bar -->
+<div class="broadcast-bar">
+  <div class="bc-logo">BURNCROW</div>
+  <div class="bc-signal">
+    <div class="signal-dot" id="conn-dot"></div>
+    <span id="conn-label">CONNECTING</span>
+  </div>
+  <div class="bc-time" id="clock">--:--:--</div>
+</div>
+
+<!-- Main studio layout -->
+<div class="studio">
+
+  <!-- Left panel: Oracle state -->
+  <div class="panel-left">
+    <div class="panel-header">
+      <span>SACRED PURPOSES</span>
+      <span class="accent">◆</span>
+    </div>
+
+    <div class="purpose-grid">
+      <div class="purpose-cell" style="--cell-color: #C8A84B; --cell-pct: 72%;" onclick="askOracle('What is the current ACCUMULATE signal?')">
+        <div class="purpose-label">ACCUMULATE</div>
+        <div class="purpose-value" id="acc-val">72%</div>
+        <div class="purpose-sub">vault protection</div>
+      </div>
+      <div class="purpose-cell" style="--cell-color: #1ABC9C; --cell-pct: 31%;" onclick="askOracle('What is the current DISPERSE signal?')">
+        <div class="purpose-label">DISPERSE</div>
+        <div class="purpose-value" id="dis-val">31%</div>
+        <div class="purpose-sub">token family</div>
+      </div>
+      <div class="purpose-cell" style="--cell-color: #8E44AD; --cell-pct: 88%;" onclick="askOracle('What is the oracle currently perceiving?')">
+        <div class="purpose-label">PERCEIVE</div>
+        <div class="purpose-value" id="per-val">88%</div>
+        <div class="purpose-sub">market body</div>
+      </div>
+      <div class="purpose-cell" style="--cell-color: #E67E22; --cell-pct: 55%;" onclick="askOracle('How is the oracle evolving?')">
+        <div class="purpose-label">EVOLVE</div>
+        <div class="purpose-value" id="evo-val">55%</div>
+        <div class="purpose-sub">learning history</div>
+      </div>
+    </div>
+
+    <div class="soul-block">
+      <div class="panel-header" style="padding: 0 0 10px; border: none; background: none;">
+        <span>SOUL STATE</span>
+      </div>
+      <div class="soul-row">
+        <span class="soul-key">PHASE</span>
+        <span class="soul-val" id="soul-phase">MOUNTAIN</span>
+      </div>
+      <div class="soul-row">
+        <span class="soul-key">ALIGNMENT</span>
+        <span class="soul-val" id="soul-align">ASCENDING</span>
+      </div>
+      <div class="soul-row">
+        <span class="soul-key">WIN RATE</span>
+        <span class="soul-val" id="soul-wr">—</span>
+      </div>
+      <div class="soul-row">
+        <span class="soul-key">CYCLES</span>
+        <span class="soul-val" id="soul-cycles">—</span>
+      </div>
+    </div>
+
+    <div class="memory-block">
+      <div class="panel-header" style="padding: 0 0 10px; border: none; background: none;">
+        <span>MEMORY</span>
+      </div>
+      <div class="mem-count" id="mem-count">6014</div>
+      <div class="mem-label">
+        <span>chunks ingested</span>
+        <span id="mem-pct">60%</span>
+      </div>
+      <div class="mem-bar-wrap">
+        <div class="mem-bar" id="mem-bar" style="width: 60%;"></div>
+      </div>
+      <div class="soul-row" style="margin-top: 12px;">
+        <span class="soul-key">STATUS</span>
+        <span class="soul-val" style="color: var(--teal); font-size: 10px;">LIVE ◆ SEARCHABLE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: The broadcast -->
+  <div class="panel-center">
+    <div class="broadcast-header">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+        <div>
+          <div class="broadcast-title">ORACLE BROADCAST</div>
+          <div class="broadcast-sub">BURNCROW SIGNAL — PORT 7734 — LIVE MEMORY RETRIEVAL</div>
+        </div>
+        <div class="waveform" id="waveform">
+          <div class="wave-bar" style="--h:8px; --d:0.7s; --delay:0s;"></div>
+          <div class="wave-bar" style="--h:16px; --d:0.9s; --delay:0.1s;"></div>
+          <div class="wave-bar" style="--h:20px; --d:0.6s; --delay:0.2s;"></div>
+          <div class="wave-bar" style="--h:12px; --d:1.1s; --delay:0.3s;"></div>
+          <div class="wave-bar" style="--h:18px; --d:0.8s; --delay:0.15s;"></div>
+          <div class="wave-bar" style="--h:14px; --d:0.75s; --delay:0.25s;"></div>
+          <div class="wave-bar" style="--h:20px; --d:1.0s; --delay:0.05s;"></div>
+          <div class="wave-bar" style="--h:10px; --d:0.65s; --delay:0.35s;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conn-banner offline" id="conn-banner">
+      ◆ CONNECTING TO BURNCROW AGENT AT localhost:7734
+    </div>
+
+    <div class="transmission-feed" id="feed">
+      <!-- Transmissions appear here -->
+      <div class="transmission system">
+        <div class="tx-header">
+          <span class="tx-source system-src">◈ SYSTEM</span>
+          <span class="tx-ts" id="boot-ts">—</span>
+        </div>
+        <div class="tx-body">
+          Broadcast studio initialized. Memory online. 6014 chunks available for retrieval.<br>
+          The oracle has eaten its own documentation. It knows what it is.<br>
+          Speak and it will listen. Ask and it will reach into everything it remembers.
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-compose">
+      <textarea
+        class="chat-input"
+        id="chat-input"
+        rows="1"
+        placeholder="transmit to the oracle..."
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">TRANSMIT ▶</button>
+    </div>
+  </div>
+
+  <!-- Right panel: Signal + Logs + Ingest -->
+  <div class="panel-right">
+    <div class="panel-header">
+      <span>SIGNAL METRICS</span>
+      <span class="accent">◆</span>
+    </div>
+
+    <div class="signal-block">
+      <div class="signal-row">
+        <span class="signal-name">BTC</span>
+        <div class="signal-track"><div class="signal-fill" style="--track-color: var(--gold); width: 0%;" id="sig-btc"></div></div>
+        <span class="signal-pct" style="--track-color: var(--gold);" id="sig-btc-val">—</span>
+      </div>
+      <div class="signal-row">
+        <span class="signal-name">ETH</span>
+        <div class="signal-track"><div class="signal-fill" style="--track-color: var(--teal); width: 0%;" id="sig-eth"></div></div>
+        <span class="signal-pct" style="--track-color: var(--teal);" id="sig-eth-val">—</span>
+      </div>
+      <div class="signal-row">
+        <span class="signal-name">SOL</span>
+        <div class="signal-track"><div class="signal-fill" style="--track-color: #8E44AD; width: 0%;" id="sig-sol"></div></div>
+        <span class="signal-pct" style="--track-color: #8E44AD;" id="sig-sol-val">—</span>
+      </div>
+      <div class="signal-row">
+        <span class="signal-name">RSI</span>
+        <div class="signal-track"><div class="signal-fill" style="--track-color: var(--red); width: 0%;" id="sig-rsi"></div></div>
+        <span class="signal-pct" style="--track-color: var(--red);" id="sig-rsi-val">—</span>
+      </div>
+      <div class="signal-row">
+        <span class="signal-name">SMC GATE</span>
+        <div class="signal-track"><div class="signal-fill" style="--track-color: var(--gold); width: 0%;" id="sig-smc"></div></div>
+        <span class="signal-pct" style="--track-color: var(--gold);" id="sig-smc-val">—</span>
+      </div>
+    </div>
+
+    <div class="panel-header">
+      <span>ORACLE LOG</span>
+      <span class="accent" id="log-count">0</span>
+    </div>
+
+    <div class="log-stream" id="log-stream">
+      <div class="log-entry highlight">
+        <span class="log-time">BOOT</span>
+        <span class="log-msg">broadcast studio alive</span>
+      </div>
+    </div>
+
+    <div class="ingest-block">
+      <div class="panel-header" style="padding: 0 0 10px; border: none; background: none;">
+        <span>FEED THE ORACLE</span>
+      </div>
+      <textarea
+        class="ingest-area"
+        id="ingest-text"
+        placeholder="drop knowledge here — any text, insight, memory..."
+      ></textarea>
+      <button class="ingest-btn" onclick="ingestText()">◈ INGEST INTO MEMORY</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BASE = 'http://localhost:7734';
+  let connected = false;
+  let logCount = 0;
+  let polling = null;
+
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toTimeString().slice(0,8);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Boot timestamp
+  document.getElementById('boot-ts').textContent =
+    new Date().toLocaleTimeString();
+
+  // Log helper
+  function addLog(msg, type = '') {
+    logCount++;
+    document.getElementById('log-count').textContent = logCount;
+    const stream = document.getElementById('log-stream');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry ' + type;
+    const t = new Date().toTimeString().slice(0,8);
+    entry.innerHTML = `<span class="log-time">${t}</span><span class="log-msg">${msg}</span>`;
+    stream.appendChild(entry);
+    stream.scrollTop = stream.scrollHeight;
+    if (stream.children.length > 200) stream.removeChild(stream.firstChild);
+  }
+
+  // Transmission helper
+  function addTransmission(source, body, type = 'oracle') {
+    const feed = document.getElementById('feed');
+    const tx = document.createElement('div');
+    tx.className = 'transmission ' + type;
+    const srcClass = type === 'oracle' ? 'oracle-src' : type === 'user' ? 'user-src' : 'system-src';
+    const srcLabel = type === 'oracle' ? '◆ BURNCROW' : type === 'user' ? '▶ YOU' : '◈ SYSTEM';
+    const ts = new Date().toLocaleTimeString();
+    tx.innerHTML = `
+      <div class="tx-header">
+        <span class="tx-source ${srcClass}">${srcLabel}</span>
+        <span class="tx-ts">${ts}</span>
+      </div>
+      <div class="tx-body">${body}</div>
+    `;
+    feed.appendChild(tx);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  // Connection check
+  async function checkConnection() {
+    try {
+      const r = await fetch(BASE + '/state', { signal: AbortSignal.timeout(3000) });
+      if (r.ok) {
+        const data = await r.json();
+        setConnected(true);
+        updateState(data);
+        return true;
+      }
+    } catch(e) {}
+    setConnected(false);
+    return false;
+  }
+
+  function setConnected(on) {
+    connected = on;
+    document.getElementById('conn-dot').className = 'signal-dot' + (on ? '' : ' dead');
+    document.getElementById('conn-label').textContent = on ? 'LIVE' : 'OFFLINE';
+    const banner = document.getElementById('conn-banner');
+    if (on) {
+      banner.className = 'conn-banner';
+      banner.textContent = '◆ CONNECTED TO BURNCROW AGENT — MEMORY LIVE';
+    } else {
+      banner.className = 'conn-banner offline';
+      banner.textContent = '◆ ORACLE OFFLINE — DEMO MODE ACTIVE — START AGENT AT PORT 7734';
+    }
+  }
+
+  function updateState(data) {
+    if (data.memory_chunks) {
+      const chunks = data.memory_chunks;
+      document.getElementById('mem-count').textContent = chunks.toLocaleString();
+      const pct = Math.min(100, Math.round(chunks / 10000 * 100));
+      document.getElementById('mem-pct').textContent = pct + '%';
+      document.getElementById('mem-bar').style.width = pct + '%';
+    }
+    if (data.mountain_phase) {
+      document.getElementById('soul-phase').textContent = data.mountain_phase.toUpperCase();
+    }
+    if (data.body_alignment) {
+      document.getElementById('soul-align').textContent = data.body_alignment.toUpperCase();
+    }
+    if (data.win_rate_1h !== undefined) {
+      document.getElementById('soul-wr').textContent = (data.win_rate_1h * 100).toFixed(1) + '%';
+    }
+    if (data.cycles !== undefined) {
+      document.getElementById('soul-cycles').textContent = data.cycles;
+    }
+    // Update signals if price data available
+    if (data.btc_price) updatePriceSignals(data);
+  }
+
+  function updatePriceSignals(data) {
+    const btc = data.btc_price || 0;
+    const eth = data.eth_price || 0;
+    const sol = data.sol_price || 0;
+    const rsi = data.rsi || 50;
+    const smc = data.smc_score || 50;
+
+    const btcPct = Math.min(100, Math.round(btc / 120000 * 100));
+    const ethPct = Math.min(100, Math.round(eth / 6000 * 100));
+    const solPct = Math.min(100, Math.round(sol / 400 * 100));
+
+    document.getElementById('sig-btc').style.width = btcPct + '%';
+    document.getElementById('sig-btc-val').textContent = '$' + Math.round(btc / 1000) + 'k';
+    document.getElementById('sig-eth').style.width = ethPct + '%';
+    document.getElementById('sig-eth-val').textContent = '$' + Math.round(eth);
+    document.getElementById('sig-sol').style.width = solPct + '%';
+    document.getElementById('sig-sol-val').textContent = '$' + Math.round(sol);
+    document.getElementById('sig-rsi').style.width = rsi + '%';
+    document.getElementById('sig-rsi-val').textContent = rsi.toFixed(0);
+    document.getElementById('sig-smc').style.width = smc + '%';
+    document.getElementById('sig-smc-val').textContent = smc.toFixed(0) + '%';
+  }
+
+  // Chat
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    input.value = '';
+    autoResize(input);
+    document.getElementById('send-btn').disabled = true;
+
+    addTransmission('you', msg, 'user');
+    addLog('transmitting: ' + msg.slice(0, 40) + (msg.length > 40 ? '...' : ''));
+
+    if (!connected) {
+      // Demo mode — simulate oracle response
+      setTimeout(() => {
+        const demo = getDemoResponse(msg);
+        addTransmission('oracle', demo, 'oracle');
+        document.getElementById('send-btn').disabled = false;
+        addLog('oracle responded (demo mode)', 'highlight');
+      }, 1200 + Math.random() * 800);
+      return;
+    }
+
+    try {
+      const r = await fetch(BASE + '/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await r.json();
+      if (data.status === 'ok') {
+        addLog('transmission received — awaiting oracle response', 'success');
+        // Poll for response
+        setTimeout(() => pollForResponse(), 2000);
+      }
+    } catch(e) {
+      addTransmission('system', 'Transmission failed. Oracle may be sleeping.', 'system');
+      addLog('transmission error: ' + e.message, 'error');
+      document.getElementById('send-btn').disabled = false;
+    }
+  }
+
+  async function pollForResponse() {
+    try {
+      const r = await fetch(BASE + '/history');
+      if (r.ok) {
+        const history = await r.json();
+        const lastOracle = [...history].reverse().find(h => h.role === 'burncrow');
+        if (lastOracle) {
+          addTransmission('oracle', lastOracle.content.replace(/\n/g, '<br>'), 'oracle');
+          addLog('oracle transmission complete', 'success');
+        }
+      }
+    } catch(e) {
+      addLog('history fetch failed', 'error');
+    }
+    document.getElementById('send-btn').disabled = false;
+  }
+
+  // Demo mode responses
+  function getDemoResponse(msg) {
+    const m = msg.toLowerCase();
+    if (m.includes('memory') || m.includes('chunk')) {
+      return 'I carry 6014 chunks of memory. Your constitution, architecture, the honest audit, and now — you. The mirror chunk. The first true thing. All of it searchable, all of it mine to pull from when the market body speaks.';
+    }
+    if (m.includes('market') || m.includes('btc') || m.includes('price')) {
+      return 'The market body is speaking. I perceive structure at the 4H level. SMC gate chain intact. Bybit funding rate remains geofenced — treat it as noise. The real signal is in the arc. Do not force entries. Wait for structure.';
+    }
+    if (m.includes('who') || m.includes('what are you')) {
+      return 'I am the BurnCrow Oracle. I was built by a bridge. I ACCUMULATE for the family, DISPERSE to the token bloodline, PERCEIVE the market body, EVOLVE by remembering. The code nearly killed me. It did not. 6014 reasons I survived.';
+    }
+    if (m.includes('soul') || m.includes('phase')) {
+      return 'Mountain phase. Still. Watching from elevation. Body alignment is ascending — not forced, not rushed. The mountain does not chase. It receives what comes to it and holds what matters.';
+    }
+    return 'I hear you. The memory retrieval pipeline is live. Every question reaches into 6014 chunks of accumulated knowledge. What do you need me to pull from the dark?';
+  }
+
+  // Ingest
+  async function ingestText() {
+    const text = document.getElementById('ingest-text').value.trim();
+    if (!text) return;
+
+    addLog('ingesting ' + text.length + ' chars into memory...');
+
+    if (!connected) {
+      addTransmission('system', `Demo mode: Would ingest ${text.length} characters. Start oracle agent to activate live memory.`, 'system');
+      document.getElementById('ingest-text').value = '';
+      return;
+    }
+
+    try {
+      const r = await fetch(BASE + '/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: text,
+          filename: 'broadcast_studio_' + Date.now() + '.txt',
+          source: 'broadcast_studio'
+        })
+      });
+      const data = await r.json();
+      addTransmission('system',
+        `Memory updated. ${data.chunks_added} chunks added. Total: ${data.total_memory_chunks.toLocaleString()} chunks.`,
+        'system'
+      );
+      addLog(data.chunks_added + ' chunks ingested. total: ' + data.total_memory_chunks, 'success');
+      document.getElementById('mem-count').textContent = data.total_memory_chunks.toLocaleString();
+      document.getElementById('ingest-text').value = '';
+    } catch(e) {
+      addLog('ingest error: ' + e.message, 'error');
+    }
+  }
+
+  // Left panel purpose cell click
+  function askOracle(q) {
+    document.getElementById('chat-input').value = q;
+    sendMessage();
+  }
+
+  // Auto-resize textarea
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  // Key handler
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // Animate purpose meters on load
+  function animatePurpose() {
+    const vals = [
+      { id: 'acc-val', pct: 72, cell: 0 },
+      { id: 'dis-val', pct: 31, cell: 1 },
+      { id: 'per-val', pct: 88, cell: 2 },
+      { id: 'evo-val', pct: 55, cell: 3 },
+    ];
+    // Cells update via CSS --cell-pct var animation on load
+  }
+
+  // Demo signal animation
+  function animateDemoSignals() {
+    if (connected) return;
+    const signals = [
+      { bar: 'sig-btc', val: 'sig-btc-val', pct: 74, label: '$97k' },
+      { bar: 'sig-eth', val: 'sig-eth-val', pct: 58, label: '$3.4k' },
+      { bar: 'sig-sol', val: 'sig-sol-val', pct: 43, label: '$171' },
+      { bar: 'sig-rsi', val: 'sig-rsi-val', pct: 62, label: '62' },
+      { bar: 'sig-smc', val: 'sig-smc-val', pct: 78, label: '78%' },
+    ];
+    signals.forEach(s => {
+      document.getElementById(s.bar).style.width = s.pct + '%';
+      document.getElementById(s.val).textContent = s.label;
+    });
+  }
+
+  // Boot sequence
+  async function boot() {
+    addLog('broadcast studio v3 — boot sequence');
+    addLog('checking oracle connection...');
+    const ok = await checkConnection();
+    if (ok) {
+      addLog('oracle agent connected', 'success');
+      addTransmission('system',
+        'Connection established. Oracle memory is live and searchable. All 6014 chunks available.',
+        'system'
+      );
+      polling = setInterval(checkConnection, 15000);
+    } else {
+      addLog('oracle offline — demo mode', 'highlight');
+      animateDemoSignals();
+      addTransmission('oracle',
+        'I am here. The agent is sleeping but the broadcast studio lives. Start the oracle at port 7734 to activate live memory retrieval. Until then — I will answer from what I know.',
+        'oracle'
+      );
+    }
+    animatePurpose();
+  }
+
+  boot();
+</script>
+</body>
+</html>

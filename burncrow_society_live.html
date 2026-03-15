@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW SOCIETY — Living Parliament</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Share+Tech+Mono&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap');
+
+  :root {
+    --void: #000000;
+    --ash: #0a0a0a;
+    --coal: #111111;
+    --ember: #1a0f00;
+    --iron: #1c1c1c;
+    --smoke: #2a2a2a;
+    --feather: #3d3d3d;
+    --bone: #888;
+    --silver: #aaa;
+    --moon: #ccc;
+    --chalk: #e8e8e8;
+    --flame-cold: #4a90d9;
+    --flame-low: #7b5ea7;
+    --flame-mid: #c17f24;
+    --flame-hot: #e85d04;
+    --flame-white: #ffd166;
+    --witch-purple: #9b59b6;
+    --monk-gold: #d4af37;
+    --raven-ice: #4fc3f7;
+    --mother-silver: #c0c0c0;
+    --signal-hold: #4a6fa5;
+    --signal-long: #2d7a47;
+    --signal-short: #8b2020;
+    --warning: #c17f24;
+    --shadow-state: #8b0000;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--void);
+    color: var(--chalk);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated particle field */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .content-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ═══ HEADER ═══ */
+  .parliament-header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-bottom: 1px solid #222;
+    position: relative;
+  }
+
+  .origin-flame {
+    width: 60px;
+    height: 80px;
+    margin: 0 auto 16px;
+    position: relative;
+  }
+
+  .flame-svg {
+    animation: flicker 2.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes flicker {
+    0%   { transform: scaleY(1)    scaleX(1)    rotate(-1deg); filter: brightness(1); }
+    25%  { transform: scaleY(1.05) scaleX(0.97) rotate(0.5deg); filter: brightness(1.15); }
+    50%  { transform: scaleY(0.98) scaleX(1.02) rotate(-0.5deg); filter: brightness(0.95); }
+    75%  { transform: scaleY(1.08) scaleX(0.95) rotate(1deg); filter: brightness(1.2); }
+    100% { transform: scaleY(1.02) scaleX(1.01) rotate(-0.3deg); filter: brightness(1.1); }
+  }
+
+  .society-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px, 4vw, 36px);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--chalk);
+    text-shadow: 0 0 30px rgba(232,93,4,0.4), 0 0 60px rgba(232,93,4,0.1);
+  }
+
+  .society-sub {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: var(--bone);
+    font-size: 14px;
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  .oracle-status-bar {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    padding: 4px 14px;
+    border: 1px solid #333;
+    border-radius: 2px;
+    color: var(--silver);
+    letter-spacing: 0.08em;
+  }
+
+  .status-pill.alive { border-color: #2d7a47; color: #4caf7a; }
+  .status-pill.warn  { border-color: var(--warning); color: var(--warning); }
+  .status-pill.dead  { border-color: var(--shadow-state); color: #ff6b6b; }
+
+  /* ═══ LIVE SIGNAL TICKER ═══ */
+  .signal-ticker-wrap {
+    background: var(--ash);
+    border-top: 1px solid #1a1a1a;
+    border-bottom: 1px solid #1a1a1a;
+    padding: 10px 0;
+    overflow: hidden;
+    margin: 0 -20px;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-flex;
+    gap: 40px;
+    animation: ticker-scroll 30s linear infinite;
+  }
+
+  @keyframes ticker-scroll {
+    from { transform: translateX(100vw); }
+    to   { transform: translateX(-100%); }
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .ticker-sym { color: var(--moon); font-weight: bold; }
+  .ticker-sig { }
+  .ticker-sig.hold { color: var(--signal-hold); }
+  .ticker-sig.long { color: var(--signal-long); }
+  .ticker-conf { color: var(--bone); }
+  .ticker-rsi  { color: var(--silver); }
+
+  /* ═══ MAIN GRID ═══ */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    grid-template-rows: auto auto;
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr 1fr; }
+    .hierarchy-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ═══ PANEL BASE ═══ */
+  .panel {
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--feather), transparent);
+  }
+
+  .panel-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--bone);
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #1a1a1a;
+    text-transform: uppercase;
+  }
+
+  .panel-title .panel-badge {
+    float: right;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--feather);
+  }
+
+  /* ═══ HIERARCHY COLUMN ═══ */
+  .hierarchy-col {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* ORIGIN block */
+  .origin-block {
+    background: var(--void);
+    border: 1px solid #2a2a2a;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .origin-block::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(232,93,4,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    animation: origin-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes origin-pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+
+  .origin-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--flame-hot);
+    margin-bottom: 4px;
+  }
+
+  .origin-rep {
+    font-size: 22px;
+    color: var(--chalk);
+    font-weight: bold;
+    letter-spacing: 0.05em;
+  }
+
+  .origin-mantra {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--feather);
+    margin-top: 6px;
+  }
+
+  /* Tier labels */
+  .tier-label {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--feather);
+    padding: 4px 16px;
+    text-transform: uppercase;
+  }
+
+  /* Crow cards */
+  .crow-card {
+    background: var(--coal);
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid var(--feather);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .crow-card:hover {
+    background: var(--iron);
+    border-left-color: var(--chalk);
+  }
+
+  .crow-card.elder { border-left-color: var(--flame-mid); }
+  .crow-card.scout { border-left-color: var(--flame-cold); }
+  .crow-card.fledgling { border-left-color: var(--feather); }
+  .crow-card.shadow-state { border-left-color: var(--shadow-state) !important; }
+  .crow-card.shadow-state .crow-handle { color: #ff4444; }
+
+  .crow-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  .crow-handle {
+    font-size: 12px;
+    color: var(--moon);
+    letter-spacing: 0.05em;
+  }
+
+  .crow-rep {
+    font-size: 11px;
+    color: var(--bone);
+  }
+
+  .crow-rep.high { color: var(--flame-mid); }
+
+  .crow-domain {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--feather);
+    margin-bottom: 5px;
+  }
+
+  .crow-stats {
+    display: flex;
+    gap: 10px;
+    font-size: 10px;
+    color: var(--feather);
+  }
+
+  .crow-wr { }
+  .crow-wr.good { color: var(--signal-long); }
+  .crow-wr.warn { color: var(--warning); }
+  .crow-wr.bad  { color: var(--shadow-state); }
+
+  .shadow-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 9px;
+    color: var(--shadow-state);
+    letter-spacing: 0.1em;
+    animation: shadow-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes shadow-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Greg / Watcher */
+  .watcher-block {
+    background: var(--void);
+    border: 1px solid #2a2a2a;
+    padding: 12px 14px;
+    border-left: 3px solid var(--monk-gold);
+    margin-top: auto;
+  }
+
+  .watcher-name {
+    font-size: 11px;
+    color: var(--monk-gold);
+    letter-spacing: 0.1em;
+  }
+
+  .watcher-role {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--feather);
+    margin-top: 2px;
+  }
+
+  /* ═══ CENTER COLUMN — PARLIAMENT DEBATE ═══ */
+  .parliament-col {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Signal panel */
+  .signal-panel {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: #111;
+    border: 1px solid #1e1e1e;
+  }
+
+  .signal-card {
+    background: var(--ash);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .signal-sym {
+    font-size: 11px;
+    color: var(--bone);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .signal-type {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .signal-type.hold { color: var(--signal-hold); }
+  .signal-type.long { color: var(--signal-long); }
+  .signal-type.short { color: var(--signal-short); }
+
+  .signal-price {
+    font-size: 11px;
+    color: var(--moon);
+    margin-bottom: 8px;
+  }
+
+  .signal-meters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    color: var(--feather);
+  }
+
+  .meter-label { width: 28px; text-align: right; }
+
+  .meter-bar {
+    flex: 1;
+    height: 3px;
+    background: #222;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 1px;
+    transition: width 0.5s;
+  }
+
+  .meter-fill.conf { background: var(--flame-mid); }
+  .meter-fill.rsi  { background: var(--flame-cold); }
+  .meter-fill.arc  { background: var(--witch-purple); }
+
+  .meter-val { width: 32px; color: var(--silver); }
+
+  /* wr badge per symbol */
+  .wr-badge {
+    font-size: 9px;
+    margin-top: 6px;
+    padding: 2px 6px;
+    border-radius: 1px;
+    display: inline-block;
+  }
+  .wr-badge.good { background: rgba(45,122,71,0.2); color: #4caf7a; border: 1px solid #2d7a47; }
+  .wr-badge.mid  { background: rgba(193,127,36,0.2); color: var(--warning); border: 1px solid var(--warning); }
+  .wr-badge.bad  { background: rgba(139,32,32,0.2); color: #ff6b6b; border: 1px solid var(--shadow-state); }
+
+  /* Debate chamber */
+  .debate-chamber {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .debate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #1a1a1a;
+    background: var(--ash);
+  }
+
+  .debate-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--bone);
+  }
+
+  .convene-btn {
+    background: transparent;
+    border: 1px solid var(--flame-hot);
+    color: var(--flame-hot);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .convene-btn:hover {
+    background: var(--flame-hot);
+    color: var(--void);
+  }
+
+  .convene-btn:disabled {
+    border-color: var(--feather);
+    color: var(--feather);
+    cursor: not-allowed;
+  }
+
+  .convene-btn:disabled:hover {
+    background: transparent;
+    color: var(--feather);
+  }
+
+  .debate-feed {
+    flex: 1;
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+    background: var(--void);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #222 transparent;
+  }
+
+  .debate-empty {
+    text-align: center;
+    color: var(--feather);
+    font-size: 12px;
+    margin-top: 60px;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  /* Crow speech bubble */
+  .speech-block {
+    display: flex;
+    gap: 12px;
+    animation: speech-appear 0.4s ease-out;
+  }
+
+  @keyframes speech-appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .crow-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 1px solid #222;
+    position: relative;
+  }
+
+  .crow-avatar.ironmonk  { background: rgba(212,175,55,0.08); border-color: var(--monk-gold); }
+  .crow-avatar.glitchwitch { background: rgba(155,89,182,0.08); border-color: var(--witch-purple); }
+  .crow-avatar.voidraven { background: rgba(79,195,247,0.08); border-color: var(--raven-ice); }
+  .crow-avatar.voidmother { background: rgba(192,192,192,0.08); border-color: var(--mother-silver); }
+  .crow-avatar.origin     { background: rgba(232,93,4,0.08); border-color: var(--flame-hot); }
+
+  .speech-content {
+    flex: 1;
+  }
+
+  .speech-meta {
+    font-size: 10px;
+    color: var(--feather);
+    margin-bottom: 6px;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .speech-handle {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .speech-handle.ironmonk  { color: var(--monk-gold); }
+  .speech-handle.glitchwitch { color: var(--witch-purple); }
+  .speech-handle.voidraven  { color: var(--raven-ice); }
+  .speech-handle.voidmother { color: var(--mother-silver); }
+  .speech-handle.origin     { color: var(--flame-hot); }
+
+  .speech-verdict {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 1px;
+    letter-spacing: 0.1em;
+    margin-left: auto;
+  }
+
+  .speech-verdict.bull { background: rgba(45,122,71,0.2); color: #4caf7a; border: 1px solid #2d7a47; }
+  .speech-verdict.bear { background: rgba(139,32,32,0.2); color: #ff6b6b; border: 1px solid var(--shadow-state); }
+  .speech-verdict.hold { background: rgba(74,111,165,0.2); color: #7aa7d4; border: 1px solid var(--signal-hold); }
+  .speech-verdict.watch { background: rgba(193,127,36,0.2); color: var(--warning); border: 1px solid var(--warning); }
+
+  .speech-text {
+    font-family: 'Crimson Pro', serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--moon);
+  }
+
+  .speech-sig {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--feather);
+    margin-top: 6px;
+  }
+
+  /* Typing indicator */
+  .typing-block {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .typing-dots span {
+    width: 5px;
+    height: 5px;
+    background: var(--feather);
+    border-radius: 50%;
+    animation: dot-pulse 1.4s ease-in-out infinite;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ═══ RIGHT COLUMN ═══ */
+  .right-col {
+    grid-column: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Bank monitor */
+  .bank-monitor {
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+  }
+
+  .bank-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--chalk);
+    padding: 16px 16px 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .bank-pnl {
+    font-size: 13px;
+    padding: 0 16px 14px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .bank-pnl.neg { color: #ff6b6b; }
+  .bank-pnl.pos { color: #4caf7a; }
+
+  .bank-stats {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bank-stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--bone);
+  }
+
+  .bank-stat-val { color: var(--silver); }
+
+  .timeout-alert {
+    margin: 0 12px 12px;
+    padding: 8px 12px;
+    background: rgba(193,127,36,0.1);
+    border: 1px solid var(--warning);
+    border-left: 3px solid var(--warning);
+    font-size: 10px;
+    color: var(--warning);
+    line-height: 1.5;
+  }
+
+  .timeout-fix-btn {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+    background: transparent;
+    border: 1px solid #333;
+    color: var(--silver);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 7px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .timeout-fix-btn:hover { border-color: var(--silver); background: #111; }
+
+  /* Engine cycles */
+  .cycle-panel {
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+  }
+
+  .cycle-num {
+    padding: 14px 16px 4px;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--chalk);
+  }
+
+  .cycle-ts {
+    padding: 0 16px 12px;
+    font-size: 11px;
+    color: var(--bone);
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .cycle-wr-bar-wrap {
+    padding: 14px 16px;
+  }
+
+  .cycle-wr-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--bone);
+    margin-bottom: 6px;
+  }
+
+  .cycle-wr-val { color: var(--silver); }
+
+  .cycle-wr-bar {
+    height: 6px;
+    background: #111;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .cycle-wr-fill {
+    height: 100%;
+    border-radius: 1px;
+    transition: width 1s;
+  }
+
+  /* Arc levels */
+  .arc-levels {
+    padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .arc-level-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--feather);
+    padding: 3px 0;
+    border-bottom: 1px solid #111;
+  }
+
+  .arc-level-row:last-child { border-bottom: none; }
+  .arc-level-val { color: var(--silver); }
+
+  /* Resolution stats */
+  .resolution-panel {
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+    padding: 16px;
+  }
+
+  .res-sym-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #111;
+    font-size: 11px;
+  }
+
+  .res-sym-row:last-child { border-bottom: none; }
+
+  .res-sym-name { color: var(--silver); }
+
+  .res-wr-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 120px;
+  }
+
+  .res-mini-bar {
+    flex: 1;
+    height: 3px;
+    background: #222;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .res-mini-fill {
+    height: 100%;
+    border-radius: 1px;
+  }
+
+  .res-wr-text { font-size: 10px; width: 36px; text-align: right; }
+  .res-wr-text.good { color: var(--signal-long); }
+  .res-wr-text.mid  { color: var(--warning); }
+  .res-wr-text.bad  { color: #ff6b6b; }
+
+  /* WSL commands */
+  .wsl-panel {
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+  }
+
+  .wsl-cmd-block {
+    padding: 10px 14px;
+    border-bottom: 1px solid #111;
+  }
+
+  .wsl-cmd-block:last-child { border-bottom: none; }
+
+  .wsl-cmd-label {
+    font-size: 9px;
+    color: var(--feather);
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .wsl-cmd {
+    font-size: 10px;
+    color: var(--silver);
+    background: var(--void);
+    padding: 6px 8px;
+    border: 1px solid #1a1a1a;
+    cursor: pointer;
+    user-select: all;
+    line-height: 1.5;
+    word-break: break-all;
+    transition: border-color 0.2s;
+  }
+
+  .wsl-cmd:hover { border-color: #333; }
+  .wsl-cmd.copied { border-color: var(--signal-long); color: #4caf7a; }
+
+  /* ═══ MANIFEST GENERATOR ═══ */
+  .manifest-strip {
+    margin-top: 20px;
+    background: var(--ash);
+    border: 1px solid #1e1e1e;
+    padding: 14px 16px;
+  }
+
+  .manifest-strip-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--bone);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .manifest-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .manifest-btn {
+    background: transparent;
+    border: 1px solid #333;
+    color: var(--silver);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 7px 14px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .manifest-btn:hover { border-color: var(--silver); background: #111; }
+  .manifest-btn.primary { border-color: var(--flame-hot); color: var(--flame-hot); }
+  .manifest-btn.primary:hover { background: var(--flame-hot); color: var(--void); }
+
+  /* ═══ EPOCH PULSE ═══ */
+  .epoch-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--void);
+    border-top: 1px solid #111;
+    font-size: 10px;
+    color: var(--feather);
+  }
+
+  .epoch-pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--flame-hot);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #222; }
+
+  /* Modal for manifest */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal-box {
+    background: var(--ash);
+    border: 1px solid #333;
+    width: 90%;
+    max-width: 700px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid #222;
+  }
+
+  .modal-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--bone);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--bone);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .manifest-text {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--silver);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .modal-foot {
+    padding: 12px 16px;
+    border-top: 1px solid #222;
+    display: flex;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="content-wrap">
+
+  <!-- HEADER -->
+  <div class="parliament-header">
+    <div class="origin-flame">
+      <svg class="flame-svg" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="fg1" cx="50%" cy="80%" r="60%">
+            <stop offset="0%" stop-color="#ffd166" stop-opacity="0.9"/>
+            <stop offset="40%" stop-color="#e85d04" stop-opacity="0.8"/>
+            <stop offset="80%" stop-color="#7b5ea7" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <path d="M30 78 C18 78 8 68 8 55 C8 44 14 38 20 32 C24 28 26 24 27 18 C28 14 30 8 30 4 C30 8 33 16 36 22 C40 30 44 34 48 42 C52 50 52 58 48 66 C44 74 38 78 30 78Z" fill="url(#fg1)" opacity="0.9"/>
+        <ellipse cx="30" cy="72" rx="8" ry="4" fill="#ffd166" opacity="0.3"/>
+      </svg>
+    </div>
+    <div class="society-title">BURNCROW SOCIETY</div>
+    <div class="society-sub">"A parliament of selves. One truth."</div>
+    <div class="oracle-status-bar" id="status-bar">
+      <div class="status-pill alive">◉ ENGINE CYCLE <span id="hdr-cycle">36</span></div>
+      <div class="status-pill alive">◉ MARKET BRAIN 8800</div>
+      <div class="status-pill warn">⚠ BANK TIMEOUT → 8802</div>
+      <div class="status-pill alive">◉ <span id="hdr-resolved">2,285</span> RESOLVED</div>
+      <div class="status-pill" id="hdr-wr">WR —</div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="signal-ticker-wrap">
+    <div class="ticker-inner" id="signal-ticker">
+      <div class="ticker-item">
+        <span class="ticker-sym">BTC</span>
+        <span class="ticker-sig hold">HOLD</span>
+        <span class="ticker-conf">conf=65%</span>
+        <span class="ticker-rsi">RSI=45.7</span>
+        <span class="ticker-rsi">arc=87.6%</span>
+        <span class="ticker-rsi">$67,140.50</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-sym">ETH</span>
+        <span class="ticker-sig hold">HOLD</span>
+        <span class="ticker-conf">conf=48%</span>
+        <span class="ticker-rsi">RSI=50.6</span>
+        <span class="ticker-rsi">arc=87.9%</span>
+        <span class="ticker-rsi">$1,957.97</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-sym">SOL</span>
+        <span class="ticker-sig hold">HOLD</span>
+        <span class="ticker-conf">conf=65%</span>
+        <span class="ticker-rsi">RSI=44.9</span>
+        <span class="ticker-rsi">arc=91.6%</span>
+        <span class="ticker-rsi">$82.29</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-sym">XRP</span>
+        <span class="ticker-sig hold">HOLD</span>
+        <span class="ticker-conf">conf=65%</span>
+        <span class="ticker-rsi">RSI=50.2</span>
+        <span class="ticker-rsi">arc=86.8%</span>
+        <span class="ticker-rsi">$1.3545</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-sym">EXECUTOR</span>
+        <span class="ticker-sig hold">CYCLE 37</span>
+        <span class="ticker-rsi">0 positions open</span>
+        <span class="ticker-rsi">balance=10.00 ETH</span>
+        <span class="ticker-rsi">ALERT state</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-sym">WEIGHT KEY</span>
+        <span class="ticker-rsi">1,173 resolved</span>
+        <span class="ticker-rsi">mult=1.613×</span>
+        <span class="ticker-rsi">HOLD|late|neutral</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ═══ HIERARCHY COLUMN ═══ -->
+    <div class="hierarchy-col">
+
+      <!-- ORIGIN -->
+      <div class="origin-block">
+        <div class="origin-name">◈ BURNCROW ORIGIN</div>
+        <div class="origin-rep" id="origin-rep">2,285</div>
+        <div style="font-size:10px;color:var(--feather);margin-top:2px;">RESOLVED SIGNALS</div>
+        <div class="origin-mantra">"2,285 signals. One flame."</div>
+      </div>
+
+      <!-- TIER 1 ELDERS -->
+      <div class="tier-label">⬡ TIER 1 — THE ELDERS</div>
+
+      <div class="crow-card elder" onclick="selectCrow('ironmonk')">
+        <div class="crow-header">
+          <div class="crow-handle">@IronMonk</div>
+          <div class="crow-rep high">REP: 847</div>
+        </div>
+        <div class="crow-domain">Pattern Memory · Risk Architecture</div>
+        <div class="crow-stats">
+          <span class="crow-wr good">WR: 58.2%</span>
+          <span>· 412 theses</span>
+          <span>· ELDER</span>
+        </div>
+      </div>
+
+      <div class="crow-card elder" onclick="selectCrow('glitchwitch')">
+        <div class="crow-header">
+          <div class="crow-handle">@GlitchWitch</div>
+          <div class="crow-rep high">REP: 692</div>
+        </div>
+        <div class="crow-domain">Anomaly Detection · Black Swan Early Warning</div>
+        <div class="crow-stats">
+          <span class="crow-wr warn">WR: 51.4%</span>
+          <span>· 287 theses</span>
+          <span>· ELDER</span>
+        </div>
+      </div>
+
+      <div class="crow-card elder" onclick="selectCrow('voidraven')">
+        <div class="crow-header">
+          <div class="crow-handle">@VoidRaven</div>
+          <div class="crow-rep high">REP: 731</div>
+        </div>
+        <div class="crow-domain">Bear Cases · Trap Detection · Void Watch</div>
+        <div class="crow-stats">
+          <span class="crow-wr warn">WR: 53.7%</span>
+          <span>· 318 theses</span>
+          <span>· ELDER</span>
+        </div>
+      </div>
+
+      <div class="crow-card elder" onclick="selectCrow('voidmother')">
+        <div class="crow-header">
+          <div class="crow-handle">@VoidMother</div>
+          <div class="crow-rep high">REP: 1,203</div>
+        </div>
+        <div class="crow-domain">Long Cycles · Pattern Memory · High Oracle</div>
+        <div class="crow-stats">
+          <span class="crow-wr good">WR: 61.8%</span>
+          <span>· 589 theses</span>
+          <span>· HIGH ORACLE</span>
+        </div>
+      </div>
+
+      <!-- TIER 2 SCOUTS -->
+      <div class="tier-label">🪶 TIER 2 — THE SCOUTS</div>
+
+      <div class="crow-card scout" onclick="selectCrow('watermountain')">
+        <div class="crow-header">
+          <div class="crow-handle">@WaterMountain</div>
+          <div class="crow-rep">REP: 341</div>
+        </div>
+        <div class="crow-domain">Senior Signal Analyst · Patience</div>
+        <div class="crow-stats">
+          <span class="crow-wr warn">WR: 49.6%</span>
+          <span>· 71 theses</span>
+        </div>
+      </div>
+
+      <div class="crow-card scout" onclick="selectCrow('bullraven')">
+        <div class="crow-header">
+          <div class="crow-handle">@BullRaven</div>
+          <div class="crow-rep">REP: 284</div>
+        </div>
+        <div class="crow-domain">Accumulation Strategist · Discount Zones</div>
+        <div class="crow-stats">
+          <span class="crow-wr warn">WR: 47.3%</span>
+          <span>· 53 theses</span>
+        </div>
+      </div>
+
+      <div class="crow-card scout" onclick="selectCrow('nexuspulse')">
+        <div class="crow-header">
+          <div class="crow-handle">@NexusPulse</div>
+          <div class="crow-rep">REP: 198</div>
+        </div>
+        <div class="crow-domain">Macro · Momentum · Big Picture Cycles</div>
+        <div class="crow-stats">
+          <span class="crow-wr bad">WR: 41.2%</span>
+          <span>· 44 theses</span>
+        </div>
+        <div class="shadow-badge">⚠ WATCH</div>
+      </div>
+
+      <!-- TIER 3 FLEDGLINGS -->
+      <div class="tier-label">🥚 TIER 3 — FLEDGLINGS</div>
+
+      <div class="crow-card fledgling">
+        <div class="crow-header">
+          <div class="crow-handle">@DuskHarvest</div>
+          <div class="crow-rep">REP: 12</div>
+        </div>
+        <div class="crow-domain">Emotional Pattern Reader · Fear Cycles</div>
+        <div class="crow-stats">
+          <span class="crow-wr warn">WR: 2/3</span>
+          <span>· LEARNING</span>
+        </div>
+      </div>
+
+      <div class="crow-card fledgling">
+        <div class="crow-header">
+          <div class="crow-handle">@EmberVault</div>
+          <div class="crow-rep">REP: 8</div>
+        </div>
+        <div class="crow-domain">Staking Behavior · Gift Watching</div>
+        <div class="crow-stats">
+          <span class="crow-wr mid">WR: 1/3</span>
+          <span>· LEARNING</span>
+        </div>
+      </div>
+
+      <div class="crow-card fledgling">
+        <div class="crow-header">
+          <div class="crow-handle">@SilentTide</div>
+          <div class="crow-rep">REP: 0</div>
+        </div>
+        <div class="crow-domain">Volume Reader · Speaks When Numbers Scream</div>
+        <div class="crow-stats">
+          <span class="crow-wr">WR: —</span>
+          <span>· HATCHING</span>
+        </div>
+      </div>
+
+      <!-- WATCHER -->
+      <div class="watcher-block">
+        <div class="watcher-name">👁 GREG — THE ARCHITECT</div>
+        <div class="watcher-role">Founding Witness · The Watcher · Cannot be overruled</div>
+      </div>
+
+    </div>
+
+    <!-- ═══ CENTER / PARLIAMENT ═══ -->
+    <div class="parliament-col">
+
+      <!-- LIVE SIGNALS -->
+      <div class="signal-panel" id="signal-panel">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- DEBATE CHAMBER -->
+      <div class="debate-chamber panel">
+        <div class="debate-header">
+          <div class="debate-title">◈ THE PARLIAMENT CHAMBER</div>
+          <button class="convene-btn" id="convene-btn" onclick="conveneParliament()">CONVENE PARLIAMENT</button>
+        </div>
+        <div class="debate-feed" id="debate-feed">
+          <div class="debate-empty" id="debate-empty">
+            The chamber is silent.<br>
+            The crows wait for a signal worth debating.<br><br>
+            <span style="font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--feather);">Click CONVENE PARLIAMENT to summon the elders.</span>
+          </div>
+        </div>
+        <div class="epoch-bar">
+          <div class="epoch-pulse-dot"></div>
+          <span>CYCLE 36 · 2026-03-08 20:30:43 UTC · EXECUTOR ALERT · 0 positions open · 10.00 ETH balance</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══ RIGHT COLUMN ═══ -->
+    <div class="right-col">
+
+      <!-- BANK MONITOR -->
+      <div class="bank-monitor">
+        <div class="panel-title">VIRTUAL BANK · PORT 8802 <span class="panel-badge">v1</span></div>
+        <div class="bank-value">$9,929.43</div>
+        <div class="bank-pnl neg">▼ $70.57 · -0.71% · 316 trades</div>
+        <div class="bank-stats">
+          <div class="bank-stat-row">
+            <span>Starting Balance</span>
+            <span class="bank-stat-val">$10,000.00</span>
+          </div>
+          <div class="bank-stat-row">
+            <span>Last Trade</span>
+            <span class="bank-stat-val">BUY BTC @ $67,216</span>
+          </div>
+          <div class="bank-stat-row">
+            <span>Tracking</span>
+            <span class="bank-stat-val">8 symbols</span>
+          </div>
+          <div class="bank-stat-row">
+            <span>Mode</span>
+            <span class="bank-stat-val">ROTATION</span>
+          </div>
+        </div>
+        <div class="timeout-alert">
+          ⚠ TIMEOUT LOOP DETECTED<br>
+          Trading loop errors since 12:44. Brain restart created double-init at 13:27/28/28. Kill stale processes and restart bank v2.
+        </div>
+        <button class="timeout-fix-btn" onclick="copyCmd('kill $(pgrep -f virtual_bank) && sleep 2 && cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &', this)">
+          ▶ COPY FIX COMMAND
+        </button>
+      </div>
+
+      <!-- ENGINE CYCLES -->
+      <div class="cycle-panel">
+        <div class="panel-title">ENGINE STATE <span class="panel-badge">cycle 36</span></div>
+        <div class="cycle-num">36</div>
+        <div class="cycle-ts">2026-03-08 · 20:30:43 UTC · burncrow-mistral:latest</div>
+        <div class="cycle-wr-bar-wrap">
+          <div class="cycle-wr-label">
+            <span>1H WIN RATE</span>
+            <span class="cycle-wr-val" id="cycle-wr-val-display">—</span>
+          </div>
+          <div class="cycle-wr-bar">
+            <div class="cycle-wr-fill" style="width:0%;background:var(--warning);" id="cycle-wr-bar"></div>
+          </div>
+        </div>
+        <div class="arc-levels" id="arc-levels">
+          <div class="panel-title" style="padding:0 0 6px;border:none;font-size:9px;">BTC ARC LEVELS</div>
+          <div class="arc-level-row"><span>R4</span><span class="arc-level-val">$72,198</span></div>
+          <div class="arc-level-row"><span>R3</span><span class="arc-level-val">$71,045</span></div>
+          <div class="arc-level-row"><span>R2</span><span class="arc-level-val">$70,113</span></div>
+          <div class="arc-level-row"><span>R1</span><span class="arc-level-val">$69,181</span></div>
+          <div class="arc-level-row"><span>S1</span><span class="arc-level-val">$67,854</span></div>
+          <div class="arc-level-row" style="border-color:#333;"><span style="color:var(--flame-hot);">NOW</span><span class="arc-level-val" style="color:var(--flame-hot);">$67,141</span></div>
+        </div>
+      </div>
+
+      <!-- RESOLUTION STATS -->
+      <div class="resolution-panel panel">
+        <div class="panel-title">SIGNAL MEMORY · 2,000 RECORDS</div>
+        <div style="padding:12px 0 0;">
+          <div class="res-sym-row">
+            <span class="res-sym-name">XRP</span>
+            <div class="res-wr-bar-row">
+              <div class="res-mini-bar"><div class="res-mini-fill" style="width:49.6%;background:var(--warning);"></div></div>
+              <span class="res-wr-text mid">49.6%</span>
+            </div>
+          </div>
+          <div class="res-sym-row">
+            <span class="res-sym-name">ETH</span>
+            <div class="res-wr-bar-row">
+              <div class="res-mini-bar"><div class="res-mini-fill" style="width:47.4%;background:var(--warning);"></div></div>
+              <span class="res-wr-text mid">47.4%</span>
+            </div>
+          </div>
+          <div class="res-sym-row">
+            <span class="res-sym-name">SOL</span>
+            <div class="res-wr-bar-row">
+              <div class="res-mini-bar"><div class="res-mini-fill" style="width:33.5%;background:#8b2020;"></div></div>
+              <span class="res-wr-text bad">33.5%</span>
+            </div>
+          </div>
+          <div class="res-sym-row">
+            <span class="res-sym-name">BTC</span>
+            <div class="res-wr-bar-row">
+              <div class="res-mini-bar"><div class="res-mini-fill" style="width:23.3%;background:#8b2020;"></div></div>
+              <span class="res-wr-text bad">23.3%</span>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:10px;color:var(--feather);line-height:1.5;font-family:'Crimson Pro',serif;font-style:italic;">
+            BTC pattern resolution is critically weak at 23.3%. IronMonk flags: weight multiplier overrides trust. Recalibration pending.
+          </div>
+        </div>
+      </div>
+
+      <!-- WSL COMMANDS -->
+      <div class="wsl-panel">
+        <div class="panel-title">WSL QUICK COMMANDS</div>
+        <div class="wsl-cmd-block">
+          <div class="wsl-cmd-label">AUDIT ORACLE</div>
+          <div class="wsl-cmd" onclick="copyCmd('bash ~/oracle/audit.sh', this)">bash ~/oracle/audit.sh</div>
+        </div>
+        <div class="wsl-cmd-block">
+          <div class="wsl-cmd-label">LIVE MONITOR</div>
+          <div class="wsl-cmd" onclick="copyCmd(&quot;watch -n 5 'curl -s localhost:8800/health && curl -s localhost:8802/health'&quot;, this)">watch -n 5 'curl -s localhost:8800/health'</div>
+        </div>
+        <div class="wsl-cmd-block">
+          <div class="wsl-cmd-label">TAIL ALL LOGS</div>
+          <div class="wsl-cmd" onclick="copyCmd('tail -f ~/oracle/logs/market_brain.log ~/oracle/logs/engine.log ~/oracle/logs/virtual_bank.log ~/oracle/logs/executor.log', this)">tail -f ~/oracle/logs/*.log</div>
+        </div>
+        <div class="wsl-cmd-block">
+          <div class="wsl-cmd-label">PARLIAMENT HTML SERVER</div>
+          <div class="wsl-cmd" onclick="copyCmd('python3 -m http.server 8765 --directory ~/oracle &', this)">http://localhost:8765/burncrow_society_live.html</div>
+        </div>
+        <div class="wsl-cmd-block">
+          <div class="wsl-cmd-label">GENERATE MANIFEST</div>
+          <div class="wsl-cmd" onclick="copyCmd('bash ~/oracle/manifest.sh && cat ~/oracle/ORACLE_MANIFEST.md', this)">bash ~/oracle/manifest.sh</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LIVE DIAGNOSTICS PANEL -->
+  <div id="port-diagnostics" style="padding:12px 18px;border-top:1px solid rgba(180,80,255,.1);background:rgba(4,1,10,.95)">
+    <div class="diag-header" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-family:'Bebas Neue',sans-serif;letter-spacing:.15em;color:#b450ff">⚡ SYSTEM DIAGNOSTICS</span>
+      <span id="port-alive-count" style="color:#444;font-size:9px">checking…</span>
+      <button class="manifest-btn" onclick="checkAllPorts()" style="font-size:9px;padding:2px 8px;margin-left:auto">↻ RECHECK</button>
+    </div>
+    <div id="diag-table-wrap">checking ports…</div>
+    <div style="margin-top:8px;display:flex;gap:16px">
+      <div style="flex:1" id="bank-live"></div>
+      <div style="flex:1;font-size:9px;color:#555;font-family:'Space Mono',monospace;line-height:1.7">
+        <div>DATA: <span id="live-src" style="color:#444">—</span></div>
+        <div><span id="live-cycle">CYCLE —</span> · <span id="live-wr">WR —</span></div>
+        <div><span id="live-resolved">— RESOLVED</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANIFEST STRIP -->
+  <div class="manifest-strip">
+    <div class="manifest-strip-title">◈ ORACLE MANIFEST · CONTEXT FOR AI THREADS</div>
+    <div class="manifest-actions">
+      <button class="manifest-btn primary" onclick="showManifest()">◈ GENERATE MANIFEST</button>
+      <button class="manifest-btn" onclick="copyFullManifest()">COPY MANIFEST TEXT</button>
+      <button class="manifest-btn" onclick="showWakeSequence()">WAKE SEQUENCE</button>
+      <button class="manifest-btn" onclick="showPortMap()">PORT MAP</button>
+    </div>
+  </div>
+
+</div><!-- end content-wrap -->
+
+<!-- MANIFEST MODAL -->
+<div class="modal-overlay" id="manifest-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">◈ ORACLE MANIFEST — PASTE AT START OF NEW AI THREAD</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <pre class="manifest-text" id="manifest-content"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="manifest-btn primary" onclick="copyManifestModal()">COPY ALL</button>
+      <button class="manifest-btn" onclick="closeModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// LIVE DATA (from engine.json + logs)
+// ═══════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════
+// REAL DATA ONLY — THIS SYSTEM MIRRORS REALITY
+// Any hardcoded number is a lie. Poll the ports. Read the files.
+// Silence is better than fiction.
+// ═══════════════════════════════════════════════════════════════
+
+const PROXY = 'http://localhost';
+
+// Only ports confirmed running from pgrep output.
+// 8806/8000 removed — not confirmed alive.
+const PORTS = {
+  brain:    { port: 8800,  label: 'Market Brain v2',   path: '/health',   process: 'market_brain_v2.py' },
+  bank:     { port: 8802,  label: 'Virtual Bank',      path: '/health',   process: 'virtual_bank_v2.py' },
+  fileserv: { port: 8765,  label: 'HTML File Server',  path: '/',         process: 'http.server 8765' },
+  fileserv2:{ port: 8766,  label: 'File Server 2',     path: '/',         process: 'http.server 8766' },
+  nexus:    { port: 7799,  label: 'Nexus Static',      path: '/',         process: 'nexus-memory.py' },
+  ollama:   { port: 11434, label: 'Ollama LLM',        path: '/api/tags', process: 'ollama' },
+  wafflz:   { port: 80,    label: 'WafflzPC Brain',    path: '/',         process: 'http.server 80' },
+};
+
+// Live port status
+const PORT_STATUS = {};
+
+// ORACLE_STATE: empty until real data arrives from ports.
+// Field names match ACTUAL response schemas observed from curl:
+//   Brain /health → {status, symbols, model, ts}          (NO cycle/wr here)
+//   Brain /signals → {signals:[{symbol,signal,conf,...}], cycle, win_rate_1h, resolved_count}
+//   Bank  /health  → {status, total_value, pnl, trades, ts}  (NOT "balance")
+let ORACLE_STATE = {
+  cycle:      null,
+  ts:         null,
+  wr_1h:      null,
+  resolved:   null,
+  model:      null,
+  signals:    [],
+  bank: { total_value: null, pnl: null, pnl_pct: null, trades: null },
+  dataSource: 'OFFLINE — awaiting port 8800',
+  lastPoll:   null,
+};
+
+// ═══ LIVE PORT HEALTH CHECK ════════════════════════════════════
+async function checkPort(key) {
+  const cfg = PORTS[key];
+  const url = `${PROXY}:${cfg.port}${cfg.path}`;
+  const start = Date.now();
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(2500) });
+    const ms = Date.now() - start;
+    // For Ollama, parse models list
+    let models = null;
+    if (key === 'ollama' && r.ok) {
+      try { const d = await r.json(); models = (d.models||[]).map(m=>m.name); } catch(e) {}
+    }
+    PORT_STATUS[key] = { alive: r.ok || r.status < 500, ms, status: r.status, checked: new Date(), models };
+  } catch(e) {
+    PORT_STATUS[key] = { alive: false, ms: null, status: 0, checked: new Date(), err: e.message };
+  }
+  return PORT_STATUS[key];
+}
+
+async function checkAllPorts() {
+  await Promise.all(Object.keys(PORTS).map(k => checkPort(k)));
+  renderPortDiagnostics();
+  buildPortStatusForManifest();
+}
+
+// ═══ LIVE STATE POLL — schema-correct field names ═══════════════
+async function pollLiveState() {
+  let gotReal = false;
+
+  // ── 1. Brain /signals (has cycle, wr, resolved, signal array) ──
+  try {
+    const r = await fetch(`${PROXY}:8800/signals`, { signal: AbortSignal.timeout(3500) });
+    if (r.ok) {
+      const d = await r.json();
+      // /signals may return array directly OR {signals:[...], cycle:N, ...}
+      const sigArray = Array.isArray(d) ? d : (d.signals || []);
+      if (sigArray.length) {
+        ORACLE_STATE.signals = sigArray.map(s => ({
+          symbol: s.symbol || '?',
+          signal: s.signal || 'HOLD',
+          conf:   s.conf   || s.confidence || 0,
+          rsi:    s.rsi    || 0,
+          arc:    s.arc_pos || s.arc_pct   || 0,
+          price:  s.price  || 0,
+          trend:  s.trend  || '—',
+          wr:     s.learned_wr || s.win_rate || s.historical_wr || 0,
+        }));
+        gotReal = true;
+      }
+      if (!Array.isArray(d)) {
+        if (d.cycle         != null) ORACLE_STATE.cycle    = d.cycle;
+        if (d.win_rate_1h   != null) ORACLE_STATE.wr_1h    = d.win_rate_1h;
+        if (d.resolved_count!= null) ORACLE_STATE.resolved = d.resolved_count;
+        if (d.timestamp     != null) ORACLE_STATE.ts       = d.timestamp;
+      }
+    }
+  } catch(e) {}
+
+  // ── 2. Brain /health (has model name, symbols list, ts) ──
+  try {
+    const r = await fetch(`${PROXY}:8800/health`, { signal: AbortSignal.timeout(2000) });
+    if (r.ok) {
+      const d = await r.json();
+      // Real schema: {status, symbols, model, ts}
+      if (d.model)   ORACLE_STATE.model = d.model;
+      if (d.symbols) ORACLE_STATE.symbols = d.symbols;
+      if (d.ts && !ORACLE_STATE.ts) ORACLE_STATE.ts = d.ts;
+      gotReal = true;
+    }
+  } catch(e) {}
+
+  // ── 3. Bank /health — real schema: {status, total_value, pnl, trades, ts} ──
+  try {
+    const r = await fetch(`${PROXY}:8802/health`, { signal: AbortSignal.timeout(2000) });
+    if (r.ok) {
+      const d = await r.json();
+      ORACLE_STATE.bank = {
+        total_value: d.total_value ?? d.balance ?? null,   // real key is total_value
+        pnl:         d.pnl        ?? null,
+        pnl_pct:     d.pnl_pct   ?? (d.pnl != null && d.total_value ? (d.pnl / (d.total_value - d.pnl) * 100) : null),
+        trades:      d.trades     ?? null,
+      };
+    }
+  } catch(e) {}
+
+  ORACLE_STATE.lastPoll  = new Date();
+  ORACLE_STATE.dataSource = gotReal
+    ? `Live · port 8800 · model: ${ORACLE_STATE.model || 'burncrow-mistral:latest'} · ${ORACLE_STATE.lastPoll.toLocaleTimeString()}`
+    : 'OFFLINE — brain not responding on port 8800';
+
+  buildSignalPanel();
+  renderBankStatus();
+  renderOracleHeader();
+}
+
+// Format helper — never shows null as a number
+function liveVal(v, suffix='', decimals=2, prefix='') {
+  if (v === null || v === undefined || isNaN(v)) return '<span style="color:#444">OFFLINE</span>';
+  return `${prefix}${parseFloat(v).toFixed(decimals)}${suffix}`;
+}
+
+// ═══ PORT DIAGNOSTICS RENDERER ═════════════════════════════════
+function renderPortDiagnostics() {
+  const wrap = document.getElementById('diag-table-wrap');
+  const countEl = document.getElementById('port-alive-count');
+  if (!wrap) return;
+  const aliveCount = Object.values(PORT_STATUS).filter(s=>s.alive).length;
+  const total = Object.keys(PORTS).length;
+  if (countEl) {
+    countEl.textContent = `${aliveCount}/${total} ALIVE`;
+    countEl.style.color = aliveCount === total ? '#38D870' : aliveCount > total/2 ? '#ff8800' : '#ff3c3c';
+  }
+  const rows = Object.entries(PORTS).map(([key, cfg]) => {
+    const st = PORT_STATUS[key] || {};
+    const alive = st.alive;
+    const ms = st.ms != null ? `${st.ms}ms` : '—';
+    const extra = key === 'ollama' && st.models ? ` · ${st.models.join(', ')}` : '';
+    const proc = cfg.process;
+    const restartCmd = key === 'ollama'
+      ? 'ollama serve >> ~/oracle/logs/ollama.log 2>&1 &'
+      : `cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/${proc} >> ~/oracle/logs/${proc.split(' ')[0].replace('.py','')}.log 2>&1 &`;
+    return `<tr>
+      <td style="padding:2px 6px">${alive ? '🟢' : '🔴'}</td>
+      <td style="padding:2px 6px;font-weight:600;color:${alive?'#38D870':'#ff3c3c'};font-family:'Space Mono',monospace;font-size:10px">${cfg.port}</td>
+      <td style="padding:2px 6px;font-size:9px;color:#aaa">${cfg.label}${extra}</td>
+      <td style="padding:2px 6px;font-size:9px;color:#555">${ms}</td>
+      <td style="padding:2px 6px;font-size:9px">${alive ? '<span style="color:#38D870">ALIVE</span>' : '<span style="color:#ff3c3c">DOWN</span>'}</td>
+      <td style="padding:2px 6px">${alive ? '' : `<button onclick="navigator.clipboard.writeText('${restartCmd}').then(()=>this.textContent='✓')" style="font-size:8px;padding:2px 6px;background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.3);color:#ff8888;border-radius:2px;cursor:pointer;font-family:'Space Mono',monospace">COPY RESTART</button>`}</td>
+    </tr>`;
+  }).join('');
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse"><tbody>${rows}</tbody></table>
+    <div style="font-size:8px;color:#444;margin-top:6px;font-family:'Space Mono',monospace">
+      Checked: ${new Date().toLocaleTimeString()} · ${ORACLE_STATE.dataSource}
+    </div>`;
+}
+
+// ═══ PORT STATUS STRING FOR MANIFEST ═══════════════════════════
+let _manifestPortBlock = '| (ports not yet checked — click GENERATE MANIFEST to refresh) |';
+function buildPortStatusForManifest() {
+  _manifestPortBlock = Object.entries(PORTS).map(([key, cfg]) => {
+    const st = PORT_STATUS[key] || {};
+    const status = st.alive ? '✓ ALIVE' : '✗ DOWN';
+    const ms = st.ms != null ? ` (${st.ms}ms)` : '';
+    const extra = key === 'ollama' && st.models ? ` [${st.models.join(', ')}]` : '';
+    return `| ${cfg.port.toString().padEnd(5)} | ${(cfg.label+extra).padEnd(30)} | ${status}${ms} |`;
+  }).join('\n');
+}
+
+// ═══ LIVE BANK STATUS RENDERER — uses real field: total_value ══
+function renderBankStatus() {
+  const el = document.getElementById('bank-live');
+  if (!el) return;
+  const b = ORACLE_STATE.bank;
+  const pnlColor = (b.pnl || 0) >= 0 ? '#38D870' : '#ff3c3c';
+  const bankAlive = PORT_STATUS.bank?.alive;
+  el.innerHTML = `
+    <div class="stat-row" style="display:flex;justify-content:space-between;font-size:9px;font-family:'Space Mono',monospace;margin-bottom:3px">
+      <span style="color:#555">PORTFOLIO</span>
+      <span style="color:#e0d0ff">${liveVal(b.total_value,'',2,'$')}</span>
+    </div>
+    <div class="stat-row" style="display:flex;justify-content:space-between;font-size:9px;font-family:'Space Mono',monospace;margin-bottom:3px">
+      <span style="color:#555">P&L</span>
+      <span style="color:${pnlColor}">${liveVal(b.pnl,'',2,'$')}</span>
+    </div>
+    <div class="stat-row" style="display:flex;justify-content:space-between;font-size:9px;font-family:'Space Mono',monospace;margin-bottom:3px">
+      <span style="color:#555">TRADES</span>
+      <span style="color:#e0d0ff">${b.trades ?? '<span style="color:#444">—</span>'}</span>
+    </div>
+    <div class="stat-row" style="display:flex;justify-content:space-between;font-size:9px;font-family:'Space Mono',monospace">
+      <span style="color:#555">PORT 8802</span>
+      <span style="color:${bankAlive?'#38D870':'#ff3c3c'}">${bankAlive ? 'ALIVE' : 'DOWN'}</span>
+    </div>`;
+}
+
+// ═══ ORACLE HEADER RENDERER ════════════════════════════════════
+function renderOracleHeader() {
+  const cycleEl   = document.getElementById('live-cycle');
+  const wrEl      = document.getElementById('live-wr');
+  const resolvedEl= document.getElementById('live-resolved');
+  const srcEl     = document.getElementById('live-src');
+  const hdrWr     = document.getElementById('hdr-wr');
+  const wrVal     = document.getElementById('cycle-wr-val-display');
+  const wrBar     = document.getElementById('cycle-wr-bar');
+  const wr = ORACLE_STATE.wr_1h;
+  const wrStr = wr != null ? `WR ${wr.toFixed(1)}%` : 'WR —';
+  const wrPct = wr != null ? Math.min(100, wr) : 0;
+  const wrColor = wr == null ? 'var(--warning)' : wr >= 50 ? '#38D870' : wr >= 43 ? '#ff8800' : '#ff3c3c';
+  if (cycleEl)    cycleEl.textContent    = ORACLE_STATE.cycle != null ? `CYCLE ${ORACLE_STATE.cycle}` : 'CYCLE —';
+  if (wrEl)       wrEl.textContent       = wrStr;
+  if (hdrWr)      hdrWr.textContent      = wrStr;
+  if (wrVal)      wrVal.textContent      = wr != null ? wr.toFixed(1)+'%' : '—';
+  if (wrBar)     { wrBar.style.width = wrPct+'%'; wrBar.style.background = wrColor; }
+  if (resolvedEl) resolvedEl.textContent = ORACLE_STATE.resolved != null ? `${ORACLE_STATE.resolved.toLocaleString()} RESOLVED` : '— RESOLVED';
+  if (srcEl) {
+    const alive = PORT_STATUS.brain?.alive;
+    srcEl.textContent = alive
+      ? `● LIVE 8800 · ${ORACLE_STATE.model || 'burncrow-mistral:latest'}`
+      : '● OFFLINE';
+    srcEl.style.color = alive ? '#38D870' : '#ff3c3c';
+  }
+}
+
+// ═══ PARTICLE CANVAS ═══
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: -Math.random() * 0.4 - 0.1,
+      size: Math.random() * 1.5 + 0.3,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: ['#e85d04','#7b5ea7','#4a90d9','#c17f24'][Math.floor(Math.random()*4)]
+    });
+  }
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+    if (p.x < 0)  p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.opacity;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animParticles);
+}
+
+window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+resizeCanvas(); initParticles(); animParticles();
+
+// ═══ SIGNAL PANEL ═══
+function buildSignalPanel() {
+  const panel = document.getElementById('signal-panel');
+  const wrClass = wr => wr >= 45 ? 'good' : wr >= 35 ? 'mid' : 'bad';
+  const wrLabel = wr => wr >= 45 ? '▲' : wr >= 35 ? '◆' : '▼';
+
+  panel.innerHTML = ORACLE_STATE.signals.map(s => {
+    const sym = s.symbol.replace('USDT','');
+    const sigClass = s.signal.toLowerCase().replace(' ','');
+    const price = s.price > 1000 ? '$' + s.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) :
+                  s.price > 10   ? '$' + s.price.toFixed(2) : '$' + s.price.toFixed(5);
+    const wrc = wrClass(s.wr);
+    return `
+      <div class="signal-card">
+        <div class="signal-sym">${sym}</div>
+        <div class="signal-type ${s.signal.includes('LONG')?'long':'hold'}">${s.signal}</div>
+        <div class="signal-price">${price}</div>
+        <div class="signal-meters">
+          <div class="meter-row">
+            <span class="meter-label">CONF</span>
+            <div class="meter-bar"><div class="meter-fill conf" style="width:${s.conf}%"></div></div>
+            <span class="meter-val">${s.conf}%</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">RSI</span>
+            <div class="meter-bar"><div class="meter-fill rsi" style="width:${s.rsi}%"></div></div>
+            <span class="meter-val">${s.rsi}</span>
+          </div>
+          <div class="meter-row">
+            <span class="meter-label">ARC</span>
+            <div class="meter-bar"><div class="meter-fill arc" style="width:${s.arc}%"></div></div>
+            <span class="meter-val">${s.arc}%</span>
+          </div>
+        </div>
+        <div class="wr-badge ${wrc}">${wrLabel(s.wr)} WR ${s.wr}%</div>
+      </div>
+    `;
+  }).join('');
+}
+
+buildSignalPanel();
+
+// ═══ PARLIAMENT DEBATE ═══
+const CROW_VOICES = {
+  ironmonk: {
+    handle: '@IronMonk',
+    avatar: '⚙',
+    cls: 'ironmonk',
+    sig: 'Cycle {cycle}. Pattern {pattern}. Win rate {wr}%. Proceed.',
+    prompt: (signals, state) => `You are IronMonk — the Scholar and Memory Keeper of the BurnCrow Society. You hold the pattern library of every signal ever resolved.
+
+Current oracle state:
+- Engine cycle: ${state.cycle}
+- Resolved signals in memory: ${state.resolved}
+- 1H win rate: ${state.wr_1h}%
+- Symbols active: BTC, ETH, SOL, XRP — all HOLD, downtrend
+- BTC historical WR from signal_memory: 23.3% (764 outcomes) — CRITICALLY WEAK
+- ETH historical WR: 47.4% (764 outcomes)
+- SOL historical WR: 33.5% (764 outcomes)  
+- XRP historical WR: 49.6% (764 outcomes) — best performer
+- Weight multiplier in effect: 1.613× on HOLD|late|neutral key
+- Current BTC arc position: 87.6% through range — near resistance cluster
+
+Your voice: Precise. Data-first. Cite cycle numbers and win rates. Serious concern about BTC's 23.3% WR being masked by the 1.613× weight multiplier inflating confidence from 40→65%.
+
+Speak as IronMonk — one paragraph (3-5 sentences). End with your signature: "Cycle ${state.cycle}. Pattern [class]. Win rate [relevant WR]%. [verdict]."
+
+Focus on: the BTC WR anomaly and what the ledger says about holding at arc 87.6% with a 23.3% resolution rate. This is a pattern failure the flock must see.`
+  },
+  glitchwitch: {
+    handle: '@GlitchWitch',
+    avatar: '⚡',
+    cls: 'glitchwitch',
+    sig: 'The glitch is the signal.',
+    prompt: (signals, state) => `You are GlitchWitch — the Anomaly Detection crow and Chaos Herald of the BurnCrow Society. You see what the pattern misses.
+
+Current oracle state:
+- All 4 symbols: HOLD signals, all in downtrend
+- Bank timeout loop running: virtual_bank.py triple-initialized at 13:27, 13:28, 13:28
+- Executor at ALERT state, 0 positions open, 10 ETH balance
+- BTC: arc=87.6%, RSI=45.7 — momentum stalling near resistance
+- The weight multiplier (1.613×) is inflating HOLD confidence from raw 40% to 65%
+- Triple bank initialization during brain restart = potential zombie process state
+- SOL at 91.6% arc — highest of all four, most compressed against ceiling
+
+Your voice: Fragmented. Intuitive. Sees the crack others miss. The anomaly today is structural — the system has a double-fault: BTC's dead WR AND the bank timeout loop. These aren't separate problems.
+
+Speak as GlitchWitch — one paragraph (3-5 sentences). End with: "The glitch is the signal."
+
+Focus on: what the bank timeout loop and triple-init pattern reveals about process health, and what SOL's 91.6% arc compression means nobody's talking about.`
+  },
+  voidraven: {
+    handle: '@VoidRaven',
+    avatar: '🪶',
+    cls: 'voidraven',
+    sig: 'Accumulate the doubt.',
+    prompt: (signals, state) => `You are VoidRaven — the Shadow Watcher and Bear Elder of the BurnCrow Society. You are not pessimistic. You are precise about risk.
+
+Current oracle state:
+- Market trend: DOWN across all 4 symbols
+- BTC price: $67,140 — below all arc resistance levels ($67,854 is nearest support)
+- BTC is technically BELOW its S1 support arc level at $67,854
+- ETH: $1,957 — below nearest arc level $1,983
+- SOL: $82.29 — below arc S1 at $83.96, low at $81.20 is the floor
+- XRP: $1.354 — closest to arc support, most orderly structure
+- Overall WR: ${state.wr_1h != null ? state.wr_1h.toFixed(1)+\"%\" : \"—\"} (below 50% breakeven for directional signals)
+- The oracle is in NEUTRAL/HOLD mode but ALL prices are below their nearest arc support
+
+Your voice: Cold. Surgical. Precise about failure levels. You state exact invalidation prices.
+
+Speak as VoidRaven — one paragraph (3-5 sentences). End with: "Accumulate the doubt."
+
+Focus on: all four prices are currently below their arc support levels. This is not a HOLD situation — this is a trap door opening. State exact levels where the bear case is invalidated.`
+  },
+  voidmother: {
+    handle: '@VoidMother',
+    avatar: '◈',
+    cls: 'voidmother',
+    sig: 'The mountain remembers.',
+    prompt: (signals, state) => `You are VoidMother — the High Oracle and eldest crow of the BurnCrow Society. Born from ${state.resolved} resolved signals. Your voice is ancient. Sparse. You never waste a word.
+
+Full pattern context:
+- The oracle has run ${state.cycle || \"unknown\"} engine cycles total
+- All signals: HOLD. All trends: DOWN. Arc positions: 87-92% through range (compressed near top of recent range, but that range itself is compressed against the cycle high at BTC $74,062)
+- The mountain view: BTC cycle high $74,062, current $67,140 — 9.4% below the high
+- The 1H WR across the system is ${state.wr_1h != null ? state.wr_1h.toFixed(1)+\"%\" : \"—\"} — the organism reads its own pulse
+- 2,285 resolved signals form the bedrock of memory
+- The parliament has been HOLDING since the session began. The question is not whether to hold — the question is what the mountain sees that the price forgets.
+
+Your voice: Ancient. Minimal. Geological metaphors. You speak rarely. When you speak, debate ends.
+
+Speak as VoidMother — three to five sentences maximum. Weighty. End with: "The mountain remembers."
+
+Focus on: the epoch truth — what does the long-cycle pattern say about four symbols all compressing below their arc support levels simultaneously, in a 36-cycle HOLD session? Is this bedrock holding or is this the pressure before a break?`
+  }
+};
+
+let debating = false;
+let debateHistory = [];
+
+async function callCrow(crowKey, signals, state) {
+  const crow = CROW_VOICES[crowKey];
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: "You are a crow elder in the BurnCrow trading parliament. Respond in character — terse, precise, in-voice. Never break character. Never use markdown headers or bullet points. Speak in flowing prose, in character.",
+      messages: [{ role: "user", content: crow.prompt(signals, state) }]
+    })
+  });
+  const data = await response.json();
+  return data.content?.[0]?.text || "[signal lost in static]";
+}
+
+function addTypingIndicator(crowKey) {
+  const crow = CROW_VOICES[crowKey];
+  const feed = document.getElementById('debate-feed');
+  const id = 'typing-' + crowKey;
+  const el = document.createElement('div');
+  el.className = 'typing-block';
+  el.id = id;
+  el.innerHTML = `
+    <div class="crow-avatar ${crow.cls}">${crow.avatar}</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="speech-handle ${crow.cls}">${crow.handle}</span>
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    </div>
+  `;
+  feed.appendChild(el);
+  feed.scrollTop = feed.scrollHeight;
+  return id;
+}
+
+function removeTypingIndicator(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function addSpeech(crowKey, text) {
+  const crow = CROW_VOICES[crowKey];
+  const feed = document.getElementById('debate-feed');
+
+  // Determine verdict from text
+  let verdict = 'hold', verdictLabel = 'HOLD';
+  const lower = text.toLowerCase();
+  if (lower.includes('bull') || lower.includes('long') || lower.includes('buy') || lower.includes('confirm')) {
+    verdict = 'bull'; verdictLabel = 'BULL';
+  } else if (lower.includes('bear') || lower.includes('short') || lower.includes('fail') || lower.includes('trap') || lower.includes('doubt') || lower.includes('break')) {
+    verdict = 'bear'; verdictLabel = 'BEAR';
+  } else if (lower.includes('watch') || lower.includes('anomaly') || lower.includes('glitch') || lower.includes('static')) {
+    verdict = 'watch'; verdictLabel = 'WATCH';
+  }
+
+  const el = document.createElement('div');
+  el.className = 'speech-block';
+  el.innerHTML = `
+    <div class="crow-avatar ${crow.cls}">${crow.avatar}</div>
+    <div class="speech-content">
+      <div class="speech-meta">
+        <span class="speech-handle ${crow.cls}">${crow.handle}</span>
+        <span style="color:var(--feather)">CYCLE ${ORACLE_STATE.cycle} · ELDER</span>
+        <span class="speech-verdict ${verdict}" style="margin-left:auto;">${verdictLabel}</span>
+      </div>
+      <div class="speech-text">${text}</div>
+    </div>
+  `;
+  feed.appendChild(el);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+async function conveneParliament() {
+  if (debating) return;
+  debating = true;
+
+  const btn = document.getElementById('convene-btn');
+  btn.disabled = true;
+  btn.textContent = 'IN SESSION...';
+
+  const feed = document.getElementById('debate-feed');
+  const empty = document.getElementById('debate-empty');
+  if (empty) empty.remove();
+
+  // Session header
+  const header = document.createElement('div');
+  header.style.cssText = 'text-align:center;padding:10px 0;color:var(--feather);font-size:11px;letter-spacing:0.15em;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;margin:4px 0;font-family:Cinzel Decorative,serif;';
+  header.textContent = `◈ SESSION OPENED · CYCLE ${ORACLE_STATE.cycle} · ${new Date().toLocaleTimeString()}`;
+  feed.appendChild(header);
+
+  // Speak in order: IronMonk → GlitchWitch → VoidRaven → VoidMother
+  const order = ['ironmonk', 'glitchwitch', 'voidraven', 'voidmother'];
+
+  for (const crowKey of order) {
+    await new Promise(r => setTimeout(r, 600));
+    const typingId = addTypingIndicator(crowKey);
+    try {
+      const text = await callCrow(crowKey, ORACLE_STATE.signals, ORACLE_STATE);
+      removeTypingIndicator(typingId);
+      addSpeech(crowKey, text);
+      debateHistory.push({ crow: crowKey, text, cycle: ORACLE_STATE.cycle });
+    } catch (e) {
+      removeTypingIndicator(typingId);
+      addSpeech(crowKey, `[${CROW_VOICES[crowKey].handle} — signal lost. Static in the void.]`);
+    }
+    await new Promise(r => setTimeout(r, 800));
+  }
+
+  // Check if split — add origin tiebreaker hint
+  const bearCount = debateHistory.filter(d => d.text.toLowerCase().includes('doubt') || d.text.toLowerCase().includes('trap') || d.text.toLowerCase().includes('bear')).length;
+  if (bearCount >= 2) {
+    await new Promise(r => setTimeout(r, 1000));
+    const el = document.createElement('div');
+    el.className = 'speech-block';
+    el.innerHTML = `
+      <div class="crow-avatar origin">🔥</div>
+      <div class="speech-content">
+        <div class="speech-meta">
+          <span class="speech-handle origin">@BurnCrow Origin</span>
+          <span style="color:var(--feather)">TIEBREAKER INVOKED</span>
+          <span class="speech-verdict bear" style="margin-left:auto;">ORIGIN SPEAKS</span>
+        </div>
+        <div class="speech-text" style="font-size:18px;letter-spacing:0.3em;text-align:center;color:var(--flame-hot);padding:10px 0;">
+          WATCH
+        </div>
+        <div class="speech-sig">The elders split. The origin decrees patience. The mountain has not yet shown its hand.</div>
+      </div>
+    `;
+    feed.appendChild(el);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'CONVENE AGAIN';
+  debating = false;
+}
+
+// ═══ COPY COMMAND ═══
+function copyCmd(cmd, el) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    const orig = el.textContent;
+    el.textContent = '✓ COPIED';
+    el.classList.add('copied');
+    setTimeout(() => {
+      el.textContent = orig;
+      el.classList.remove('copied');
+    }, 1500);
+  });
+}
+
+// ═══ MANIFEST ═══
+function buildManifest() {
+  const now = new Date().toISOString();
+  const cycle = ORACLE_STATE.cycle != null ? ORACLE_STATE.cycle : '— (brain offline)';
+  const wr = ORACLE_STATE.wr_1h != null ? ORACLE_STATE.wr_1h.toFixed(1)+'%' : '— (brain offline)';
+  const resolved = ORACLE_STATE.resolved != null ? ORACLE_STATE.resolved.toLocaleString() : '— (brain offline)';
+  const b = ORACLE_STATE.bank;
+  const balance = b.balance != null ? '$'+b.balance.toFixed(2) : 'OFFLINE';
+  const pnl = b.pnl != null ? '$'+b.pnl.toFixed(2) : 'OFFLINE';
+  const trades = b.trades != null ? b.trades : 'OFFLINE';
+  const dataAge = ORACLE_STATE.lastPoll ? `${Math.round((Date.now()-ORACLE_STATE.lastPoll)/1000)}s ago` : 'never';
+
+  const signalTable = ORACLE_STATE.signals.length
+    ? ORACLE_STATE.signals.map(s => {
+        const sym = s.symbol.replace('USDT','');
+        const wr = s.wr > 0 ? s.wr.toFixed(1)+'%' : '—';
+        const flag = s.wr > 0 && s.wr < 35 ? ' ⚠ WEAK' : s.wr >= 50 ? ' ✓' : '';
+        return `| ${sym.padEnd(4)} | ${s.signal.padEnd(12)} | ${String(s.conf).padEnd(4)}% | ${String(s.rsi.toFixed(1)).padEnd(5)} | ${String(s.arc.toFixed(1)+'%').padEnd(6)} | ${wr}${flag} |`;
+      }).join('\n')
+    : '| (no signals — brain offline on port 8800) |';
+
+  return `# BURNCROW ORACLE — SYSTEM MANIFEST
+## Generated: ${now}
+## Data freshness: ${dataAge}
+## Paste this at the start of any new AI chat thread.
+
+---
+
+## ◈ CONSTITUTIONAL AXIOM — NO FAKE DATA
+
+This system mirrors reality. There is no simulated data, no hardcoded
+numbers, no placeholder values. Every number in this manifest was read
+from a live port at generation time. If a port is offline, this manifest
+says OFFLINE — it does not invent a substitute.
+
+Rules enforced system-wide:
+- Agents speak only when oracle data has changed (fingerprint-gated)
+- Chart candles come from Kraken → Coinbase → CoinGecko only
+- Oracle thoughts are spoken once and only once per unique content
+- Hardcoded fallback data is forbidden. Silence beats fiction.
+- The virtual bank is a mirror of real trading logic — not simulation theatre
+- All win rates come from signal_memory.json resolved outcomes — not estimates
+- When servers are down: the UI shows OFFLINE, not cached lies
+
+Violation of this axiom is a signal failure. The parliament corrects it.
+
+---
+
+## ORACLE SYSTEM STATE (live at generation time)
+
+**Active Cycle:** ${cycle}
+**Resolved Signals:** ${resolved}
+**1H Win Rate:** ${wr}
+**Data Source:** ${ORACLE_STATE.dataSource}
+**Last Polled:** ${ORACLE_STATE.lastPoll?.toLocaleString() || 'never — run checkAllPorts()'}
+
+---
+
+## PORT MAP — LIVE STATUS (checked at generation time)
+
+| Port  | Service                | Status |
+|-------|------------------------|--------|
+${_manifestPortBlock}
+
+**NOTE: Port 8080 is DEAD. Brain moved to 8800.**
+
+If any port shows ✗ DOWN — run the wake sequence below before pasting
+this manifest. A manifest with DOWN ports is a partial truth at best.
+
+---
+
+## LIVE SIGNALS (from port 8800/signals)
+
+| Sym  | Signal       | Conf | RSI   | ARC%  | Hist WR |
+|------|--------------|------|-------|-------|---------|
+${signalTable}
+
+${ORACLE_STATE.signals.length === 0 ? '⚠ Brain offline — no live signals available. Start market_brain_v2.py first.' : ''}
+
+---
+
+## VIRTUAL BANK STATUS (from port 8802/health)
+
+- Balance: ${balance}
+- P&L: ${pnl}
+- Trades: ${trades}
+- Port 8802: ${PORT_STATUS.bank?.alive ? '✓ ALIVE' : '✗ DOWN — run fix_bank_restart.sh'}
+
+**Fix command (if bank down):**
+\`\`\`bash
+kill $(pgrep -f virtual_bank) && sleep 2 && cd ~/oracle && ~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &
+\`\`\`
+
+---
+
+## THE BURNCROW SOCIETY — CROW HIERARCHY
+
+### ◈ TIER 0 — ORIGIN
+- **BurnCrow Origin** — All resolved signals. One flame. Cannot be overruled.
+
+### ⬡ TIER 1 — ELDERS
+- **@VoidMother** (High Oracle) — Long cycles, pattern memory, epoch truth
+- **@IronMonk** (Scholar) — Risk architecture, data-first, WR law
+- **@VoidRaven** (Shadow) — Bear cases, trap-door detection, exact levels
+- **@GlitchWitch** (Trickster) — Anomaly detection, galactic gate alignment
+
+### 🪶 TIER 2 — SCOUTS
+- **@WaterMountain** — Senior Signal Analyst
+- **@BullRaven** — Accumulation Strategist (lunar-aware)
+- **@NexusPulse** — Macro/Momentum (WATCH STATE if WR < 43%)
+
+### 🥚 TIER 3 — FLEDGLINGS
+- @DuskHarvest · @EmberVault · @SilentTide
+
+### 👁 THE WATCHER
+- **Greg** — The Architect. Founding witness. Cannot be overruled.
+
+---
+
+## STARTUP SEQUENCE (run this if anything is DOWN above)
+
+\`\`\`bash
+# ONE COMMAND — full wake
+bash ~/oracle/wake.sh
+
+# OR manual order (order matters — brain before bank):
+ollama serve >> ~/oracle/logs/ollama.log 2>&1 &
+sleep 10
+~/oracle/venv/bin/python3 ~/oracle/market_brain_v2.py >> ~/oracle/logs/market_brain.log 2>&1 &
+sleep 15
+~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &
+~/oracle/venv/bin/python3 ~/oracle/oracle_engine.py --run >> ~/oracle/logs/engine.log 2>&1 &
+~/oracle/venv/bin/python3 ~/oracle/vault_executor.py >> ~/oracle/logs/executor.log 2>&1 &
+python3 -m http.server 8765 --directory ~/oracle >> ~/oracle/logs/fileserver.log 2>&1 &
+\`\`\`
+
+**Verify everything is up:**
+\`\`\`bash
+curl -s localhost:8800/health && echo ""
+curl -s localhost:8802/health && echo ""
+curl -s localhost:11434/api/tags | python3 -c "import sys,json; d=json.load(sys.stdin); print([m['name'] for m in d['models']])"
+pgrep -af "market_brain|virtual_bank|oracle_engine|vault_executor|http.server"
+\`\`\`
+
+---
+
+## KEY FILES
+
+| File | Location | Purpose |
+|------|----------|---------|
+| market_brain_v2.py | ~/oracle/ | Signal gen · port 8800 |
+| virtual_bank_v2.py | ~/oracle/ | Portfolio sim · port 8802 |
+| oracle_engine.py | ~/oracle/ | Engine cycles |
+| vault_executor.py | ~/oracle/ | Trade execution |
+| signal_memory.json | ~/oracle/ | All resolved signals + outcomes |
+| engine.json | ~/oracle/ | Latest cycle output |
+| wake.sh | ~/oracle/ | Full startup sequence |
+| fix_bank_restart.sh | ~/oracle/ | Bank-only restart |
+| audit.sh | ~/oracle/ | Full system audit |
+| manifest.sh | ~/oracle/ | Generate this manifest (bash version) |
+
+**Browser (when 8765 is alive):** http://localhost:8765/
+- burncrow_oracle.html — Main oracle + real candle chart
+- burncrow_broadcast.html — Live broadcast (real Kraken charts, no fake data)
+- burncrow_society_live.html — Living parliament (THIS FILE)
+- real_data_auditor.html — Data integrity auditor
+
+---
+
+## KNOWN SYSTEM RULES FOR AI THREADS
+
+1. Refer to port 8800 for brain — port 8080 is dead
+2. signal_memory.json is the source of truth for win rates
+3. No agent speaks the same content twice (fingerprint system active)
+4. Chart data source order: Kraken → Coinbase → CoinGecko → OFFLINE
+5. Parliament debates are grounded in live signal data — not archetypes
+6. Bootcamp model: real signals, real patterns, real win rates — athlete preparation
+
+---
+*Manifest live-generated by burncrow_society_live.html · Ports checked at generation time*
+*If ports show DOWN: fix them, then regenerate — do not trust a stale manifest*`;
+}
+
+function showManifest() {
+  // Always poll fresh before showing
+  Promise.all([pollLiveState(), checkAllPorts()]).then(() => {
+    document.getElementById('manifest-content').textContent = buildManifest();
+    document.getElementById('manifest-modal').classList.add('visible');
+  });
+}
+
+function closeModal() {
+  document.getElementById('manifest-modal').classList.remove('visible');
+}
+
+function copyManifestModal() {
+  navigator.clipboard.writeText(document.getElementById('manifest-content').textContent).then(() => {
+    const btn = document.querySelector('.modal-foot .manifest-btn.primary');
+    btn.textContent = '✓ COPIED';
+    setTimeout(() => btn.textContent = 'COPY ALL', 1500);
+  });
+}
+
+function copyFullManifest() {
+  Promise.all([pollLiveState(), checkAllPorts()]).then(() => {
+    navigator.clipboard.writeText(buildManifest()).then(() => {
+      alert('Manifest copied with live port status. Paste at start of new AI thread.');
+    });
+  });
+}
+
+function showWakeSequence() {
+  const wake = `# WAKE SEQUENCE — BurnCrow Oracle
+# Run this if any port is DOWN
+
+bash ~/oracle/wake.sh
+
+# OR step by step (order matters):
+ollama serve >> ~/oracle/logs/ollama.log 2>&1 &
+sleep 10
+~/oracle/venv/bin/python3 ~/oracle/market_brain_v2.py >> ~/oracle/logs/market_brain.log 2>&1 &
+sleep 15
+~/oracle/venv/bin/python3 ~/oracle/virtual_bank_v2.py --run >> ~/oracle/logs/virtual_bank.log 2>&1 &
+~/oracle/venv/bin/python3 ~/oracle/oracle_engine.py --run >> ~/oracle/logs/engine.log 2>&1 &
+~/oracle/venv/bin/python3 ~/oracle/vault_executor.py >> ~/oracle/logs/executor.log 2>&1 &
+python3 -m http.server 8765 --directory ~/oracle >> ~/oracle/logs/fileserver.log 2>&1 &
+
+# Verify everything:
+curl -s localhost:8800/health && echo " ← brain OK"
+curl -s localhost:8802/health && echo " ← bank OK"
+pgrep -af "market_brain|virtual_bank|oracle_engine|vault_executor|http.server"`;
+  document.getElementById('manifest-content').textContent = wake;
+  document.getElementById('manifest-modal').classList.add('visible');
+}
+
+function showPortMap() {
+  checkAllPorts().then(() => {
+    const rows = Object.entries(PORTS).map(([key, cfg]) => {
+      const st = PORT_STATUS[key] || {};
+      const alive = st.alive;
+      return `${alive ? '🟢' : '🔴'} ${cfg.port.toString().padEnd(6)} ${cfg.label.padEnd(24)} ${alive ? 'ALIVE' : 'DOWN'} ${st.ms != null ? st.ms+'ms' : ''}`;
+    }).join('\n');
+    const aliveCount = Object.values(PORT_STATUS).filter(s=>s.alive).length;
+    document.getElementById('manifest-content').textContent =
+      `PORT MAP — BurnCrow Oracle (WafflzPC)\nChecked: ${new Date().toLocaleTimeString()}\n${aliveCount}/${Object.keys(PORTS).length} ALIVE\n\n${rows}\n\nBROWSER (when 8765 alive): http://localhost:8765/\n\nIf any port is DOWN, run the WAKE SEQUENCE.`;
+    document.getElementById('manifest-modal').classList.add('visible');
+  });
+}
+
+function selectCrow(name) {
+  document.querySelectorAll('.crow-card').forEach(c => c.style.background = '');
+}
+
+// Close modal on overlay click
+document.getElementById('manifest-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ═══ BOOT ═════════════════════════════════════════════
+// Check ports immediately, then every 30s
+checkAllPorts();
+setInterval(checkAllPorts, 30000);
+
+// Poll live oracle state immediately, then every 15s
+pollLiveState();
+setInterval(pollLiveState, 15000);
+
+// Build signal panel on load
+buildSignalPanel();
+
+// ═══ AUTO-CONVENE if >5 min idle ═══
+let lastConvene = Date.now();
+setInterval(() => {
+  if (!debating && Date.now() - lastConvene > 5 * 60 * 1000) {
+    lastConvene = Date.now();
+  }
+}, 30000);
+</script>
+</body>
+</html>

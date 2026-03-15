@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW ORACLE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=IBM+Plex+Sans:wght@300;400;600&display=swap');
+
+:root {
+  --bg:     #05080d;
+  --panel:  #090e16;
+  --edge:   #111c2a;
+  --gold:   #d4a843;
+  --gold2:  #f0c35a;
+  --green:  #00e676;
+  --red:    #ff3d57;
+  --blue:   #4fc3f7;
+  --dim:    #2a3f55;
+  --text:   #8baac4;
+  --bright: #cde4f5;
+  --mono:   'IBM Plex Mono', monospace;
+  --sans:   'IBM Plex Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* scanlines */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,0.06) 3px, rgba(0,0,0,0.06) 4px
+  );
+  pointer-events:none; z-index:9998;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--edge);
+  background: linear-gradient(90deg, #090e16 0%, #05080d 100%);
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(212,168,67,0.3);
+}
+.logo-sub {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  margin-top: 1px;
+}
+
+.status-pills {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--dim);
+}
+.pill .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.pill .dot.on  { background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2s infinite; }
+.pill .dot.off { background: var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.clock {
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  min-width: 90px;
+  text-align: right;
+}
+
+/* ── MAIN GRID ── */
+.main {
+  display: grid;
+  grid-template-columns: 260px 1fr 240px;
+  flex: 1;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--edge);
+}
+
+.col {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.col-header {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  text-transform: uppercase;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--edge);
+  flex-shrink: 0;
+}
+
+.col-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+.col-body::-webkit-scrollbar { width: 3px; }
+.col-body::-webkit-scrollbar-thumb { background: var(--edge); }
+
+/* ── SIGNAL CARDS ── */
+.sig {
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s;
+}
+.sig::before {
+  content:'';
+  position:absolute; left:0; top:0; bottom:0; width:2px;
+}
+.sig.hold::before   { background: var(--dim); }
+.sig.long::before   { background: var(--green); }
+.sig.short::before  { background: var(--red); }
+.sig.slong::before  { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+.sig-row1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.sym {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--bright);
+  letter-spacing: 1px;
+}
+
+.sig-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 3px 7px;
+  border-radius: 2px;
+}
+.sig-badge.HOLD        { background: rgba(42,63,85,.8); color: var(--dim); }
+.sig-badge.ARC-LONG    { background: rgba(0,230,118,.1); color: var(--green); border: 1px solid rgba(0,230,118,.3); }
+.sig-badge.ARC-SHORT   { background: rgba(255,61,87,.1); color: var(--red); border: 1px solid rgba(255,61,87,.3); }
+.sig-badge.STRONG-LONG { background: rgba(212,168,67,.15); color: var(--gold2); border: 1px solid rgba(212,168,67,.4); }
+.sig-badge.WAIT        { background: rgba(42,63,85,.5); color: var(--dim); }
+
+.sig-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.met { text-align: center; }
+.met-v {
+  font-size: 14px;
+  color: var(--bright);
+  display: block;
+  line-height: 1.2;
+}
+.met-l {
+  font-size: 8px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.cbar { height: 2px; background: var(--edge); border-radius: 1px; overflow: hidden; margin-bottom: 8px; }
+.cfill { height: 100%; border-radius: 1px; transition: width 1.5s ease; }
+
+.sig-row3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.price-tag { font-size: 12px; color: var(--text); }
+.alloc-tag { font-size: 11px; color: var(--gold); }
+
+/* ── CENTER: PORTFOLIO ── */
+.port-header {
+  text-align: center;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 14px;
+}
+.port-val {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--bright);
+  letter-spacing: 1px;
+  display: block;
+}
+.port-pnl {
+  font-size: 15px;
+  margin-top: 4px;
+  display: block;
+}
+.port-meta {
+  font-size: 10px;
+  color: var(--dim);
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* holdings */
+.holding {
+  display: grid;
+  grid-template-columns: 40px 1fr 80px 80px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+  gap: 8px;
+}
+.holding:last-child { border-bottom: none; }
+
+.h-sym {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bright);
+}
+.h-bar-wrap { position: relative; }
+.h-name { font-size: 10px; color: var(--dim); }
+.h-pct-bar {
+  height: 3px;
+  background: var(--edge);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.h-pct-fill { height: 100%; border-radius: 2px; background: var(--gold); }
+
+.h-price { text-align: right; }
+.h-price-v { font-size: 12px; color: var(--text); display: block; }
+.h-price-l { font-size: 9px; color: var(--dim); }
+
+.h-pnl { text-align: right; }
+.h-pnl-v { font-size: 13px; font-weight: 600; display: block; }
+.h-pnl-l { font-size: 9px; color: var(--dim); }
+
+/* ── RIGHT COL ── */
+.wr-section { margin-bottom: 16px; }
+.sec-title {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.wr-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 10px;
+}
+.wr-sig { color: var(--text); width: 90px; flex-shrink: 0; }
+.wr-pct { font-weight: 700; width: 38px; flex-shrink: 0; text-align: right; }
+.wr-n   { color: var(--dim); font-size: 9px; width: 30px; }
+.wr-bar-w { flex: 1; height: 3px; background: var(--edge); border-radius: 2px; overflow: hidden; }
+.wr-bar-f { height: 100%; border-radius: 2px; }
+
+/* stat boxes */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat-box {
+  background: rgba(0,0,0,.3);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-v { font-size: 20px; color: var(--gold2); display: block; margin-bottom: 2px; }
+.stat-l { font-size: 8px; color: var(--dim); letter-spacing: 2px; text-transform: uppercase; }
+
+/* trades */
+.trade-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 10px;
+}
+.trade-row:last-child { border: none; }
+.t-side-buy  { color: var(--green); }
+.t-side-sell { color: var(--red); }
+.t-val { color: var(--text); }
+.t-ts  { color: var(--dim); font-size: 9px; }
+
+/* engine log */
+.log-wrap {
+  font-size: 10px;
+  line-height: 1.7;
+}
+.log-line { padding: 1px 0; border-bottom: 1px solid rgba(17,28,42,.5); }
+.log-ts   { color: var(--dim); margin-right: 6px; }
+.log-sig  { color: var(--green); }
+.log-fail { color: var(--red); }
+.log-learn{ color: var(--gold); }
+.log-warn { color: #ff9800; }
+.log-info { color: var(--blue); }
+
+/* thinking anim */
+.thinking::after { content:'▋'; animation: cur .8s infinite; }
+@keyframes cur { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* OFFLINE */
+.offline {
+  text-align: center;
+  padding: 30px;
+  color: var(--dim);
+}
+.offline-icon { font-size: 28px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="logo">BURNCROW</div>
+    <div class="logo-sub">WATERMOUNTAIN · ORACLE ENGINE · PAPER TRADING</div>
+  </div>
+  <div class="status-pills">
+    <div class="pill"><span class="dot" id="d-brain"></span>BRAIN</div>
+    <div class="pill"><span class="dot" id="d-mem"></span>MEMORY</div>
+    <div class="pill"><span class="dot" id="d-bank"></span>BANK</div>
+    <div class="pill"><span class="dot" id="d-engine"></span>ENGINE</div>
+  </div>
+  <div class="clock" id="clock">--:--:-- UTC</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: SIGNALS -->
+  <div class="col">
+    <div class="col-header">▸ Live Signals · <span id="sig-ts" style="color:var(--text)">--</span></div>
+    <div class="col-body" id="signals-col">
+      <div class="offline"><div class="offline-icon">◌</div><span class="thinking">Connecting</span></div>
+    </div>
+  </div>
+
+  <!-- CENTER: PORTFOLIO -->
+  <div class="col">
+    <div class="col-header">▸ Portfolio · Paper Trading</div>
+    <div class="col-body" id="port-col">
+      <div class="port-header">
+        <span class="port-val" id="port-val">$--</span>
+        <span class="port-pnl" id="port-pnl">--</span>
+        <div class="port-meta">
+          <span>Drawdown: <span id="port-dd" style="color:var(--red)">--%</span></span>
+          <span>Trades: <span id="port-trades" style="color:var(--text)">--</span></span>
+          <span>Fees: <span id="port-fees" style="color:var(--dim)">$--</span></span>
+        </div>
+      </div>
+      <div id="holdings-list"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: STATS + LOG -->
+  <div class="col">
+    <div class="col-header">▸ Learning · Stats</div>
+    <div class="col-body">
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <span class="stat-v" id="st-resolved">--</span>
+          <span class="stat-l">Resolved</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-v" id="st-wr" style="color:var(--text)">--%</span>
+          <span class="stat-l">Win Rate</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-v" id="st-total">--</span>
+          <span class="stat-l">Signals</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-v" id="st-cycle" style="color:var(--gold2)">--</span>
+          <span class="stat-l">Cycle</span>
+        </div>
+      </div>
+
+      <div class="wr-section">
+        <div class="sec-title">▸ Signal Win Rates</div>
+        <div id="wr-list"></div>
+      </div>
+
+      <div class="wr-section">
+        <div class="sec-title">▸ Signal Distribution</div>
+        <div id="dist-list"></div>
+      </div>
+
+      <div class="wr-section">
+        <div class="sec-title">▸ Engine Log</div>
+        <div class="log-wrap" id="log-list">
+          <div class="log-line"><span class="log-ts">--:--:--</span><span class="log-info">waiting for engine.log...</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────
+const B = 'http://localhost:8800';
+const M = 'http://localhost:8801';
+const K = 'http://localhost:8802';
+const F = 'http://localhost:8765';
+
+const DISP = {BTCUSDT:'BTC',ETHUSDT:'ETH',SOLUSDT:'SOL',XRPUSDT:'XRP'};
+const SIG_COLORS = {
+  'HOLD':'var(--dim)', 'WAIT':'var(--dim)',
+  'ARC LONG':'var(--green)', 'STRONG LONG':'var(--gold)',
+  'ARC SHORT':'var(--red)', 'STRONG SHORT':'var(--red)'
+};
+
+// ── CLOCK ────────────────────────────────────────────
+setInterval(() => {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.toISOString().slice(11,19) + ' UTC';
+}, 1000);
+
+// ── DOT ─────────────────────────────────────────────
+function dot(id, alive) {
+  const el = document.getElementById('d-' + id);
+  if (el) el.className = 'dot ' + (alive ? 'on' : 'off');
+}
+
+// ── FETCH ────────────────────────────────────────────
+async function get(url) {
+  const r = await fetch(url, {signal: AbortSignal.timeout(4000)});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// ── SIGNALS ──────────────────────────────────────────
+function sigClass(s) {
+  if (!s) return 'hold';
+  const u = s.toUpperCase();
+  if (u.includes('STRONG')) return 'slong';
+  if (u.includes('LONG'))   return 'long';
+  if (u.includes('SHORT'))  return 'short';
+  return 'hold';
+}
+function badgeClass(s) {
+  if (!s) return 'HOLD';
+  const u = s.toUpperCase().replace(' ','-');
+  return u;
+}
+function confColor(c) {
+  return c >= 65 ? 'var(--green)' : c >= 40 ? 'var(--gold)' : 'var(--dim)';
+}
+function fmt(n, dec=2) {
+  return Number(n).toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+
+async function pollSignals() {
+  try {
+    const d = await get(B + '/signals');
+    dot('brain', true);
+    const sigs = d.signals || [];
+    if (!sigs.length) return;
+
+    const ts = new Date(d.ts * 1000).toISOString().slice(11,19);
+    document.getElementById('sig-ts').textContent = ts + ' UTC';
+
+    document.getElementById('signals-col').innerHTML = sigs.map(a => {
+      const sym   = DISP[a.symbol] || a.symbol.replace('USDT','');
+      const sig   = a.signal || 'HOLD';
+      const conf  = a.conf || 0;
+      const rsi   = a.rsi !== undefined ? a.rsi : '--';
+      const arc   = a.arc_pos !== undefined ? a.arc_pos.toFixed(1) + '%' : '--';
+      const lwr   = a.learned_wr !== undefined ? a.learned_wr + '%' : '--';
+      const price = a.price ? '$' + fmt(a.price, a.price > 100 ? 2 : 4) : '--';
+      const rot   = a.rotation || {};
+      const crypto_pct = rot.crypto_pct !== undefined ? rot.crypto_pct : 50;
+      const trend = a.trend || '--';
+      const rsiColor = rsi > 70 ? 'var(--red)' : rsi < 30 ? 'var(--green)' : 'var(--text)';
+
+      return `<div class="sig ${sigClass(sig)}">
+        <div class="sig-row1">
+          <span class="sym">${sym}</span>
+          <span class="sig-badge ${badgeClass(sig)}">${sig}</span>
+        </div>
+        <div class="sig-metrics">
+          <div class="met"><span class="met-v" style="color:${confColor(conf)}">${conf}%</span><span class="met-l">CONF</span></div>
+          <div class="met"><span class="met-v" style="color:${rsiColor}">${rsi}</span><span class="met-l">RSI</span></div>
+          <div class="met"><span class="met-v">${arc}</span><span class="met-l">ARC</span></div>
+        </div>
+        <div class="cbar"><div class="cfill" style="width:${conf}%;background:${confColor(conf)}"></div></div>
+        <div class="sig-metrics" style="margin-top:6px">
+          <div class="met"><span class="met-v" style="font-size:11px">${price}</span><span class="met-l">PRICE</span></div>
+          <div class="met"><span class="met-v" style="font-size:11px">${crypto_pct}%</span><span class="met-l">CRYPTO</span></div>
+          <div class="met"><span class="met-v" style="font-size:11px;color:var(--gold)">${lwr}</span><span class="met-l">HIST WR</span></div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { dot('brain', false); }
+}
+
+// ── PORTFOLIO ────────────────────────────────────────
+async function pollPortfolio() {
+  try {
+    const d = await get(K + '/portfolio');
+    dot('bank', true);
+
+    const val  = d.total_value || 0;
+    const pnl  = d.total_pnl || 0;
+    const pct  = d.pnl_pct || 0;
+    const pos  = pnl >= 0;
+
+    document.getElementById('port-val').textContent = '$' + fmt(val);
+    document.getElementById('port-pnl').innerHTML =
+      `<span style="color:${pos?'var(--green)':'var(--red)'}">` +
+      `${pos?'+':''}$${fmt(pnl)} (${pos?'+':''}${fmt(pct)}%)</span>` +
+      ` <span style="color:var(--dim);font-size:10px">since $${fmt(d.starting||10000)}</span>`;
+
+    document.getElementById('port-dd').textContent = fmt(d.drawdown_pct||0) + '%';
+    document.getElementById('port-trades').textContent = d.stats?.total_trades || '--';
+    document.getElementById('port-fees').textContent = '$' + fmt(d.total_fees||0);
+
+    // Holdings
+    const holdings = d.holdings || [];
+    document.getElementById('holdings-list').innerHTML = holdings.map(h => {
+      const pnlPos = h.pnl >= 0;
+      const pColor = pnlPos ? 'var(--green)' : 'var(--red)';
+      const pSign  = pnlPos ? '+' : '';
+      return `<div class="holding">
+        <div class="h-sym">${h.sym_short}</div>
+        <div class="h-bar-wrap">
+          <div class="h-name">${fmt(h.pct_of_portfolio,1)}% of portfolio</div>
+          <div class="h-pct-bar"><div class="h-pct-fill" style="width:${h.pct_of_portfolio}%"></div></div>
+        </div>
+        <div class="h-price">
+          <span class="h-price-v">$${fmt(h.price, h.price>100?2:4)}</span>
+          <span class="h-price-l">$${fmt(h.value,0)} held</span>
+        </div>
+        <div class="h-pnl">
+          <span class="h-pnl-v" style="color:${pColor}">${pSign}$${fmt(h.pnl)}</span>
+          <span class="h-pnl-l" style="color:${pColor}">${pSign}${fmt(h.pnl_pct,2)}%</span>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { dot('bank', false); }
+}
+
+// ── MEMORY / WIN RATES ────────────────────────────────
+async function pollMemory() {
+  try {
+    const d = await get(M + '/stats');
+    dot('mem', true);
+
+    const ws = d.weights_summary || {};
+    document.getElementById('st-resolved').textContent = ws.resolved_1h || '--';
+    const wr = ws.overall_win_rate || 0;
+    const wrEl = document.getElementById('st-wr');
+    wrEl.textContent = wr + '%';
+    wrEl.style.color = wr >= 55 ? 'var(--green)' : wr >= 45 ? 'var(--gold)' : 'var(--red)';
+    document.getElementById('st-total').textContent = d.total || '--';
+
+    // Signal distribution from stats
+    const stats = d.stats || {};
+    const dist = document.getElementById('dist-list');
+    const symbols = Object.keys(stats);
+    if (symbols.length) {
+      // Aggregate across symbols
+      const agg = {};
+      symbols.forEach(sym => {
+        const s = stats[sym];
+        ['strong_long','arc_long','arc_short','hold','wait'].forEach(k => {
+          agg[k] = (agg[k]||0) + (s[k]||0);
+        });
+      });
+      const total = Object.values(agg).reduce((a,b)=>a+b,0);
+      const labels = {
+        strong_long:'STRONG LONG', arc_long:'ARC LONG',
+        arc_short:'ARC SHORT', hold:'HOLD', wait:'WAIT'
+      };
+      const colors = {
+        strong_long:'var(--gold)', arc_long:'var(--green)',
+        arc_short:'var(--red)', hold:'var(--dim)', wait:'var(--dim)'
+      };
+      dist.innerHTML = Object.entries(agg)
+        .filter(([,v])=>v>0)
+        .sort(([,a],[,b])=>b-a)
+        .map(([k,v]) => {
+          const pct = total ? Math.round(v/total*100) : 0;
+          return `<div class="wr-row">
+            <span class="wr-sig">${labels[k]||k}</span>
+            <span class="wr-pct" style="color:${colors[k]||'var(--text)'}">${pct}%</span>
+            <span class="wr-n">${v}</span>
+            <div class="wr-bar-w"><div class="wr-bar-f" style="width:${pct}%;background:${colors[k]||'var(--dim)'}"></div></div>
+          </div>`;
+        }).join('');
+    }
+  } catch(e) { dot('mem', false); }
+}
+
+// ── WIN RATES from weights file ───────────────────────
+async function pollWeights() {
+  try {
+    const r = await fetch(F + '/learned_weights.json', {signal:AbortSignal.timeout(4000)});
+    if (!r.ok) return;
+    const w = await r.json();
+    dot('engine', true);
+
+    // Top patterns by sample size
+    const entries = Object.entries(w)
+      .filter(([,v]) => typeof v === 'object' && v.sample_size >= 10)
+      .sort(([,a],[,b]) => (b.win_rate||0) - (a.win_rate||0))
+      .slice(0, 8);
+
+    const el = document.getElementById('wr-list');
+    if (!entries.length) { el.innerHTML = '<div style="color:var(--dim);font-size:10px">Accumulating data...</div>'; return; }
+
+    el.innerHTML = entries.map(([k, v]) => {
+      const wr = v.win_rate || 0;
+      const color = wr >= 70 ? 'var(--green)' : wr >= 50 ? 'var(--gold)' : 'var(--red)';
+      const short = k.split('|').slice(0,2).join('|');
+      return `<div class="wr-row">
+        <span class="wr-sig" title="${k}">${short}</span>
+        <span class="wr-pct" style="color:${color}">${wr}%</span>
+        <span class="wr-n">${v.sample_size}</span>
+        <div class="wr-bar-w"><div class="wr-bar-f" style="width:${wr}%;background:${color}"></div></div>
+      </div>`;
+    }).join('');
+  } catch(e) { dot('engine', false); }
+}
+
+// ── ENGINE LOG ────────────────────────────────────────
+let logOffset = 0;
+let cycleNum = 0;
+
+async function pollLog() {
+  try {
+    const r = await fetch(F + '/engine.log', {
+      headers: logOffset ? {'Range': `bytes=${logOffset}-`} : {},
+      signal: AbortSignal.timeout(4000)
+    });
+    if (r.status === 416) return;
+    if (!r.ok) return;
+
+    const text = await r.text();
+    if (!text.trim()) return;
+    logOffset += new TextEncoder().encode(text).length;
+
+    const lines = text.split('\n').filter(l => l.trim());
+    const el = document.getElementById('log-list');
+
+    lines.forEach(line => {
+      // Deduplicate — engine.log has doubled lines
+      if (el.lastChild && el.lastChild.textContent === line) return;
+
+      const m = line.match(/^\[(\d{2}:\d{2}:\d{2})\]\s*(.+)$/);
+      if (!m) return;
+
+      const ts = m[1], body = m[2];
+      let cls = 'log-info';
+      if (body.includes('►') || body.includes('SIG')) cls = 'log-sig';
+      else if (body.includes('✗') || body.toLowerCase().includes('error')) cls = 'log-fail';
+      else if (body.includes('OUTCOME') || body.includes('WEIGHTS') || body.includes('LEARNING')) cls = 'log-learn';
+      else if (body.includes('⚠') || body.includes('WARN')) cls = 'log-warn';
+
+      // Extract cycle number
+      const cm = body.match(/CYCLE (\d+)/);
+      if (cm) { cycleNum = parseInt(cm[1]); document.getElementById('st-cycle').textContent = cycleNum; }
+
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="log-ts">${ts}</span><span class="${cls}">${esc(body)}</span>`;
+      el.appendChild(div);
+      while (el.children.length > 80) el.removeChild(el.firstChild);
+      el.scrollTop = el.scrollHeight;
+    });
+  } catch(e) {}
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── POLL LOOP ─────────────────────────────────────────
+async function init() {
+  await Promise.all([pollSignals(), pollPortfolio(), pollMemory(), pollWeights(), pollLog()]);
+}
+
+init();
+setInterval(pollSignals,   15000);
+setInterval(pollPortfolio, 20000);
+setInterval(pollMemory,    30000);
+setInterval(pollWeights,   30000);
+setInterval(pollLog,        4000);
+</script>
+</body>
+</html>

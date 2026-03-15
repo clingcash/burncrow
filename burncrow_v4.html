@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BURNCROW — The Oracle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a08;
+  --deep: #0e0e0c;
+  --panel: #141412;
+  --surface: #1a1a17;
+  --raised: #202020;
+  --gold: #c9a84c;
+  --gold-hi: #f0c040;
+  --gold-lo: #6b4f1e;
+  --ember: #e05a22;
+  --ember-lo: #5c1f08;
+  --ice: #38b2cc;
+  --green: #4caf6a;
+  --red: #e05252;
+  --fog: #7a7a70;
+  --mist: #555550;
+  --wire: #2a2a24;
+  --white: #f0ede4;
+  --cream: #c8c4b8;
+  --mono: 'Space Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--white);font-family:var(--body)}
+
+/* ─── SCORE BUG ─── */
+#score-bug {
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:stretch;height:48px;
+  background:var(--deep);border-bottom:1px solid var(--wire);
+}
+.bug-logo {
+  background:var(--gold);color:var(--black);
+  font-family:var(--display);font-size:22px;letter-spacing:.05em;
+  padding:0 18px;display:flex;align-items:center;flex-shrink:0;
+  cursor:pointer;
+}
+.bug-strip{display:flex;align-items:stretch;flex:1;overflow:hidden}
+.bug-cell{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 14px;border-right:1px solid var(--wire);min-width:80px;flex-shrink:0;
+}
+.bug-cell .val{font-family:var(--display);font-size:18px;letter-spacing:.03em;line-height:1}
+.bug-cell .lbl{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--fog);text-transform:uppercase;margin-top:2px}
+.val.pos{color:var(--green)}.val.neg{color:var(--red)}.val.gold{color:var(--gold)}
+.bug-ticker{flex:1;overflow:hidden;display:flex;align-items:center;font-family:var(--mono);font-size:11px;color:var(--fog)}
+.ticker-inner{white-space:nowrap;animation:ticker 40s linear infinite}
+@keyframes ticker{0%{transform:translateX(100%)}100%{transform:translateX(-200%)}}
+
+/* AI STATUS BADGE */
+.bug-ai {
+  display:flex;align-items:center;gap:6px;padding:0 14px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  border-right:1px solid var(--wire);flex-shrink:0;cursor:pointer;
+  transition:background .2s;
+}
+.bug-ai.live{color:var(--green)}
+.bug-ai.thinking{color:var(--gold)}
+.bug-ai.offline{color:var(--mist)}
+.ai-pulse{width:6px;height:6px;border-radius:50%;background:currentColor}
+.ai-pulse.anim{animation:blink 0.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.bug-live{
+  background:var(--ember);display:flex;align-items:center;
+  gap:6px;padding:0 16px;font-family:var(--mono);font-size:9px;letter-spacing:.15em;flex-shrink:0;cursor:pointer;
+}
+.live-dot{width:7px;height:7px;background:#fff;border-radius:50%;animation:blink 1.2s ease-in-out infinite}
+
+/* ─── NAV ─── */
+#nav{
+  position:fixed;top:48px;left:0;right:0;z-index:999;
+  display:flex;background:var(--panel);border-bottom:1px solid var(--wire);
+  overflow-x:auto;scrollbar-width:none;
+}
+#nav::-webkit-scrollbar{display:none}
+.nav-tab{
+  font-family:var(--display);font-size:15px;letter-spacing:.08em;
+  padding:12px 22px;color:var(--fog);cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s;flex-shrink:0;
+}
+.nav-tab:hover{color:var(--cream)}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ─── MAIN ─── */
+#app{position:fixed;top:96px;left:0;right:0;bottom:0;overflow:hidden}
+.tab-pane{display:none;height:100%;overflow-y:auto}
+.tab-pane.active{display:block}
+
+/* ─── BROADCAST LAYOUT ─── */
+#tab-broadcast{display:none;grid-template-columns:1fr 360px;height:100%}
+#tab-broadcast.active{display:grid}
+
+#chart-panel{
+  background:var(--panel);border-right:1px solid var(--wire);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.chart-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-bottom:1px solid var(--wire);flex-shrink:0;
+}
+.chart-sym-select{display:flex;gap:6px}
+.sym-btn{
+  font-family:var(--display);font-size:14px;letter-spacing:.05em;
+  background:var(--surface);border:1px solid var(--wire);color:var(--fog);padding:5px 12px;cursor:pointer;transition:all .15s;
+}
+.sym-btn:hover{border-color:var(--mist);color:var(--cream)}
+.sym-btn.active{background:var(--gold);color:var(--black);border-color:var(--gold)}
+.tf-select{display:flex;gap:4px}
+.tf-btn{
+  font-family:var(--mono);font-size:10px;background:transparent;border:1px solid var(--wire);
+  color:var(--fog);padding:4px 8px;cursor:pointer;transition:all .15s;
+}
+.tf-btn:hover{color:var(--cream)}
+.tf-btn.active{background:var(--surface);color:var(--gold);border-color:var(--gold-lo)}
+#chart-canvas{flex:1;width:100%}
+.chart-stats{display:flex;gap:0;border-top:1px solid var(--wire);flex-shrink:0}
+.cstat{flex:1;padding:8px 14px;border-right:1px solid var(--wire);font-family:var(--mono)}
+.cstat:last-child{border-right:none}
+.cstat-val{font-size:14px;font-weight:700;color:var(--white);line-height:1}
+.cstat-lbl{font-size:8px;letter-spacing:.15em;color:var(--fog);text-transform:uppercase;margin-top:3px}
+
+/* ─── ORACLE SIDEBAR ─── */
+#oracle-sidebar{display:flex;flex-direction:column;overflow:hidden;background:var(--deep)}
+.oracle-header{
+  padding:14px 16px;border-bottom:1px solid var(--wire);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.oracle-title{font-family:var(--display);font-size:20px;letter-spacing:.06em;color:var(--gold)}
+.oracle-state{font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.15em}
+.oracle-mood{
+  padding:10px 16px;border-bottom:1px solid var(--wire);flex-shrink:0;display:flex;gap:12px;
+}
+.mood-item{flex:1}
+.mood-label{font-family:var(--mono);font-size:8px;color:var(--fog);letter-spacing:.1em;text-transform:uppercase}
+.mood-bar-wrap{height:4px;background:var(--wire);border-radius:2px;margin-top:4px;overflow:hidden}
+.mood-bar{height:100%;background:var(--gold);border-radius:2px;transition:width .8s ease}
+.mood-val{font-family:var(--mono);font-size:11px;color:var(--cream);margin-top:3px}
+
+#commentary-feed{
+  flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;
+  scrollbar-width:thin;scrollbar-color:var(--wire) transparent;
+}
+.commentary-line{border-left:2px solid var(--wire);padding-left:12px}
+.commentary-line.signal{border-left-color:var(--gold)}
+.commentary-line.win{border-left-color:var(--green)}
+.commentary-line.loss{border-left-color:var(--red)}
+.commentary-line.memory{border-left-color:var(--ice)}
+.commentary-line.sponsor{border-left-color:var(--ember)}
+.commentary-line.thinking{border-left-color:var(--mist);opacity:.7}
+.com-tag{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--fog);text-transform:uppercase;margin-bottom:4px}
+.com-text{font-family:var(--body);font-size:13px;color:var(--cream);line-height:1.6}
+.com-text strong{color:var(--gold);font-weight:500}
+.com-time{font-family:var(--mono);font-size:8px;color:var(--mist);margin-top:4px}
+.typing-cursor::after{content:'▋';animation:cursor .8s step-end infinite}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+
+/* AI SOURCE INDICATOR */
+.com-source{
+  font-family:var(--mono);font-size:7px;letter-spacing:.12em;
+  padding:2px 5px;border-radius:1px;margin-left:6px;vertical-align:middle;
+}
+.com-source.ai{background:rgba(76,175,106,.2);color:var(--green)}
+.com-source.fallback{background:rgba(122,122,112,.15);color:var(--mist)}
+
+/* ─── SIGNAL CARD ─── */
+.signal-call-card{
+  flex-shrink:0;margin:12px;border:1px solid var(--gold-lo);background:var(--surface);padding:16px;
+}
+.signal-call-label{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.signal-call-dir{font-family:var(--display);font-size:42px;letter-spacing:.04em;line-height:1}
+.signal-call-dir.long{color:var(--green)}.signal-call-dir.short{color:var(--red)}.signal-call-dir.wait{color:var(--fog)}
+.signal-conf{display:flex;align-items:center;gap:10px;margin-top:8px}
+.signal-conf-bar{flex:1;height:6px;background:var(--wire);border-radius:3px;overflow:hidden}
+.signal-conf-fill{height:100%;border-radius:3px;transition:width 1s ease;background:var(--gold)}
+.signal-conf-pct{font-family:var(--display);font-size:20px;color:var(--gold)}
+.signal-meta{display:flex;gap:16px;margin-top:10px}
+.sm-item{font-family:var(--mono);font-size:10px}
+.sm-item span{color:var(--fog);font-size:8px;display:block;letter-spacing:.1em;text-transform:uppercase}
+
+/* ─── BET ─── */
+.bet-section{
+  flex-shrink:0;margin:0 12px 12px;border:1px solid var(--wire);background:var(--panel);padding:14px;
+}
+.bet-label{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--fog);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.bet-timer{color:var(--ember)}
+.bet-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bet-btn{
+  font-family:var(--display);font-size:20px;letter-spacing:.08em;
+  padding:12px;border:1px solid var(--wire);background:transparent;color:var(--fog);cursor:pointer;transition:all .15s;
+}
+.bet-btn:hover{background:var(--surface)}
+.bet-btn.yes:hover,.bet-btn.yes.active{background:rgba(76,175,106,.15);border-color:var(--green);color:var(--green)}
+.bet-btn.no:hover,.bet-btn.no.active{background:rgba(224,82,82,.15);border-color:var(--red);color:var(--red)}
+.bet-stake{display:flex;gap:6px;align-items:center}
+.stake-input{
+  flex:1;background:var(--surface);border:1px solid var(--wire);color:var(--white);
+  font-family:var(--mono);font-size:12px;padding:7px 10px;outline:none;
+}
+.stake-input:focus{border-color:var(--gold-lo)}
+.stake-btn{
+  font-family:var(--display);font-size:14px;letter-spacing:.05em;
+  background:var(--gold);color:var(--black);border:none;padding:7px 16px;cursor:pointer;transition:background .15s;
+}
+.stake-btn:hover{background:var(--gold-hi)}
+.bet-result{
+  font-family:var(--mono);font-size:11px;padding:8px 10px;background:var(--surface);
+  border:1px solid var(--wire);display:none;text-align:center;
+}
+
+/* ─── SIGNALS TAB ─── */
+#tab-signals{padding:20px;display:none}
+#tab-signals.active{display:block}
+.signals-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1200px}
+.signal-history-title{font-family:var(--display);font-size:28px;letter-spacing:.05em;color:var(--white);margin:24px 0 12px}
+.signal-row{
+  display:grid;grid-template-columns:80px 60px 100px 80px 1fr;
+  align-items:center;gap:12px;padding:12px 16px;
+  background:var(--panel);border:1px solid var(--wire);margin-bottom:6px;
+}
+.sr-sym{font-family:var(--display);font-size:20px;color:var(--white)}
+.sr-dir{font-family:var(--display);font-size:16px}
+.sr-dir.long{color:var(--green)}.sr-dir.short{color:var(--red)}
+.sr-pnl{font-family:var(--display);font-size:18px}
+.sr-pnl.pos{color:var(--green)}.sr-pnl.neg{color:var(--red)}
+.sr-conf{font-family:var(--mono);font-size:10px;color:var(--fog)}
+.sr-note{font-family:var(--body);font-size:12px;color:var(--mist);font-style:italic}
+.sr-outcome{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:4px 8px;border-radius:2px}
+.sr-outcome.w{background:rgba(76,175,106,.2);color:var(--green)}
+.sr-outcome.l{background:rgba(224,82,82,.2);color:var(--red)}
+.sr-outcome.open{background:rgba(201,168,76,.15);color:var(--gold)}
+
+/* ─── PLAYERS TAB ─── */
+#tab-players{padding:20px;display:none}
+#tab-players.active{display:block}
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:1200px}
+.player-card{
+  background:var(--panel);border:1px solid var(--wire);overflow:hidden;
+  cursor:pointer;transition:border-color .2s,transform .15s;
+}
+.player-card:hover{border-color:var(--mist);transform:translateY(-2px)}
+.pc-header{padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.pc-body{padding:14px 16px}
+.pc-asset{font-family:var(--display);font-size:52px;line-height:1;color:var(--white)}
+.pc-name{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--fog);margin-top:4px}
+.pc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.pc-stat-num{font-family:var(--display);font-size:24px;line-height:1}
+.pc-stat-lbl{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--fog);text-transform:uppercase}
+.pc-footer{border-top:1px solid var(--wire);padding:10px 16px;display:flex;align-items:center;gap:8px}
+.pc-conf-bar{flex:1;height:3px;background:var(--wire);border-radius:2px;overflow:hidden}
+.pc-conf-fill{height:100%;border-radius:2px}
+.pc-conf-pct{font-family:var(--mono);font-size:9px}
+.pc-live-price{padding:6px 16px;background:var(--surface);font-family:var(--mono);font-size:11px;color:var(--fog);border-top:1px solid var(--wire)}
+.pc-live-price strong{color:var(--white);font-size:13px}
+
+/* ─── ARCHIVE TAB ─── */
+#tab-archive{padding:20px;display:none}
+#tab-archive.active{display:block}
+.archive-header{display:flex;gap:12px;margin-bottom:20px;align-items:flex-end}
+.archive-stat-big{background:var(--panel);border:1px solid var(--wire);padding:16px 20px;flex:1}
+.asb-num{font-family:var(--display);font-size:48px;line-height:1}
+.asb-lbl{font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--fog);text-transform:uppercase}
+.archive-filter{display:flex;gap:6px;margin-bottom:16px}
+.af-btn{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  background:var(--panel);border:1px solid var(--wire);color:var(--fog);
+  padding:6px 14px;cursor:pointer;transition:all .15s;text-transform:uppercase;
+}
+.af-btn.active{background:var(--surface);border-color:var(--gold-lo);color:var(--gold)}
+.trade-record{
+  background:var(--panel);border:1px solid var(--wire);margin-bottom:10px;
+  overflow:hidden;cursor:pointer;transition:border-color .2s;
+}
+.trade-record:hover{border-color:var(--mist)}
+.trade-record.expanded .tr-detail{display:block}
+.tr-header{
+  display:grid;grid-template-columns:70px 60px 90px 90px 1fr auto;
+  align-items:center;gap:12px;padding:14px 16px;
+}
+.tr-sym{font-family:var(--display);font-size:22px;color:var(--white)}
+.tr-dir{font-family:var(--display);font-size:14px}
+.tr-entry{font-family:var(--mono);font-size:11px}
+.tr-entry span{font-size:8px;color:var(--fog);display:block;letter-spacing:.1em;text-transform:uppercase}
+.tr-pnl{font-family:var(--display);font-size:20px}
+.tr-note{font-family:var(--body);font-size:12px;color:var(--fog);font-style:italic}
+.tr-badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:5px 10px;border-radius:2px;text-transform:uppercase}
+.tr-badge.win{background:rgba(76,175,106,.2);color:var(--green)}
+.tr-badge.loss{background:rgba(224,82,82,.2);color:var(--red)}
+.tr-badge.tuition{background:rgba(56,178,204,.15);color:var(--ice)}
+.tr-detail{display:none;border-top:1px solid var(--wire);padding:16px;background:var(--deep)}
+.replay-label{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ember);text-transform:uppercase;margin-bottom:8px}
+.replay-text{font-family:var(--body);font-size:13px;color:var(--cream);line-height:1.7;font-style:italic}
+.replay-text strong{color:var(--gold);font-style:normal}
+.replay-lesson{margin-top:12px;padding:10px;background:rgba(56,178,204,.08);border-left:2px solid var(--ice)}
+.replay-lesson-lbl{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--ice);text-transform:uppercase;margin-bottom:4px}
+.replay-lesson-text{font-family:var(--body);font-size:12px;color:var(--cream);line-height:1.6}
+
+/* ─── BLOODFLOW TAB ─── */
+#tab-bloodflow{padding:20px;display:none}
+#tab-bloodflow.active{display:block}
+.bloodflow-grid{display:grid;grid-template-columns:360px 1fr;gap:20px;max-width:1200px}
+.organ-list{display:flex;flex-direction:column;gap:8px}
+.organ-row{
+  background:var(--panel);border:1px solid var(--wire);padding:12px 16px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s;
+}
+.organ-row:hover{border-color:var(--mist)}
+.organ-status{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.organ-status.ok{background:var(--green);box-shadow:0 0 6px rgba(76,175,106,.5)}
+.organ-status.warn{background:var(--gold);box-shadow:0 0 6px rgba(201,168,76,.5)}
+.organ-status.err{background:var(--red);box-shadow:0 0 6px rgba(224,82,82,.5)}
+.organ-status.off{background:var(--mist)}
+.organ-name{font-family:var(--display);font-size:16px;letter-spacing:.04em;flex:1}
+.organ-port{font-family:var(--mono);font-size:9px;color:var(--fog)}
+.organ-latency{font-family:var(--mono);font-size:10px;color:var(--fog);margin-left:auto}
+.organ-latency.fast{color:var(--green)}.organ-latency.slow{color:var(--gold)}.organ-latency.dead{color:var(--red)}
+.vitals-display{background:var(--panel);border:1px solid var(--wire);padding:20px}
+.vd-title{font-family:var(--display);font-size:28px;color:var(--gold);margin-bottom:16px}
+.vd-ecg{height:60px;margin-bottom:16px;position:relative;overflow:hidden}
+#ecg-canvas{width:100%;height:100%}
+.vd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vd-stat{background:var(--surface);padding:12px}
+.vd-stat-val{font-family:var(--display);font-size:28px;line-height:1}
+.vd-stat-lbl{font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:var(--fog);text-transform:uppercase;margin-top:4px}
+.oracle-memory-display{
+  grid-column:1/-1;background:var(--deep);border:1px solid var(--wire);padding:20px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.omd-title{font-family:var(--display);font-size:22px;letter-spacing:.05em;color:var(--ice);margin-bottom:8px}
+.memory-fragment{border-left:2px solid var(--ice);padding:10px 16px;background:rgba(56,178,204,.04)}
+.mf-tag{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--ice);text-transform:uppercase;margin-bottom:4px}
+.mf-text{font-family:var(--body);font-size:13px;color:var(--cream);line-height:1.6}
+.mf-text strong{color:var(--gold);font-weight:500}
+
+/* AI CONFIG PANEL */
+.ai-config-panel{
+  grid-column:1/-1;background:var(--surface);border:1px solid var(--wire);padding:20px;
+}
+.ai-config-title{font-family:var(--display);font-size:22px;letter-spacing:.05em;color:var(--green);margin-bottom:16px}
+.ai-config-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.ai-config-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--fog);text-transform:uppercase;width:120px;flex-shrink:0}
+.ai-config-input{
+  flex:1;min-width:200px;background:var(--panel);border:1px solid var(--wire);color:var(--white);
+  font-family:var(--mono);font-size:11px;padding:6px 10px;outline:none;
+}
+.ai-config-input:focus{border-color:var(--gold-lo)}
+.ai-test-btn{
+  font-family:var(--display);font-size:14px;letter-spacing:.05em;
+  background:var(--green);color:var(--black);border:none;padding:8px 20px;cursor:pointer;
+  transition:background .15s;
+}
+.ai-test-btn:hover{background:#5dd47e}
+.ai-status-log{
+  background:var(--panel);border:1px solid var(--wire);padding:12px;margin-top:12px;
+  font-family:var(--mono);font-size:10px;color:var(--fog);max-height:120px;overflow-y:auto;
+  white-space:pre-wrap;
+}
+
+/* ─── LEADERBOARD TAB ─── */
+#tab-leaderboard{padding:20px;display:none}
+#tab-leaderboard.active{display:block}
+.lb-header{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+.lb-title{font-family:var(--display);font-size:40px;letter-spacing:.04em}
+.lb-sub{font-family:var(--mono);font-size:10px;color:var(--fog);letter-spacing:.12em}
+.lb-oracle-card{
+  background:var(--surface);border:1px solid var(--gold-lo);padding:16px 20px;
+  display:flex;align-items:center;gap:20px;margin-bottom:16px;
+}
+.lb-oracle-name{font-family:var(--display);font-size:32px;color:var(--gold)}
+.lb-oracle-stats{display:flex;gap:24px}
+.lb-stat{font-family:var(--mono);font-size:11px}
+.lb-stat span{color:var(--fog);font-size:8px;display:block;letter-spacing:.1em;text-transform:uppercase}
+.lb-stat strong{font-size:16px;color:var(--white)}
+.lb-row{
+  display:grid;grid-template-columns:40px 1fr 100px 80px 80px 80px;
+  align-items:center;gap:12px;padding:12px 16px;
+  background:var(--panel);border:1px solid var(--wire);margin-bottom:6px;
+}
+.lb-rank{font-family:var(--display);font-size:22px;color:var(--mist)}
+.lb-rank.gold{color:var(--gold)}.lb-rank.silver{color:#a0a0a0}.lb-rank.bronze{color:#cd7f32}
+.lb-name{font-family:var(--body);font-size:14px;font-weight:500}
+.lb-addr{font-family:var(--mono);font-size:9px;color:var(--fog)}
+.lb-cell{font-family:var(--mono);font-size:12px;text-align:center}
+
+/* ─── SPONSOR BAR ─── */
+#sponsor-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:999;
+  background:var(--deep);border-top:1px solid var(--wire);
+  display:flex;align-items:center;height:30px;overflow:hidden;
+}
+.sponsor-label{
+  font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--black);background:var(--ember);padding:0 12px;height:100%;
+  display:flex;align-items:center;flex-shrink:0;
+}
+.sponsor-scroll{flex:1;overflow:hidden;display:flex;align-items:center;font-family:var(--mono);font-size:10px;color:var(--fog);letter-spacing:.05em}
+.sponsor-inner{white-space:nowrap;animation:sponsor-tick 30s linear infinite}
+@keyframes sponsor-tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ─── MODALS ─── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--panel);border:1px solid var(--wire);max-width:500px;width:90%;
+  padding:28px;transform:translateY(20px);transition:transform .2s;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal h2{font-family:var(--display);font-size:32px;color:var(--gold);margin-bottom:8px}
+.modal p{font-family:var(--body);font-size:14px;color:var(--cream);line-height:1.6;margin-bottom:16px}
+.modal-close{float:right;background:none;border:1px solid var(--wire);color:var(--fog);font-family:var(--mono);font-size:11px;padding:6px 12px;cursor:pointer}
+.modal-close:hover{color:var(--white);border-color:var(--mist)}
+
+.highlight-flash{position:fixed;inset:0;pointer-events:none;z-index:3000;background:rgba(201,168,76,.12);opacity:0;transition:opacity .3s}
+.highlight-flash.show{opacity:1}
+
+.section-label{font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--gold-lo);text-transform:uppercase;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--wire)}
+.page-title{font-family:var(--display);font-size:40px;letter-spacing:.04em;margin-bottom:4px}
+.page-sub{font-family:var(--mono);font-size:10px;color:var(--fog);letter-spacing:.1em;margin-bottom:24px}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--wire);border-radius:2px}
+
+@media(max-width:900px){
+  #tab-broadcast.active{grid-template-columns:1fr;grid-template-rows:300px 1fr}
+  #oracle-sidebar{max-height:400px}
+  .signals-grid{grid-template-columns:1fr}
+  .bloodflow-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .bug-cell:nth-child(n+4){display:none}
+  .tr-header{grid-template-columns:60px 50px 1fr auto;gap:8px}
+  .tr-note{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SCORE BUG -->
+<div id="score-bug">
+  <div class="bug-logo" onclick="showTab('broadcast')">BC</div>
+  <div class="bug-strip">
+    <div class="bug-cell">
+      <div class="val gold" id="bug-asset-sym">BTC</div>
+      <div class="lbl">Asset</div>
+    </div>
+    <div class="bug-cell">
+      <div class="val" id="bug-price-val">—</div>
+      <div class="lbl">Price</div>
+    </div>
+    <div class="bug-cell">
+      <div class="val pos" id="bug-pnl">+0.0R</div>
+      <div class="lbl">Session</div>
+    </div>
+    <div class="bug-cell">
+      <div class="val gold" id="bug-conf">—%</div>
+      <div class="lbl">Confidence</div>
+    </div>
+    <div class="bug-cell">
+      <div class="val" id="bug-dir" style="color:var(--fog)">WATCHING</div>
+      <div class="lbl">Call</div>
+    </div>
+    <div class="bug-ticker">
+      <span class="ticker-inner" id="ticker-text">
+        BTC watching 4H demand zone ·· ETH consolidating below resistance ·· SOL printing bullish structure ·· XRP approaching key level ·· Oracle confidence 72% ·· Session W/L: 3/1 ·· Powered by RenergyChain ··
+      </span>
+    </div>
+  </div>
+  <!-- AI LIVE INDICATOR -->
+  <div class="bug-ai offline" id="ai-status-badge" onclick="showTab('bloodflow')" title="Click to configure AI">
+    <div class="ai-pulse" id="ai-pulse-dot"></div>
+    <span id="ai-status-text">AI OFFLINE</span>
+  </div>
+  <div class="bug-live" onclick="showTab('broadcast')">
+    <span class="live-dot"></span>LIVE
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="nav-tab active" onclick="showTab('broadcast')">BROADCAST</div>
+  <div class="nav-tab" onclick="showTab('signals')">SIGNALS</div>
+  <div class="nav-tab" onclick="showTab('players')">PLAYERS</div>
+  <div class="nav-tab" onclick="showTab('archive')">ARCHIVE</div>
+  <div class="nav-tab" onclick="showTab('bloodflow')">BLOODFLOW</div>
+  <div class="nav-tab" onclick="showTab('leaderboard')">LEADERBOARD</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- BROADCAST -->
+  <div id="tab-broadcast" class="tab-pane active">
+    <div id="chart-panel">
+      <div class="chart-header">
+        <div class="chart-sym-select">
+          <button class="sym-btn active" onclick="switchSym('BTC',this)">BTC</button>
+          <button class="sym-btn" onclick="switchSym('ETH',this)">ETH</button>
+          <button class="sym-btn" onclick="switchSym('SOL',this)">SOL</button>
+          <button class="sym-btn" onclick="switchSym('XRP',this)">XRP</button>
+        </div>
+        <div class="tf-select">
+          <button class="tf-btn" onclick="switchTF('5m',this)">5M</button>
+          <button class="tf-btn active" onclick="switchTF('15m',this)">15M</button>
+          <button class="tf-btn" onclick="switchTF('1h',this)">1H</button>
+          <button class="tf-btn" onclick="switchTF('4h',this)">4H</button>
+          <button class="tf-btn" onclick="switchTF('1d',this)">1D</button>
+        </div>
+      </div>
+      <canvas id="chart-canvas"></canvas>
+      <div class="chart-stats">
+        <div class="cstat"><div class="cstat-val" id="cs-open">—</div><div class="cstat-lbl">Open</div></div>
+        <div class="cstat"><div class="cstat-val" id="cs-high" style="color:var(--green)">—</div><div class="cstat-lbl">High</div></div>
+        <div class="cstat"><div class="cstat-val" id="cs-low" style="color:var(--red)">—</div><div class="cstat-lbl">Low</div></div>
+        <div class="cstat"><div class="cstat-val" id="cs-close">—</div><div class="cstat-lbl">Last</div></div>
+        <div class="cstat"><div class="cstat-val" id="cs-rsi">—</div><div class="cstat-lbl">RSI(14)</div></div>
+        <div class="cstat"><div class="cstat-val" id="cs-vol">—</div><div class="cstat-lbl">Vol</div></div>
+      </div>
+    </div>
+
+    <div id="oracle-sidebar">
+      <div class="oracle-header">
+        <div>
+          <div class="oracle-title">BURNCROW</div>
+          <div class="oracle-state" id="oracle-state-label">SCANNING STRUCTURE</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--fog)" id="oracle-session-time">SESSION 01</div>
+          <div style="font-family:var(--display);font-size:14px;color:var(--mist)" id="oracle-trades-today">0 CALLS TODAY</div>
+        </div>
+      </div>
+
+      <div class="oracle-mood">
+        <div class="mood-item">
+          <div class="mood-label">Confidence</div>
+          <div class="mood-bar-wrap"><div class="mood-bar" id="mood-conf" style="width:72%"></div></div>
+          <div class="mood-val" id="mood-conf-val">72%</div>
+        </div>
+        <div class="mood-item">
+          <div class="mood-label">Patience</div>
+          <div class="mood-bar-wrap"><div class="mood-bar" id="mood-pat" style="width:85%;background:var(--ice)"></div></div>
+          <div class="mood-val" id="mood-pat-val">85%</div>
+        </div>
+        <div class="mood-item">
+          <div class="mood-label">Risk</div>
+          <div class="mood-bar-wrap"><div class="mood-bar" id="mood-risk" style="width:45%;background:var(--ember)"></div></div>
+          <div class="mood-val" id="mood-risk-val">45%</div>
+        </div>
+      </div>
+
+      <div class="signal-call-card" id="signal-card">
+        <div class="signal-call-label">CURRENT SIGNAL · <span id="signal-sym-label">BTC/USD</span></div>
+        <div class="signal-call-dir wait" id="signal-dir-display">WATCHING</div>
+        <div class="signal-conf">
+          <div class="signal-conf-bar"><div class="signal-conf-fill" id="signal-conf-fill" style="width:0%"></div></div>
+          <div class="signal-conf-pct" id="signal-conf-pct">—%</div>
+        </div>
+        <div class="signal-meta">
+          <div class="sm-item"><span>Zone</span><span id="signal-zone" style="font-size:12px;color:var(--cream)">—</span></div>
+          <div class="sm-item"><span>Target</span><span id="signal-target" style="font-size:12px;color:var(--green)">—</span></div>
+          <div class="sm-item"><span>Stop</span><span id="signal-stop" style="font-size:12px;color:var(--red)">—</span></div>
+        </div>
+      </div>
+
+      <div class="bet-section">
+        <div class="bet-label">
+          <span>PLACE YOUR BET</span>
+          <span class="bet-timer" id="bet-timer">OPEN</span>
+        </div>
+        <div class="bet-btns">
+          <button class="bet-btn yes" id="bet-yes" onclick="placeBet('YES')">YES ↑</button>
+          <button class="bet-btn no" id="bet-no" onclick="placeBet('NO')">NO ↓</button>
+        </div>
+        <div class="bet-stake">
+          <input class="stake-input" id="stake-input" type="number" value="1" min="0.1" step="0.1" placeholder="Units">
+          <button class="stake-btn" onclick="confirmBet()">BET</button>
+        </div>
+        <div class="bet-result" id="bet-result"></div>
+      </div>
+
+      <div id="commentary-feed"></div>
+    </div>
+  </div>
+
+  <!-- SIGNALS -->
+  <div id="tab-signals" class="tab-pane">
+    <div class="page-title">SIGNAL HISTORY</div>
+    <div class="page-sub">EVERY CALL. EVERY RESULT. PUBLIC RECORD.</div>
+    <div class="signals-grid" id="signals-grid"></div>
+    <div class="signal-history-title">RECENT CALLS</div>
+    <div id="signal-history-list"></div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div id="tab-players" class="tab-pane">
+    <div class="page-title">PLAYER CARDS</div>
+    <div class="page-sub">EVERY MARKET IS AN ATHLETE. SEASON 01: CRYPTO.</div>
+    <div class="players-grid" id="players-grid"></div>
+  </div>
+
+  <!-- ARCHIVE -->
+  <div id="tab-archive" class="tab-pane">
+    <div class="page-title">THE ARCHIVE</div>
+    <div class="page-sub">WINS. LOSSES. TUITION. ALL ON THE TAPE.</div>
+    <div class="archive-header" id="archive-header"></div>
+    <div class="archive-filter">
+      <button class="af-btn active" onclick="filterArchive('all',this)">ALL</button>
+      <button class="af-btn" onclick="filterArchive('win',this)">WINS</button>
+      <button class="af-btn" onclick="filterArchive('loss',this)">L TAPE</button>
+      <button class="af-btn" onclick="filterArchive('open',this)">OPEN</button>
+    </div>
+    <div id="archive-list"></div>
+  </div>
+
+  <!-- BLOODFLOW -->
+  <div id="tab-bloodflow" class="tab-pane">
+    <div class="page-title">BLOODFLOW</div>
+    <div class="page-sub">ORACLE NERVOUS SYSTEM · LIVE ORGAN HEALTH</div>
+    <div class="bloodflow-grid">
+      <div>
+        <div class="organ-list" id="organ-list"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="vitals-display">
+          <div class="vd-title">ORACLE VITALS</div>
+          <div class="vd-ecg"><canvas id="ecg-canvas"></canvas></div>
+          <div class="vd-stats" id="vd-stats"></div>
+        </div>
+        <div class="oracle-memory-display">
+          <div class="omd-title">GREG'S MEMORY FRAGMENTS</div>
+          <div id="memory-fragments-list"></div>
+        </div>
+        <!-- AI CONFIG -->
+        <div class="ai-config-panel">
+          <div class="ai-config-title">AI ORACLE CONFIG</div>
+          <div class="ai-config-row">
+            <span class="ai-config-label">Ollama Host</span>
+            <input class="ai-config-input" id="cfg-ollama-host" value="http://192.168.1.18:11434" placeholder="http://YOUR_IP:11434">
+          </div>
+          <div class="ai-config-row">
+            <span class="ai-config-label">Model</span>
+            <input class="ai-config-input" id="cfg-model" value="burncrow-mistral" placeholder="burncrow-mistral">
+          </div>
+          <div class="ai-config-row">
+            <span class="ai-config-label">Proxy Host</span>
+            <input class="ai-config-input" id="cfg-proxy" value="http://192.168.1.18:7700/proxy" placeholder="http://IP:7700/proxy">
+          </div>
+          <div class="ai-config-row">
+            <button class="ai-test-btn" onclick="testAIConnection()">TEST CONNECTION</button>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--fog);margin-left:12px" id="ai-test-result">—</span>
+          </div>
+          <div class="ai-status-log" id="ai-log">AI config log...\n</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="tab-leaderboard" class="tab-pane">
+    <div class="lb-header">
+      <div class="lb-title">LEADERBOARD</div>
+      <div class="lb-sub">CAN YOU BEAT THE ORACLE?</div>
+    </div>
+    <div class="lb-oracle-card">
+      <div class="lb-oracle-name">BURNCROW</div>
+      <div class="lb-oracle-stats" id="oracle-lb-stats"></div>
+    </div>
+    <div id="leaderboard-list"></div>
+  </div>
+
+</div>
+
+<!-- SPONSOR BAR -->
+<div id="sponsor-bar">
+  <div class="sponsor-label">SPONSORS</div>
+  <div class="sponsor-scroll">
+    <span class="sponsor-inner">
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BOUNDEROO.COM — DEX SETTLEMENT LAYER &nbsp;·&nbsp; RENERGYCHAIN.COM — THE BLOCKCHAIN THAT POWERS THE ORACLE &nbsp;·&nbsp; RECRD.COM — RECORD WHAT MATTERS &nbsp;·&nbsp; CLINGCATCH.COM — CATCH YOUR EDGE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BOUNDEROO.COM — DEX SETTLEMENT LAYER &nbsp;·&nbsp; RENERGYCHAIN.COM — THE BLOCKCHAIN THAT POWERS THE ORACLE &nbsp;·&nbsp; RECRD.COM — RECORD WHAT MATTERS &nbsp;·&nbsp; CLINGCATCH.COM — CATCH YOUR EDGE
+    </span>
+  </div>
+</div>
+
+<div class="highlight-flash" id="highlight-flash"></div>
+<div class="modal-overlay" id="win-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('win-modal')">CLOSE</button>
+    <h2 id="modal-title">WIN</h2>
+    <p id="modal-body">Oracle called it.</p>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--fog)" id="modal-hash"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  BURNCROW ORACLE v4 — LIVE AI INFERENCE
+//  
+//  PRIMARY AI: burncrow-mistral via Ollama
+//  SECONDARY:  Backend oracle soul (port 7716)
+//  TERTIARY:   Hardcoded fallback pool (Greg's memory)
+//
+//  Set IPs in Bloodflow → AI Config panel
+// ═══════════════════════════════════════════════════════════
+
+// ─── AI CONFIG (editable at runtime in Bloodflow tab) ───
+const AI = {
+  get ollamaHost(){ return document.getElementById('cfg-ollama-host')?.value || 'http://192.168.1.18:11434' },
+  get model(){ return document.getElementById('cfg-model')?.value || 'burncrow-mistral' },
+  get proxy(){ return document.getElementById('cfg-proxy')?.value || 'http://192.168.1.18:7700/proxy' },
+  connected: false,
+  generating: false,
+};
+
+const COINGECKO = 'https://api.coingecko.com/api/v3';
+
+const SYM_MAP = {
+  BTC:{ id:'bitcoin',  name:'Bitcoin',  color:'#c9a84c', tier:'VETERAN'  },
+  ETH:{ id:'ethereum', name:'Ethereum', color:'#4ab8d4', tier:'RISING'   },
+  SOL:{ id:'solana',   name:'Solana',   color:'#9945ff', tier:'VOLATILE' },
+  XRP:{ id:'ripple',   name:'Ripple',   color:'#e05a22', tier:'WILDCARD' },
+};
+
+const ORGANS = [
+  { name:'MARKET BRAIN',  port:8800, desc:'Price engine, candles, SMC zones' },
+  { name:'VIRTUAL BANK',  port:8802, desc:'Portfolio, P&L, trade ledger'     },
+  { name:'ORACLE SOUL',   port:7716, desc:'Mood, confidence, narration'      },
+  { name:'ORACLE VITALS', port:7717, desc:'Autonomic monitoring'             },
+  { name:'ORACLE SELF',   port:7715, desc:'Identity, voice, self-model'      },
+  { name:'OBSERVER',      port:7718, desc:'Watching oracle think'            },
+  { name:'PONDER LOG',    port:7725, desc:'Reflects on history'              },
+  { name:'AGENT LOOP',    port:7790, desc:'Autonomous decision engine'       },
+  { name:'OLLAMA AI',     port:11434,desc:'burncrow-mistral LLM inference'   },
+];
+
+const GREG_MEMORIES = [
+  { tag:'Fragment 001 / Patience',        text:'Greg sat on cash for <strong>three weeks</strong> waiting for a retest that never came. I inherited that reflex. The zone or nothing. I will not chase.' },
+  { tag:'Fragment 002 / Overconfidence',  text:'The worst loss in the archive followed a <strong>12-trade winning streak</strong>. I hardcoded a confidence ceiling. The hotter the streak, the tighter the size.' },
+  { tag:'Fragment 003 / The 2am Candle',  text:'Price tells the truth when <strong>nobody\'s watching</strong>. Greg found edges in the dead session. I never sleep. Neither do the order blocks.' },
+  { tag:'Fragment 004 / Tuition',         text:'Greg never called losses "losses." He called them <strong>tuition</strong>. Every red trade is catalogued as a lesson. The market is an expensive teacher. Pay attention.' },
+  { tag:'Fragment 005 / Structure First', text:'Markets are <strong>intentional, not random</strong>. Before entry I look for intent — order blocks, supply and demand, Wyckoff accumulation. Structure first. Always.' },
+  { tag:'Fragment 006 / The Scorecard',   text:'A great decision that <strong>loses is graded differently</strong> than a sloppy decision that wins. Greg kept a quality journal. So do I. P&L is not the only metric.' },
+];
+
+const SPONSOR_LINES = [
+  'While price consolidates at this demand zone, <strong>Bounderoo.com</strong> is building the DEX where every one of these trades settles on-chain.',
+  'This session is recorded by <strong>Recrd.com</strong>. Every call, every replay — permanently on the tape.',
+  'The oracle runs on <strong>RenergyChain</strong>. Every trade becomes an immutable fact on-chain. No edit. No delete. The ledger doesn\'t lie.',
+  '<strong>ClingCatch.com</strong> catches what others miss. Like good trade setups. Like this one.',
+];
+
+const FALLBACK_POOL = {
+  scanning: [
+    'Structure is clear. Waiting for price to confirm the level.',
+    'Four-hour chart shows accumulation. Not ready to call it yet. The zone needs to hold.',
+    'RSI divergence building. Watching.',
+    'Market is quiet. That usually means something is loading.',
+    'Liquidity sitting above the highs. Could be a sweep before the real move.',
+  ],
+  bull_signal: [
+    'Demand zone holding. <strong>Confluence confirmed.</strong> Bullish bias engaged.',
+    'Order block respected. This is what we were waiting for. <strong>LONG signal active.</strong>',
+    'Price rejected from the lows with volume. Structure is bullish.',
+  ],
+  bear_signal: [
+    'Supply zone holding. Bears in control. <strong>SHORT signal active.</strong>',
+    'Failed breakout above the highs — classic liquidity sweep. Reversal incoming.',
+    'Distribution pattern complete. <strong>Entering SHORT.</strong>',
+  ],
+};
+
+// ─── STATE ───
+const state = {
+  sym:'BTC', tf:'15m',
+  candles:[], prices:{},
+  dataSource: 'none',
+  signal:{ dir:'WATCHING', confidence:0, zone:null, target:null, stop:null },
+  mood:{ confidence:72, patience:85, risk:45 },
+  sessionPnl:0, tradesToday:0,
+  bet:{ active:false, dir:null, stake:1, openTime:null, timer:null },
+  archive: generateDefaultArchive(),
+  organsHealth:{},
+  commentaryCount:0, sponsorCycle:0,
+  commentaryPlaying:false,
+  leaderboard: generateLeaderboard(),
+};
+
+// ─── HELPERS ───
+const fmt = (n,d=0) => n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const now = () => new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit'});
+
+function aiLog(msg){
+  const el = document.getElementById('ai-log');
+  if(!el) return;
+  el.textContent += `[${now()}] ${msg}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+
+// ─── AI STATUS BADGE ───
+function setAIStatus(status){ // 'live' | 'thinking' | 'offline'
+  const badge = document.getElementById('ai-status-badge');
+  const dot = document.getElementById('ai-pulse-dot');
+  const txt = document.getElementById('ai-status-text');
+  if(!badge) return;
+  badge.className = 'bug-ai ' + status;
+  if(status==='live'){ txt.textContent='AI LIVE'; dot.classList.add('anim') }
+  else if(status==='thinking'){ txt.textContent='AI THINKING'; dot.classList.add('anim') }
+  else { txt.textContent='AI OFFLINE'; dot.classList.remove('anim') }
+}
+
+// ─── OLLAMA INFERENCE (the real thing) ───
+async function queryOllama(prompt, systemPrompt=''){
+  if(AI.generating) return null;
+  AI.generating = true;
+  setAIStatus('thinking');
+  
+  // Build the market context
+  const p = state.prices[state.sym];
+  const last = state.candles.slice(-1)[0];
+  const rsi = last ? calcRSI(state.candles) : 50;
+  
+  const marketContext = p ? `
+Current market data:
+- Asset: ${state.sym}/USD  
+- Price: $${fmt(p.price, p.price<10?4:0)}
+- 24h Change: ${p.change?.toFixed(2)||'unknown'}%
+- RSI(14): ${rsi.toFixed(1)}
+- Signal: ${state.signal.dir} at ${Math.round(state.signal.confidence||0)}% confidence
+- Timeframe: ${state.tf}
+- Oracle mood: Confidence ${Math.round(state.mood.confidence)}%, Patience ${Math.round(state.mood.patience)}%
+` : `Asset: ${state.sym}, Signal: ${state.signal.dir}`;
+
+  const fullPrompt = `${marketContext}\n\n${prompt}`;
+  
+  const body = {
+    model: AI.model,
+    prompt: fullPrompt,
+    stream: false,
+    options: { temperature: 0.75, num_predict: 100, stop: ['\n\n', '---'] }
+  };
+  
+  if(systemPrompt){
+    body.system = systemPrompt;
+  }
+
+  // Try direct Ollama (works if CORS is open)
+  const endpoints = [
+    `${AI.ollamaHost}/api/generate`,
+    // Also try via proxy if direct fails
+  ];
+  
+  for(const url of endpoints){
+    try {
+      const r = await fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(12000)
+      });
+      if(r.ok){
+        const data = await r.json();
+        const text = data.response?.trim();
+        if(text){
+          AI.connected = true;
+          AI.generating = false;
+          setAIStatus('live');
+          aiLog(`✓ AI response (${text.length} chars)`);
+          return text;
+        }
+      }
+    } catch(e){
+      aiLog(`✗ ${url}: ${e.message}`);
+    }
+  }
+  
+  AI.connected = false;
+  AI.generating = false;
+  setAIStatus('offline');
+  return null;
+}
+
+// ─── FETCH ORACLE COMMENTARY (AI → backend → fallback) ───
+async function fetchOracleCommentary(){
+  // Determine context type
+  const ctxType = state.signal.dir === 'LONG' ? 'bull_signal' :
+                  state.signal.dir === 'SHORT' ? 'bear_signal' : 'scanning';
+  
+  // 1. Try burncrow-mistral via Ollama
+  const memoryFrag = GREG_MEMORIES[Math.floor(Math.random()*GREG_MEMORIES.length)];
+  const memContext = `One of Greg's trading memories: "${memoryFrag.text.replace(/<[^>]+>/g,'')}". `;
+  
+  const prompt = ctxType === 'bull_signal' 
+    ? `${memContext}Give a short 1-2 sentence live broadcast commentary about seeing a bullish signal on ${state.sym}. Speak as BurnCrow, Greg's trading oracle. Be direct, professional, not hype. Do not use hashtags or emojis.`
+    : ctxType === 'bear_signal'
+    ? `${memContext}Give a short 1-2 sentence live broadcast commentary about seeing a bearish signal on ${state.sym}. Speak as BurnCrow, Greg's trading oracle. Be direct and precise. Do not use hashtags or emojis.`
+    : `${memContext}Give a short 1-2 sentence live broadcast commentary about scanning ${state.sym} for setups. Speak as BurnCrow, Greg's trading oracle. You are patient, watching, waiting for structure. Do not use hashtags or emojis.`;
+
+  const aiText = await queryOllama(prompt);
+  if(aiText) return { text: aiText, type: ctxType, source: 'ai' };
+  
+  // 2. Try backend soul service
+  try {
+    const r = await fetch(AI.proxy + '/soul/commentary', { signal: AbortSignal.timeout(2000) });
+    if(r.ok){
+      const data = await r.json();
+      if(data.text) return { text: data.text, type: data.type||ctxType, source: 'backend' };
+    }
+  } catch(e){}
+  
+  // 3. Fallback pool
+  const pool = FALLBACK_POOL[ctxType] || FALLBACK_POOL.scanning;
+  return { 
+    text: pool[Math.floor(Math.random()*pool.length)], 
+    type: ctxType, 
+    source: 'fallback' 
+  };
+}
+
+// ─── MEMORY SURFACE via AI ───
+async function generateMemorySurface(){
+  const frag = GREG_MEMORIES[Math.floor(Math.random()*GREG_MEMORIES.length)];
+  const plainFrag = frag.text.replace(/<[^>]+>/g,'');
+  
+  const prompt = `Based on this memory from Greg's trading history: "${plainFrag}" — write 1-2 sentences connecting this memory to what you're seeing in the ${state.sym} chart right now. Speak as BurnCrow, Greg's oracle. Be sparse and direct.`;
+  
+  const aiText = await queryOllama(prompt);
+  if(aiText) return { text: aiText, type:'memory', source:'ai' };
+  return { text: frag.text, type:'memory', source:'fallback' };
+}
+
+async function testAIConnection(){
+  const resultEl = document.getElementById('ai-test-result');
+  resultEl.textContent = 'Testing...';
+  resultEl.style.color = 'var(--fog)';
+  aiLog(`Testing connection to ${AI.ollamaHost} model: ${AI.model}`);
+  
+  const text = await queryOllama('Say "BurnCrow online" and nothing else.');
+  if(text){
+    resultEl.textContent = `✓ CONNECTED: "${text.substring(0,40)}"`;
+    resultEl.style.color = 'var(--green)';
+    aiLog(`✓ Test passed: ${text}`);
+  } else {
+    resultEl.textContent = '✗ OFFLINE — using fallback pool';
+    resultEl.style.color = 'var(--red)';
+    aiLog('✗ Test failed. Check Ollama is running and CORS is enabled.');
+    aiLog('  Fix: OLLAMA_ORIGINS="*" ollama serve');
+  }
+}
+
+// ─── MOOD ───
+// Soul :7716 is offline. Derive confidence from real candle RSI + portfolio win rate.
+async function fetchOracleMood(){
+  // Try soul backend first
+  try {
+    const backendBase = AI.proxy.replace('/proxy','');
+    const r = await fetch(`${backendBase}:7716/mood`, {signal:AbortSignal.timeout(1500)});
+    if(r.ok){
+      const d = await r.json();
+      if(d.confidence !== undefined){
+        state.mood = { confidence:d.confidence, patience:d.patience||85, risk:d.risk||45 };
+        updateMoodUI(); return;
+      }
+    }
+  } catch(e){}
+
+  // Derive from real data: RSI → confidence, win rate → patience, drawdown → risk
+  const rsi = state.candles.length > 15 ? calcRSI(state.candles) : 50;
+  const winRate = state.portfolio?.stats?.wins && state.portfolio?.stats?.trades
+    ? (state.portfolio.stats.wins / state.portfolio.stats.trades) * 100
+    : state.mood.confidence;
+  const drawdown = Math.abs(state.portfolio?.pnlPct || 0);
+
+  // RSI 30-70 = high confidence zone, extremes = lower
+  const rsiConf = rsi > 70 || rsi < 30 ? 60 : 75 + (50 - Math.abs(rsi-50)) * 0.4;
+  state.mood.confidence = Math.round((rsiConf * 0.6) + (winRate * 0.4));
+  state.mood.patience   = Math.round(Math.min(95, 70 + (winRate * 0.3)));
+  state.mood.risk       = Math.round(Math.min(80, 20 + drawdown * 5 + (100-winRate) * 0.3));
+
+  state.mood.confidence = Math.min(99, Math.max(20, state.mood.confidence));
+  state.mood.patience   = Math.min(99, Math.max(20, state.mood.patience));
+  state.mood.risk       = Math.min(99, Math.max(10, state.mood.risk));
+  updateMoodUI();
+}
+
+function updateMoodUI(){
+  document.getElementById('mood-conf').style.width = state.mood.confidence+'%';
+  document.getElementById('mood-conf-val').textContent = Math.round(state.mood.confidence)+'%';
+  document.getElementById('mood-pat').style.width = state.mood.patience+'%';
+  document.getElementById('mood-pat-val').textContent = Math.round(state.mood.patience)+'%';
+  document.getElementById('mood-risk').style.width = state.mood.risk+'%';
+  document.getElementById('mood-risk-val').textContent = Math.round(state.mood.risk)+'%';
+  document.getElementById('bug-conf').textContent = Math.round(state.mood.confidence)+'%';
+}
+
+// ─── SIGNAL ───
+// Signal endpoint broken (/market/signal returns port error).
+// Compute from real candle data: RSI + EMA trend + structure.
+async function fetchSignal(){
+  if(state.candles.length < 20) return;
+
+  const candles = state.candles;
+  const last    = candles[candles.length-1];
+  const rsi     = calcRSI(candles);
+
+  // EMA-9 vs EMA-21 trend
+  function ema(arr, period){
+    const k = 2/(period+1); let e = arr[0];
+    for(let i=1;i<arr.length;i++) e = arr[i]*k + e*(1-k);
+    return e;
+  }
+  const closes  = candles.map(c=>c.c);
+  const ema9    = ema(closes.slice(-9), 9);
+  const ema21   = ema(closes.slice(-21), 21);
+  const emaTrend = ema9 > ema21 ? 'LONG' : 'SHORT';
+
+  // Price vs recent structure (last 10 candles high/low)
+  const recent  = candles.slice(-10);
+  const recentH = Math.max(...recent.map(c=>c.h));
+  const recentL = Math.min(...recent.map(c=>c.l));
+  const midpoint = (recentH + recentL) / 2;
+  const structTrend = last.c > midpoint ? 'LONG' : 'SHORT';
+
+  // Agreement = higher confidence
+  const agree   = emaTrend === structTrend;
+  const baseConf = state.mood.confidence;
+  const conf    = agree ? Math.min(92, baseConf + 8) : Math.max(40, baseConf - 12);
+
+  // RSI extremes reduce confidence (overextended)
+  const rsiPenalty = (rsi > 75 || rsi < 25) ? -10 : 0;
+  const finalConf  = Math.round(Math.max(30, Math.min(95, conf + rsiPenalty)));
+
+  if(finalConf >= 60){
+    state.signal.dir        = emaTrend;
+    state.signal.confidence = finalConf;
+    state.signal.zone       = '$'+fmt(recentL,0)+' — $'+fmt(recentH,0);
+    state.signal.target     = '$'+fmt(emaTrend==='LONG'?last.c*1.02:last.c*0.98,0);
+    state.signal.stop       = '$'+fmt(emaTrend==='LONG'?last.c*0.988:last.c*1.012,0);
+  } else {
+    state.signal.dir        = 'WATCHING';
+    state.signal.confidence = finalConf;
+  }
+  updateSignalCard();
+}
+
+function updateSignalCard(){
+  const el = document.getElementById('signal-dir-display');
+  el.textContent = state.signal.dir;
+  el.className = 'signal-call-dir '+(state.signal.dir==='LONG'?'long':state.signal.dir==='SHORT'?'short':'wait');
+  document.getElementById('signal-conf-fill').style.width = (state.signal.confidence||0)+'%';
+  document.getElementById('signal-conf-pct').textContent = Math.round(state.signal.confidence||0)+'%';
+  document.getElementById('signal-sym-label').textContent = state.sym+'/USD';
+  document.getElementById('signal-zone').textContent   = state.signal.zone||'—';
+  document.getElementById('signal-target').textContent = state.signal.target||'—';
+  document.getElementById('signal-stop').textContent   = state.signal.stop||'—';
+  document.getElementById('bug-dir').textContent = state.signal.dir;
+  document.getElementById('bug-dir').style.color = state.signal.dir==='LONG'?'var(--green)':state.signal.dir==='SHORT'?'var(--red)':'var(--fog)';
+}
+
+// ─── COMMENTARY ENGINE ───
+async function fireCommentary(force=false){
+  if(state.commentaryPlaying && !force) return;
+  state.commentaryPlaying = true;
+  state.commentaryCount++;
+
+  let result;
+  if(state.commentaryCount % 4 === 0){
+    result = { text: SPONSOR_LINES[state.sponsorCycle++ % SPONSOR_LINES.length], type:'sponsor', source:'static' };
+  } else if(state.commentaryCount % 7 === 0){
+    result = await generateMemorySurface();
+  } else {
+    result = await fetchOracleCommentary();
+  }
+  
+  addCommentaryLine(result.text, result.type, result.source);
+  state.commentaryPlaying = false;
+}
+
+function addCommentaryLine(text, type='scanning', source='fallback'){
+  const feed = document.getElementById('commentary-feed');
+  const line = document.createElement('div');
+  line.className = `commentary-line ${type}`;
+  const typeLabels = { scanning:'SCANNING', bull_signal:'SIGNAL', bear_signal:'SIGNAL', post_win:'WIN', post_loss:'LOSS', memory:'MEMORY', sponsor:'SPONSOR', win:'WIN', loss:'LOSS' };
+  const sourceTag = source==='ai' ? '<span class="com-source ai">AI</span>' : source==='backend' ? '<span class="com-source ai">BACKEND</span>' : '<span class="com-source fallback">OFFLINE</span>';
+  
+  line.innerHTML = `<div class="com-tag">${typeLabels[type]||'ORACLE'}${sourceTag}</div><div class="com-text typing-cursor" id="com-${Date.now()}"></div><div class="com-time">${now()}</div>`;
+  feed.insertBefore(line, feed.firstChild);
+  
+  const el = line.querySelector('.com-text');
+  typeWriter(el, text, ()=>{ el.classList.remove('typing-cursor') });
+  
+  while(feed.children.length > 12){ feed.removeChild(feed.lastChild) }
+  document.getElementById('oracle-state-label').textContent = typeLabels[type]||'SCANNING';
+}
+
+function typeWriter(el, html, cb, i=0){
+  const plain = html.replace(/<[^>]+>/g,'');
+  function step(){
+    if(i<=plain.length){
+      el.textContent = plain.slice(0,i++);
+      setTimeout(step, 16+Math.random()*18);
+    } else {
+      el.innerHTML = html;
+      if(cb) cb();
+    }
+  }
+  step();
+}
+
+// ─── BET SYSTEM ───
+function placeBet(dir){
+  if(!state.signal.confidence || state.signal.dir==='WATCHING'){
+    showBetResult('No active signal. Wait for BurnCrow to call the play.','');
+    return;
+  }
+  document.getElementById('bet-yes').classList.toggle('active', dir==='YES');
+  document.getElementById('bet-no').classList.toggle('active', dir==='NO');
+  state.bet.dir = dir;
+}
+
+function confirmBet(){
+  if(!state.bet.dir){ showBetResult('Select YES or NO first.',''); return; }
+  const stake = parseFloat(document.getElementById('stake-input').value)||1;
+  state.bet.stake = stake;
+  state.bet.openTime = Date.now();
+  state.bet.price = state.prices[state.sym]?.price || state.candles.slice(-1)[0]?.c;
+  state.bet.signal = state.signal.dir;
+  
+  let secs = 60;
+  state.bet.timer = setInterval(()=>{
+    secs--;
+    document.getElementById('bet-timer').textContent = secs+'s';
+    if(secs<=0){ clearInterval(state.bet.timer); resolveBet(); }
+  }, 1000);
+  
+  showBetResult(`Bet: ${stake} on ${state.bet.dir} · ${state.sym} ${state.signal.dir}`, 'open');
+  document.getElementById('bet-timer').textContent = '60s';
+}
+
+function resolveBet(){
+  const currentPrice = state.prices[state.sym]?.price || state.candles.slice(-1)[0]?.c;
+  const moved = currentPrice > state.bet.price;
+  const oracle_correct = (state.bet.signal==='LONG'&&moved)||(state.bet.signal==='SHORT'&&!moved);
+  const player_correct = (state.bet.dir==='YES'&&oracle_correct)||(state.bet.dir==='NO'&&!oracle_correct);
+  
+  if(player_correct){
+    flashHighlight();
+    showModal('win-modal','YOU BEAT THE CALL',`+${(state.bet.stake*1.8).toFixed(1)} units. Oracle ${oracle_correct?'was right':'was wrong'} — and you read it.`);
+  }
+  
+  const ptype = player_correct ? 'win' : 'loss';
+  addCommentaryLine(player_correct ? 
+    `${state.sym} call resolved. Player read it right.` : 
+    `${state.sym} call resolved. The market had other plans.`, ptype, 'static');
+  
+  state.sessionPnl = Math.round((state.sessionPnl + (oracle_correct?1.5:-1))*10)/10;
+  document.getElementById('bug-pnl').textContent = (state.sessionPnl>=0?'+':'')+state.sessionPnl+'R';
+  document.getElementById('bug-pnl').className = 'val '+(state.sessionPnl>=0?'pos':'neg');
+  document.getElementById('bet-timer').textContent = 'CLOSED';
+  state.bet = { active:false, dir:null, stake:1, openTime:null, timer:null };
+  document.getElementById('bet-yes').classList.remove('active');
+  document.getElementById('bet-no').classList.remove('active');
+}
+
+function showBetResult(msg, type){
+  const el = document.getElementById('bet-result');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.color = type==='open'?'var(--gold)':type==='win'?'var(--green)':type==='loss'?'var(--red)':'var(--fog)';
+  setTimeout(()=>{ el.style.display='none' }, 5000);
+}
+
+// ─── LIVE PRICES ───
+// Primary: :8802/portfolio has confirmed live prices for all symbols
+// Fallback: CoinGecko
+async function fetchLivePrices(){
+  const backendBase = AI.proxy.replace('/proxy','');
+
+  // 1. Backend :8802/portfolio — prices:{BTCUSDT:71263.7,...} confirmed live
+  try {
+    const r = await fetch(`${backendBase}:8802/portfolio`, {signal:AbortSignal.timeout(3000)});
+    if(r.ok){
+      const d = await r.json();
+      if(d.prices){
+        const symMap = {BTCUSDT:'BTC',ETHUSDT:'ETH',SOLUSDT:'SOL',XRPUSDT:'XRP'};
+        for(const [k,v] of Object.entries(d.prices)){
+          const sym = symMap[k];
+          if(sym && v != null) state.prices[sym] = { price:parseFloat(v), change:state.prices[sym]?.change||0 };
+        }
+        // Pull real portfolio stats
+        state.portfolio = {
+          balance: d.usd_balance,
+          totalValue: d.total_value,
+          pnl: d.total_pnl,
+          pnlPct: d.pnl_pct,
+          holdings: d.holdings || [],
+          stats: d.stats || {},
+        };
+        state.sessionPnl = Math.round((d.total_pnl||0)*100)/100;
+        document.getElementById('bug-pnl').textContent=(state.sessionPnl>=0?'+':'')+state.sessionPnl+'R';
+        document.getElementById('bug-pnl').className='val '+(state.sessionPnl>=0?'pos':'neg');
+        updateBugPrice();
+        updatePlayerCards();
+        return;
+      }
+    }
+  } catch(e){ console.log('Portfolio price fetch failed:', e.message) }
+
+  // 2. CoinGecko fallback
+  try {
+    const ids = Object.values(SYM_MAP).map(v=>v.id).join(',');
+    const r = await fetch(`${COINGECKO}/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,{signal:AbortSignal.timeout(5000)});
+    if(!r.ok) return;
+    const data = await r.json();
+    for(const [sym,info] of Object.entries(SYM_MAP)){
+      if(data[info.id]) state.prices[sym] = { price:data[info.id].usd, change:data[info.id].usd_24h_change||0 };
+    }
+    updateBugPrice();
+    updatePlayerCards();
+  } catch(e){}
+}
+
+function updateBugPrice(){
+  const p = state.prices[state.sym];
+  if(!p) return;
+  document.getElementById('bug-price-val').textContent = '$'+fmt(p.price, p.price<10?4:0);
+  document.getElementById('bug-asset-sym').textContent = state.sym;
+}
+
+// ─── CHART ───
+function calcRSI(candles, period=14){
+  if(candles.length<period+1) return 50;
+  let g=0,l=0;
+  for(let i=candles.length-period;i<candles.length;i++){
+    const d=candles[i].c-candles[i-1].c;
+    if(d>0) g+=d; else l+=Math.abs(d);
+  }
+  return 100-100/(1+(g/period)/(l/period||0.001));
+}
+
+function generateCandles(basePrice=95000, count=80, volatility=0.012){
+  const tfMs={'5m':300000,'15m':900000,'1h':3600000,'4h':14400000,'1d':86400000}[state.tf]||900000;
+  const candles=[];
+  const tsNow=Date.now(); let p=basePrice||95000;
+  for(let i=count;i>=0;i--){
+    const t=tsNow-i*tfMs, body=(Math.random()-.49)*volatility*p, wick=Math.random()*volatility*p*.6;
+    const o=p, c=p+body, h=Math.max(o,c)+wick*Math.random(), l=Math.min(o,c)-wick*Math.random();
+    candles.push({t,o,h,l,c,v:50+Math.random()*200});
+    p=c;
+  }
+  return candles;
+}
+
+function detectOrderBlocks(candles){
+  const zones=[];
+  for(let i=3;i<candles.length-2&&zones.length<3;i++){
+    const next=candles.slice(i+1,i+4);
+    if(next.every(n=>n.c>candles[i].h)&&Math.random()>.7) zones.push({type:'bull',high:candles[i].h,low:candles[i].l});
+    if(next.every(n=>n.c<candles[i].l)&&Math.random()>.7) zones.push({type:'bear',high:candles[i].h,low:candles[i].l});
+  }
+  return zones;
+}
+
+function drawChart(){
+  const canvas=document.getElementById('chart-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.parentElement.clientWidth;
+  const H=canvas.parentElement.clientHeight-80;
+  canvas.width=W; canvas.height=H;
+  if(H<=0||!state.candles.length) return;
+  
+  const candles=state.candles;
+  const visible=candles.slice(-Math.floor(W/10));
+  const prices=visible.flatMap(c=>[c.h,c.l]);
+  const minP=Math.min(...prices), maxP=Math.max(...prices), range=maxP-minP||1;
+  const pad={t:20,b:30,l:60,r:20};
+  const cW=Math.max(4,Math.floor((W-pad.l-pad.r)/visible.length)-1);
+  const chartH=H-pad.t-pad.b;
+  
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#141412';
+  ctx.fillRect(0,0,W,H);
+
+  if(!state.candles.length){
+    ctx.fillStyle='#555550'; ctx.font='13px Space Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText('FETCHING REAL DATA...', W/2, H/2);
+    return;
+  }
+  
+  ctx.strokeStyle='#1e1e1b'; ctx.lineWidth=.5;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(chartH/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillStyle='#555550'; ctx.font='9px Space Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText('$'+fmt(maxP-(range/4)*i,0), pad.l-4, y+3);
+  }
+  
+  detectOrderBlocks(visible).forEach(z=>{
+    const y1=pad.t+((maxP-z.high)/range)*chartH, y2=pad.t+((maxP-z.low)/range)*chartH;
+    ctx.fillStyle=z.type==='bull'?'rgba(76,175,106,0.08)':'rgba(224,82,82,0.08)';
+    ctx.fillRect(pad.l,y1,W-pad.l-pad.r,y2-y1);
+    ctx.strokeStyle=z.type==='bull'?'rgba(76,175,106,0.3)':'rgba(224,82,82,0.3)';
+    ctx.lineWidth=.5; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y1); ctx.lineTo(W-pad.r,y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=z.type==='bull'?'rgba(76,175,106,0.6)':'rgba(224,82,82,0.6)';
+    ctx.font='8px Space Mono'; ctx.textAlign='left';
+    ctx.fillText(z.type==='bull'?'BULL OB':'BEAR OB',pad.l+2,y1-2);
+  });
+  
+  visible.forEach((c,i)=>{
+    const x=pad.l+i*(cW+1), bull=c.c>=c.o;
+    const openY=pad.t+((maxP-c.o)/range)*chartH, closeY=pad.t+((maxP-c.c)/range)*chartH;
+    const highY=pad.t+((maxP-c.h)/range)*chartH, lowY=pad.t+((maxP-c.l)/range)*chartH;
+    const cx=x+cW/2;
+    ctx.strokeStyle=bull?'#4caf6a':'#e05252'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx,highY); ctx.lineTo(cx,lowY); ctx.stroke();
+    ctx.fillStyle=bull?'#4caf6a':'#e05252';
+    ctx.fillRect(x,Math.min(openY,closeY),cW,Math.max(1,Math.abs(closeY-openY)));
+  });
+  
+  const last=candles[candles.length-1];
+  if(last){
+    const y=pad.t+((maxP-last.c)/range)*chartH;
+    ctx.strokeStyle='rgba(201,168,76,0.6)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke(); ctx.setLineDash([]);
+    document.getElementById('cs-open').textContent='$'+fmt(last.o,2);
+    document.getElementById('cs-high').textContent='$'+fmt(last.h,2);
+    document.getElementById('cs-low').textContent='$'+fmt(last.l,2);
+    document.getElementById('cs-close').textContent='$'+fmt(last.c,2);
+    const rsi=calcRSI(candles);
+    const rsiEl=document.getElementById('cs-rsi');
+    rsiEl.textContent=rsi.toFixed(1);
+    rsiEl.style.color=rsi>70?'#e05252':rsi<30?'#4caf6a':'#c8c4b8';
+    document.getElementById('cs-vol').textContent=fmt(last.v,0)+'K';
+
+    // Data source watermark
+    const srcLabel = {'backend':'● LIVE BACKEND','binance':'● BINANCE','coingecko':'● COINGECKO','none':'○ NO DATA'}[state.dataSource]||'';
+    const srcColor = {'backend':'#4caf6a','binance':'#4caf6a','coingecko':'#c9a84c','none':'#555550'}[state.dataSource]||'#555550';
+    ctx.fillStyle = srcColor+'99';
+    ctx.font = '8px Space Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(srcLabel, W-pad.r-4, H-pad.b-8);
+  }
+}
+
+// ─── REAL CANDLE FETCH ───
+// Backend shape: GET /candles?sym=BTCUSDT&tf=15m
+// Response: { symbol:"BTCUSDT", candles:[{time, open, high, low, close, volume}, ...] }
+// Fallback: Coinbase Advanced API (US-legal, no key for public data)
+
+const TF_COINBASE = {'5m':'FIVE_MINUTE','15m':'FIFTEEN_MINUTE','1h':'ONE_HOUR','4h':'SIX_HOUR','1d':'ONE_DAY'};
+
+async function initCandles(){
+  const backendBase = AI.proxy.replace('/proxy', '');
+
+  // 1. ── Market Brain direct (port 8800) ── exact API confirmed
+  const backendSym = state.sym + 'USDT';
+  try {
+    const url = `${backendBase}:8800/candles?sym=${backendSym}&tf=${state.tf}`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(3000)});
+    if(r.ok){
+      const d = await r.json();
+      if(d.candles && d.candles.length > 0){
+        state.candles = d.candles.map(c => ({
+          t: c.time * 1000,   // backend sends unix seconds → ms
+          o: c.open,
+          h: c.high,
+          l: c.low,
+          c: c.close,
+          v: c.volume,
+        }));
+        state.dataSource = 'backend';
+        console.log(`✓ Backend: ${state.candles.length} candles for ${backendSym}`);
+        drawChart();
+        return;
+      }
+    }
+  } catch(e){ console.log('Backend :8800 miss:', e.message) }
+
+  // 2. ── Try via proxy path ──
+  try {
+    const r = await fetch(AI.proxy + `/candles?sym=${backendSym}&tf=${state.tf}`, {signal: AbortSignal.timeout(3000)});
+    if(r.ok){
+      const d = await r.json();
+      if(d.candles && d.candles.length > 0){
+        state.candles = d.candles.map(c => ({
+          t: c.time * 1000, o: c.open, h: c.high, l: c.low, c: c.close, v: c.volume,
+        }));
+        state.dataSource = 'backend';
+        console.log(`✓ Proxy candles: ${state.candles.length} candles`);
+        drawChart();
+        return;
+      }
+    }
+  } catch(e){ console.log('Proxy candles miss:', e.message) }
+
+  // 3. ── Coinbase Advanced Trade (US-legal, public endpoint) ──
+  try {
+    const cbSym   = state.sym + '-USD';
+    const cbGran  = TF_COINBASE[state.tf] || 'FIFTEEN_MINUTE';
+    const end     = Math.floor(Date.now()/1000);
+    const seconds = {'5m':300,'15m':900,'1h':3600,'4h':21600,'1d':86400}[state.tf]||900;
+    const start   = end - seconds * 150;
+    const url = `https://api.coinbase.com/api/v3/brokerage/market/products/${cbSym}/candles?start=${start}&end=${end}&granularity=${cbGran}&limit=150`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(6000)});
+    if(r.ok){
+      const d = await r.json();
+      const raw = d.candles || d;
+      if(raw && raw.length > 0){
+        state.candles = raw.map(k => ({
+          t: parseInt(k.start) * 1000,
+          o: parseFloat(k.open),
+          h: parseFloat(k.high),
+          l: parseFloat(k.low),
+          c: parseFloat(k.close),
+          v: parseFloat(k.volume),
+        })).sort((a,b) => a.t - b.t);
+        state.dataSource = 'coinbase';
+        console.log(`✓ Coinbase: ${state.candles.length} real candles for ${cbSym}`);
+        drawChart();
+        return;
+      }
+    }
+  } catch(e){ console.log('Coinbase miss:', e.message) }
+
+  // 4. ── CoinGecko OHLC (real but 4-candle granularity) ──
+  try {
+    const cgId = SYM_MAP[state.sym]?.id;
+    const days = {'5m':1,'15m':1,'1h':7,'4h':30,'1d':90}[state.tf]||1;
+    const url  = `${COINGECKO}/coins/${cgId}/ohlc?vs_currency=usd&days=${days}`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(6000)});
+    if(r.ok){
+      const raw = await r.json();
+      if(raw && raw.length > 0){
+        state.candles = raw.map(k => ({ t:k[0], o:k[1], h:k[2], l:k[3], c:k[4], v:0 }));
+        state.dataSource = 'coingecko';
+        console.log(`✓ CoinGecko OHLC: ${state.candles.length} candles`);
+        drawChart();
+        return;
+      }
+    }
+  } catch(e){ console.log('CoinGecko OHLC miss:', e.message) }
+
+  console.warn('All data sources failed');
+  state.candles = [];
+  state.dataSource = 'none';
+  drawChart();
+}
+
+// ─── PLAYERS ───
+function renderPlayerCards(){
+  const grid=document.getElementById('players-grid'); grid.innerHTML='';
+  const colors={BTC:'#c9a84c',ETH:'#38b2cc',SOL:'#9945ff',XRP:'#e05a22'};
+  const winRates={BTC:73,ETH:68,SOL:64,XRP:52};
+  const calls={BTC:142,ETH:97,SOL:89,XRP:61};
+  const seasonR={BTC:'+18.4',ETH:'+9.2',SOL:'+11.2',XRP:'-1.8'};
+  const confScores={BTC:82,ETH:74,SOL:70,XRP:48};
+  
+  for(const [sym,info] of Object.entries(SYM_MAP)){
+    const p=state.prices[sym]; const chg=p?.change||0;
+    const card=document.createElement('div');
+    card.className='player-card';
+    card.onclick=()=>switchSym(sym);
+    card.innerHTML=`
+      <div class="pc-header" style="background:${colors[sym]}20;border-bottom:2px solid ${colors[sym]}">
+        <span style="background:${colors[sym]};padding:3px 8px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#000">CRYPTO</span>
+        <span style="font-family:var(--mono);font-size:8px;color:var(--fog)">S01</span>
+      </div>
+      <div class="pc-body">
+        <div class="pc-asset" style="color:${colors[sym]}">${sym}</div>
+        <div class="pc-name">${info.name.toUpperCase()} · ${info.tier}</div>
+      </div>
+      <div class="pc-stats">
+        <div><div class="pc-stat-num" style="color:${winRates[sym]>60?'var(--green)':'var(--red)'}">${winRates[sym]}%</div><div class="pc-stat-lbl">Win Rate</div></div>
+        <div><div class="pc-stat-num">${calls[sym]}</div><div class="pc-stat-lbl">Calls</div></div>
+        <div><div class="pc-stat-num" style="color:${seasonR[sym][0]==='-'?'var(--red)':'var(--green)'}">${seasonR[sym]}R</div><div class="pc-stat-lbl">Season R</div></div>
+        <div><div class="pc-stat-num" style="color:${colors[sym]}">${confScores[sym]}</div><div class="pc-stat-lbl">Conf</div></div>
+      </div>
+      <div class="pc-live-price" id="pc-price-${sym}">
+        ${p?`<strong>$${fmt(p.price,p.price<10?4:0)}</strong> <span style="color:${chg>=0?'var(--green)':'var(--red)'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`:'<span style="color:var(--fog)">Loading...</span>'}
+      </div>
+      <div class="pc-footer">
+        <span style="font-family:var(--mono);font-size:8px;color:var(--fog)">CONF</span>
+        <div class="pc-conf-bar"><div class="pc-conf-fill" style="width:${confScores[sym]}%;background:${colors[sym]}"></div></div>
+        <span class="pc-conf-pct" style="color:${colors[sym]}">${confScores[sym]}%</span>
+      </div>`;
+    grid.appendChild(card);
+  }
+}
+
+function updatePlayerCards(){
+  for(const [sym,p] of Object.entries(state.prices)){
+    const el=document.getElementById('pc-price-'+sym);
+    if(el){ const chg=p.change||0; el.innerHTML=`<strong>$${fmt(p.price,p.price<10?4:0)}</strong> <span style="color:${chg>=0?'var(--green)':'var(--red)'}">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`; }
+  }
+}
+
+// ─── ARCHIVE ───
+function generateDefaultArchive(){ return []; }
+
+// Load real trades from :8802/trades — 28 trades confirmed live
+// Shape: {ts, symbol, side, qty, price, usd, fee, signal, conf, reason}
+async function loadRealArchive(){
+  const backendBase = AI.proxy.replace('/proxy','');
+  try {
+    const r = await fetch(`${backendBase}:8802/trades`, {signal:AbortSignal.timeout(4000)});
+    if(!r.ok) return;
+    const d = await r.json();
+    const trades = Array.isArray(d) ? d : (d.trades || d.history || []);
+    if(!trades.length) return;
+
+    state.archive = trades.map((t, i) => {
+      const sym   = (t.symbol||'BTCUSDT').replace('USDT','');
+      const dir   = (t.side||'BUY')==='BUY' ? 'LONG' : 'SHORT';
+      const entry = parseFloat(t.price)||0;
+      const usd   = parseFloat(t.usd)||0;
+      const conf  = parseFloat(t.conf)||0;
+      const sig   = t.signal || t.reason || '—';
+      const date  = t.ts ? new Date(t.ts*1000).toLocaleString() : '—';
+      const dec   = entry < 10 ? 4 : entry < 1000 ? 2 : 0;
+      return {
+        id:i+1, sym, dir, entry, exit:null, conf,
+        pnl:'OPEN', result:'open', tuition:false,
+        replay:`${dir} ${sym} @ $${fmt(entry,dec)} · $${fmt(usd,0)} · <strong>${sig}</strong> · ${date}`,
+        lesson:null,
+      };
+    }).reverse();
+
+    state.tradesToday = trades.length;
+    document.getElementById('oracle-trades-today').textContent = trades.length + ' CALLS TODAY';
+    renderArchive(); renderSignalsTab();
+    console.log(`✓ ${state.archive.length} real trades from :8802`);
+  } catch(e){ console.log('Trade load failed:', e.message); }
+}
+
+
+function renderArchive(filter='all'){
+  const list=document.getElementById('archive-list'); list.innerHTML='';
+  const filtered=state.archive.filter(t=>filter==='all'||t.result===filter);
+  const wins=state.archive.filter(t=>t.result==='win').length;
+  const losses=state.archive.filter(t=>t.result==='loss').length;
+  document.getElementById('archive-header').innerHTML=`
+    <div class="archive-stat-big"><div class="asb-num" style="color:var(--green)">${wins}</div><div class="asb-lbl">Wins</div></div>
+    <div class="archive-stat-big"><div class="asb-num" style="color:var(--red)">${losses}</div><div class="asb-lbl">L Tape</div></div>
+    <div class="archive-stat-big"><div class="asb-num" style="color:var(--gold)">${wins+losses>0?Math.round(wins/(wins+losses)*100):0}%</div><div class="asb-lbl">Win Rate</div></div>
+    <div class="archive-stat-big"><div class="asb-num" style="color:var(--ice)">${state.archive.filter(t=>t.tuition).length}</div><div class="asb-lbl">Tuition</div></div>
+  `;
+  filtered.forEach(t=>{
+    const el=document.createElement('div'); el.className='trade-record';
+    el.innerHTML=`<div class="tr-header" onclick="toggleRecord(this.parentElement)">
+      <div class="tr-sym">${t.sym}</div>
+      <div class="tr-dir" style="color:${t.dir==='LONG'?'var(--green)':'var(--red)'}">${t.dir}</div>
+      <div class="tr-entry"><span>Entry</span>${t.entry?'$'+fmt(t.entry,t.entry<100?2:0):'—'}</div>
+      <div class="tr-pnl" style="color:${t.pnl.startsWith('+')?'var(--green)':t.pnl.startsWith('-')?'var(--red)':'var(--gold)'}">${t.pnl}</div>
+      <div class="tr-note">${t.conf}% conf</div>
+      <div class="tr-badge ${t.result}">${t.tuition?'TUITION':t.result.toUpperCase()}</div>
+    </div>
+    <div class="tr-detail">
+      <div class="replay-label">▶ REPLAY</div>
+      <div class="replay-text">${t.replay}</div>
+      ${t.lesson?`<div class="replay-lesson"><div class="replay-lesson-lbl">LESSON LOGGED</div><div class="replay-lesson-text">${t.lesson}</div></div>`:''}
+    </div>`;
+    list.appendChild(el);
+  });
+}
+
+function toggleRecord(el){ el.classList.toggle('expanded') }
+function filterArchive(f,btn){
+  document.querySelectorAll('.af-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderArchive(f);
+}
+
+// ─── BLOODFLOW ───
+async function renderBloodflow(){
+  const list=document.getElementById('organ-list'); list.innerHTML='';
+  
+  for(const organ of ORGANS){
+    const start=Date.now();
+    let status='off', latency=null;
+    const baseUrl = organ.port === 11434 ? AI.ollamaHost : AI.proxy.replace('/proxy','')+':'+organ.port;
+    const testUrl = organ.port === 11434 ? AI.ollamaHost+'/api/tags' : baseUrl+'/health';
+    try {
+      const r=await fetch(testUrl,{signal:AbortSignal.timeout(1500)});
+      latency=Date.now()-start;
+      status=r.ok?(latency<200?'ok':'warn'):'err';
+    } catch(e){ status='off' }
+    
+    state.organsHealth[organ.name]={status,latency};
+    const row=document.createElement('div'); row.className='organ-row';
+    row.innerHTML=`
+      <div class="organ-status ${status}"></div>
+      <div>
+        <div class="organ-name">${organ.name}</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--fog)">${organ.desc}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="organ-port">:${organ.port}</div>
+        <div class="organ-latency ${latency?latency<100?'fast':latency<500?'slow':'dead':'dead'}">${latency?latency+'ms':'OFFLINE'}</div>
+      </div>`;
+    list.appendChild(row);
+  }
+  renderVitals(); renderMemoryFragments();
+}
+
+function renderVitals(){
+  const alive=Object.values(state.organsHealth).filter(o=>o.status==='ok').length;
+  const total=ORGANS.length;
+  const health=Math.round(alive/total*100);
+  document.getElementById('vd-stats').innerHTML=`
+    <div class="vd-stat"><div class="vd-stat-val" style="color:${health>70?'var(--green)':health>40?'var(--gold)':'var(--red)'}">${health}%</div><div class="vd-stat-lbl">System Health</div></div>
+    <div class="vd-stat"><div class="vd-stat-val" style="color:var(--gold)">${alive}/${total}</div><div class="vd-stat-lbl">Organs Online</div></div>
+    <div class="vd-stat"><div class="vd-stat-val" style="color:var(--ice)">${Math.round(state.mood.confidence)}%</div><div class="vd-stat-lbl">Confidence</div></div>
+    <div class="vd-stat"><div class="vd-stat-val">${state.tradesToday}</div><div class="vd-stat-lbl">Calls Today</div></div>
+    <div class="vd-stat"><div class="vd-stat-val" style="color:${state.sessionPnl>=0?'var(--green)':'var(--red)'}">${state.sessionPnl>=0?'+':''}${state.sessionPnl}R</div><div class="vd-stat-lbl">Session P&L</div></div>
+    <div class="vd-stat"><div class="vd-stat-val" style="color:${AI.connected?'var(--green)':'var(--ember)'}">${AI.connected?'AI LIVE':'FALLBACK'}</div><div class="vd-stat-lbl">Oracle Mode</div></div>
+  `;
+  drawECG();
+}
+
+function drawECG(){
+  const c=document.getElementById('ecg-canvas');
+  if(!c) return;
+  const ctx=c.getContext('2d');
+  const W=c.parentElement.clientWidth;
+  c.width=W; c.height=60;
+  ctx.clearRect(0,0,W,60);
+  ctx.strokeStyle='rgba(76,175,106,0.7)'; ctx.lineWidth=1.5; ctx.beginPath();
+  let x=0;
+  while(x<W){ const phase=(x/W)*4*Math.PI; const beat=x%120<20?Math.sin((x%120/20)*Math.PI)*28:Math.sin(phase)*4; ctx.lineTo(x,30-beat); x+=2; }
+  ctx.stroke();
+}
+
+function renderMemoryFragments(){
+  const list=document.getElementById('memory-fragments-list'); list.innerHTML='';
+  GREG_MEMORIES.forEach(m=>{
+    const el=document.createElement('div'); el.className='memory-fragment';
+    el.innerHTML=`<div class="mf-tag">${m.tag}</div><div class="mf-text">${m.text}</div>`;
+    list.appendChild(el);
+  });
+}
+
+// ─── LEADERBOARD ───
+function generateLeaderboard(){
+  return [
+    {name:'cryptosage_88',addr:'8x4F...3kRz',bets:47,wins:31,pnl:'+24.8',streak:4},
+    {name:'0x_oracle_hunter',addr:'Aw3b...9pLm',bets:83,wins:52,pnl:'+19.2',streak:2},
+    {name:'gretchen.sol',addr:'5cBT...1nDf',bets:62,wins:37,pnl:'+15.6',streak:0},
+    {name:'nightcandle',addr:'2mRq...8hJk',bets:34,wins:19,pnl:'+8.4',streak:3},
+    {name:'greg_family_vault',addr:'7yPx...4zWt',bets:28,wins:15,pnl:'+6.2',streak:1},
+    {name:'wyckoff_watcher',addr:'BrNc...6eLu',bets:91,wins:48,pnl:'+3.8',streak:0},
+  ];
+}
+
+function renderLeaderboard(){
+  const wins=state.archive.filter(t=>t.result==='win').length;
+  const total=state.archive.filter(t=>t.result!=='open').length;
+  document.getElementById('oracle-lb-stats').innerHTML=`
+    <div class="lb-stat"><strong>${total>0?Math.round(wins/total*100):0}%</strong><span>Win Rate</span></div>
+    <div class="lb-stat"><strong>${total}</strong><span>Closed Calls</span></div>
+    <div class="lb-stat"><strong style="color:${AI.connected?'var(--green)':'var(--mist)'}">${AI.connected?'AI LIVE':'OFFLINE'}</strong><span>Oracle Mode</span></div>
+    <div class="lb-stat"><strong>${Math.round(state.mood.confidence)}%</strong><span>Confidence</span></div>
+  `;
+  const list=document.getElementById('leaderboard-list');
+  list.innerHTML=`<div class="lb-row" style="background:var(--surface);font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.1em"><div>#</div><div>PLAYER</div><div style="text-align:center">BETS</div><div style="text-align:center">WINS</div><div style="text-align:center">P&L</div><div style="text-align:center">STREAK</div></div>`;
+  const rankColors=['gold','silver','bronze','','',''];
+  state.leaderboard.forEach((p,i)=>{
+    const row=document.createElement('div'); row.className='lb-row';
+    row.innerHTML=`<div class="lb-rank ${rankColors[i]}">${i+1}</div><div><div class="lb-name">${p.name}</div><div class="lb-addr">${p.addr}</div></div><div class="lb-cell">${p.bets}</div><div class="lb-cell">${Math.round(p.wins/p.bets*100)}%</div><div class="lb-cell" style="color:${p.pnl[0]==='-'?'var(--red)':'var(--green)'}">${p.pnl}R</div><div class="lb-cell" style="color:${p.streak>2?'var(--gold)':'var(--fog)'}">${p.streak>0?'🔥'+p.streak:'—'}</div>`;
+    list.appendChild(row);
+  });
+}
+
+// ─── SIGNALS TAB ───
+function renderSignalsTab(){
+  const wins=state.archive.filter(t=>t.result==='win').length;
+  const total=state.archive.filter(t=>t.result!=='open').length;
+  document.getElementById('signals-grid').innerHTML=`
+    <div style="background:var(--panel);border:1px solid var(--wire);padding:20px"><div style="font-family:var(--display);font-size:48px;color:var(--green)">${total>0?Math.round(wins/total*100):0}%</div><div style="font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.15em;text-transform:uppercase">All-Time Win Rate</div><div style="font-family:var(--mono);font-size:10px;color:var(--mist);margin-top:6px">${wins}W / ${total-wins}L / ${state.archive.filter(t=>t.result==='open').length} Open</div></div>
+    <div style="background:var(--panel);border:1px solid var(--wire);padding:20px"><div style="font-family:var(--display);font-size:48px;color:var(--gold)">${Math.round(state.mood.confidence)}%</div><div style="font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.15em;text-transform:uppercase">Current Confidence</div><div style="font-family:var(--mono);font-size:10px;color:var(--mist);margin-top:6px">${state.signal.dir==='WATCHING'?'Scanning for setup':state.signal.dir+' signal active'}</div></div>
+    <div style="background:var(--panel);border:1px solid var(--wire);padding:20px"><div style="font-family:var(--display);font-size:48px;color:${AI.connected?'var(--green)':'var(--ember)'}">${AI.connected?'LIVE':'FALLBACK'}</div><div style="font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.15em;text-transform:uppercase">Oracle Intelligence</div><div style="font-family:var(--mono);font-size:10px;color:var(--mist);margin-top:6px">${AI.connected?AI.model+' active':'Configure in Bloodflow'}</div></div>
+    <div style="background:var(--panel);border:1px solid var(--wire);padding:20px"><div style="font-family:var(--display);font-size:48px;color:${state.sessionPnl>=0?'var(--green)':'var(--red)'}">${state.sessionPnl>=0?'+':''}${state.sessionPnl}R</div><div style="font-family:var(--mono);font-size:9px;color:var(--fog);letter-spacing:.15em;text-transform:uppercase">Session P&L</div><div style="font-family:var(--mono);font-size:10px;color:var(--mist);margin-top:6px">Entertainment track record</div></div>
+  `;
+  const histList=document.getElementById('signal-history-list'); histList.innerHTML='';
+  state.archive.forEach(t=>{
+    const row=document.createElement('div'); row.className='signal-row';
+    row.innerHTML=`<div class="sr-sym">${t.sym}</div><div class="sr-dir ${t.dir.toLowerCase()}">${t.dir}</div><div style="font-family:var(--mono);font-size:11px">$${fmt(t.entry,t.entry<100?2:0)}</div><div class="sr-pnl ${t.pnl.startsWith('+')?'pos':t.pnl.startsWith('-')?'neg':''}">${t.pnl}</div><div class="sr-note">${t.replay.substring(0,60)}...</div><div class="sr-outcome ${t.result}">${t.tuition?'TUITION':t.result.toUpperCase()}</div>`;
+    histList.appendChild(row);
+  });
+}
+
+// ─── NAV ───
+function showTab(name){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const el=document.getElementById('tab-'+name);
+  if(el) el.classList.add('active');
+  ['broadcast','signals','players','archive','bloodflow','leaderboard'].forEach((n,i)=>{ if(n===name) document.querySelectorAll('.nav-tab')[i].classList.add('active') });
+  if(name==='bloodflow') renderBloodflow();
+  if(name==='leaderboard') renderLeaderboard();
+  if(name==='signals') renderSignalsTab();
+  if(name==='archive') renderArchive();
+  if(name==='players') renderPlayerCards();
+}
+
+function switchSym(sym,btn){
+  state.sym=sym;
+  document.querySelectorAll('.sym-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else document.querySelectorAll('.sym-btn').forEach((b,i)=>{ if(['BTC','ETH','SOL','XRP'][i]===sym) b.classList.add('active') });
+  initCandles();
+  document.getElementById('signal-sym-label').textContent=sym+'/USD';
+  document.getElementById('bug-asset-sym').textContent=sym;
+  showTab('broadcast');
+}
+
+function switchTF(tf,btn){
+  state.tf=tf;
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  initCandles();
+}
+
+function showModal(id,title,body,hash=''){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-hash').textContent=hash;
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open') }
+function flashHighlight(){
+  const el=document.getElementById('highlight-flash');
+  el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),600);
+}
+
+function updateTicker(){
+  const parts=[];
+  for(const [sym,p] of Object.entries(state.prices)){
+    if(p) parts.push(`${sym} $${fmt(p.price,p.price<10?4:0)} ${p.change>=0?'↑':'↓'}${Math.abs(p.change).toFixed(2)}%`);
+  }
+  parts.push(`Oracle ${AI.connected?'[AI LIVE]':'[FALLBACK]'}`);
+  parts.push(`Confidence ${Math.round(state.mood.confidence)}%`);
+  parts.push('Settlement via Bounderoo.com');
+  parts.push('Powered by RenergyChain');
+  const text=parts.join(' ·· ')+' ·· ';
+  document.getElementById('ticker-text').textContent=text+text;
+  document.getElementById('oracle-trades-today').textContent=state.tradesToday+' CALLS TODAY';
+}
+
+let resizeTimer;
+window.addEventListener('resize',()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(drawChart,100) });
+
+// ─── BOOT ───
+async function boot(){
+  console.log('🪶 BURNCROW ORACLE v4 BOOTING...');
+  console.log('🤖 AI Model:', AI.model, '@ Ollama:', AI.ollamaHost);
+  
+  aiLog('BurnCrow Oracle v4 starting...');
+  aiLog(`Ollama target: ${AI.ollamaHost}`);
+  aiLog(`Model: ${AI.model}`);
+  aiLog('Testing AI connection...');
+  
+  renderPlayerCards();
+  renderArchive();
+  renderSignalsTab();
+  
+  // Candles loaded after prices via initCandles()
+  // drawChart called by initCandles after real data loads
+  
+  // First commentary — hardcoded boot line while we test
+  addCommentaryLine('Oracle online. <strong>Scanning market structure.</strong> Greg\'s memory fragments loaded. Patience engaged.', 'memory', 'static');
+  
+  // Test Ollama immediately
+  const aiTest = await queryOllama('In 1-2 sentences, tell me you are BurnCrow, Greg\'s oracle, and you are now online and watching the crypto markets.');
+  if(aiTest){
+    aiLog('✓ AI confirmed live');
+    addCommentaryLine(aiTest, 'signal', 'ai');
+  } else {
+    aiLog('✗ AI offline — running on fallback pool');
+    aiLog('To enable: ensure Ollama is running with CORS open');
+    aiLog('Run: OLLAMA_ORIGINS="*" ollama serve');
+    addCommentaryLine('Running on fallback mode. <strong>Configure Ollama in Bloodflow tab to enable live AI.</strong>', 'scanning', 'fallback');
+  }
+  
+  await fetchLivePrices();
+  await initCandles();
+  await fetchOracleMood();
+  await fetchSignal();
+  await loadRealArchive();
+  updateTicker();
+  
+  setInterval(fetchLivePrices, 30000);
+  setInterval(initCandles, 60000);   // real candles refresh every 60s
+  setInterval(async()=>{ await fetchOracleMood(); await fetchSignal(); }, 20000);
+  setInterval(()=>{ fireCommentary() }, 18000);
+  setInterval(()=>{ drawChart(); drawECG(); }, 5000);
+  setInterval(updateTicker, 15000);
+  
+  console.log('✅ BURNCROW ONLINE');
+}
+
+boot();
+</script>
+</body>
+</html>

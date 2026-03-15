@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — mind watch</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --bg:       #080a08;
+    --bg2:      #0e110e;
+    --bg3:      #131713;
+    --ember:    #e85d24;
+    --ember2:   #f2943a;
+    --gold:     #c9a84c;
+    --ash:      #6b7268;
+    --smoke:    #3a3f38;
+    --white:    #e8e6df;
+    --dim:      #9a9890;
+    --green:    #4caf7d;
+    --red:      #c94040;
+    --blue:     #4a8fc4;
+    --pulse:    rgba(232,93,36,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Azeret Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* ── header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--smoke);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 50;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--ember);
+    letter-spacing: 0.04em;
+  }
+  .logo span { color: var(--ash); font-size: 13px; font-family: 'Azeret Mono', monospace; margin-left: 10px; vertical-align: middle; }
+
+  .status-bar {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .pill {
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .pill.alive   { background: rgba(76,175,125,0.15); color: var(--green); border: 1px solid rgba(76,175,125,0.3); }
+  .pill.dead    { background: rgba(201,64,64,0.15);  color: var(--red);   border: 1px solid rgba(201,64,64,0.3); }
+  .pill.thinking { background: rgba(232,93,36,0.15); color: var(--ember); border: 1px solid rgba(232,93,36,0.3); animation: breathe 1.5s ease-in-out infinite; }
+  .pill.ingesting { background: rgba(74,143,196,0.15); color: var(--blue); border: 1px solid rgba(74,143,196,0.3); animation: breathe 2s ease-in-out infinite; }
+
+  @keyframes breathe {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .cycle-count { color: var(--ash); font-size: 11px; }
+
+  /* ── layout ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 1px;
+    background: var(--smoke);
+    min-height: calc(100vh - 61px);
+  }
+
+  .panel {
+    background: var(--bg);
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ash);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--smoke);
+  }
+
+  /* ── the question ── */
+  #question-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--white);
+    min-height: 60px;
+  }
+
+  /* ── typewriter effect ── */
+  .typewriter {
+    display: inline;
+  }
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--ember);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 0.9s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── hypothesis ── */
+  #hypothesis-text {
+    color: var(--dim);
+    line-height: 1.75;
+    font-size: 12.5px;
+    min-height: 80px;
+  }
+
+  /* ── code panel ── */
+  #code-block {
+    background: var(--bg2);
+    border: 1px solid var(--smoke);
+    border-radius: 3px;
+    padding: 14px;
+    font-family: 'Azeret Mono', monospace;
+    font-size: 11.5px;
+    color: #a8c89a;
+    line-height: 1.65;
+    min-height: 100px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .code-result {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-left: 2px solid var(--ember);
+    font-size: 11.5px;
+    color: var(--ember2);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 36px;
+  }
+  .code-result.success { border-color: var(--green); color: #7ecf9f; }
+  .code-result.empty   { color: var(--smoke); }
+
+  /* ── conclusion ── */
+  #conclusion-text {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--gold);
+    min-height: 60px;
+  }
+
+  #next-question {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-left: 2px solid var(--ash);
+    color: var(--ash);
+    font-size: 12px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── memory stats ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat-box {
+    background: var(--bg2);
+    border: 1px solid var(--smoke);
+    border-radius: 2px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ember);
+    line-height: 1;
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--ash);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── discovery log ── */
+  .discovery-log {
+    max-height: 340px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--smoke) transparent;
+  }
+
+  .discovery-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--bg3);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: slideIn 0.5s forwards;
+  }
+  .discovery-item:last-child { border-bottom: none; }
+
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .disc-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .disc-cycle {
+    font-size: 10px;
+    color: var(--ember);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .disc-time { font-size: 10px; color: var(--smoke); }
+  .disc-elapsed {
+    font-size: 10px;
+    color: var(--ash);
+    margin-left: auto;
+  }
+
+  .disc-q {
+    font-family: 'DM Serif Display', serif;
+    font-size: 14px;
+    color: var(--white);
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+  .disc-conclusion {
+    font-size: 11.5px;
+    color: var(--dim);
+    line-height: 1.65;
+  }
+  .disc-code-badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    background: rgba(76,175,125,0.1);
+    border: 1px solid rgba(76,175,125,0.25);
+    color: var(--green);
+    border-radius: 2px;
+    margin-left: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── breath pulse ring ── */
+  .breath-ring {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+  }
+  .breath-ring circle {
+    fill: none;
+    stroke: var(--ember);
+    stroke-width: 1.5;
+    stroke-dasharray: 0 113;
+    stroke-linecap: round;
+    transform-origin: center;
+    transform: rotate(-90deg);
+    transition: stroke-dasharray 0.8s ease;
+  }
+  .breath-ring .bg-circle {
+    stroke: var(--smoke);
+    stroke-dasharray: 113 0;
+  }
+
+  /* ── empty state ── */
+  .empty-state {
+    color: var(--smoke);
+    font-size: 12px;
+    font-style: italic;
+    padding: 20px 0;
+  }
+
+  /* ── phase indicator ── */
+  .phase-line {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .phase-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--smoke);
+    display: inline-block;
+  }
+  .phase-dot.active { background: var(--ember); animation: breathe 1s ease-in-out infinite; }
+  .phase-dot.done   { background: var(--green); }
+
+  /* ── chat panel ── */
+  .chat-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 400px;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--smoke) transparent;
+  }
+  .chat-msg {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg3);
+    opacity: 0;
+    animation: slideIn 0.3s forwards;
+  }
+  .chat-msg:last-child { border-bottom: none; }
+  .chat-role {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .chat-role.user     { color: var(--ash); }
+  .chat-role.burncrow { color: var(--ember); }
+  .chat-role.thinking { color: var(--smoke); animation: breathe 1s infinite; }
+  .chat-body {
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--dim);
+  }
+  .chat-body.burncrow { color: var(--white); }
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--smoke);
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--smoke);
+    border-radius: 2px;
+    padding: 8px 12px;
+    color: var(--white);
+    font-family: 'Azeret Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--ember); }
+  .chat-input::placeholder { color: var(--smoke); }
+  .chat-send {
+    background: var(--ember);
+    border: none;
+    border-radius: 2px;
+    padding: 8px 16px;
+    color: #fff;
+    font-family: 'Azeret Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .chat-send:hover { background: var(--ember2); }
+  .chat-send:disabled { background: var(--smoke); cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="logo">BurnCrow <span>mind watch</span></span>
+  </div>
+  <div class="status-bar">
+    <span class="cycle-count">cycle <span id="hdr-cycle">—</span></span>
+    <span id="hdr-mem" style="color:var(--ash);font-size:11px"></span>
+    <span id="hdr-disc" style="color:var(--ash);font-size:11px"></span>
+    <span id="hdr-ai" class="pill dead">AI offline</span>
+    <span id="hdr-status" class="pill dead">offline</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- Q: current question -->
+  <div class="panel" id="panel-question">
+    <div class="panel-label">current question
+      <svg class="breath-ring" viewBox="0 0 36 36">
+        <circle class="bg-circle" cx="18" cy="18" r="16"/>
+        <circle id="breath-arc" cx="18" cy="18" r="16"/>
+      </svg>
+    </div>
+    <div id="question-text" class="empty-state">waiting for first cycle…</div>
+    <div class="phase-line">
+      <span class="phase-dot" id="ph-ask"  title="asking"></span>
+      <span class="phase-dot" id="ph-code" title="coding"></span>
+      <span class="phase-dot" id="ph-run"  title="running"></span>
+      <span class="phase-dot" id="ph-conclude" title="concluding"></span>
+    </div>
+  </div>
+
+  <!-- Hypothesis -->
+  <div class="panel">
+    <div class="panel-label">hypothesis</div>
+    <div id="hypothesis-text" class="empty-state">not yet formed…</div>
+  </div>
+
+  <!-- Code -->
+  <div class="panel">
+    <div class="panel-label">code written</div>
+    <pre id="code-block" class="empty-state">no code this cycle yet…</pre>
+    <div id="code-result" class="code-result empty">awaiting result…</div>
+  </div>
+
+  <!-- Conclusion -->
+  <div class="panel">
+    <div class="panel-label">conclusion</div>
+    <div id="conclusion-text" class="empty-state">not yet reached…</div>
+    <div id="next-question" style="display:none"></div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="panel full-width">
+    <div class="panel-label">memory &amp; vitals</div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-chunks">—</div>
+        <div class="stat-lbl">memory chunks</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-discoveries">—</div>
+        <div class="stat-lbl">discoveries</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-cycle">—</div>
+        <div class="stat-lbl">cycle</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-phase" style="font-size:14px;padding-top:6px">—</div>
+        <div class="stat-lbl">phase</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="panel full-width">
+    <div class="panel-label">talk to burncrow</div>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg">
+          <div class="chat-role burncrow">burncrow</div>
+          <div class="chat-body burncrow">I'm here. Ask me anything about what I'm finding, what I remember, or what the market is doing. I'm running cycle after cycle — you can interrupt anytime.</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" type="text" placeholder="ask burncrow something…" autocomplete="off"/>
+        <button class="chat-send" id="chat-send" onclick="sendChat()">send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discovery log -->
+  <div class="panel full-width">
+    <div class="panel-label">discovery log</div>
+    <div class="discovery-log" id="discovery-log">
+      <div class="empty-state">first discovery incoming…</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BASE = 'http://192.168.1.18:7734';
+let lastCycle = -1;
+let lastDiscoveryCount = 0;
+let typewriterTimer = null;
+
+function $(id) { return document.getElementById(id); }
+
+// ── typewriter ──────────────────────────────────────────────────────────────
+function typewrite(el, text, speed = 18) {
+  if (typewriterTimer) clearInterval(typewriterTimer);
+  el.innerHTML = '';
+  let i = 0;
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  el.appendChild(cursor);
+  typewriterTimer = setInterval(() => {
+    if (i < text.length) {
+      el.insertBefore(document.createTextNode(text[i++]), cursor);
+    } else {
+      clearInterval(typewriterTimer);
+      typewriterTimer = null;
+      cursor.remove();
+    }
+  }, speed);
+}
+
+// ── breath arc ──────────────────────────────────────────────────────────────
+function setBreathArc(progress) {
+  const circ = 2 * Math.PI * 16; // ~100.5
+  const arc = circ * Math.max(0, Math.min(1, progress));
+  $('breath-arc').style.strokeDasharray = `${arc} ${circ}`;
+}
+
+// ── status pill ─────────────────────────────────────────────────────────────
+function setStatus(status) {
+  const el = $('hdr-status');
+  el.className = 'pill';
+  const map = {
+    ingesting: ['ingesting', 'ingesting'],
+    thinking:  ['thinking',  'thinking'],
+    running_code: ['coding', 'thinking'],
+    idle:      ['idle',    'alive'],
+    error:     ['error',   'dead'],
+    booting:   ['booting', 'ingesting'],
+  };
+  const [label, cls] = map[status] || [status, 'dead'];
+  el.textContent = label;
+  el.classList.add(cls);
+}
+
+// ── phase dots ──────────────────────────────────────────────────────────────
+function updatePhase(status, codeRan, conclusion) {
+  const phases = ['ph-ask','ph-code','ph-run','ph-conclude'];
+  phases.forEach(p => { $(p).className = 'phase-dot'; });
+
+  if (status === 'thinking') {
+    $('ph-ask').classList.add('active');
+  } else if (status === 'running_code') {
+    $('ph-ask').classList.add('done');
+    $('ph-code').classList.add('done');
+    $('ph-run').classList.add('active');
+  } else if (status === 'idle' && conclusion) {
+    $('ph-ask').classList.add('done');
+    if (codeRan) {
+      $('ph-code').classList.add('done');
+      $('ph-run').classList.add('done');
+    }
+    $('ph-conclude').classList.add('done');
+  }
+}
+
+// ── render state ────────────────────────────────────────────────────────────
+let prevQuestion = '';
+function renderState(s) {
+  // header
+  $('hdr-cycle').textContent = s.cycle || '0';
+  $('hdr-mem').textContent   = s.memory_chunks ? `${s.memory_chunks.toLocaleString()} chunks` : '';
+  $('hdr-disc').textContent  = s.discoveries ? `${s.discoveries} found` : '';
+
+  const aiEl = $('hdr-ai');
+  aiEl.className = 'pill ' + (s.ai_connected ? 'alive' : 'dead');
+  aiEl.textContent = s.ai_connected ? 'AI live' : 'AI offline';
+
+  setStatus(s.status);
+
+  // stats
+  $('stat-chunks').textContent      = s.memory_chunks ? s.memory_chunks.toLocaleString() : '—';
+  $('stat-discoveries').textContent = s.discoveries ?? '—';
+  $('stat-cycle').textContent       = s.cycle || '—';
+  $('stat-phase').textContent       = s.status || '—';
+
+  // breath arc — progress through 90s cycle
+  if (s.last_cycle > 0) {
+    const elapsed = (Date.now()/1000) - s.last_cycle;
+    setBreathArc(elapsed / 90);
+  } else {
+    setBreathArc(0);
+  }
+
+  // question (typewrite if new)
+  if (s.question && s.question !== prevQuestion) {
+    prevQuestion = s.question;
+    const el = $('question-text');
+    el.className = '';
+    typewrite(el, s.question, 22);
+  } else if (!s.question) {
+    $('question-text').innerHTML = '<span style="color:var(--smoke);font-style:italic">waiting for first cycle…</span>';
+  }
+
+  // hypothesis
+  const hyp = $('hypothesis-text');
+  if (s.hypothesis && s.hypothesis.length > 10) {
+    hyp.className = '';
+    // strip code blocks from hypothesis display
+    const stripped = s.hypothesis.replace(/```[\s\S]*?```/g, '[code block →]').trim();
+    hyp.textContent = stripped.slice(0, 600);
+  } else {
+    hyp.innerHTML = '<span style="color:var(--smoke);font-style:italic">forming…</span>';
+  }
+
+  // code
+  const codeEl = $('code-block');
+  const resultEl = $('code-result');
+  if (s.code_ran) {
+    // Try to extract code from hypothesis
+    const codeMatch = (s.hypothesis || '').match(/```(?:python)?\n([\s\S]*?)```/);
+    if (codeMatch) {
+      codeEl.className = '';
+      codeEl.textContent = codeMatch[1].trim();
+    } else {
+      codeEl.textContent = '(code not captured in state)';
+    }
+    resultEl.className = 'code-result ' + (s.code_result && !s.code_result.includes('ERR') ? 'success' : '');
+    resultEl.textContent = s.code_result || '(no output)';
+  } else {
+    codeEl.className = 'empty-state';
+    codeEl.textContent = s.status === 'running_code' ? 'running…' : 'no code this cycle yet…';
+    resultEl.className = 'code-result empty';
+    resultEl.textContent = 'awaiting result…';
+  }
+
+  // conclusion
+  const conEl = $('conclusion-text');
+  const nqEl  = $('next-question');
+  if (s.conclusion && s.conclusion.length > 10) {
+    conEl.className = '';
+    conEl.textContent = s.conclusion;
+    if (s.next_question) {
+      nqEl.style.display = 'block';
+      nqEl.textContent = '→ ' + s.next_question;
+    } else {
+      nqEl.style.display = 'none';
+    }
+  } else {
+    conEl.innerHTML = '<span style="color:var(--smoke);font-style:italic">not yet reached…</span>';
+    nqEl.style.display = 'none';
+  }
+
+  // phase dots
+  updatePhase(s.status, s.code_ran, s.conclusion);
+}
+
+// ── render discoveries ───────────────────────────────────────────────────────
+function renderDiscoveries(entries) {
+  if (!entries || entries.length === 0) return;
+  const log = $('discovery-log');
+
+  // Only re-render if count changed
+  if (entries.length === lastDiscoveryCount) return;
+  lastDiscoveryCount = entries.length;
+
+  log.innerHTML = '';
+  const reversed = [...entries].reverse();
+  reversed.forEach((e, i) => {
+    const div = document.createElement('div');
+    div.className = 'discovery-item';
+    div.style.animationDelay = `${i * 0.06}s`;
+
+    const ts = e.ts ? new Date(e.ts + 'Z').toLocaleTimeString() : '';
+    const codeBadge = e.code ? '<span class="disc-code-badge">ran code</span>' : '';
+
+    div.innerHTML = `
+      <div class="disc-meta">
+        <span class="disc-cycle">cycle ${e.cycle}</span>
+        <span class="disc-time">${ts}</span>
+        ${codeBadge}
+        <span class="disc-elapsed">${e.elapsed ? e.elapsed + 's' : ''}</span>
+      </div>
+      <div class="disc-q">${escHtml(e.question || '')}</div>
+      <div class="disc-conclusion">${escHtml((e.conclusion || '').slice(0, 280))}</div>
+    `;
+    log.appendChild(div);
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── poll ────────────────────────────────────────────────────────────────────
+async function pollState() {
+  try {
+    const r = await fetch(`${BASE}/state`);
+    if (r.ok) {
+      const s = await r.json();
+      renderState(s);
+    }
+  } catch(e) {
+    $('hdr-status').className = 'pill dead';
+    $('hdr-status').textContent = 'offline';
+  }
+}
+
+async function pollLog() {
+  try {
+    const r = await fetch(`${BASE}/log`);
+    if (r.ok) {
+      const d = await r.json();
+      renderDiscoveries(d.entries || []);
+    }
+  } catch(e) {}
+}
+
+// ── chat ────────────────────────────────────────────────────────────────────
+let chatPollTimer = null;
+let pendingReply  = false;
+
+function appendChatMsg(role, content, animate = true) {
+  const log = $('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  if (!animate) div.style.animation = 'none';
+  div.innerHTML = `
+    <div class="chat-role ${role}">${role === 'user' ? 'you' : role}</div>
+    <div class="chat-body ${role}">${escHtml(content)}</div>
+  `;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function sendChat() {
+  const input  = $('chat-input');
+  const btn    = $('chat-send');
+  const msg    = input.value.trim();
+  if (!msg || pendingReply) return;
+
+  input.value  = '';
+  pendingReply = true;
+  btn.disabled = true;
+
+  appendChatMsg('user', msg);
+
+  // Show thinking indicator
+  const thinking = appendChatMsg('thinking', '…thinking…');
+
+  try {
+    const r = await fetch(`${BASE}/chat`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg}),
+    });
+    if (!r.ok) throw new Error('send failed');
+
+    // Poll for reply (agent responds async)
+    chatPollTimer = setInterval(async () => {
+      try {
+        const cr = await fetch(`${BASE}/chat`);
+        const cd = await cr.json();
+        const msgs = cd.messages || [];
+        // Find latest burncrow message after our send time
+        const latest = [...msgs].reverse().find(m => m.role === 'burncrow');
+        if (latest) {
+          thinking.remove();
+          appendChatMsg('burncrow', latest.content);
+          clearInterval(chatPollTimer);
+          pendingReply = false;
+          btn.disabled = false;
+        }
+      } catch(e) {}
+    }, 1500);
+
+    // Timeout after 90s
+    setTimeout(() => {
+      if (pendingReply) {
+        clearInterval(chatPollTimer);
+        thinking.querySelector('.chat-body').textContent = '[no response — Ollama may be busy with a cycle]';
+        thinking.querySelector('.chat-role').className = 'chat-role burncrow';
+        pendingReply = false;
+        btn.disabled = false;
+      }
+    }, 90000);
+
+  } catch(e) {
+    thinking.querySelector('.chat-body').textContent = `[error: ${e.message}]`;
+    pendingReply = false;
+    btn.disabled = false;
+  }
+}
+
+// Enter key to send
+$('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChat();
+});
+
+// ── init ────────────────────────────────────────────────────────────────────
+pollState();
+pollLog();
+setInterval(pollState, 3000);   // state every 3s
+setInterval(pollLog,   15000);  // discoveries every 15s
+
+// breath arc ticks forward every second even between polls
+setInterval(() => {
+  const arc = $('breath-arc');
+  if (!arc) return;
+  const cur = parseFloat(arc.style.strokeDasharray || '0');
+  const circ = 100.5;
+  const step = circ / 90;
+  const next = Math.min(cur + step, circ);
+  arc.style.strokeDasharray = `${next} ${circ}`;
+}, 1000);
+</script>
+</body>
+</html>

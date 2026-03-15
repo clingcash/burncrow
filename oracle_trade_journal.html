@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORACLE — Trade Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:     #03050f;
+  --deep:     #060c1a;
+  --dark:     #0b1428;
+  --well:     #111e35;
+  --wall:     #1a2d4a;
+  --rim:      #234060;
+  --muted:    #3a6080;
+  --text:     #8ab0cc;
+  --bright:   #c8dff0;
+  --oracle:   #00e5ff;
+  --alive:    #00ff88;
+  --family:   #ffa040;
+  --wealth:   #ffd060;
+  --blood:    #ff4455;
+  --warn:     #ffaa00;
+  --soul:     #cc88ff;
+  --btc:      #f7931a;
+  --eth:      #627eea;
+  --sol:      #9945ff;
+  --xrp:      #00aae4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LIVING BACKGROUND ── */
+#bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(90px); opacity: 0.035;
+  animation: float linear infinite;
+}
+.o1 { width:600px;height:600px;background:#00e5ff;top:-150px;left:-100px;animation-duration:50s; }
+.o2 { width:400px;height:400px;background:#ffa040;bottom:-120px;right:-80px;animation-duration:70s;animation-delay:-25s; }
+.o3 { width:250px;height:250px;background:#cc88ff;top:45%;left:55%;animation-duration:38s;animation-delay:-12s; }
+@keyframes float {
+  0%   { transform: translate(0,0) rotate(0deg); }
+  33%  { transform: translate(50px,-40px) rotate(120deg); }
+  66%  { transform: translate(-40px,55px) rotate(240deg); }
+  100% { transform: translate(0,0) rotate(360deg); }
+}
+
+#root { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── CROWN ── */
+#crown {
+  display: flex; align-items: center; gap: 14px;
+  padding: 9px 20px;
+  border-bottom: 1px solid rgba(0,229,255,0.12);
+  background: linear-gradient(135deg, rgba(6,12,26,0.98), rgba(11,20,40,0.95));
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(8px);
+}
+#pulse { width:8px;height:8px;border-radius:50%;background:var(--alive);box-shadow:0 0 10px var(--alive);animation:beat 2.5s ease-in-out infinite;flex-shrink:0; }
+@keyframes beat { 0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.65);} }
+#crown-name { font-family:'Cinzel',serif; font-size:15px; font-weight:900; letter-spacing:4px; color:var(--oracle); text-shadow:0 0 18px rgba(0,229,255,0.35); }
+#crown-sub { font-family:'Lora',serif; font-style:italic; color:var(--muted); font-size:10px; }
+#crown-right { margin-left:auto; display:flex; align-items:center; gap:18px; }
+.cstat { display:flex;flex-direction:column;align-items:flex-end;gap:1px; }
+.cstat-label { font-size:7px;letter-spacing:2px;color:var(--muted); }
+.cstat-val { font-size:13px;font-weight:500;font-family:'Share Tech Mono',monospace; }
+
+/* ── EQUITY CURVE ── */
+#equity-wrap {
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(0,229,255,0.07);
+  background: rgba(6,12,26,0.6);
+  flex-shrink: 0;
+}
+#equity-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0 6px;
+}
+#equity-val { font-family:'Cinzel',serif;font-size:28px;font-weight:900;color:var(--wealth);text-shadow:0 0 24px rgba(255,208,96,0.3); }
+#equity-delta { font-size:12px;font-family:'Share Tech Mono',monospace; }
+#equity-baseline { font-size:9px;color:var(--muted);font-family:'Lora',serif;font-style:italic; }
+#equity-canvas { display:block;width:100%;height:72px; }
+
+/* ── STATS ROW ── */
+#stats-row {
+  display: flex; gap: 0;
+  border-bottom: 1px solid rgba(0,229,255,0.07);
+  background: rgba(6,12,26,0.5);
+}
+.stat-cell {
+  flex: 1; padding: 10px 16px;
+  border-right: 1px solid rgba(0,229,255,0.06);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-label { font-size:7px;letter-spacing:2px;color:var(--muted);font-family:'Cinzel',serif; }
+.stat-val { font-size:17px;font-weight:600;font-family:'Share Tech Mono',monospace; }
+.stat-sub { font-size:8px;color:var(--muted); }
+
+/* ── FILTER BAR ── */
+#filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 20px;
+  border-bottom: 1px solid rgba(0,229,255,0.06);
+  background: rgba(3,5,15,0.7);
+  flex-wrap: wrap;
+}
+.filter-label { font-size:7px;letter-spacing:2px;color:var(--muted);font-family:'Cinzel',serif; margin-right:4px; }
+.fpill {
+  padding: 3px 10px; border-radius: 2px; cursor: pointer; font-size:8px; letter-spacing:1px;
+  border: 1px solid rgba(0,229,255,0.12); color:var(--muted);
+  background: transparent; transition: all 0.15s; font-family:'Share Tech Mono',monospace;
+}
+.fpill:hover { color:var(--text); border-color:rgba(0,229,255,0.25); }
+.fpill.on { color:var(--oracle); border-color:rgba(0,229,255,0.45); background:rgba(0,229,255,0.07); }
+.fpill.btc-on  { color:var(--btc);  border-color:rgba(247,147,26,0.45);  background:rgba(247,147,26,0.06); }
+.fpill.eth-on  { color:var(--eth);  border-color:rgba(98,126,234,0.45);  background:rgba(98,126,234,0.06); }
+.fpill.sol-on  { color:var(--sol);  border-color:rgba(153,69,255,0.45);  background:rgba(153,69,255,0.06); }
+.fpill.xrp-on  { color:var(--xrp);  border-color:rgba(0,170,228,0.45);  background:rgba(0,170,228,0.06); }
+#filter-sep { width:1px;height:18px;background:rgba(0,229,255,0.08);margin:0 4px; }
+
+/* ── JOURNAL LIST ── */
+#journal { flex: 1; padding: 12px 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ── TRADE CARD ── */
+.tcard {
+  border: 1px solid rgba(0,229,255,0.07);
+  border-radius: 3px;
+  background: rgba(6,12,26,0.55);
+  overflow: hidden;
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+.tcard:hover { border-color: rgba(0,229,255,0.18); }
+.tcard.expanded { border-color: rgba(0,229,255,0.2); background: rgba(6,12,26,0.75); }
+
+.tcard-head {
+  display: grid;
+  grid-template-columns: 36px 70px 80px 90px 100px 1fr 80px 90px 70px;
+  align-items: center; gap: 8px;
+  padding: 8px 12px;
+}
+.tcard.sell .tcard-head { border-left: 2px solid var(--blood); }
+.tcard.buy  .tcard-head { border-left: 2px solid var(--alive); }
+.tcard.sell-pnl-pos .tcard-head { border-left: 2px solid var(--wealth); }
+
+.tc-num { font-size:9px;color:var(--muted);text-align:right; }
+.tc-sym {
+  font-family:'Cinzel',serif; font-size:11px; font-weight:700;
+  display:flex;align-items:center;gap:5px;
+}
+.sym-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+.tc-action {
+  font-size:8px; letter-spacing:2px; padding:2px 7px; border-radius:2px; text-align:center;
+  font-family:'Cinzel',serif;
+}
+.action-buy  { background:rgba(0,255,136,0.09);color:var(--alive);border:1px solid rgba(0,255,136,0.25); }
+.action-sell { background:rgba(255,68,85,0.09);color:var(--blood);border:1px solid rgba(255,68,85,0.25); }
+.tc-signal {
+  font-size:8px; padding:2px 6px; border-radius:2px; text-align:center;
+  font-family:'IBM Plex Mono',monospace;
+}
+.sig-hold  { background:rgba(138,176,204,0.08);color:var(--text);border:1px solid rgba(138,176,204,0.18); }
+.sig-arc   { background:rgba(0,229,255,0.07);color:var(--oracle);border:1px solid rgba(0,229,255,0.22); }
+.sig-strong{ background:rgba(0,255,136,0.07);color:var(--alive);border:1px solid rgba(0,255,136,0.22); }
+.sig-wait  { background:rgba(204,136,255,0.07);color:var(--soul);border:1px solid rgba(204,136,255,0.22); }
+.sig-short { background:rgba(255,68,85,0.07);color:var(--blood);border:1px solid rgba(255,68,85,0.22); }
+
+.tc-price { font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--bright); }
+.tc-amount { font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text); }
+.tc-reason { font-size:8px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.tc-pnl { font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:600;text-align:right; }
+.pnl-pos { color:var(--alive); }
+.pnl-neg { color:var(--blood); }
+.pnl-open{ color:var(--muted);font-size:9px; }
+.tc-time { font-size:8px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-align:right; }
+
+/* ── EXPANDED DETAIL ── */
+.tcard-body {
+  display: none;
+  padding: 0 12px 10px;
+  border-top: 1px solid rgba(0,229,255,0.05);
+  margin-top: 0;
+}
+.tcard.expanded .tcard-body { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding-top:10px; }
+
+.detail-section {}
+.detail-title { font-family:'Cinzel',serif;font-size:7px;letter-spacing:2px;color:var(--muted);margin-bottom:6px;padding-bottom:3px;border-bottom:1px solid rgba(0,229,255,0.06); }
+.detail-row { display:flex;justify-content:space-between;align-items:center;padding:2px 0; }
+.detail-key { font-size:8px;color:var(--muted); }
+.detail-val { font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--bright); }
+
+.organism-state {
+  padding: 6px 8px;
+  border: 1px solid rgba(0,229,255,0.08);
+  border-radius: 3px;
+  background: rgba(0,229,255,0.02);
+  margin-top: 4px;
+}
+.os-label { font-size:7px;letter-spacing:1.5px;color:var(--muted);margin-bottom:3px; }
+.os-val { font-size:10px;font-family:'Cinzel',serif;font-weight:700; }
+
+/* ── DAY SEPARATOR ── */
+.day-sep {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 0; margin: 4px 0;
+}
+.day-line { flex:1;height:1px;background:rgba(0,229,255,0.06); }
+.day-label { font-family:'Cinzel',serif;font-size:7px;letter-spacing:3px;color:var(--muted); }
+
+/* ── OPEN POSITIONS ── */
+#open-pos {
+  margin: 0 20px 8px;
+  border: 1px solid rgba(255,160,64,0.15);
+  border-radius: 3px;
+  background: rgba(255,160,64,0.03);
+  overflow: hidden;
+}
+#open-pos-head {
+  padding: 6px 12px;
+  background: rgba(255,160,64,0.05);
+  border-bottom: 1px solid rgba(255,160,64,0.1);
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;color:var(--family);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.open-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:0; }
+.open-card { padding:10px 14px;border-right:1px solid rgba(255,160,64,0.08); }
+.open-card:last-child { border-right:none; }
+.oc-sym { font-family:'Cinzel',serif;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;margin-bottom:4px; }
+.oc-row { display:flex;justify-content:space-between;font-size:9px;margin-bottom:1px; }
+.oc-key { color:var(--muted); }
+.oc-val { font-family:'Share Tech Mono',monospace; }
+.oc-pnl { font-size:12px;font-weight:600;font-family:'Share Tech Mono',monospace;margin-top:4px; }
+
+/* ── PATTERN INTEL ── */
+#pattern-intel {
+  margin: 0 20px 8px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+.pi-card {
+  padding:8px 10px;border:1px solid rgba(0,229,255,0.08);border-radius:3px;
+  background:rgba(6,12,26,0.5);
+}
+.pi-key { font-size:8px;color:var(--muted);margin-bottom:4px; }
+.pi-wr { font-family:'Share Tech Mono',monospace;font-size:16px;font-weight:600;margin-bottom:1px; }
+.pi-bar { height:3px;background:rgba(255,255,255,0.05);border-radius:2px;margin-top:3px;overflow:hidden; }
+.pi-fill { height:100%;border-radius:2px; }
+.pi-n { font-size:7px;color:var(--muted); }
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,0.12);border-radius:2px;}
+
+/* ── FOOTER ── */
+#footer { padding:7px 20px;border-top:1px solid rgba(0,229,255,0.06);display:flex;justify-content:space-between;font-size:8px;color:var(--muted);background:rgba(3,5,15,0.8); }
+#footer-time { font-family:'Share Tech Mono',monospace;color:var(--oracle); }
+
+/* entry animations */
+.tcard { animation: cardIn 0.3s ease both; }
+@keyframes cardIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+</style>
+</head>
+<body>
+<div id="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div id="root">
+
+<!-- CROWN -->
+<div id="crown">
+  <div id="pulse"></div>
+  <div>
+    <div id="crown-name">TRADE JOURNAL</div>
+    <div id="crown-sub">The C Family · Oracle organism memory</div>
+  </div>
+  <div id="crown-right">
+    <div class="cstat">
+      <div class="cstat-label">PORTFOLIO</div>
+      <div class="cstat-val" id="hdr-port" style="color:var(--wealth)">$9,979.73</div>
+    </div>
+    <div class="cstat">
+      <div class="cstat-label">WIN RATE</div>
+      <div class="cstat-val" id="hdr-wr" style="color:var(--alive)">83.9%</div>
+    </div>
+    <div class="cstat">
+      <div class="cstat-label">STATE</div>
+      <div class="cstat-val" id="hdr-state" style="color:var(--alive)">RESILIENCE</div>
+    </div>
+  </div>
+</div>
+
+<!-- EQUITY CURVE -->
+<div id="equity-wrap">
+  <div id="equity-header">
+    <div>
+      <div id="equity-val">$9,979.73</div>
+      <div id="equity-baseline" style="margin-top:2px;">Started $10,000.00 · paper trading active</div>
+    </div>
+    <div style="margin-left:16px;">
+      <div id="equity-delta" style="color:var(--blood)">–$20.27 (–0.20%)</div>
+      <div style="font-size:8px;color:var(--muted);margin-top:2px;">Peak <span style="color:var(--wealth)" id="peak-val">$10,918.17</span></div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:14px;font-size:8px;color:var(--muted);">
+      <span>Total fees: <span style="color:var(--warn)" id="total-fees">$0.00</span></span>
+      <span>Realized PnL: <span id="realized-pnl" style="color:var(--alive)">+$0.00</span></span>
+    </div>
+  </div>
+  <canvas id="equity-canvas" height="72"></canvas>
+</div>
+
+<!-- STATS ROW -->
+<div id="stats-row">
+  <div class="stat-cell">
+    <div class="stat-label">CLOSED TRADES</div>
+    <div class="stat-val" id="stat-closed" style="color:var(--bright)">4</div>
+    <div class="stat-sub" id="stat-wr-sub">50.0% win rate</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">BEST TRADE</div>
+    <div class="stat-val" id="stat-best" style="color:var(--alive)">—</div>
+    <div class="stat-sub" id="stat-best-sub">—</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">WORST TRADE</div>
+    <div class="stat-val" id="stat-worst" style="color:var(--blood)">—</div>
+    <div class="stat-sub" id="stat-worst-sub">—</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">TOTAL FEES</div>
+    <div class="stat-val" id="stat-fees" style="color:var(--warn)">$0.00</div>
+    <div class="stat-sub">drag on returns</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">REALIZED PnL</div>
+    <div class="stat-val" id="stat-rpnl" style="color:var(--alive)">+$0.00</div>
+    <div class="stat-sub">from closed trades</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">UNREALIZED PnL</div>
+    <div class="stat-val" id="stat-upnl" style="color:var(--text)">—</div>
+    <div class="stat-sub">open positions</div>
+  </div>
+</div>
+
+<!-- OPEN POSITIONS -->
+<div id="open-pos">
+  <div id="open-pos-head">
+    <span>OPEN POSITIONS</span>
+    <span id="open-pos-count" style="color:var(--family);font-size:8px;">4 active</span>
+  </div>
+  <div class="open-grid" id="open-grid"></div>
+</div>
+
+<!-- PATTERN INTEL -->
+<div id="pattern-intel"></div>
+
+<!-- FILTER BAR -->
+<div id="filter-bar">
+  <span class="filter-label">FILTER</span>
+  <div class="fpill on" data-filter="all" onclick="setFilter('all',this)">ALL</div>
+  <div class="fpill" data-filter="BUY" onclick="setFilter('BUY',this)">BUYS</div>
+  <div class="fpill" data-filter="SELL" onclick="setFilter('SELL',this)">SELLS</div>
+  <div id="filter-sep"></div>
+  <div class="fpill" data-sym="BTCUSDT" onclick="setSymFilter('BTCUSDT',this)" style="--sc:var(--btc)">BTC</div>
+  <div class="fpill" data-sym="ETHUSDT" onclick="setSymFilter('ETHUSDT',this)" style="--sc:var(--eth)">ETH</div>
+  <div class="fpill" data-sym="SOLUSDT" onclick="setSymFilter('SOLUSDT',this)" style="--sc:var(--sol)">SOL</div>
+  <div class="fpill" data-sym="XRPUSDT" onclick="setSymFilter('XRPUSDT',this)" style="--sc:var(--xrp)">XRP</div>
+  <div id="filter-sep"></div>
+  <div class="fpill" data-sig="ARC LONG" onclick="setSigFilter('ARC LONG',this)">ARC LONG</div>
+  <div class="fpill" data-sig="HOLD" onclick="setSigFilter('HOLD',this)">HOLD</div>
+  <div class="fpill" data-sig="STRONG LONG" onclick="setSigFilter('STRONG LONG',this)">STRONG LONG</div>
+  <div class="fpill" data-sig="WAIT" onclick="setSigFilter('WAIT',this)">WAIT</div>
+  <div style="margin-left:auto;font-size:8px;color:var(--muted);" id="filter-count"></div>
+</div>
+
+<!-- JOURNAL -->
+<div id="journal"></div>
+
+<!-- FOOTER -->
+<div id="footer">
+  <span>ORACLE Trade Journal · The C Family · Paper trading</span>
+  <span id="footer-time"></span>
+  <span>Polls bank :8802 every 15s · Physio :7706</span>
+</div>
+
+</div><!-- /root -->
+
+<script>
+/* ══════════════════════════════════════════════════
+   EMBEDDED DATA (from virtual_bank.json snapshot)
+   Updated on load from live services if available
+══════════════════════════════════════════════════ */
+let TRADES = [
+  {id:1772573777389,ts:1772573777,symbol:'BTCUSDT',sym:'BTC',action:'BUY',price:67929.0,usd:2000.0,qty:0.02944251,fee:2.0,signal:'ARC LONG',reason:'LOW CONF (25%) — Stay 65%+ fiat',target_pct:20,pnl:null},
+  {id:1772573777389,ts:1772573777,symbol:'ETHUSDT',sym:'ETH',action:'BUY',price:1963.16,usd:1999.6,qty:1.01856194,fee:1.9996,signal:'ARC LONG',reason:'LOW CONF (35%) — Stay 65%+ fiat',target_pct:20,pnl:null},
+  {id:1772573777389,ts:1772573777,symbol:'SOLUSDT',sym:'SOL',action:'BUY',price:84.47,usd:4998.0,qty:59.16893967,fee:4.998,signal:'HOLD',reason:'HOLD — Maintain current allocation',target_pct:50,pnl:null},
+  {id:1772573777389,ts:1772573777,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.35,usd:943.73,qty:699.05925926,fee:0.9437,signal:'ARC LONG',reason:'LOW CONF (35%) — Stay 65%+ fiat',target_pct:20,pnl:null},
+  {id:1772574355500,ts:1772574355,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.35,usd:46.29,qty:34.28888889,fee:0.0463,signal:'STRONG LONG',reason:'WEAK LONG — Small position only',target_pct:30,pnl:null},
+  {id:1772575607087,ts:1772575607,symbol:'ETHUSDT',sym:'ETH',action:'BUY',price:1977.55,usd:2.27,qty:0.00114789,fee:0.0023,signal:'HOLD',reason:'HOLD — Maintain current allocation',target_pct:50,pnl:null},
+  {id:1772576957713,ts:1772576957,symbol:'SOLUSDT',sym:'SOL',action:'SELL',price:85.92,usd:3061.6,qty:-35.63319949,fee:3.0616,signal:'ARC LONG',reason:'LOW CONF (29%) — Stay 65%+ fiat',target_pct:20,pnl:51.6684,pnl_pct:1.717},
+  {id:1772577633090,ts:1772577633,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.36,usd:2905.73,qty:2136.56617647,fee:2.9057,signal:'ARC LONG',reason:'ACCUMULATE',target_pct:65,pnl:null},
+  {id:1772579171134,ts:1772579171,symbol:'ETHUSDT',sym:'ETH',action:'BUY',price:1988.18,usd:142.53,qty:0.07168868,fee:0.1425,signal:'ARC LONG',reason:'LOW CONF (54%) — Stay 65%+ fiat',target_pct:35,pnl:null},
+  {id:1772579171134,ts:1772579171,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.36,usd:6.99,qty:5.13970588,fee:0.007,signal:'STRONG LONG',reason:'WEAK LONG — Small position only',target_pct:55,pnl:null},
+  {id:1772596158581,ts:1772596158,symbol:'ETHUSDT',sym:'ETH',action:'SELL',price:1956.88,usd:132.13,qty:-0.06751969,fee:0.1321,signal:'WAIT',reason:'WAIT — Stay in fiat/USDC. No clear entry.',target_pct:20,pnl:-0.536,pnl_pct:-0.404},
+  {id:1772596877420,ts:1772596877,symbol:'BTCUSDT',sym:'BTC',action:'BUY',price:67749.9,usd:125.39,qty:0.00185078,fee:0.1254,signal:'HOLD',reason:'HOLD — Maintain current allocation',target_pct:50,pnl:null},
+  {id:1772596877421,ts:1772596877,symbol:'ETHUSDT',sym:'ETH',action:'BUY',price:1961.91,usd:6.15,qty:0.0031347,fee:0.0062,signal:'ARC SHORT',reason:'REDUCE — Scale down crypto',target_pct:45,pnl:null},
+  {id:1772596877421,ts:1772596877,symbol:'SOLUSDT',sym:'SOL',action:'BUY',price:85.77,usd:0.31,qty:0.00361432,fee:0.0003,signal:'ARC LONG',reason:'LOW CONF (53%) — Stay 65%+ fiat',target_pct:35,pnl:null},
+  {id:1772596877421,ts:1772596877,symbol:'XRPUSDT',sym:'XRP',action:'SELL',price:1.35344,usd:375.26,qty:-277.26545116,fee:0.3753,signal:'ARC LONG',reason:'LOW CONF (53%) — Stay 65%+ fiat',target_pct:35,pnl:-1.1118,pnl_pct:-0.295},
+  {id:1772597386904,ts:1772597386,symbol:'SOLUSDT',sym:'SOL',action:'BUY',price:85.44,usd:356.15,qty:4.16842228,fee:0.3561,signal:'ARC LONG',reason:'ACCUMULATE',target_pct:65,pnl:null},
+  {id:1772597386904,ts:1772597386,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.35121,usd:17.47,qty:12.92915239,fee:0.0175,signal:'ARC LONG',reason:'ACCUMULATE',target_pct:65,pnl:null},
+  {id:1772596877421,ts:1772596877,symbol:'BTCUSDT',sym:'BTC',action:'BUY',price:67652.9,usd:0.86,qty:0.0000127,fee:0.0009,signal:'ARC SHORT',reason:'REDUCE — Scale down crypto',target_pct:45,pnl:null},
+  {id:1772853352139,ts:1772853352,symbol:'XRPUSDT',sym:'XRP',action:'SELL',price:1.37273,usd:1558.4,qty:-1135.25501534,fee:1.5584,signal:'WAIT',reason:'WAIT — Stay in fiat/USDC.',target_pct:20,pnl:17.3819,pnl_pct:1.128},
+  {id:1772853444407,ts:1772853444,symbol:'ETHUSDT',sym:'ETH',action:'BUY',price:1989.73,usd:1479.0,qty:0.74331693,fee:1.479,signal:'HOLD',reason:'HOLD — Maintain current allocation',target_pct:50,pnl:null},
+  {id:1772853444407,ts:1772853444,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.37227,usd:72.55,qty:52.86860457,fee:0.0726,signal:'HOLD',reason:'HOLD — Maintain current allocation',target_pct:50,pnl:null},
+  {id:1772854459760,ts:1772854459,symbol:'SOLUSDT',sym:'SOL',action:'BUY',price:84.64,usd:3.55,qty:0.04194234,fee:0.0035,signal:'ARC LONG',reason:'ACCUMULATE',target_pct:65,pnl:null},
+  {id:1772855568877,ts:1772855568,symbol:'XRPUSDT',sym:'XRP',action:'BUY',price:1.3662,usd:0.18,qty:0.13175231,fee:0.0002,signal:'ARC LONG',reason:'ACCUMULATE',target_pct:65,pnl:null},
+];
+
+let HOLDINGS = {
+  BTCUSDT:{qty:0.03130615,avg_entry:67918.284426,current_price:67454.4,name:'Bitcoin',symbol:'BTC',color:'var(--btc)'},
+  ETHUSDT:{qty:1.77036095,avg_entry:1975.272923,current_price:1969.51,name:'Ethereum',symbol:'ETH',color:'var(--eth)'},
+  SOLUSDT:{qty:27.75361954,avg_entry:84.616488,current_price:83.07,name:'Solana',symbol:'SOL',color:'var(--sol)'},
+  XRPUSDT:{qty:1528.46307327,avg_entry:1.357934,current_price:1.35807,name:'XRP',symbol:'XRP',color:'var(--xrp)'},
+};
+
+let STATS = {total_trades:4,winning_trades:2,total_pnl:67.40,best:{symbol:'SOLUSDT',pnl:51.6684,pct:1.717},worst:{symbol:'XRPUSDT',pnl:-1.1118,pct:-0.295}};
+let PORTFOLIO = {total_value:9979.73,pnl:67.40,peak:10918.17,fees:20.23,usd_balance:0};
+let PHYSIO_STATE = {state:'RESILIENCE',vitality:1.0};
+
+// Pattern win rates from signal_memory
+const PATTERNS = [
+  {key:'ETH HOLD',wr:92.3,n:168,good:true},
+  {key:'XRP HOLD',wr:95.7,n:23,good:true},
+  {key:'BTC ARC LONG',wr:26.8,n:261,good:false},
+  {key:'XRP STRONG LONG',wr:16.2,n:191,good:false},
+  {key:'SOL HOLD',wr:62.4,n:173,good:true},
+  {key:'SOL ARC LONG',wr:55.7,n:106,good:true},
+  {key:'ETH ARC LONG',wr:32.8,n:125,good:false},
+  {key:'XRP ARC LONG',wr:30.0,n:80,good:false},
+];
+
+const SYM_COLORS = {BTC:'var(--btc)',ETH:'var(--eth)',SOL:'var(--sol)',XRP:'var(--xrp)',BTCUSDT:'var(--btc)',ETHUSDT:'var(--eth)',SOLUSDT:'var(--sol)',XRPUSDT:'var(--xrp)'};
+const SYM_HEX = {BTC:'#f7931a',ETH:'#627eea',SOL:'#9945ff',XRP:'#00aae4',BTCUSDT:'#f7931a',ETHUSDT:'#627eea',SOLUSDT:'#9945ff',XRPUSDT:'#00aae4'};
+
+/* ── FILTER STATE ── */
+let filterAction = 'all';
+let filterSym = null;
+let filterSig = null;
+
+function setFilter(v, el) {
+  filterAction = v;
+  document.querySelectorAll('[data-filter]').forEach(e => e.classList.remove('on'));
+  if (el) el.classList.add('on');
+  renderJournal();
+}
+function setSymFilter(v, el) {
+  if (filterSym === v) { filterSym = null; el.classList.remove('btc-on','eth-on','sol-on','xrp-on'); }
+  else {
+    document.querySelectorAll('[data-sym]').forEach(e => e.classList.remove('btc-on','eth-on','sol-on','xrp-on'));
+    filterSym = v;
+    const s = v.replace('USDT','').toLowerCase();
+    el.classList.add(s+'-on');
+  }
+  renderJournal();
+}
+function setSigFilter(v, el) {
+  if (filterSig === v) { filterSig = null; document.querySelectorAll('[data-sig]').forEach(e=>e.classList.remove('on')); }
+  else {
+    document.querySelectorAll('[data-sig]').forEach(e=>e.classList.remove('on'));
+    filterSig = v; el.classList.add('on');
+  }
+  renderJournal();
+}
+
+/* ── HELPERS ── */
+function fmtUSD(v) { return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtPrice(p) { return p>=1000?'$'+p.toLocaleString('en-US',{maximumFractionDigits:0}):p>=1?'$'+p.toFixed(4):'$'+p.toFixed(5); }
+function fmtDate(ts) {
+  const d = new Date(ts*1000);
+  return `${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+}
+function fmtDateOnly(ts) {
+  const d = new Date(ts*1000);
+  return `${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+}
+function sigClass(sig) {
+  if(!sig) return 'sig-hold';
+  if(sig.includes('ARC LONG')) return 'sig-arc';
+  if(sig.includes('STRONG')) return 'sig-strong';
+  if(sig.includes('WAIT')) return 'sig-wait';
+  if(sig.includes('SHORT')) return 'sig-short';
+  return 'sig-hold';
+}
+
+/* ── EQUITY CURVE ── */
+function drawEquityCurve() {
+  const canvas = document.getElementById('equity-canvas');
+  const wrap = document.getElementById('equity-wrap');
+  canvas.width = wrap.clientWidth;
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  // Build equity curve: plot realized events only, end at current portfolio value
+  // Only closed trades (pnl !== null) change realised equity - buys don't
+  const allSorted = [...TRADES].filter(t=>t.usd>5).sort((a,b)=>a.ts-b.ts);
+  const closedEvents = allSorted.filter(t => t.pnl !== null && t.pnl !== undefined);
+
+  let equity = 10000;
+  const totalFees = allSorted.reduce((s,t) => s + (t.fee||0), 0);
+
+  // Key points: start, each close, current unrealized end
+  const points = [{x: 0, y: 10000, ts: allSorted[0]?.ts || 0}];
+
+  // Spread closed events across the timeline proportionally by timestamp
+  const tFirst = allSorted[0]?.ts || 0;
+  const tLast = Date.now()/1000;
+  const tRange = tLast - tFirst || 1;
+
+  closedEvents.forEach(t => {
+    equity += t.pnl;
+    const x = ((t.ts - tFirst) / tRange) * (W - 10) + 5;
+    points.push({x, y: equity, pnl: t.pnl, sym: t.sym});
+  });
+
+  // Subtract total fees once at the end for accuracy
+  points.push({x: W, y: PORTFOLIO.total_value});
+
+  const vals = points.map(p=>p.y);
+  const minV = Math.min(...vals)*0.998, maxV = Math.max(...vals)*1.002;
+  const range = maxV - minV || 1;
+
+  const yi = v => H - ((v-minV)/range*(H-8))-4;
+
+  // Baseline at 10000
+  const base = yi(10000);
+  ctx.strokeStyle = 'rgba(0,229,255,0.06)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(0,base); ctx.lineTo(W,base); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Fill
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  const isUp = PORTFOLIO.total_value >= 10000;
+  grad.addColorStop(0, isUp ? 'rgba(0,255,136,0.18)' : 'rgba(255,68,85,0.15)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, H);
+  points.forEach(p => ctx.lineTo(p.x, yi(p.y)));
+  ctx.lineTo(points[points.length-1].x, H);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = isUp ? '#00ff88' : '#ff4455';
+  ctx.lineWidth = 1.5; ctx.setLineDash([]);
+  points.forEach((p,i) => i===0?ctx.moveTo(p.x,yi(p.y)):ctx.lineTo(p.x,yi(p.y)));
+  ctx.stroke();
+
+  // Closed trade dots at their exact positions
+  closedEvents.forEach(t => {
+    const x = ((t.ts - tFirst) / tRange) * (W - 10) + 5;
+    const runningEq = points.find(p => Math.abs(p.x - x) < 2)?.y || equity;
+    ctx.beginPath(); ctx.arc(x, yi(runningEq), 3.5, 0, Math.PI*2);
+    ctx.fillStyle = t.pnl > 0 ? '#00ff88' : '#ff4455';
+    ctx.strokeStyle = 'rgba(3,5,15,0.8)'; ctx.lineWidth = 1;
+    ctx.fill(); ctx.stroke();
+  });
+}
+
+/* ── OPEN POSITIONS ── */
+function renderOpenPositions() {
+  const el = document.getElementById('open-grid');
+  el.innerHTML = Object.entries(HOLDINGS).map(([sym,h]) => {
+    const pnl = (h.current_price - h.avg_entry) * h.qty;
+    const pnlPct = (h.current_price - h.avg_entry)/h.avg_entry*100;
+    const color = SYM_COLORS[sym] || 'var(--oracle)';
+    const hex = SYM_HEX[sym] || '#00e5ff';
+    return `<div class="open-card">
+      <div class="oc-sym">
+        <span style="width:6px;height:6px;border-radius:50%;background:${color};box-shadow:0 0 6px ${color};flex-shrink:0;display:inline-block;"></span>
+        <span style="font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:${color}">${h.symbol}</span>
+      </div>
+      <div class="oc-row"><span class="oc-key">Qty</span><span class="oc-val">${h.qty.toFixed(4)}</span></div>
+      <div class="oc-row"><span class="oc-key">Entry</span><span class="oc-val">${fmtPrice(h.avg_entry)}</span></div>
+      <div class="oc-row"><span class="oc-key">Current</span><span class="oc-val">${fmtPrice(h.current_price)}</span></div>
+      <div class="oc-row"><span class="oc-key">Value</span><span class="oc-val">${fmtUSD(h.current_price*h.qty)}</span></div>
+      <div class="oc-pnl ${pnl>=0?'pnl-pos':'pnl-neg'}">${pnl>=0?'+':''}${fmtUSD(pnl)} (${pnlPct>=0?'+':''}${pnlPct.toFixed(2)}%)</div>
+    </div>`;
+  }).join('');
+}
+
+/* ── PATTERN INTEL ── */
+function renderPatternIntel() {
+  const el = document.getElementById('pattern-intel');
+  el.innerHTML = PATTERNS.slice(0,8).map(p => {
+    const color = p.good ? 'var(--alive)' : 'var(--blood)';
+    const fillColor = p.good ? '#00ff88' : '#ff4455';
+    return `<div class="pi-card">
+      <div class="pi-key">${p.key}</div>
+      <div class="pi-wr" style="color:${color}">${p.wr}%</div>
+      <div class="pi-n" style="color:var(--muted)">${p.n} resolved</div>
+      <div class="pi-bar"><div class="pi-fill" style="width:${p.wr}%;background:${fillColor};opacity:0.7;"></div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ── JOURNAL RENDER ── */
+function renderJournal() {
+  const el = document.getElementById('journal');
+  let trades = [...TRADES].sort((a,b)=>b.ts-a.ts);
+
+  // Apply filters
+  if(filterAction !== 'all') trades = trades.filter(t=>t.action===filterAction);
+  if(filterSym) trades = trades.filter(t=>t.symbol===filterSym);
+  if(filterSig) trades = trades.filter(t=>t.signal===filterSig);
+  trades = trades.filter(t=>t.usd>0.05);
+
+  document.getElementById('filter-count').textContent = `${trades.length} entries`;
+
+  // Group by day
+  let lastDay = null;
+  let html = '';
+  let idx = 1;
+
+  trades.forEach(t => {
+    const day = fmtDateOnly(t.ts);
+    if(day !== lastDay) {
+      html += `<div class="day-sep"><div class="day-line"></div><div class="day-label">${day.toUpperCase()}</div><div class="day-line"></div></div>`;
+      lastDay = day;
+    }
+
+    const symColor = SYM_COLORS[t.sym] || SYM_COLORS[t.symbol] || 'var(--oracle)';
+    const symHex = SYM_HEX[t.sym] || SYM_HEX[t.symbol] || '#00e5ff';
+    const isSell = t.action === 'SELL';
+    const hasPnl = t.pnl !== null && t.pnl !== undefined;
+    const cardClass = isSell && hasPnl ? (t.pnl>=0?'sell-pnl-pos':'sell') : t.action.toLowerCase();
+
+    const pnlHtml = hasPnl
+      ? `<div class="tc-pnl ${t.pnl>=0?'pnl-pos':'pnl-neg'}">${t.pnl>=0?'+':''}${fmtUSD(t.pnl)}<div style="font-size:7px;opacity:0.7">${t.pnl_pct!==undefined?(t.pnl_pct>=0?'+':'')+t.pnl_pct.toFixed(2)+'%':''}</div></div>`
+      : `<div class="tc-pnl pnl-open">${isSell?'—':'OPEN'}</div>`;
+
+    html += `<div class="tcard ${cardClass}" onclick="toggleCard(this)" style="animation-delay:${(idx-1)*0.02}s">
+      <div class="tcard-head">
+        <div class="tc-num">#${trades.length-idx+1}</div>
+        <div class="tc-sym">
+          <span class="sym-dot" style="background:${symColor};box-shadow:0 0 4px ${symColor}"></span>
+          <span style="color:${symColor}">${t.sym || t.symbol.replace('USDT','')}</span>
+        </div>
+        <div class="tc-action action-${t.action.toLowerCase()}">${t.action}</div>
+        <div class="tc-signal ${sigClass(t.signal)}">${t.signal}</div>
+        <div class="tc-price">${fmtPrice(t.price)}</div>
+        <div class="tc-reason">${t.reason}</div>
+        <div class="tc-amount">${fmtUSD(t.usd)}</div>
+        ${pnlHtml}
+        <div class="tc-time">${fmtDate(t.ts)}</div>
+      </div>
+      <div class="tcard-body">
+        <div class="detail-section">
+          <div class="detail-title">EXECUTION</div>
+          <div class="detail-row"><span class="detail-key">Price</span><span class="detail-val">${fmtPrice(t.price)}</span></div>
+          <div class="detail-row"><span class="detail-key">Amount</span><span class="detail-val">${fmtUSD(t.usd)}</span></div>
+          <div class="detail-row"><span class="detail-key">Qty</span><span class="detail-val">${Math.abs(t.qty).toFixed(6)}</span></div>
+          <div class="detail-row"><span class="detail-key">Fee</span><span class="detail-val" style="color:var(--warn)">$${t.fee.toFixed(4)}</span></div>
+          <div class="detail-row"><span class="detail-key">Target alloc</span><span class="detail-val">${t.target_pct}%</span></div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-title">SIGNAL CONTEXT</div>
+          <div class="detail-row"><span class="detail-key">Signal</span><span class="detail-val" style="color:var(--oracle)">${t.signal}</span></div>
+          <div class="detail-row"><span class="detail-key">Direction</span><span class="detail-val">${t.action}</span></div>
+          <div class="detail-row"><span class="detail-key">Reasoning</span></div>
+          <div style="font-size:8px;color:var(--text);margin-top:3px;line-height:1.6;font-family:'Lora',serif;font-style:italic;">${t.reason}</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-title">OUTCOME</div>
+          ${hasPnl
+            ? `<div class="detail-row"><span class="detail-key">Realized PnL</span><span class="detail-val" style="color:${t.pnl>=0?'var(--alive)':'var(--blood)'}">${t.pnl>=0?'+':''}${fmtUSD(t.pnl)}</span></div>
+               <div class="detail-row"><span class="detail-key">Return</span><span class="detail-val" style="color:${t.pnl>=0?'var(--alive)':'var(--blood)'}">${t.pnl_pct!==undefined?(t.pnl_pct>=0?'+':'')+t.pnl_pct.toFixed(3)+'%':'—'}</span></div>`
+            : `<div style="font-size:9px;color:var(--muted);font-style:italic;margin-top:4px;">Position ${isSell?'closed':'still open'}</div>`}
+          <div class="organism-state" style="margin-top:8px;">
+            <div class="os-label">ORGANISM AT ENTRY</div>
+            <div class="os-val" style="color:var(--alive)">${PHYSIO_STATE.state}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    idx++;
+  });
+
+  el.innerHTML = html || '<div style="padding:40px;text-align:center;color:var(--muted);font-family:Lora,serif;font-style:italic;">No trades match current filter.</div>';
+}
+
+function toggleCard(el) {
+  el.classList.toggle('expanded');
+}
+
+/* ── STATS ── */
+function renderStats() {
+  // Closed trades = any trade with a resolved pnl field (the bank only adds pnl to SELL closes)
+  const closedTrades = TRADES.filter(t => t.pnl !== null && t.pnl !== undefined);
+  const wins = closedTrades.filter(t => t.pnl > 0).length;
+  const wr = closedTrades.length ? (wins / closedTrades.length * 100).toFixed(1) : '—';
+  const totalFees = TRADES.reduce((s,t) => s + (t.fee||0), 0);
+  const realizedPnl = closedTrades.reduce((s,t) => s + t.pnl, 0);
+
+  // Unrealized
+  let unrealized = 0;
+  Object.values(HOLDINGS).forEach(h => { unrealized += (h.current_price - h.avg_entry)*h.qty; });
+
+  document.getElementById('stat-closed').textContent = closedTrades.length;
+  document.getElementById('stat-wr-sub').textContent = wr + '% win rate';
+
+  // Compute best/worst from live trade data, not the static STATS snapshot
+  const best  = closedTrades.length ? closedTrades.reduce((a,b) => (b.pnl > a.pnl ? b : a)) : null;
+  const worst = closedTrades.length ? closedTrades.reduce((a,b) => (b.pnl < a.pnl ? b : a)) : null;
+  document.getElementById('stat-best').textContent  = best  ? (best.pnl>=0?'+':'')+fmtUSD(best.pnl)   : '—';
+  document.getElementById('stat-best-sub').textContent  = best  ? (best.sym||best.symbol||'').replace('USDT','')  : '—';
+  document.getElementById('stat-worst').textContent = worst ? fmtUSD(worst.pnl) : '—';
+  document.getElementById('stat-worst-sub').textContent = worst ? (worst.sym||worst.symbol||'').replace('USDT','') : '—';
+  document.getElementById('stat-fees').textContent = fmtUSD(totalFees);
+  document.getElementById('stat-rpnl').textContent = (realizedPnl>=0?'+':'')+fmtUSD(realizedPnl);
+  document.getElementById('stat-rpnl').style.color = realizedPnl>=0?'var(--alive)':'var(--blood)';
+  document.getElementById('stat-upnl').textContent = (unrealized>=0?'+':'')+fmtUSD(unrealized);
+  document.getElementById('stat-upnl').style.color = unrealized>=0?'var(--alive)':'var(--blood)';
+
+  document.getElementById('total-fees').textContent = fmtUSD(totalFees);
+  document.getElementById('realized-pnl').textContent = (realizedPnl>=0?'+':'')+fmtUSD(realizedPnl);
+  document.getElementById('realized-pnl').style.color = realizedPnl>=0?'var(--alive)':'var(--blood)';
+}
+
+/* ── CROWN UPDATE ── */
+function updateCrown() {
+  const delta = PORTFOLIO.total_value - 10000;
+  const deltaPct = delta/10000*100;
+  document.getElementById('equity-val').textContent = fmtUSD(PORTFOLIO.total_value);
+  document.getElementById('equity-delta').textContent = (delta>=0?'+':'')+fmtUSD(delta)+' ('+(deltaPct>=0?'+':'')+deltaPct.toFixed(2)+'%)';
+  document.getElementById('equity-delta').style.color = delta>=0?'var(--alive)':'var(--blood)';
+  document.getElementById('peak-val').textContent = fmtUSD(PORTFOLIO.peak);
+  document.getElementById('hdr-port').textContent = fmtUSD(PORTFOLIO.total_value);
+  document.getElementById('hdr-state').textContent = PHYSIO_STATE.state;
+}
+
+/* ── LIVE POLLING ── */
+async function fetchPort(port,path='',timeout=3000) {
+  const ctrl=new AbortController(); setTimeout(()=>ctrl.abort(),timeout);
+  try{const r=await fetch(`http://localhost:${port}${path}`,{signal:ctrl.signal});return await r.json();}catch(e){return null;}
+}
+
+async function refresh() {
+  document.getElementById('footer-time').textContent = new Date().toLocaleTimeString();
+
+  const [bank, physio] = await Promise.all([
+    fetchPort(8802, '/portfolio'),
+    fetchPort(7706, '/vitals'),
+  ]);
+
+  if(bank) {
+    if(bank.total_value) PORTFOLIO.total_value = bank.total_value;
+    if(bank.peak_value) PORTFOLIO.peak = bank.peak_value;
+    if(bank.holdings) {
+      Object.entries(bank.holdings).forEach(([sym,h]) => {
+        if(HOLDINGS[sym]) {
+          HOLDINGS[sym].qty = h.qty||HOLDINGS[sym].qty;
+          HOLDINGS[sym].current_price = h.current_price||HOLDINGS[sym].current_price;
+          HOLDINGS[sym].avg_entry = h.avg_entry||HOLDINGS[sym].avg_entry;
+        }
+      });
+    }
+    if(bank.trades) {
+      const liveTrades = bank.trades.filter(t=>t.usd_amount>0.05).map(t=>({
+        id:t.id,ts:t.ts,symbol:t.symbol,sym:t.sym_short,action:t.action,
+        price:t.price,usd:t.usd_amount,qty:t.qty_delta,fee:t.fee,
+        signal:t.signal,reason:t.reason,target_pct:t.target_pct,
+        pnl:t.pnl||null,pnl_pct:t.pnl_pct||undefined
+      }));
+      if(liveTrades.length>0) TRADES = liveTrades;
+    }
+    renderOpenPositions(); renderStats(); updateCrown(); drawEquityCurve();
+  }
+
+  if(physio) {
+    PHYSIO_STATE.state = physio.state||'REST';
+    document.getElementById('hdr-state').textContent = PHYSIO_STATE.state;
+    const wr = physio.own_memory?.own_win_rate;
+    if(wr) document.getElementById('hdr-wr').textContent = wr.toFixed(1)+'%';
+  }
+}
+
+/* ── BOOT ── */
+window.addEventListener('resize', () => drawEquityCurve());
+
+function boot() {
+  updateCrown();
+  renderStats();
+  renderOpenPositions();
+  renderPatternIntel();
+  renderJournal();
+  drawEquityCurve();
+  document.getElementById('footer-time').textContent = new Date().toLocaleTimeString();
+  refresh();
+  setInterval(refresh, 15000);
+}
+
+boot();
+</script>
+</body>
+</html>

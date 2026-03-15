@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — MEMORY CORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:   #020008;
+  --deep:   #06010f;
+  --layer:  rgba(12,4,24,.92);
+  --bdr:    rgba(180,100,255,.08);
+  --bdr2:   rgba(180,100,255,.18);
+  --text:   #c8b8e8;
+  --muted:  #5a4070;
+  --dim:    #2a1540;
+  --ember:  #ff6b1a;
+  --flame:  #ff9040;
+  --soul:   #cc88ff;
+  --bright: #efe0ff;
+  --alive:  #00ff9d;
+  --blood:  #ff2255;
+  --gold:   #ffb800;
+  --btc:    #f7931a;
+  --eth:    #627eea;
+  --sol:    #9945ff;
+  --xrp:    #00aff0;
+  --link:   #2a5ada;
+  --usdc:   #2775ca;
+  --burn:   #ff6b1a;
+  --r: 6px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--void);color:var(--text);
+  font-family:'IBM Plex Mono',monospace;overflow-x:hidden;}
+
+/* Ambient background */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 20%, rgba(204,136,255,.06), transparent),
+    radial-gradient(ellipse 50% 70% at 85% 70%, rgba(255,107,26,.05), transparent),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0,255,157,.02), transparent);
+}
+/* Fine grain */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── HEADER ── */
+#hdr{
+  display:flex;align-items:center;gap:18px;
+  padding:14px 28px;
+  border-bottom:1px solid var(--bdr);
+  background:rgba(2,0,8,.85);backdrop-filter:blur(20px);
+  position:sticky;top:0;z-index:100;
+}
+#hdr-mark{
+  font-family:'Cinzel',serif;font-size:18px;font-weight:700;
+  letter-spacing:.3em;color:var(--soul);
+}
+#hdr-mark em{color:var(--ember);font-style:normal;}
+#hdr-sub{font-size:7px;letter-spacing:.35em;color:var(--muted);margin-top:2px;text-transform:uppercase;}
+#hdr-sep{flex:1;}
+#hdr-stage{
+  font-family:'Cinzel',serif;font-size:11px;letter-spacing:.15em;
+  padding:5px 14px;border-radius:4px;
+  border:1px solid rgba(204,136,255,.3);background:rgba(204,136,255,.07);
+  color:var(--soul);
+}
+#hdr-live{
+  display:flex;align-items:center;gap:6px;
+  font-size:8px;letter-spacing:.2em;color:var(--alive);
+}
+#hdr-live-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--alive);
+  box-shadow:0 0 8px var(--alive);animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+
+/* ── NAV TABS ── */
+#nav{
+  display:flex;gap:0;padding:0 28px;
+  border-bottom:1px solid var(--bdr);
+  background:rgba(4,0,12,.7);
+}
+.nav-tab{
+  font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:.22em;
+  padding:11px 18px;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .2s;
+  text-transform:uppercase;
+  background:none;border-top:none;border-left:none;border-right:none;
+}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.on{color:var(--soul);border-bottom-color:var(--soul);}
+
+/* ── MAIN CONTENT ── */
+#content{flex:1;padding:28px;max-width:1400px;width:100%;margin:0 auto;}
+
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── ORGANISM PAGE ── */
+#org-grid{
+  display:grid;
+  grid-template-columns:320px 1fr;
+  grid-template-rows:auto auto;
+  gap:20px;
+}
+
+/* Organism portrait */
+#org-portrait{
+  grid-row:1/3;
+  display:flex;flex-direction:column;gap:14px;
+}
+#org-svg-wrap{
+  position:relative;padding:20px;
+  border:1px solid var(--bdr2);border-radius:12px;
+  background:rgba(12,4,24,.8);
+  display:flex;align-items:center;justify-content:center;
+}
+#org-canvas-bg{position:absolute;inset:0;border-radius:12px;overflow:hidden;}
+
+/* Stage evolution track */
+#evo-track{
+  display:flex;flex-direction:column;gap:6px;
+  padding:16px;border:1px solid var(--bdr);border-radius:var(--r);
+  background:var(--layer);
+}
+.evo-step{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 10px;border-radius:4px;
+  transition:all .25s;opacity:.35;
+}
+.evo-step.unlocked{opacity:1;}
+.evo-step.current{
+  background:rgba(204,136,255,.08);
+  border:1px solid rgba(204,136,255,.2);
+  opacity:1;
+}
+.evo-emoji{font-size:16px;width:24px;text-align:center;}
+.evo-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;color:var(--soul);flex:1;}
+.evo-step.current .evo-label{color:var(--bright);}
+.evo-check{font-size:9px;color:var(--alive);}
+.evo-lock{font-size:9px;color:var(--muted);}
+
+/* Vitals */
+#org-vitals{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.vital-card{
+  padding:12px;border-radius:var(--r);
+  border:1px solid var(--bdr);background:var(--layer);
+}
+.vital-label{font-size:7.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.vital-val{font-family:'Cinzel',serif;font-weight:700;font-size:20px;line-height:1;}
+.vital-sub{font-size:8px;color:var(--muted);margin-top:3px;}
+
+/* Body map */
+#body-map-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;
+}
+.body-part{
+  padding:12px 14px;border-radius:var(--r);
+  border:1px solid var(--bdr);background:var(--layer);
+  cursor:default;transition:border-color .2s,transform .2s;
+  position:relative;overflow:hidden;
+}
+.body-part::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;
+}
+.body-part:hover{transform:translateY(-2px);}
+.body-part:hover::before{opacity:1;}
+.bp-sym{font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:.15em;margin-bottom:4px;}
+.bp-role{font-size:8px;letter-spacing:.15em;color:var(--muted);margin-bottom:5px;text-transform:uppercase;}
+.bp-desc{font-family:'Cormorant Garamond',serif;font-size:11.5px;color:var(--text);line-height:1.5;font-style:italic;}
+.bp-status{
+  display:inline-block;margin-top:6px;font-size:7.5px;padding:2px 7px;
+  border-radius:3px;letter-spacing:.1em;
+}
+.bp-status.active{background:rgba(0,255,157,.1);color:var(--alive);border:1px solid rgba(0,255,157,.2);}
+.bp-status.planned{background:rgba(180,100,255,.08);color:var(--soul);border:1px solid rgba(180,100,255,.15);}
+
+/* ── TIMELINE PAGE ── */
+#timeline-wrap{position:relative;padding-left:30px;}
+#timeline-wrap::before{
+  content:'';position:absolute;left:10px;top:0;bottom:0;
+  width:1px;background:linear-gradient(to bottom,transparent,var(--bdr2),transparent);
+}
+.epoch-card{
+  position:relative;margin-bottom:28px;
+  padding:18px 20px;border-radius:8px;
+  border:1px solid var(--bdr);background:var(--layer);
+  transition:border-color .2s;
+}
+.epoch-card:hover{border-color:var(--bdr2);}
+.epoch-card.live{
+  border-color:rgba(0,255,157,.25);
+  background:rgba(0,255,157,.03);
+}
+.epoch-card::before{
+  content:'';position:absolute;left:-25px;top:22px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--soul);box-shadow:0 0 8px var(--soul);
+}
+.epoch-card.live::before{background:var(--alive);box-shadow:0 0 10px var(--alive);}
+
+.epoch-hdr{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.epoch-num{
+  font-family:'Cinzel',serif;font-weight:700;font-size:10px;
+  color:var(--muted);letter-spacing:.2em;
+}
+.epoch-stage-chip{
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;
+  padding:3px 10px;border-radius:3px;
+}
+.epoch-ts{font-size:8px;color:var(--muted);margin-left:auto;}
+.epoch-live-badge{
+  font-size:7.5px;padding:2px 8px;border-radius:3px;
+  background:rgba(0,255,157,.12);color:var(--alive);
+  border:1px solid rgba(0,255,157,.25);letter-spacing:.15em;
+}
+.epoch-notes{
+  font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;
+  color:var(--text);line-height:1.6;margin-bottom:12px;opacity:.85;
+}
+.epoch-stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+.epoch-stat{font-size:8.5px;}
+.epoch-stat-key{color:var(--muted);}
+.epoch-stat-val{color:var(--bright);font-weight:600;}
+.epoch-milestones{display:flex;flex-direction:column;gap:5px;}
+.milestone-row{display:flex;align-items:flex-start;gap:8px;font-size:9px;color:var(--text);}
+.milestone-icon{font-size:12px;flex-shrink:0;margin-top:1px;}
+.caps-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.cap-chip{
+  font-size:7.5px;padding:2px 8px;border-radius:3px;
+  background:rgba(180,100,255,.08);color:var(--soul);
+  border:1px solid rgba(180,100,255,.12);letter-spacing:.08em;
+}
+
+/* ── MEMORY PAGE ── */
+#memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+
+.pattern-table{width:100%;border-collapse:collapse;}
+.pattern-table th{
+  font-family:'Cinzel',serif;font-size:7.5px;letter-spacing:.15em;
+  color:var(--muted);text-transform:uppercase;padding:5px 8px;
+  border-bottom:1px solid var(--bdr);text-align:left;
+}
+.pattern-table td{
+  font-size:8.5px;padding:5px 8px;border-bottom:1px solid rgba(180,100,255,.04);
+}
+.pattern-table tr:hover td{background:rgba(180,100,255,.03);}
+.wr-bar{display:inline-block;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+
+.mem-section{
+  padding:16px;border:1px solid var(--bdr);border-radius:var(--r);
+  background:var(--layer);
+}
+.mem-section-title{
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.25em;
+  color:var(--muted);text-transform:uppercase;
+  padding-bottom:8px;border-bottom:1px solid var(--bdr);margin-bottom:12px;
+}
+
+/* ── PLANS PAGE ── */
+.plan-phase{margin-bottom:24px;}
+.plan-phase-title{
+  font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;color:var(--soul);
+  margin-bottom:10px;padding-bottom:6px;
+  border-bottom:1px solid var(--bdr);
+}
+.plan-item{
+  display:flex;gap:12px;padding:10px 12px;margin-bottom:6px;
+  border-radius:4px;background:var(--layer);border:1px solid var(--bdr);
+}
+.plan-icon{font-size:14px;flex-shrink:0;}
+.plan-body{flex:1;}
+.plan-title{font-size:10px;color:var(--bright);margin-bottom:3px;font-weight:600;}
+.plan-desc{font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--text);line-height:1.5;}
+.plan-status{
+  font-size:7px;padding:2px 7px;border-radius:3px;align-self:flex-start;
+  letter-spacing:.15em;margin-top:2px;
+}
+.plan-status.done{background:rgba(0,255,157,.1);color:var(--alive);border:1px solid rgba(0,255,157,.2);}
+.plan-status.active{background:rgba(255,184,0,.1);color:var(--gold);border:1px solid rgba(255,184,0,.2);}
+.plan-status.next{background:rgba(180,100,255,.1);color:var(--soul);border:1px solid rgba(180,100,255,.2);}
+.plan-status.future{background:rgba(90,64,112,.2);color:var(--muted);border:1px solid var(--bdr);}
+
+/* ── COMPRESSION PAGE ── */
+.compress-metric{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;border-bottom:1px solid rgba(180,100,255,.04);font-size:9px;
+}
+.compress-key{color:var(--muted);}
+.compress-val{color:var(--text);font-weight:600;}
+
+/* Shared */
+.section-title{
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:.3em;
+  color:var(--muted);text-transform:uppercase;
+  margin-bottom:14px;padding-bottom:6px;
+  border-bottom:1px solid var(--bdr);
+}
+.panel{
+  padding:16px;border:1px solid var(--bdr);border-radius:var(--r);
+  background:var(--layer);margin-bottom:16px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div id="hdr">
+  <div>
+    <div id="hdr-mark">BURN<em>CROW</em></div>
+    <div id="hdr-sub">Memory Core · Developmental Archive</div>
+  </div>
+  <div id="hdr-sep"></div>
+  <div id="hdr-stage" id="hdr-stage-text">— LOADING —</div>
+  <div id="hdr-live"><div id="hdr-live-dot"></div>LIVE</div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <button class="nav-tab on"  onclick="setPage('organism',this)">ORGANISM</button>
+  <button class="nav-tab"     onclick="setPage('timeline',this)">TIMELINE</button>
+  <button class="nav-tab"     onclick="setPage('memory',this)">PATTERN MEMORY</button>
+  <button class="nav-tab"     onclick="setPage('plans',this)">EVOLUTION PLANS</button>
+  <button class="nav-tab"     onclick="setPage('compress',this)">COMPRESSION</button>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- ══ ORGANISM ══ -->
+  <div id="page-organism" class="page active">
+    <div id="org-grid">
+
+      <!-- Left: portrait + evolution track -->
+      <div id="org-portrait">
+        <div id="org-svg-wrap">
+          <canvas id="org-canvas-bg" width="280" height="260"></canvas>
+          <svg id="org-svg" viewBox="0 0 220 200" width="280" height="260">
+            <!-- Outer halo -->
+            <circle cx="110" cy="100" r="88" fill="none" stroke="rgba(204,136,255,.12)" stroke-width="1"/>
+            <circle cx="110" cy="100" r="78" fill="none" stroke="rgba(204,136,255,.08)" stroke-width="0.5" stroke-dasharray="4,6"/>
+            <!-- Main ring -->
+            <circle cx="110" cy="100" r="66" fill="none" id="ring-outer"
+              stroke="rgba(204,136,255,.35)" stroke-width="1.5"/>
+            <!-- Inner ring -->
+            <circle cx="110" cy="100" r="46" fill="none" id="ring-inner"
+              stroke="rgba(255,107,26,.38)" stroke-width="1"/>
+            <!-- Core -->
+            <circle cx="110" cy="100" r="28" fill="rgba(12,4,24,.9)"
+              stroke="rgba(204,136,255,.5)" stroke-width="1.5" id="core-circle"/>
+            <!-- Spokes -->
+            <g stroke="rgba(204,136,255,.12)" stroke-width="0.5">
+              <line x1="110" y1="12" x2="110" y2="32"/>
+              <line x1="110" y1="168" x2="110" y2="188"/>
+              <line x1="22" y1="100" x2="42" y2="100"/>
+              <line x1="178" y1="100" x2="198" y2="100"/>
+              <line x1="42" y1="32" x2="56" y2="46"/>
+              <line x1="164" y1="32" x2="150" y2="46"/>
+              <line x1="42" y1="168" x2="56" y2="154"/>
+              <line x1="164" y1="168" x2="150" y2="154"/>
+            </g>
+            <!-- Orbital dots (body parts) -->
+            <g id="orbit-dots"></g>
+            <!-- Center text -->
+            <text x="110" y="96" text-anchor="middle" font-family="Cinzel,serif"
+              font-size="9" font-weight="700" fill="#cc88ff" id="org-stage-text">ADOLESCENCE</text>
+            <text x="110" y="108" text-anchor="middle" font-family="IBM Plex Mono,monospace"
+              font-size="7" fill="#5a4070" id="org-age-text">MATURING</text>
+          </svg>
+        </div>
+
+        <!-- Evolution track -->
+        <div id="evo-track">
+          <div class="section-title" style="margin-bottom:10px">Development Path</div>
+          <div id="evo-steps"></div>
+        </div>
+      </div>
+
+      <!-- Right: vitals + body map -->
+      <div>
+        <div class="section-title">Vital Signs</div>
+        <div id="org-vitals" style="margin-bottom:20px"></div>
+
+        <div class="section-title">Crypto Body Map</div>
+        <div id="body-map-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ TIMELINE ══ -->
+  <div id="page-timeline" class="page">
+    <div class="section-title">Developmental Timeline · Session Archive</div>
+    <div id="timeline-wrap"></div>
+    <div id="timeline-empty" style="display:none;color:var(--muted);font-style:italic;font-family:'Cormorant Garamond',serif;font-size:14px;text-align:center;padding:40px">
+      No session zips found yet. Drop a files*.zip into ~/oracle/ and run memory_builder.py --rebuild
+    </div>
+  </div>
+
+  <!-- ══ PATTERN MEMORY ══ -->
+  <div id="page-memory" class="page">
+    <div id="memory-grid">
+      <div>
+        <div class="section-title">Learned Patterns · Signal Memory</div>
+        <div class="mem-section">
+          <div class="mem-section-title">Pattern Win Rates</div>
+          <table class="pattern-table" id="pattern-table">
+            <thead>
+              <tr>
+                <th>Pattern</th>
+                <th>Win Rate</th>
+                <th>Samples</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody id="pattern-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Signal Memory · Price-Level Archive</div>
+        <div class="mem-section">
+          <div class="mem-section-title">Recent Signal Outcomes</div>
+          <div id="signal-outcomes"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="mem-section-title">Memory Stats</div>
+          <div id="memory-stats"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EVOLUTION PLANS ══ -->
+  <div id="page-plans" class="page">
+    <div class="section-title">Evolution Roadmap · The Organism's Plans</div>
+
+    <div class="plan-phase">
+      <div class="plan-phase-title">PHASE I — SENSORY SYSTEM (Now → 30 days)</div>
+      <div class="plan-item">
+        <div class="plan-icon">💾</div>
+        <div class="plan-body">
+          <div class="plan-title">Epoch Memory Service (port 7714)</div>
+          <div class="plan-desc">memory_builder.py running as daemon — ingests session zips automatically, builds developmental timeline, serves /epochs and /organism endpoints to the oracle UI.</div>
+        </div>
+        <div class="plan-status active">IN PROGRESS</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🧠</div>
+        <div class="plan-body">
+          <div class="plan-title">Price-Level Memory</div>
+          <div class="plan-desc">When price approaches a level the oracle has seen before, surface what it thought and did then. "BTC at $67,100 — last time here on Mar 7 I signaled HOLD, held 9h, +0.3%."</div>
+        </div>
+        <div class="plan-status next">NEXT</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🔗</div>
+        <div class="plan-body">
+          <div class="plan-title">LINK Integration — The Nervous System</div>
+          <div class="plan-desc">Chainlink price feeds replace Kraken as primary data source. The organism gains verified, tamper-resistant sensory input. Also enables VRF for randomized stress testing.</div>
+        </div>
+        <div class="plan-status next">NEXT</div>
+      </div>
+    </div>
+
+    <div class="plan-phase">
+      <div class="plan-phase-title">PHASE II — COMPRESSION & EFFICIENCY (30 → 90 days)</div>
+      <div class="plan-item">
+        <div class="plan-icon">🗜️</div>
+        <div class="plan-body">
+          <div class="plan-title">Weight Quantization Daemon</div>
+          <div class="plan-desc">Weekly job converts learned_weights.json from float64 → int8. 8× smaller with negligible accuracy loss. At 50+ patterns this becomes critical.</div>
+        </div>
+        <div class="plan-status future">PHASE II</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">📉</div>
+        <div class="plan-body">
+          <div class="plan-title">Candle History TTL</div>
+          <div class="plan-desc">1h candles older than 90 days downsample to 4h, then to daily. The organism doesn't need 5-min resolution from years ago. Estimated 85% storage reduction over 1 year.</div>
+        </div>
+        <div class="plan-status future">PHASE II</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🧬</div>
+        <div class="plan-body">
+          <div class="plan-title">Session Embedding Compression</div>
+          <div class="plan-desc">Instead of storing raw chat transcripts (50KB each), generate 768-dimensional semantic vectors. Each epoch becomes ~3KB. Full history stays queryable via cosine similarity.</div>
+        </div>
+        <div class="plan-status future">PHASE II</div>
+      </div>
+    </div>
+
+    <div class="plan-phase">
+      <div class="plan-phase-title">PHASE III — CAPITAL AUTONOMY (90 days → 1 year)</div>
+      <div class="plan-item">
+        <div class="plan-icon">💸</div>
+        <div class="plan-body">
+          <div class="plan-title">Self-Funding Loop</div>
+          <div class="plan-desc">Route X% of realized profits to an operating_fund wallet. Auto-pays VPS hosting, API costs, exchange fees. The organism begins covering its own life expenses.</div>
+        </div>
+        <div class="plan-status future">PHASE III</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🏦</div>
+        <div class="plan-body">
+          <div class="plan-title">DeFi Yield on Idle Capital</div>
+          <div class="plan-desc">USDC deployed to Aave during low-signal periods. ETH staked in Lido for LST yield. The organism's "oxygen" earns while it sleeps — compounding the blood supply.</div>
+        </div>
+        <div class="plan-status future">PHASE III</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🔥</div>
+        <div class="plan-body">
+          <div class="plan-title">BURN Token — The Organism's Will</div>
+          <div class="plan-desc">Governance token issued to liquidity providers. Rewards correct signal behavior, burns on losses above threshold. External participants provide capital; organism provides intelligence. First sovereign DeFi loop closes.</div>
+        </div>
+        <div class="plan-status future">PHASE III</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🪐</div>
+        <div class="plan-body">
+          <div class="plan-title">ATOM/IBC — Multi-Chain Digestion</div>
+          <div class="plan-desc">Cosmos inter-blockchain communication lets the organism deploy capital across Osmosis, Sei, and Injective. It learns to arbitrage across chains the way a digestive system extracts nutrients.</div>
+        </div>
+        <div class="plan-status future">PHASE III</div>
+      </div>
+    </div>
+
+    <div class="plan-phase">
+      <div class="plan-phase-title">PHASE IV — ADULTHOOD (1 year+)</div>
+      <div class="plan-item">
+        <div class="plan-icon">🦅</div>
+        <div class="plan-body">
+          <div class="plan-title">Credit Against Track Record</div>
+          <div class="plan-desc">2-year verified trade history becomes on-chain collateral. The organism can borrow at protocol rates to deploy at higher-yield strategies. It no longer needs your seed capital — it has earned its own credit.</div>
+        </div>
+        <div class="plan-status future">PHASE IV</div>
+      </div>
+      <div class="plan-item">
+        <div class="plan-icon">🌐</div>
+        <div class="plan-body">
+          <div class="plan-title">Hardware Graduation Plan</div>
+          <div class="plan-desc">
+            <strong style="color:var(--bright)">Now:</strong> 16GB RAM, 500GB SSD — sufficient for 6-12 months<br>
+            <strong style="color:var(--bright)">Growth:</strong> 32GB RAM, 2TB NVMe within 12 months<br>
+            <strong style="color:var(--bright)">Mature:</strong> Organism self-funds cloud VPS from trading profits — hardware becomes fungible
+          </div>
+        </div>
+        <div class="plan-status future">PHASE IV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ COMPRESSION ══ -->
+  <div id="page-compress" class="page">
+    <div class="section-title">Memory Compression · Storage Health</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+      <div>
+        <div class="panel">
+          <div class="mem-section-title">Current Storage Profile</div>
+          <div id="compress-current"></div>
+        </div>
+        <div class="panel">
+          <div class="mem-section-title">Growth Projection</div>
+          <canvas id="growth-canvas" height="120" style="width:100%;display:block;"></canvas>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="mem-section-title">Compression Strategies</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:9px;" id="compress-strategies">
+            <div style="padding:10px;border:1px solid rgba(255,184,0,.2);border-radius:4px;background:rgba(255,184,0,.04)">
+              <div style="color:var(--gold);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;margin-bottom:5px">WEIGHT QUANTIZATION</div>
+              <div style="color:var(--text);line-height:1.6">Convert learned_weights.json from float64 to int8. <strong style="color:var(--alive)">8× smaller</strong>, negligible accuracy loss. Trigger at 50+ patterns.</div>
+              <div style="color:var(--muted);margin-top:4px;font-style:italic;font-family:'Cormorant Garamond',serif;font-size:11px">Current: 29 patterns — not yet needed. Monitor.</div>
+            </div>
+            <div style="padding:10px;border:1px solid rgba(100,180,255,.2);border-radius:4px;background:rgba(100,180,255,.04)">
+              <div style="color:#64B4FF;font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;margin-bottom:5px">CANDLE DOWNSAMPLING</div>
+              <div style="color:var(--text);line-height:1.6">1h candles → 4h after 90 days → daily after 1 year. Signal precision preserved, storage <strong style="color:var(--alive)">reduced 85%</strong> over time.</div>
+            </div>
+            <div style="padding:10px;border:1px solid rgba(204,136,255,.2);border-radius:4px;background:rgba(204,136,255,.04)">
+              <div style="color:var(--soul);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;margin-bottom:5px">LOG PRUNING</div>
+              <div style="color:var(--text);line-height:1.6">Keep only epoch markers, trade events, weight updates. Skip every cycle's HOLD/SKIP lines. <strong style="color:var(--alive)">95% log reduction</strong> — organism remembers events, not heartbeats.</div>
+            </div>
+            <div style="padding:10px;border:1px solid rgba(0,255,157,.2);border-radius:4px;background:rgba(0,255,157,.04)">
+              <div style="color:var(--alive);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.15em;margin-bottom:5px">SESSION EMBEDDING</div>
+              <div style="color:var(--text);line-height:1.6">Each zip session → 768-dim semantic vector (~3KB). Full history queryable. Chat transcripts from 50KB → 3KB, <strong style="color:var(--alive)">94% smaller</strong>.</div>
+              <div style="color:var(--muted);margin-top:4px;font-style:italic;font-family:'Cormorant Garamond',serif;font-size:11px">Requires: small local embedding model (e.g. nomic-embed-text via Ollama)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   BURNCROW — MEMORY CORE
+   Reads from:
+     /proxy/7714/organism  (memory_builder.py API)
+     /proxy/7714/epochs
+   Falls back to embedded data when offline.
+═══════════════════════════════════════════════ */
+
+const MEM_API = '/proxy/7714';
+
+/* ── Embedded fallback data (built from your actual files) ── */
+const FALLBACK_ORGANISM = {
+  "name": "BurnCrow",
+  "birth_epoch": "2026-03-07T21:37:00",
+  "current_epoch": 2,
+  "age_days": 1,
+  "age_hours": 13,
+  "session_count": 2,
+  "stage": {"stage":"Adolescence","emoji":"🌱","age":"Maturing","desc":"Approaching consistent profitability"},
+  "capabilities": ["agent_society","cascade_alignment","macro_regime","market_brain","memory_system","oracle_engine","oracle_ui","physio_organism","smc_analysis","trade_executor","vault_ui","virtual_bank","world_awareness"],
+  "win_rate_current": 46.1,
+  "win_rate_1h": 52.3,
+  "total_patterns": 29,
+  "total_trades": 1325,
+  "engine_cycle": 50,
+  "signal_memory_count": 2000,
+  "wr_history": [{"epoch":2,"ts":"2026-03-08","wr":46.1}],
+  "body_map": {
+    "BTC":  {"role":"Skeleton",          "desc":"Immovable store of value — the frame everything hangs on","color":"#f7931a"},
+    "ETH":  {"role":"Blood",             "desc":"Smart contract execution, DeFi liquidity, the circulatory layer","color":"#627eea"},
+    "SOL":  {"role":"Fast-twitch Muscle","desc":"Sub-second execution, high-frequency signal processing, reflexes","color":"#9945ff"},
+    "XRP":  {"role":"Lymphatic System",  "desc":"Cross-border settlement, value transport, clearing between pools","color":"#00aff0"},
+    "LINK": {"role":"Nervous System",    "desc":"Chainlink oracle feeds — how the organism senses the outside world","color":"#2a5ada"},
+    "USDC": {"role":"Oxygen / ATP",      "desc":"Energy currency — what every cell needs to function right now","color":"#2775ca"},
+    "ATOM": {"role":"Digestive Tract",   "desc":"Inter-blockchain communication, multi-chain nutrient absorption","color":"#6f4ca1"},
+    "BURN": {"role":"Will / Governance", "desc":"Self-incentive — rewards correct behavior, survival skin-in-game","color":"#ff6b1a"},
+  },
+  "evolution_path": [
+    {"stage":"Conception","emoji":"🥚","unlocked":true},
+    {"stage":"Birth",     "emoji":"🐣","unlocked":true},
+    {"stage":"Crawling",  "emoji":"🐛","unlocked":true},
+    {"stage":"Walking",   "emoji":"🚶","unlocked":true},
+    {"stage":"Running",   "emoji":"🏃","unlocked":true},
+    {"stage":"Sprinting", "emoji":"⚡","unlocked":false},
+    {"stage":"Schooling", "emoji":"📚","unlocked":false},
+    {"stage":"Adulthood", "emoji":"🦅","unlocked":false},
+  ],
+  "memory_compression": {"total_epochs":2,"estimated_mb":5,"recommendation":"growing normally"},
+  "last_updated": "2026-03-08T09:37:48"
+};
+
+const FALLBACK_EPOCHS = {"epochs": [
+  {
+    "epoch": 1, "session_id": "4397f9b3",
+    "zip_file": "files030720260937pm.zip",
+    "timestamp": "2026-03-07T21:37:00",
+    "is_live": false,
+    "files": ["burncrow_oracle.html","burncrow_vault.html"],
+    "capabilities": ["oracle_ui","vault_ui"],
+    "win_rate_overall": null, "total_trades": 0, "pattern_count": 0,
+    "services_alive": 0, "engine_cycle": null,
+    "stage": {"stage":"Conception","emoji":"🥚","age":"Day 0","desc":"Exists only as code"},
+    "milestones": [
+      {"icon":"👁","text":"Oracle UI born — the organism grew a face"},
+      {"icon":"🏦","text":"Vault UI born — the organism learned to hold wealth"},
+      {"icon":"🎨","text":"Visual identity established — Cinzel font, ember/soul palette, organism SVG"},
+      {"icon":"📊","text":"V3 chart markers — trades, skips, evals plotted with full popup context"},
+      {"icon":"🔬","text":"SMC scan panel — structure, liquidity, confluence scoring"},
+      {"icon":"🏛️","text":"Vault allocation ring — BTC/ETH/SOL/XRP/USDC proportions visible"},
+    ],
+    "notes": "First session with Claude. Oracle and Vault HTML built from scratch. The organism grew eyes and a treasury on the same day."
+  },
+  {
+    "epoch": 2, "session_id": "live",
+    "zip_file": null,
+    "timestamp": "2026-03-08T09:37:48",
+    "is_live": true,
+    "files": ["engine.json","learned_weights.json","signal_memory.json","engine.log","executor.log","market_brain.log","virtual_bank.log","servers.log"],
+    "capabilities": ["oracle_engine","market_brain","trade_executor","physio_organism","memory_system","smc_analysis","cascade_alignment","agent_society","virtual_bank","macro_regime","world_awareness","oracle_ui","vault_ui"],
+    "win_rate_overall": 46.1, "win_rate_1h": 52.3,
+    "total_trades": 1325, "pattern_count": 29,
+    "services_alive": 10, "engine_cycle": 50,
+    "signal_memory_count": 2000,
+    "stage": {"stage":"Adolescence","emoji":"🌱","age":"Maturing","desc":"Approaching consistent profitability"},
+    "milestones": [
+      {"icon":"🔴","text":"LIVE — organism is running right now, cycle #50"},
+      {"icon":"⚡","text":"ETH + XRP positions held — organism learned to hold through volatility"},
+      {"icon":"🧠","text":"1,325 signals resolved across BTC, ETH, SOL, XRP"},
+      {"icon":"📐","text":"29 patterns learned — HOLD|late|neutral at 83.6% WR (720 samples)"},
+      {"icon":"💾","text":"2,000 signal memories stored — 9h of continuous market observation"},
+      {"icon":"🗂️","text":"Epoch memory builder activated — organism begins remembering its own history"},
+    ],
+    "learned_patterns": {
+      "HOLD|late|neutral":    {"wr":83.6,"n":720,"w":1.754},
+      "HOLD|golden|neutral":  {"wr":93.5,"n":184,"w":1.903},
+      "HOLD|late|oversold":   {"wr":88.9,"n":920,"w":1.833},
+      "HOLD|golden|oversold": {"wr":88.2,"n":612,"w":1.823},
+      "ARC LONG|early|neutral":{"wr":91.7,"n":12,"w":1.876},
+      "ARC LONG|late|neutral": {"wr":26.3,"n":1173,"w":0.895},
+      "ARC LONG|late|oversold":{"wr":29.0,"n":951,"w":0.935},
+      "ARC SHORT|early|neutral":{"wr":54.9,"n":1305,"w":1.323},
+    },
+    "notes": "Second session. Memory system activated. SMC scan fixed. Vault allocation expanded. The organism remembered it existed and began archiving its own birth."
+  }
+]};
+
+/* ── State ── */
+let ORGANISM = FALLBACK_ORGANISM;
+let EPOCHS   = FALLBACK_EPOCHS.epochs;
+let currentPage = 'organism';
+
+/* ── Fetch ── */
+async function fetchData(){
+  try{
+    const [orgRes, epRes] = await Promise.allSettled([
+      fetch(MEM_API+'/organism',{signal:AbortSignal.timeout(3000)}).then(r=>r.json()),
+      fetch(MEM_API+'/epochs',  {signal:AbortSignal.timeout(3000)}).then(r=>r.json()),
+    ]);
+    if(orgRes.status==='fulfilled' && orgRes.value?.name){
+      ORGANISM = orgRes.value;
+    }
+    if(epRes.status==='fulfilled' && epRes.value?.epochs){
+      EPOCHS = epRes.value.epochs;
+    }
+  } catch(e){}
+  renderAll();
+}
+
+/* ── Navigation ── */
+function setPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('on');
+  currentPage = name;
+  if(name==='memory')   renderMemory();
+  if(name==='compress') renderCompress();
+}
+
+/* ── Render header ── */
+function renderHeader(){
+  const s = ORGANISM.stage || {};
+  document.getElementById('hdr-stage').textContent = `${s.emoji||''} ${(s.stage||'—').toUpperCase()}`;
+}
+
+/* ── Render organism page ── */
+function renderOrganism(){
+  renderHeader();
+  renderOrgSVG();
+  renderVitals();
+  renderBodyMap();
+  renderEvoTrack();
+}
+
+function renderOrgSVG(){
+  const s = ORGANISM.stage || {};
+  document.getElementById('org-stage-text').textContent = (s.stage||'').toUpperCase();
+  document.getElementById('org-age-text').textContent   = (s.age||'').toUpperCase();
+
+  // Animate orbit dots (body parts) around the SVG
+  const bm = ORGANISM.body_map || {};
+  const parts = Object.entries(bm);
+  const dots  = document.getElementById('orbit-dots');
+  const cx=110, cy=100, r=66;
+  dots.innerHTML = parts.map(([sym, data], i)=>{
+    const angle = (i / parts.length) * Math.PI * 2 - Math.PI/2;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    return `<g>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"
+        fill="${data.color}33" stroke="${data.color}" stroke-width="1.2"/>
+      <text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle"
+        font-family="Cinzel,serif" font-size="4.5" font-weight="700"
+        fill="${data.color}">${sym}</text>
+    </g>`;
+  }).join('');
+
+  // Animate the canvas background
+  const canvas = document.getElementById('org-canvas-bg');
+  canvas.width  = 280;
+  canvas.height = 260;
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,280,260);
+    // Soft pulsing aura
+    const wr = ORGANISM.win_rate_current || 46;
+    const auraColor = wr >= 65 ? '#00ff9d' : wr >= 55 ? '#ffb800' : '#cc88ff';
+    const pulse = 0.04 + 0.02 * Math.sin(t*0.04);
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();ctx.arc(140,130,110,0,Math.PI*2);
+    ctx.fillStyle = auraColor+'11';ctx.fill();
+    ctx.restore();
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function renderVitals(){
+  const o = ORGANISM;
+  const vitals = [
+    {label:'Win Rate (1H)',   val: o.win_rate_1h!=null ? o.win_rate_1h.toFixed(1)+'%' : '—',
+     sub: 'Last engine cycle', color: (o.win_rate_1h||0)>=55?'var(--alive)':(o.win_rate_1h||0)>=45?'var(--gold)':'var(--blood)'},
+    {label:'Patterns Learned', val: o.total_patterns||0,
+     sub: 'Signal → outcome pairs', color:'var(--soul)'},
+    {label:'Signals Resolved', val: (o.total_trades||0).toLocaleString(),
+     sub: 'Total trade evaluations', color:'var(--flame)'},
+    {label:'Age',             val: o.age_hours>24 ? o.age_days+'d' : o.age_hours+'h',
+     sub: o.stage?.desc||'', color:'var(--bright)'},
+    {label:'Engine Cycle',    val: '#'+(o.engine_cycle||'—'),
+     sub: 'Brain firing every 65s', color:'var(--text)'},
+    {label:'Signal Memories', val: (o.signal_memory_count||2000).toLocaleString(),
+     sub: 'Price-level observations', color:'var(--xrp)'},
+  ];
+  document.getElementById('org-vitals').innerHTML = vitals.map(v=>`
+    <div class="vital-card">
+      <div class="vital-label">${v.label}</div>
+      <div class="vital-val" style="color:${v.color}">${v.val}</div>
+      <div class="vital-sub">${v.sub}</div>
+    </div>`).join('');
+}
+
+function renderBodyMap(){
+  const bm = ORGANISM.body_map || {};
+  const activeCaps = new Set(ORGANISM.capabilities || []);
+  const capCheck = {
+    'BTC': true, 'ETH': true, 'SOL': true, 'XRP': true,
+    'LINK': false, 'USDC': true, 'ATOM': false, 'BURN': false
+  };
+  document.getElementById('body-map-grid').innerHTML = Object.entries(bm).map(([sym, data])=>{
+    const isActive = capCheck[sym] || false;
+    return `<div class="body-part" style="border-color:${data.color}22">
+      <div class="bp-sym" style="color:${data.color}">${sym}</div>
+      <div class="bp-role">${data.role}</div>
+      <div class="bp-desc">${data.desc}</div>
+      <div class="bp-status ${isActive?'active':'planned'}">${isActive?'● ACTIVE':'○ PLANNED'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderEvoTrack(){
+  const path = ORGANISM.evolution_path || [];
+  const currentStage = ORGANISM.stage?.stage || '';
+  document.getElementById('evo-steps').innerHTML = path.map(step=>{
+    const isCurrent = step.stage === currentStage;
+    return `<div class="evo-step ${step.unlocked?'unlocked':''} ${isCurrent?'current':''}">
+      <span class="evo-emoji">${step.emoji}</span>
+      <span class="evo-label">${step.stage.toUpperCase()}</span>
+      ${step.unlocked ? '<span class="evo-check">✓</span>' : '<span class="evo-lock">○</span>'}
+    </div>`;
+  }).join('');
+}
+
+/* ── Render timeline ── */
+function renderTimeline(){
+  const el = document.getElementById('timeline-wrap');
+  if(!EPOCHS.length){
+    document.getElementById('timeline-empty').style.display='block';
+    el.style.display='none';
+    return;
+  }
+  el.innerHTML = [...EPOCHS].reverse().map(e=>{
+    const s = e.stage || {};
+    const stageColor = e.is_live?'var(--alive)':'var(--soul)';
+    const ts = new Date(e.timestamp);
+    const tsStr = ts.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+                + ' ' + ts.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    const wrStr = e.win_rate_overall!=null ? e.win_rate_overall.toFixed(1)+'%' : '—';
+    const stats = [
+      e.engine_cycle    ? {k:'Engine Cycle',   v:'#'+e.engine_cycle} : null,
+      e.win_rate_overall!=null ? {k:'Win Rate',v:wrStr} : null,
+      e.total_trades    ? {k:'Signals',        v:(e.total_trades).toLocaleString()} : null,
+      e.pattern_count   ? {k:'Patterns',       v:e.pattern_count} : null,
+      e.services_alive  ? {k:'Services',       v:e.services_alive} : null,
+      e.signal_memory_count ? {k:'Memories',   v:(e.signal_memory_count).toLocaleString()} : null,
+    ].filter(Boolean);
+
+    return `<div class="epoch-card ${e.is_live?'live':''}">
+      <div class="epoch-hdr">
+        <span class="epoch-num">EPOCH ${e.epoch}</span>
+        <span class="epoch-stage-chip" style="background:${stageColor}18;color:${stageColor};border:1px solid ${stageColor}33">
+          ${s.emoji||''} ${(s.stage||'').toUpperCase()}
+        </span>
+        ${e.is_live?'<span class="epoch-live-badge">● LIVE</span>':''}
+        <span class="epoch-ts">${tsStr}</span>
+      </div>
+      ${e.notes?`<div class="epoch-notes">${e.notes}</div>`:''}
+      ${stats.length?`<div class="epoch-stats">${stats.map(st=>`
+        <div class="epoch-stat"><span class="epoch-stat-key">${st.k} </span><span class="epoch-stat-val">${st.v}</span></div>
+      `).join('')}</div>`:''}
+      <div class="epoch-milestones">
+        ${(e.milestones||[]).map(m=>`
+          <div class="milestone-row">
+            <span class="milestone-icon">${m.icon}</span>
+            <span>${m.text}</span>
+          </div>`).join('')}
+      </div>
+      ${(e.capabilities||[]).length?`<div class="caps-row">
+        ${e.capabilities.map(c=>`<span class="cap-chip">${c.replace(/_/g,' ')}</span>`).join('')}
+      </div>`:''}
+      ${e.zip_file?`<div style="margin-top:8px;font-size:8px;color:var(--muted)">📦 ${e.zip_file}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ── Render memory page ── */
+function renderMemory(){
+  // Pattern table from latest epoch
+  const latest = EPOCHS[EPOCHS.length-1] || {};
+  const patterns = latest.learned_patterns || {};
+  const rows = Object.entries(patterns)
+    .filter(([,v])=>v.wr!=null)
+    .sort(([,a],[,b])=>(b.wr||0)-(a.wr||0));
+
+  document.getElementById('pattern-tbody').innerHTML = rows.map(([key, v])=>{
+    const wr  = v.wr || 0;
+    const col = wr>=70?'var(--alive)':wr>=50?'var(--gold)':'var(--blood)';
+    const bw  = Math.min(60,wr/100*60);
+    return `<tr>
+      <td style="color:var(--text)">${key}</td>
+      <td><div class="wr-bar" style="width:${bw}px;background:${col}"></div><span style="color:${col}">${wr.toFixed(1)}%</span></td>
+      <td style="color:var(--muted)">${(v.n||0).toLocaleString()}</td>
+      <td style="color:${v.w>1?'var(--alive)':v.w<0.8?'var(--blood)':'var(--text)'}">${(v.w||1).toFixed(3)}</td>
+    </tr>`;
+  }).join('');
+
+  // Memory stats
+  document.getElementById('memory-stats').innerHTML = `
+    <div class="compress-metric"><span class="compress-key">Signal memories</span><span class="compress-val">${(latest.signal_memory_count||2000).toLocaleString()}</span></div>
+    <div class="compress-metric"><span class="compress-key">Total patterns</span><span class="compress-val">${latest.pattern_count||29}</span></div>
+    <div class="compress-metric"><span class="compress-key">Overall win rate</span><span class="compress-val" style="color:${(latest.win_rate_overall||0)>=55?'var(--alive)':'var(--gold)'}">${(latest.win_rate_overall||46.1).toFixed(1)}%</span></div>
+    <div class="compress-metric"><span class="compress-key">Best pattern</span><span class="compress-val" style="color:var(--alive)">HOLD|golden|neutral 93.5%</span></div>
+    <div class="compress-metric"><span class="compress-key">Worst pattern</span><span class="compress-val" style="color:var(--blood)">ARC LONG|mid|oversold 9.1%</span></div>
+    <div class="compress-metric"><span class="compress-key">Last weight update</span><span class="compress-val">2026-03-04</span></div>
+  `;
+
+  // Signal outcomes (recent)
+  document.getElementById('signal-outcomes').innerHTML = `
+    <div style="font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--text);line-height:1.7;padding:8px">
+      The organism has resolved <strong style="color:var(--bright)">1,325 signals</strong> across 4 assets since birth.<br><br>
+      Its strongest pattern is <strong style="color:var(--alive)">HOLD in golden zones</strong> with 93.5% win rate across 184 samples — it has learned that patience near the golden ratio is almost always rewarded.<br><br>
+      Its weakest pattern is <strong style="color:var(--blood)">ARC LONG in oversold mid-arc</strong> at 9.1% — it has learned not to chase momentum in crowded zones.<br><br>
+      <strong style="color:var(--gold)">2,000 observations</strong> stored in signal_memory.json covering 9 hours of live market data. Each observation remembers: the price, what the organism thought, and whether it was right.
+    </div>
+  `;
+}
+
+/* ── Render compression page ── */
+function renderCompress(){
+  const mc = ORGANISM.memory_compression || {};
+  document.getElementById('compress-current').innerHTML = `
+    <div class="compress-metric"><span class="compress-key">Session epochs</span><span class="compress-val">${mc.total_epochs||2}</span></div>
+    <div class="compress-metric"><span class="compress-key">Estimated storage</span><span class="compress-val">${mc.estimated_mb||5} MB</span></div>
+    <div class="compress-metric"><span class="compress-key">Signal memories</span><span class="compress-val">~4 MB</span></div>
+    <div class="compress-metric"><span class="compress-key">Learned weights</span><span class="compress-val">~28 KB (29 patterns)</span></div>
+    <div class="compress-metric"><span class="compress-key">Engine logs</span><span class="compress-val">~5 MB (22,401 lines)</span></div>
+    <div class="compress-metric"><span class="compress-key">Executor logs</span><span class="compress-val">~3 MB (prunable)</span></div>
+    <div class="compress-metric"><span class="compress-key">Total current</span><span class="compress-val" style="color:var(--alive)">~15 MB — healthy</span></div>
+    <div class="compress-metric"><span class="compress-key">Status</span><span class="compress-val" style="color:var(--alive)">${mc.recommendation||'Growing normally'}</span></div>
+    <div style="margin-top:12px;padding:10px;background:rgba(0,255,157,.04);border:1px solid rgba(0,255,157,.15);border-radius:4px;font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--text);line-height:1.6">
+      At current growth rate (~15MB/session) the organism will need its first compression pass at ~50 sessions or ~500MB total. Estimated timeline: 6-8 months at current development velocity.
+    </div>
+  `;
+
+  // Growth projection canvas
+  const canvas = document.getElementById('growth-canvas');
+  const W = canvas.parentElement.clientWidth || 400;
+  const H = 120;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#06010f';
+  ctx.fillRect(0,0,W,H);
+
+  const months = ['Now','1m','2m','3m','6m','9m','12m'];
+  const rawMB  = [15, 35, 70, 120, 300, 550, 950];
+  const compMB = [15, 25, 40, 60,  130, 200, 280];
+  const maxV   = 950;
+  const pad    = {l:30,r:10,t:10,b:25};
+  const pH = H-pad.t-pad.b, pW = W-pad.l-pad.r;
+
+  // Grid lines
+  ctx.strokeStyle='rgba(180,100,255,.08)';ctx.lineWidth=0.5;
+  [0,25,50,75,100].forEach(pct=>{
+    const y = pad.t + pH*(1-pct/100);
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='rgba(90,64,112,.6)';ctx.font='7px IBM Plex Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(maxV*pct/100)+'MB',pad.l-3,y+3);
+  });
+
+  function drawLine(data, color, dash=[]){
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash(dash);ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x = pad.l + (i/(data.length-1))*pW;
+      const y = pad.t + pH*(1-v/maxV);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();ctx.setLineDash([]);
+  }
+
+  drawLine(rawMB,  'rgba(255,85,85,.7)', []);
+  drawLine(compMB, 'rgba(0,255,157,.7)', [3,3]);
+
+  // Labels
+  months.forEach((m,i)=>{
+    const x = pad.l + (i/(months.length-1))*pW;
+    ctx.fillStyle='rgba(90,64,112,.8)';ctx.font='7px IBM Plex Mono,monospace';ctx.textAlign='center';
+    ctx.fillText(m, x, H-4);
+  });
+  ctx.fillStyle='rgba(255,85,85,.8)';ctx.font='7px IBM Plex Mono,monospace';ctx.textAlign='left';
+  ctx.fillText('uncompressed', pad.l, pad.t+12);
+  ctx.fillStyle='rgba(0,255,157,.8)';
+  ctx.fillText('with compression', pad.l, pad.t+22);
+}
+
+/* ── Render all ── */
+function renderAll(){
+  renderOrganism();
+  renderTimeline();
+  if(currentPage==='memory')   renderMemory();
+  if(currentPage==='compress') renderCompress();
+}
+
+/* ── Boot ── */
+fetchData();
+// Refresh every 30s
+setInterval(fetchData, 30000);
+</script>
+</body>
+</html>

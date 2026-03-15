@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BURNCROW">
+<meta name="theme-color" content="#0a0505">
+<title>BURNCROW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root {
+  --void:   #04020a;
+  --deep:   #0a0505;
+  --dark:   #120808;
+  --well:   #1c0d08;
+  --wall:   #2a1510;
+  --rim:    #3d2018;
+  --muted:  #6b4035;
+  --text:   #c4a882;
+  --bright: #f0e0c0;
+  --ember:  #ff6b1a;
+  --crow:   #ff3300;
+  --flame:  #ffaa00;
+  --ash:    #8a6545;
+  --alive:  #00ff9d;
+  --blood:  #ff2244;
+  --warn:   #ffcc00;
+  --soul:   #cc66ff;
+  --win:    #38D870;
+  --loss:   #FF3C3C;
+  --r:      6px;
+  --tab-h:  64px;
+  --top-h:  56px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:var(--void); }
+body { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text); }
+
+/* AMBIENT BG */
+#ambient {
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.orb {
+  position:absolute; border-radius:50%; filter:blur(90px); opacity:0.05;
+  animation:drift linear infinite;
+}
+.o1 { width:600px;height:600px;background:#ff4400;top:-200px;left:-100px;animation-duration:55s; }
+.o2 { width:400px;height:400px;background:#ff8800;bottom:-100px;right:-100px;animation-duration:75s;animation-delay:-25s; }
+.o3 { width:250px;height:250px;background:#cc44ff;top:35%;left:45%;animation-duration:40s;animation-delay:-12s; }
+@keyframes drift {
+  0%   { transform:translate(0,0) rotate(0deg); }
+  33%  { transform:translate(50px,-40px) rotate(120deg); }
+  66%  { transform:translate(-40px,55px) rotate(240deg); }
+  100% { transform:translate(0,0) rotate(360deg); }
+}
+
+/* APP SHELL */
+#app { position:relative; z-index:1; display:flex; flex-direction:column; height:100vh; height:100dvh; }
+
+/* TOP BAR */
+.topbar {
+  height:var(--top-h); flex-shrink:0;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px;
+  background:linear-gradient(180deg, rgba(10,5,5,0.98) 0%, rgba(10,5,5,0.85) 100%);
+  border-bottom:1px solid rgba(255,107,26,0.12);
+  backdrop-filter:blur(16px);
+}
+.topbar-brand {
+  display:flex; align-items:center; gap:8px;
+}
+.topbar-logo {
+  height:38px; width:38px; object-fit:contain; flex-shrink:0;
+  filter:drop-shadow(0 0 8px rgba(255,107,26,0.5));
+}
+.topbar-logo-text {
+  font-family:'Cinzel',serif; font-size:14px; font-weight:700;
+  letter-spacing:3px; color:var(--ember); line-height:1;
+}
+.topbar-logo-sub {
+  font-size:7px; letter-spacing:2.5px; color:var(--muted);
+  text-transform:uppercase; margin-top:2px;
+}
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.conn-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--muted);
+  transition:background 0.4s; flex-shrink:0;
+}
+.conn-dot.live { background:var(--alive); box-shadow:0 0 6px var(--alive); animation:pulse 2s ease-in-out infinite; }
+.conn-dot.error { background:var(--blood); }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.topbar-price { font-size:10px; color:var(--ash); }
+.topbar-price strong { color:var(--flame); font-size:11px; }
+
+/* BURN THREAD */
+.burn-thread {
+  height:2px; flex-shrink:0; position:relative; overflow:hidden;
+  background:rgba(255,107,26,0.06);
+}
+.burn-thread::after {
+  content:''; position:absolute; top:0; left:-30%; width:30%; height:100%;
+  background:linear-gradient(90deg, transparent, rgba(255,140,0,0.9), rgba(255,60,0,0.6), transparent);
+  animation:fire-scan 3s linear infinite;
+}
+@keyframes fire-scan { to { left:130%; } }
+
+/* MAIN CONTENT */
+.main { flex:1; overflow:hidden; position:relative; }
+.page { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; }
+.page::-webkit-scrollbar { width:3px; }
+.page::-webkit-scrollbar-track { background:transparent; }
+.page::-webkit-scrollbar-thumb { background:rgba(255,107,26,0.2); border-radius:2px; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  height:var(--tab-h); flex-shrink:0;
+  display:flex; align-items:stretch;
+  background:rgba(10,5,5,0.97);
+  border-top:1px solid rgba(255,107,26,0.12);
+  backdrop-filter:blur(16px);
+  padding-bottom:env(safe-area-inset-bottom, 0);
+}
+.nav-btn {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; background:none; border:none; cursor:pointer; color:var(--muted);
+  transition:color 0.2s; position:relative; padding:0;
+}
+.nav-btn.active { color:var(--ember); }
+.nav-btn.active::before {
+  content:''; position:absolute; top:0; left:20%; right:20%;
+  height:2px; background:var(--ember);
+  border-radius:0 0 2px 2px;
+  box-shadow:0 0 8px var(--ember);
+}
+.nav-icon { font-size:18px; line-height:1; }
+.nav-label { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:1.5px; text-transform:uppercase; }
+
+/* CARDS */
+.card {
+  background:rgba(18,8,8,0.8); border:1px solid rgba(255,107,26,0.08);
+  border-radius:var(--r); overflow:hidden;
+}
+.card-head {
+  padding:10px 14px; border-bottom:1px solid rgba(255,107,26,0.06);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.card-title { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--ash); text-transform:uppercase; }
+.card-body { padding:12px 14px; }
+
+/* SIGNAL CARDS */
+.sig-row {
+  display:flex; align-items:center; gap:10px; padding:10px 14px;
+  border-bottom:1px solid rgba(255,107,26,0.04);
+}
+.sig-row:last-child { border-bottom:none; }
+.sig-sym { font-family:'Cinzel',serif; font-size:11px; font-weight:600; color:var(--bright); min-width:36px; }
+.sig-dir {
+  font-size:9px; letter-spacing:1px; font-weight:600; padding:3px 8px;
+  border-radius:3px; min-width:68px; text-align:center;
+}
+.sig-dir.long  { background:rgba(0,255,157,0.1); color:var(--alive); border:1px solid rgba(0,255,157,0.2); }
+.sig-dir.short { background:rgba(255,34,68,0.1);  color:var(--blood); border:1px solid rgba(255,34,68,0.2); }
+.sig-dir.hold  { background:rgba(255,204,0,0.08); color:var(--warn);  border:1px solid rgba(255,204,0,0.15); }
+.sig-dir.wait  { background:rgba(107,64,53,0.2);  color:var(--muted); border:1px solid rgba(107,64,53,0.2); }
+.sig-meta { flex:1; display:flex; flex-direction:column; gap:2px; }
+.sig-conf { font-size:9px; color:var(--ash); }
+.sig-conf strong { color:var(--flame); }
+.sig-rsi  { font-size:8px; color:var(--muted); }
+.sig-price { font-size:11px; color:var(--text); text-align:right; min-width:72px; }
+.sig-chg { font-size:9px; text-align:right; }
+.sig-chg.up   { color:var(--win); }
+.sig-chg.down { color:var(--loss); }
+
+/* SPARKLINE */
+.sparkline { flex-shrink:0; }
+
+/* MARKET GRID */
+.mkt-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px; }
+.mkt-card {
+  background:rgba(18,8,8,0.85); border:1px solid rgba(255,107,26,0.08);
+  border-radius:var(--r); padding:12px 12px 8px;
+  cursor:pointer; transition:border-color 0.2s;
+}
+.mkt-card.sel { border-color:rgba(255,107,26,0.35); }
+.mkt-sym { font-family:'Cinzel',serif; font-size:12px; font-weight:700; color:var(--bright); }
+.mkt-price { font-size:14px; font-weight:600; color:var(--ember); margin:4px 0 2px; }
+.mkt-chg { font-size:9px; }
+.mkt-chg.up { color:var(--win); }
+.mkt-chg.down { color:var(--loss); }
+
+/* CHART AREA */
+.chart-wrap { padding:0 12px 12px; }
+.chart-canvas-wrap {
+  background:rgba(12,6,6,0.9); border:1px solid rgba(255,107,26,0.08);
+  border-radius:var(--r); overflow:hidden; position:relative;
+}
+
+/* WALLET */
+.wallet-hero {
+  margin:12px; padding:20px;
+  background:linear-gradient(135deg, rgba(26,10,6,0.95), rgba(42,21,16,0.9));
+  border:1px solid rgba(255,107,26,0.15); border-radius:var(--r);
+  text-align:center;
+}
+.wallet-addr { font-size:9px; color:var(--muted); letter-spacing:1px; margin-bottom:6px; word-break:break-all; }
+.wallet-bal { font-family:'Cinzel',serif; font-size:28px; font-weight:700; color:var(--ember); margin:4px 0; }
+.wallet-usd { font-size:12px; color:var(--ash); }
+.wallet-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px; }
+.btn {
+  padding:12px; border-radius:var(--r); border:none; cursor:pointer;
+  font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:1.5px;
+  text-transform:uppercase; font-weight:600; transition:all 0.2s;
+}
+.btn-primary { background:var(--ember); color:#000; }
+.btn-primary:active { background:var(--crow); transform:scale(0.97); }
+.btn-secondary {
+  background:transparent; color:var(--ember);
+  border:1px solid rgba(255,107,26,0.3);
+}
+.btn-secondary:active { background:rgba(255,107,26,0.06); transform:scale(0.97); }
+.btn-danger { background:rgba(255,34,68,0.15); color:var(--blood); border:1px solid rgba(255,34,68,0.2); }
+.btn-full { grid-column:1/-1; }
+
+/* SEND FORM */
+.send-form { margin:0 12px 12px; padding:16px; background:rgba(18,8,8,0.85); border:1px solid rgba(255,107,26,0.1); border-radius:var(--r); }
+.form-label { font-size:8px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:5px; display:block; }
+.form-input {
+  width:100%; padding:10px 12px; background:rgba(4,2,10,0.8);
+  border:1px solid rgba(255,107,26,0.12); border-radius:4px;
+  color:var(--bright); font-family:'JetBrains Mono',monospace; font-size:12px;
+  outline:none; margin-bottom:10px;
+  transition:border-color 0.2s;
+}
+.form-input:focus { border-color:rgba(255,107,26,0.4); }
+.form-input::placeholder { color:var(--muted); }
+
+/* TX LIST */
+.tx-list { margin:0 12px; }
+.tx-row {
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid rgba(255,107,26,0.04);
+}
+.tx-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.tx-icon.out { background:rgba(255,34,68,0.1); border:1px solid rgba(255,34,68,0.15); }
+.tx-icon.in  { background:rgba(0,255,157,0.08); border:1px solid rgba(0,255,157,0.12); }
+.tx-detail { flex:1; min-width:0; }
+.tx-peer { font-size:10px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tx-time { font-size:8px; color:var(--muted); }
+.tx-amount { text-align:right; }
+.tx-amount.out { color:var(--blood); }
+.tx-amount.in  { color:var(--alive); }
+.tx-amount-val { font-size:11px; font-weight:600; }
+
+/* MESSAGES */
+.msg-list { padding:8px 12px; display:flex; flex-direction:column; gap:8px; }
+.msg-bubble {
+  max-width:80%; padding:8px 12px; border-radius:12px; font-size:11px; line-height:1.5;
+}
+.msg-bubble.out {
+  align-self:flex-end;
+  background:rgba(255,107,26,0.15); border:1px solid rgba(255,107,26,0.2); color:var(--bright);
+}
+.msg-bubble.in  {
+  align-self:flex-start;
+  background:rgba(18,8,8,0.95); border:1px solid rgba(255,107,26,0.08); color:var(--text);
+}
+.msg-from { font-size:8px; color:var(--muted); margin-bottom:3px; }
+.msg-time { font-size:7px; color:var(--muted); margin-top:3px; text-align:right; }
+
+/* PEERS */
+.peer-row {
+  display:flex; align-items:center; gap:12px; padding:10px 14px;
+  border-bottom:1px solid rgba(255,107,26,0.04);
+}
+.peer-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--ember); display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:14px; color:#000; font-weight:700; flex-shrink:0;
+}
+.peer-info { flex:1; min-width:0; }
+.peer-tag { font-size:11px; color:var(--bright); }
+.peer-addr { font-size:8px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+.peer-online { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.peer-online.on  { background:var(--alive); box-shadow:0 0 4px var(--alive); }
+.peer-online.off { background:var(--muted); }
+
+/* CROW MIND */
+.crow-chat { display:flex; flex-direction:column; height:100%; }
+.crow-messages { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.crow-messages::-webkit-scrollbar { width:3px; }
+.crow-messages::-webkit-scrollbar-thumb { background:rgba(255,107,26,0.2); }
+.crow-input-wrap {
+  padding:10px 12px; border-top:1px solid rgba(255,107,26,0.1);
+  display:flex; gap:8px; align-items:flex-end;
+  background:rgba(4,2,10,0.95);
+}
+.crow-textarea {
+  flex:1; background:rgba(18,8,8,0.9); border:1px solid rgba(255,107,26,0.15);
+  border-radius:8px; padding:10px 12px; color:var(--bright);
+  font-family:'JetBrains Mono',monospace; font-size:12px;
+  resize:none; outline:none; min-height:40px; max-height:120px;
+  line-height:1.5;
+}
+.crow-textarea:focus { border-color:rgba(255,107,26,0.4); }
+.crow-send {
+  width:40px; height:40px; border-radius:8px; border:none;
+  background:var(--ember); color:#000; font-size:16px;
+  cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  transition:background 0.2s;
+}
+.crow-send:active { background:var(--crow); }
+.crow-send:disabled { background:var(--muted); }
+.crow-bubble { padding:10px 12px; border-radius:10px; font-size:11px; line-height:1.6; }
+.crow-bubble.user { background:rgba(255,107,26,0.12); border:1px solid rgba(255,107,26,0.15); color:var(--bright); align-self:flex-end; max-width:85%; }
+.crow-bubble.ai   { background:rgba(18,8,8,0.9); border:1px solid rgba(255,107,26,0.07); color:var(--text); align-self:flex-start; max-width:90%; }
+.crow-typing { display:flex; gap:4px; align-items:center; padding:4px 0; }
+.dot { width:6px; height:6px; border-radius:50%; background:var(--ember); animation:blink 1.2s ease-in-out infinite; }
+.dot:nth-child(2) { animation-delay:0.3s; }
+.dot:nth-child(3) { animation-delay:0.6s; }
+@keyframes blink { 0%,80%,100%{opacity:0.2;} 40%{opacity:1;} }
+
+/* ORACLE OVERVIEW */
+.oracle-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px; }
+.oracle-stat {
+  background:rgba(18,8,8,0.85); border:1px solid rgba(255,107,26,0.08);
+  border-radius:var(--r); padding:12px;
+}
+.oracle-stat-label { font-size:8px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.oracle-stat-val { font-family:'Cinzel',serif; font-size:20px; font-weight:700; }
+.oracle-stat-val.green { color:var(--win); }
+.oracle-stat-val.ember { color:var(--ember); }
+.oracle-stat-val.soul  { color:var(--soul); }
+
+/* SECTION HEADER */
+.sec-head {
+  padding:14px 14px 6px;
+  font-family:'Cinzel',serif; font-size:9px; letter-spacing:2.5px;
+  color:var(--ash); text-transform:uppercase;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.sec-badge {
+  font-family:'JetBrains Mono',monospace; font-size:8px;
+  padding:2px 7px; border-radius:3px;
+  background:rgba(255,107,26,0.08); color:var(--ember);
+  border:1px solid rgba(255,107,26,0.12);
+}
+
+/* WR BAR */
+.wr-wrap { padding:0 14px 12px; }
+.wr-bar-bg { height:4px; background:rgba(255,107,26,0.08); border-radius:2px; overflow:hidden; }
+.wr-bar-fill { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--ember),var(--flame)); transition:width 0.8s ease; }
+.wr-labels { display:flex; justify-content:space-between; font-size:8px; color:var(--muted); margin-top:4px; }
+
+/* LOADING */
+.loading { display:flex; align-items:center; justify-content:center; padding:40px; gap:8px; color:var(--muted); font-size:10px; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:calc(var(--tab-h) + 12px); left:50%; transform:translateX(-50%);
+  background:rgba(26,10,6,0.97); border:1px solid rgba(255,107,26,0.3);
+  padding:10px 20px; border-radius:6px; font-size:11px; color:var(--ember);
+  z-index:1000; white-space:nowrap; pointer-events:none;
+  animation:toast-in 0.2s ease;
+}
+@keyframes toast-in { from{opacity:0;transform:translateX(-50%) translateY(8px);} }
+
+/* NETWORK PAGE */
+.net-header {
+  margin:12px; padding:14px;
+  background:rgba(18,8,8,0.85); border:1px solid rgba(255,107,26,0.1); border-radius:var(--r);
+}
+.net-node-id { font-size:10px; color:var(--text); }
+.net-node-id strong { color:var(--ember); }
+.net-network { font-size:9px; color:var(--muted); margin-top:3px; }
+
+/* MSG COMPOSE */
+.msg-compose {
+  margin:8px 12px; display:flex; gap:8px; align-items:center;
+  padding:10px; background:rgba(18,8,8,0.85); border:1px solid rgba(255,107,26,0.08); border-radius:var(--r);
+}
+.msg-compose input {
+  flex:1; background:none; border:none; outline:none;
+  color:var(--bright); font-family:'JetBrains Mono',monospace; font-size:11px;
+}
+.msg-compose input::placeholder { color:var(--muted); }
+
+/* PROFILE / BURNTAG */
+.burntag-card {
+  margin:12px; padding:20px; text-align:center;
+  background:linear-gradient(135deg,rgba(26,10,6,0.95),rgba(42,21,16,0.9));
+  border:1px solid rgba(255,107,26,0.15); border-radius:var(--r);
+}
+.burntag-avatar {
+  width:72px; height:72px; border-radius:50%;
+  overflow:hidden;
+  border:2px solid rgba(255,107,26,0.3);
+  margin:0 auto 10px; display:flex; align-items:center; justify-content:center;
+  background:#000;
+}
+.burntag-name { font-family:'Cinzel',serif; font-size:18px; color:var(--bright); font-weight:700; }
+.burntag-handle { font-size:10px; color:var(--ember); margin-top:2px; }
+.burntag-addr { font-size:8px; color:var(--muted); margin-top:8px; word-break:break-all; }
+
+/* UTIL */
+.pad-h { padding:0 12px; }
+.gap-8 { display:flex; flex-direction:column; gap:8px; }
+.mt-8  { margin-top:8px; }
+.empty { padding:30px; text-align:center; color:var(--muted); font-size:10px; }
+</style>
+</head>
+<body>
+<div id="ambient">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+<div id="app"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── CONFIG ───────────────────────────────────────────────────────
+// All requests route through burncrow_serve.py proxy → no CORS issues
+const NODE_API    = '/proxy/node';
+const ORACLE_API  = '/proxy/oracle';
+const OLLAMA_API  = '/proxy/ollama';
+const BINANCE_API = '/proxy/binance';
+const SYMBOLS    = ['BTC','ETH','SOL','XRP'];
+const WS_STREAMS = 'wss://stream.binance.com:9443/stream?streams=' +
+  SYMBOLS.map(s => `${s.toLowerCase()}usdt@ticker`).join('/');
+
+// ── UTILS ────────────────────────────────────────────────────────
+const fmt = (n, d=2) => n == null ? '—' : Number(n).toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtAddr = a => a ? `${a.slice(0,8)}...${a.slice(-6)}` : '—';
+const ago = ts => {
+  const d = Date.now() - ts; if(d<60000) return `${Math.floor(d/1000)}s ago`;
+  if(d<3600000) return `${Math.floor(d/60000)}m ago`;
+  return `${Math.floor(d/3600000)}h ago`;
+};
+
+// ── SPARKLINE ────────────────────────────────────────────────────
+function Sparkline({ data=[], width=60, height=28, color='#ff6b1a' }) {
+  const ref = useRef();
+  useEffect(() => {
+    const c = ref.current; if(!c||!data.length) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,width,height);
+    const mn = Math.min(...data), mx = Math.max(...data);
+    const range = mx - mn || 1;
+    const pts = data.map((v,i) => [i/(data.length-1)*width, height-(v-mn)/range*(height-4)-2]);
+    ctx.beginPath(); ctx.moveTo(...pts[0]);
+    pts.slice(1).forEach(p => ctx.lineTo(...p));
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.lineTo(width,height); ctx.lineTo(0,height); ctx.closePath();
+    ctx.fillStyle = color+'18'; ctx.fill();
+  }, [data]);
+  return <canvas ref={ref} width={width} height={height} className="sparkline" />;
+}
+
+// ── TOAST ────────────────────────────────────────────────────────
+function Toast({ msg }) {
+  if(!msg) return null;
+  return <div className="toast">{msg}</div>;
+}
+
+// ── PAGE: ORACLE ─────────────────────────────────────────────────
+function PageOracle({ prices, signals, wr }) {
+  const wins  = signals.filter(s=>s._result==='WIN').length;
+  const total = signals.filter(s=>s._result).length;
+  const localWR = total ? ((wins/total)*100).toFixed(1) : (wr||'—');
+
+  return (
+    <div className="page">
+      {/* Header stats */}
+      <div className="oracle-grid">
+        <div className="oracle-stat">
+          <div className="oracle-stat-label">Win Rate</div>
+          <div className="oracle-stat-val green">{localWR}%</div>
+        </div>
+        <div className="oracle-stat">
+          <div className="oracle-stat-label">Signals</div>
+          <div className="oracle-stat-val ember">{signals.length}</div>
+        </div>
+        <div className="oracle-stat">
+          <div className="oracle-stat-label">Cycles</div>
+          <div className="oracle-stat-val ember">{signals[0]?.cycle||'—'}</div>
+        </div>
+        <div className="oracle-stat">
+          <div className="oracle-stat-label">Model</div>
+          <div className="oracle-stat-val soul" style={{fontSize:'11px',marginTop:'4px'}}>mistral</div>
+        </div>
+      </div>
+
+      {/* WR bar */}
+      <div className="wr-wrap">
+        <div className="wr-bar-bg">
+          <div className="wr-bar-fill" style={{width:`${localWR}%`}}/>
+        </div>
+        <div className="wr-labels"><span>0%</span><span>WIN RATE</span><span>100%</span></div>
+      </div>
+
+      {/* Live signals */}
+      <div className="sec-head">
+        Live Signals
+        <span className="sec-badge">PORT 8800</span>
+      </div>
+      <div className="card" style={{margin:'0 12px 12px'}}>
+        {signals.length === 0 && <div className="loading"><span>⬡ waiting for oracle...</span></div>}
+        {signals.map(sig => {
+          const p = prices[sig.symbol];
+          const chg = p ? ((p.price - p.prevClose)/p.prevClose*100).toFixed(2) : null;
+          return (
+            <div className="sig-row" key={sig.symbol}>
+              <div className="sig-sym">{sig.symbol.replace('USDT','')}</div>
+              <div className={`sig-dir ${sig.dir?.toLowerCase().includes('long') ? 'long' : sig.dir?.toLowerCase().includes('short') ? 'short' : sig.dir?.toLowerCase()==='hold' ? 'hold' : 'wait'}`}>
+                {sig.dir || 'WAIT'}
+              </div>
+              <div className="sig-meta">
+                <div className="sig-conf">conf <strong>{sig.conf}%</strong></div>
+                <div className="sig-rsi">RSI {sig.rsi} · ARC {sig.arc}%</div>
+              </div>
+              {p && <Sparkline data={p.history||[]} />}
+              <div>
+                <div className="sig-price">${fmt(p?.price, p?.price > 100 ? 0 : 4)}</div>
+                {chg && <div className={`sig-chg ${chg>=0?'up':'down'}`}>{chg>=0?'+':''}{chg}%</div>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Oracle thought */}
+      {signals[0]?.thought && (
+        <>
+          <div className="sec-head">Oracle Thought</div>
+          <div className="card" style={{margin:'0 12px 16px'}}>
+            <div className="card-body" style={{fontSize:'10px',lineHeight:'1.7',color:'var(--ash)'}}>
+              {signals[0].thought}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── PAGE: MARKET ─────────────────────────────────────────────────
+function PageMarket({ prices }) {
+  const [sel, setSel] = useState('BTC');
+  const selP = prices[sel+'USDT'];
+
+  return (
+    <div className="page">
+      <div className="mkt-grid">
+        {SYMBOLS.map(s => {
+          const p = prices[s+'USDT'];
+          const chg = p ? ((p.price-p.prevClose)/p.prevClose*100).toFixed(2) : null;
+          return (
+            <div key={s} className={`mkt-card ${sel===s?'sel':''}`} onClick={()=>setSel(s)}>
+              <div className="mkt-sym">{s}</div>
+              <div className="mkt-price">${fmt(p?.price, p?.price>100?0:4)}</div>
+              {chg && <div className={`mkt-chg ${chg>=0?'up':'down'}`}>{chg>=0?'+':''}{chg}%</div>}
+              <Sparkline data={p?.history||[]} width={80} height={32} color={chg>=0?'#38D870':'#FF3C3C'}/>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Big chart for selected */}
+      {selP && (
+        <div className="chart-wrap">
+          <div className="sec-head">
+            {sel}/USDT · Live
+            <span className="sec-badge">BINANCE</span>
+          </div>
+          <div className="card">
+            <div className="card-head">
+              <span className="card-title">Price History (24h samples)</span>
+              <span style={{color:'var(--ember)',fontSize:'13px',fontWeight:600}}>${fmt(selP.price, selP.price>100?2:4)}</span>
+            </div>
+            <div style={{padding:'12px'}}>
+              <BigChart data={selP.history||[]} color={((selP.price-selP.prevClose)/selP.prevClose)>=0?'#38D870':'#FF3C3C'}/>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'0',borderTop:'1px solid rgba(255,107,26,0.07)'}}>
+              {[['24h High', selP.high],['24h Low',selP.low],['Volume',selP.vol]].map(([l,v])=>(
+                <div key={l} style={{padding:'10px',borderRight:'1px solid rgba(255,107,26,0.07)',textAlign:'center'}}>
+                  <div style={{fontSize:'8px',color:'var(--muted)',letterSpacing:'1px',textTransform:'uppercase'}}>{l}</div>
+                  <div style={{fontSize:'10px',color:'var(--text)',marginTop:'3px'}}>{v ? fmt(v,v>100?2:4) : '—'}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BigChart({ data=[], color='#ff6b1a' }) {
+  const ref = useRef();
+  useEffect(() => {
+    const c = ref.current; if(!c||!data.length) return;
+    const w=c.width, h=c.height;
+    const ctx=c.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+    const mn=Math.min(...data), mx=Math.max(...data), rng=mx-mn||1;
+    const x=i=>(i/(data.length-1))*w;
+    const y=v=>h-((v-mn)/rng*(h-12))-6;
+    const grad=ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,color+'55'); grad.addColorStop(1,'transparent');
+    ctx.beginPath(); ctx.moveTo(x(0),y(data[0]));
+    data.slice(1).forEach((_,i)=>ctx.lineTo(x(i+1),y(data[i+1])));
+    ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+  },[data,color]);
+  return <canvas ref={ref} width={window.innerWidth-48} height={140} style={{width:'100%',height:'140px',display:'block'}}/>;
+}
+
+// ── PAGE: WALLET ─────────────────────────────────────────────────
+function PageWallet({ wallet, txs, showToast }) {
+  const [view, setView] = useState('main'); // main | send
+  const [to, setTo]     = useState('');
+  const [amt, setAmt]   = useState('');
+  const [sending, setSending] = useState(false);
+
+  const doSend = async () => {
+    if(!to||!amt) return;
+    setSending(true);
+    try {
+      const r = await fetch(`${NODE_API}/send`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({to,amount:parseFloat(amt)})
+      });
+      const d = await r.json();
+      if(d.tx_hash || d.success) { showToast('✓ Transaction broadcast'); setView('main'); setTo(''); setAmt(''); }
+      else showToast('✗ ' + (d.error||'Send failed'));
+    } catch(e) { showToast('✗ Node offline'); }
+    setSending(false);
+  };
+
+  return (
+    <div className="page">
+      {view === 'main' && (
+        <>
+          <div className="wallet-hero">
+            <div className="wallet-addr">{wallet?.address || 'Connecting...'}</div>
+            <div className="wallet-bal">{fmt(wallet?.balance_eth || 0, 4)} <span style={{fontSize:'14px',color:'var(--ash)'}}>ETH</span></div>
+            <div className="wallet-usd">${fmt((wallet?.balance_eth||0) * (wallet?.eth_usd||2000))}</div>
+            {wallet?.burntag && <div style={{fontSize:'10px',color:'var(--ember)',marginTop:'8px'}}>@{wallet.burntag}</div>}
+          </div>
+          <div className="wallet-actions">
+            <button className="btn btn-primary" onClick={()=>setView('send')}>↑ SEND</button>
+            <button className="btn btn-secondary" onClick={()=>{ navigator.clipboard?.writeText(wallet?.address||''); showToast('Address copied'); }}>⊕ RECEIVE</button>
+          </div>
+
+          <div className="sec-head">
+            Transactions
+            <span className="sec-badge">{txs.length} TXS</span>
+          </div>
+          <div className="tx-list">
+            {txs.length===0 && <div className="empty">No transactions yet</div>}
+            {txs.map((tx,i) => {
+              const out = tx.from===wallet?.address;
+              return (
+                <div key={i} className="tx-row">
+                  <div className={`tx-icon ${out?'out':'in'}`}>{out?'↑':'↓'}</div>
+                  <div className="tx-detail">
+                    <div className="tx-peer">{fmtAddr(out?tx.to:tx.from)}</div>
+                    <div className="tx-time">{tx.ts ? ago(tx.ts) : '—'}</div>
+                  </div>
+                  <div className={`tx-amount ${out?'out':'in'}`}>
+                    <div className="tx-amount-val">{out?'-':'+'}Ξ{fmt(tx.amount,4)}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {view === 'send' && (
+        <>
+          <div className="sec-head">Send ETH</div>
+          <div className="send-form">
+            <label className="form-label">To Address</label>
+            <input className="form-input" placeholder="0x..." value={to} onChange={e=>setTo(e.target.value)}/>
+            <label className="form-label">Amount (ETH)</label>
+            <input className="form-input" placeholder="0.001" type="number" value={amt} onChange={e=>setAmt(e.target.value)}/>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px'}}>
+              <button className="btn btn-secondary" onClick={()=>setView('main')}>← BACK</button>
+              <button className="btn btn-primary" onClick={doSend} disabled={sending}>
+                {sending ? '...' : 'SEND ↑'}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── PAGE: NETWORK ────────────────────────────────────────────────
+function PageNetwork({ nodeInfo, peers, messages, wallet, showToast }) {
+  const [tab, setTab] = useState('peers'); // peers | msgs
+  const [msgText, setMsgText] = useState('');
+  const [selPeer, setSelPeer] = useState(null);
+  const msgEndRef = useRef();
+
+  useEffect(() => { msgEndRef.current?.scrollIntoView({behavior:'smooth'}); }, [messages]);
+
+  const sendMsg = async () => {
+    if(!msgText.trim()||!selPeer) return;
+    try {
+      await fetch(`${NODE_API}/send_message`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({to: selPeer.address||selPeer.node_id, message: msgText})
+      });
+      setMsgText('');
+    } catch(e) { showToast('✗ Node offline'); }
+  };
+
+  const myMsgs = messages.filter(m => !selPeer || m.peer_id===selPeer.node_id || m.from===selPeer.address);
+
+  return (
+    <div className="page">
+      <div className="net-header">
+        <div className="net-node-id">Node: <strong>{nodeInfo?.node_id || '—'}</strong></div>
+        <div className="net-network">Network: {nodeInfo?.network || 'Sepolia Testnet'} · API: {nodeInfo?.api_port || 9001}</div>
+        {nodeInfo?.address && <div style={{fontSize:'8px',color:'var(--muted)',marginTop:'4px'}}>{nodeInfo.address}</div>}
+      </div>
+
+      {/* Tab switcher */}
+      <div style={{display:'flex',margin:'0 12px 10px',gap:'6px'}}>
+        {['peers','msgs'].map(t=>(
+          <button key={t} onClick={()=>setTab(t)} style={{
+            flex:1, padding:'8px', border:'1px solid rgba(255,107,26,'+(tab===t?'0.3)':'0.1)')+')',
+            borderRadius:'4px', background:tab===t?'rgba(255,107,26,0.1)':'transparent',
+            color:tab===t?'var(--ember)':'var(--muted)',
+            fontFamily:'JetBrains Mono,monospace', fontSize:'9px', letterSpacing:'1.5px',
+            cursor:'pointer', textTransform:'uppercase'
+          }}>{t==='peers'?`Peers (${peers.length})`:'Messages'}</button>
+        ))}
+      </div>
+
+      {tab==='peers' && (
+        <div className="card" style={{margin:'0 12px'}}>
+          {peers.length===0 && <div className="empty">No peers discovered yet</div>}
+          {peers.map((p,i)=>(
+            <div key={i} className="peer-row" onClick={()=>{setSelPeer(p);setTab('msgs');}}>
+              <div className="peer-avatar">{(p.node_name||p.node_id||'?').slice(-2).toUpperCase()}</div>
+              <div className="peer-info">
+                <div className="peer-tag">{p.node_name||p.node_id||'Unknown'}</div>
+                <div className="peer-addr">{p.address||p.host}</div>
+              </div>
+              <div className={`peer-online ${p.online!==false?'on':'off'}`}/>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab==='msgs' && (
+        <div style={{display:'flex',flexDirection:'column',height:'calc(100% - 130px)'}}>
+          {selPeer && <div style={{padding:'4px 14px 0',fontSize:'9px',color:'var(--ember)'}}>→ {selPeer.node_name||selPeer.node_id}</div>}
+          <div style={{flex:1,overflowY:'auto',padding:'8px 12px',display:'flex',flexDirection:'column',gap:'6px'}}>
+            {myMsgs.length===0 && <div className="empty">No messages{selPeer?' with this peer':' yet'}</div>}
+            {myMsgs.map((m,i)=>{
+              const out = m.from===wallet?.address || m.outgoing;
+              return (
+                <div key={i} className={`msg-bubble ${out?'out':'in'}`}>
+                  {!out && <div className="msg-from">{m.from_name||fmtAddr(m.from)}</div>}
+                  {m.message||m.text}
+                  <div className="msg-time">{m.ts ? ago(m.ts) : ''}</div>
+                </div>
+              );
+            })}
+            <div ref={msgEndRef}/>
+          </div>
+          <div className="msg-compose">
+            <input
+              placeholder={selPeer ? `Message ${selPeer.node_name||'peer'}...` : 'Select a peer first...'}
+              value={msgText}
+              onChange={e=>setMsgText(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&sendMsg()}
+              disabled={!selPeer}
+            />
+            <button className="btn btn-primary" onClick={sendMsg} disabled={!selPeer||!msgText.trim()} style={{padding:'8px 12px'}}>↑</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── PAGE: CROW MIND ──────────────────────────────────────────────
+function PageCrow({ wallet, signals, prices }) {
+  const [msgs, setMsgs]   = useState([{
+    role:'ai',
+    text:`CROW MIND active. I am your sovereign oracle — aware of your wallet, signals, and market state. Ask me anything.`
+  }]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy]   = useState(false);
+  const [ollamaOK, setOllamaOK] = useState(null);
+  const endRef = useRef();
+
+  useEffect(()=>{ endRef.current?.scrollIntoView({behavior:'smooth'}); },[msgs]);
+
+  useEffect(()=>{
+    fetch(`${OLLAMA_API}/api/tags`,{signal:AbortSignal.timeout(3000)})
+      .then(()=>setOllamaOK(true)).catch(()=>setOllamaOK(false));
+  },[]);
+
+  const buildContext = () => {
+    const sigStr = signals.map(s=>`${s.symbol}: ${s.dir} conf=${s.conf}% RSI=${s.rsi}`).join(', ');
+    const priceStr = Object.entries(prices).map(([s,p])=>`${s}: $${fmt(p.price,2)}`).join(', ');
+    return `You are CROW MIND — a sovereign crypto oracle AI embedded in a local P2P node. Be concise and direct.
+
+USER WALLET: ${wallet?.address||'not connected'} | Balance: Ξ${fmt(wallet?.balance_eth||0,4)}
+SIGNALS: ${sigStr||'none'}
+LIVE PRICES: ${priceStr||'none'}
+NETWORK: Sepolia testnet | P2P node on port 9001`;
+  };
+
+  const send = async () => {
+    const text=input.trim(); if(!text||busy) return;
+    setInput(''); setBusy(true);
+    setMsgs(m=>[...m,{role:'user',text}]);
+
+    try {
+      if(ollamaOK) {
+        const r = await fetch(`${OLLAMA_API}/api/generate`,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            model:'burncrow-mistral:latest',
+            system: buildContext(),
+            prompt: text,
+            stream: false
+          })
+        });
+        const d = await r.json();
+        setMsgs(m=>[...m,{role:'ai',text: d.response||'No response from model.'}]);
+      } else {
+        // Fallback: local context-aware response
+        const sigSummary = signals.map(s=>`${s.symbol.replace('USDT','')}: ${s.dir} (${s.conf}%)`).join(' | ');
+        setMsgs(m=>[...m,{role:'ai',text:
+          `[Ollama offline — local oracle mode]\n\nCurrent signals: ${sigSummary||'none'}.\n\nStart Ollama with: ollama serve && ollama pull burncrow-mistral`
+        }]);
+      }
+    } catch(e) {
+      setMsgs(m=>[...m,{role:'ai',text:'Connection failed. Is Ollama running on port 11434?'}]);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="page" style={{display:'flex',flexDirection:'column',height:'100%'}}>
+      {/* Status bar */}
+      <div style={{padding:'8px 14px',display:'flex',alignItems:'center',gap:'6px',borderBottom:'1px solid rgba(255,107,26,0.07)'}}>
+        <div className={`conn-dot ${ollamaOK===true?'live':ollamaOK===false?'error':''}`}/>
+        <span style={{fontSize:'8px',color:'var(--muted)',letterSpacing:'1px'}}>
+          OLLAMA {ollamaOK===true?'CONNECTED':ollamaOK===false?'OFFLINE':'CHECKING...'}
+        </span>
+        {ollamaOK===false&&<span style={{fontSize:'8px',color:'var(--warn)',marginLeft:'4px'}}>→ run: ollama serve</span>}
+      </div>
+
+      <div className="crow-messages">
+        {msgs.map((m,i)=>(
+          <div key={i} className={`crow-bubble ${m.role==='user'?'user':'ai'}`} style={{whiteSpace:'pre-wrap'}}>
+            {m.text}
+          </div>
+        ))}
+        {busy && (
+          <div className="crow-bubble ai">
+            <div className="crow-typing"><div className="dot"/><div className="dot"/><div className="dot"/></div>
+          </div>
+        )}
+        <div ref={endRef}/>
+      </div>
+
+      <div className="crow-input-wrap">
+        <textarea
+          className="crow-textarea"
+          placeholder="Ask the oracle..."
+          value={input}
+          onChange={e=>setInput(e.target.value)}
+          onKeyDown={e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }}
+          rows={1}
+        />
+        <button className="crow-send" onClick={send} disabled={busy||!input.trim()}>↑</button>
+      </div>
+    </div>
+  );
+}
+
+// ── ROOT APP ─────────────────────────────────────────────────────
+function App() {
+  const [tab, setTab]       = useState('oracle');
+  const [prices, setPrices] = useState({});
+  const [signals, setSignals]  = useState([]);
+  const [wallet, setWallet]    = useState(null);
+  const [txs, setTxs]          = useState([]);
+  const [peers, setPeers]      = useState([]);
+  const [messages, setMessages]= useState([]);
+  const [nodeInfo, setNodeInfo]= useState(null);
+  const [wsLive, setWsLive]    = useState(false);
+  const [wr, setWr]            = useState('—');
+  const [toast, setToast]      = useState('');
+  const [btcPrice, setBtcPrice]= useState(null);
+  const [bank, setBank]        = useState(null);
+  const wsRef = useRef();
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(()=>setToast(''), 2800);
+  };
+
+  // Binance prices — all routed through burncrow_serve.py proxy (avoids geo-block + CORS)
+  useEffect(()=>{
+    let dead = false;
+    const poll = async () => {
+      if(dead) return;
+      try {
+        await Promise.all(SYMBOLS.map(async s => {
+          const r = await fetch(`${BINANCE_API}/api/v3/ticker/24hr?symbol=${s}USDT`,
+            {signal: AbortSignal.timeout(6000)});
+          if(!r.ok) throw new Error(r.status);
+          const d = await r.json();
+          const key = s+'USDT';
+          setPrices(prev => {
+            const hist = [...(prev[key]?.history||[]), parseFloat(d.lastPrice)].slice(-80);
+            return { ...prev, [key]: {
+              price:     parseFloat(d.lastPrice),
+              prevClose: parseFloat(d.prevClosePrice),
+              high:      parseFloat(d.highPrice),
+              low:       parseFloat(d.lowPrice),
+              vol:       parseFloat(d.volume),
+              history:   hist
+            }};
+          });
+          if(s==='BTC') setBtcPrice(parseFloat(d.lastPrice));
+        }));
+        setWsLive(true);
+      } catch(e) {
+        setWsLive(false);
+        console.warn('Binance poll failed:', e.message);
+      }
+    };
+    poll();
+    const id = setInterval(poll, 5000);
+    return ()=>{ dead=true; clearInterval(id); };
+  },[]);
+
+  // Poll oracle signals — brain uses /signals (plural)
+  useEffect(()=>{
+    const poll = async ()=>{
+      try {
+        // Try /signals first (correct endpoint), fallback to /signal
+        let d = null;
+        for(const ep of ['/signals', '/signal']) {
+          try {
+            const r = await fetch(`${ORACLE_API}${ep}`,{signal:AbortSignal.timeout(4000)});
+            if(r.ok) { d = await r.json(); break; }
+          } catch{}
+        }
+        if(!d) return;
+        // brain returns array or {signals:[...]} or single object
+        const arr = Array.isArray(d) ? d : d.signals ? d.signals : d.symbol ? [d] : [];
+        if(arr.length) setSignals(arr.slice(0,8));
+        // win rate from various shapes
+        const wrVal = d.win_rate || d.wr || (arr[0] && arr[0].win_rate);
+        if(wrVal) setWr(parseFloat(wrVal).toFixed(1));
+      } catch{}
+    };
+    poll();
+    const id = setInterval(poll, 12000);
+    return ()=>clearInterval(id);
+  },[]);
+
+  // Poll virtual bank (8802) for real portfolio + executor state
+  useEffect(()=>{
+    const poll = async ()=>{
+      try {
+        const r = await fetch('/proxy/bank/portfolio',{signal:AbortSignal.timeout(4000)});
+        if(r.ok) {
+          const d = await r.json();
+          setBank(d);
+        }
+      } catch{}
+    };
+    poll();
+    const id = setInterval(poll, 10000);
+    return ()=>clearInterval(id);
+  },[]);
+
+  // Poll P2P node
+  useEffect(()=>{
+    const poll = async ()=>{
+      try {
+        const [wR, pR, mR] = await Promise.allSettled([
+          fetch(`${NODE_API}/wallet`,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()),
+          fetch(`${NODE_API}/peers`, {signal:AbortSignal.timeout(3000)}).then(r=>r.json()),
+          fetch(`${NODE_API}/messages`,{signal:AbortSignal.timeout(3000)}).then(r=>r.json()),
+        ]);
+        if(wR.status==='fulfilled') {
+          const d=wR.value;
+          setWallet(d);
+          if(d.transactions) setTxs(d.transactions.slice(0,30));
+          if(d.node_id) setNodeInfo({node_id:d.node_id,address:d.address,network:d.network,api_port:d.api_port,node_name:d.node_name});
+        }
+        if(pR.status==='fulfilled') setPeers(pR.value?.peers||pR.value||[]);
+        if(mR.status==='fulfilled') setMessages(mR.value?.messages||mR.value||[]);
+      } catch{}
+    };
+    poll();
+    const id = setInterval(poll, 8000);
+    return ()=>clearInterval(id);
+  },[]);
+
+  const TABS = [
+    { id:'oracle',  icon:'◈', label:'Oracle' },
+    { id:'market',  icon:'◉', label:'Market' },
+    { id:'wallet',  icon:'◎', label:'Wallet' },
+    { id:'network', icon:'◈', label:'Network' },
+    { id:'crow',    icon:'✦', label:'Crow' },
+  ];
+
+  return (
+    <div id="app">
+      {/* Top bar */}
+      <div className="topbar">
+        <div className="topbar-brand">
+          <img src="burncrow_logo.png" className="topbar-logo" alt="BURNCROW"
+               onError={e=>{e.target.style.display='none';}} />
+          <div>
+            <div className="topbar-logo-text">BURNCROW</div>
+            <div className="topbar-logo-sub">Predictive Markets</div>
+          </div>
+        </div>
+        <div className="topbar-right">
+          {btcPrice && <div className="topbar-price">BTC <strong>${fmt(btcPrice,0)}</strong></div>}
+          <div className={`conn-dot ${wsLive?'live':'error'}`} title={wsLive?'Binance live':'Disconnected'}/>
+        </div>
+      </div>
+      <div className="burn-thread"/>
+
+      {/* Pages */}
+      <div className="main">
+        {tab==='oracle'  && <PageOracle  prices={prices} signals={signals} wr={wr} bank={bank}/>}
+        {tab==='market'  && <PageMarket  prices={prices}/>}
+        {tab==='wallet'  && <PageWallet  wallet={wallet} txs={txs} showToast={showToast}/>}
+        {tab==='network' && <PageNetwork nodeInfo={nodeInfo} peers={peers} messages={messages} wallet={wallet} showToast={showToast}/>}
+        {tab==='crow'    && <PageCrow    wallet={wallet} signals={signals} prices={prices}/>}
+      </div>
+
+      {/* Bottom nav */}
+      <nav className="bottom-nav">
+        {TABS.map(t=>(
+          <button key={t.id} className={`nav-btn ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>
+            <span className="nav-icon">{t.icon}</span>
+            <span className="nav-label">{t.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {toast && <Toast msg={toast}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BURNCROW DIGESTOR v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Rajdhani:wght@300;400;600;700&display=swap');
+:root{--void:#020304;--ash:#0c0e10;--plate:#111416;--ember:#ff4500;--magma:#ff7300;--acid:#b4ff00;--ice:#00e5ff;--gold:#c8a84b;--bone:#ccc8bc;--danger:#ff1a1a;--ok:#00cc66;--fossil:#cc44ff;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--void);color:var(--bone);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.1) 3px,rgba(0,0,0,.1) 4px);pointer-events:none;z-index:9000;}
+.shell{display:grid;grid-template-columns:295px 1fr;grid-template-rows:58px 1fr;height:100vh;grid-template-areas:"tb tb" "gut main";}
+.topbar{grid-area:tb;background:var(--ash);border-bottom:1px solid var(--ember);display:flex;align-items:center;gap:13px;padding:0 17px;flex-wrap:wrap;}
+.tbt{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.2em;color:var(--ember);flex-shrink:0;}
+.tbb{font-family:'Share Tech Mono',monospace;font-size:.61rem;letter-spacing:.15em;padding:3px 9px;border:1px solid currentColor;flex-shrink:0;}
+.tbb.live{color:var(--acid);animation:pg 1.2s ease infinite;}.tbb.warn{color:var(--danger);animation:bk .7s step-end infinite;}.tbb.wait{color:var(--gold);}
+@keyframes pg{0%,100%{opacity:1}50%{opacity:.4}}@keyframes bk{0%,100%{opacity:1}50%{opacity:0}}
+.ds{margin-left:auto;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.dt{width:125px;height:7px;background:rgba(255,255,255,.06);position:relative;}
+.df{position:absolute;left:0;top:0;height:100%;transition:width 1.5s ease;}
+#dfree{font-family:'Share Tech Mono',monospace;font-size:.68rem;white-space:nowrap;}
+.gut-panel{grid-area:gut;background:var(--ash);border-right:1px solid rgba(255,69,0,.2);display:flex;flex-direction:column;overflow:hidden;}
+.glbl{padding:9px 12px 7px;font-family:'Share Tech Mono',monospace;font-size:.59rem;letter-spacing:.2em;color:var(--gold);opacity:.7;border-bottom:1px solid rgba(201,168,75,.1);flex-shrink:0;}
+#tract{width:100%;height:290px;display:block;flex-shrink:0;}
+.gst{padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-top:1px solid rgba(255,69,0,.1);border-bottom:1px solid rgba(255,69,0,.1);flex-shrink:0;}
+.gs{font-family:'Share Tech Mono',monospace;font-size:.68rem;}.gs span{font-size:.92rem;}
+.gs.freed span{color:var(--acid)}.gs.fossils span{color:var(--fossil)}.gs.waste span{color:var(--danger)}.gs.crops span{color:var(--gold)}
+#qlist{flex:1;overflow-y:auto;padding:5px 7px;}
+.qi{display:flex;align-items:center;gap:7px;padding:4px 5px;margin-bottom:2px;font-family:'Share Tech Mono',monospace;font-size:.61rem;border-left:2px solid transparent;transition:all .3s;}
+.qi.active{border-left-color:var(--ember);background:rgba(255,69,0,.06);color:var(--bone);}.qi.done{border-left-color:var(--acid);color:var(--acid);opacity:.4;text-decoration:line-through;}.qi.fdone{border-left-color:var(--fossil);color:var(--fossil);opacity:.6;}.qi.queued{color:rgba(204,200,188,.35);opacity:.6;}
+.qd{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.qi.active .qd{background:var(--ember);box-shadow:0 0 5px var(--ember);}.qi.done .qd{background:var(--acid)}.qi.fdone .qd{background:var(--fossil)}.qi.queued .qd{background:rgba(255,255,255,.12);}
+.main-panel{grid-area:main;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
+.slbl{font-family:'Share Tech Mono',monospace;font-size:.59rem;letter-spacing:.2em;color:var(--gold);opacity:.7;border-left:2px solid var(--ember);padding-left:9px;margin-bottom:7px;}
+.fbox{background:var(--plate);border:1px solid rgba(255,69,0,.15);}
+.fhead{padding:7px 11px;font-family:'Share Tech Mono',monospace;font-size:.61rem;letter-spacing:.14em;color:var(--ember);border-bottom:1px solid rgba(255,69,0,.1);display:flex;align-items:center;gap:7px;}
+.fdot{width:6px;height:6px;border-radius:50%;background:var(--acid);animation:pg 1.2s ease infinite;}
+#feed{height:150px;overflow-y:auto;padding:5px 11px;font-family:'Share Tech Mono',monospace;font-size:.66rem;line-height:1.85;}
+.fl{display:flex;gap:9px;}.ft{color:rgba(255,255,255,.18);flex-shrink:0;}
+.fm.ok{color:var(--ok)}.fm.warn{color:var(--magma)}.fm.danger{color:var(--danger)}.fm.info{color:var(--ice)}.fm.eat{color:var(--ember)}.fm.compost{color:var(--acid)}.fm.fossil{color:var(--fossil)}.fm.crop{color:var(--gold)}
+#waitState{background:var(--plate);border:1px solid rgba(201,168,75,.3);padding:26px;text-align:center;display:none;}
+#waitState.show{display:block;}
+.wt{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.2em;color:var(--gold);margin-bottom:13px;}
+.wb{font-family:'Share Tech Mono',monospace;font-size:.7rem;line-height:2;color:rgba(204,200,188,.7);margin-bottom:16px;}
+.wc{background:rgba(0,0,0,.5);border:1px solid rgba(201,168,75,.2);padding:12px 15px;font-family:'Share Tech Mono',monospace;font-size:.73rem;color:var(--acid);text-align:left;line-height:1.8;white-space:pre-wrap;margin-top:10px;}
+.cbtn{margin-top:8px;background:none;border:1px solid var(--acid);color:var(--acid);font-family:'Share Tech Mono',monospace;font-size:.63rem;padding:5px 15px;cursor:pointer;letter-spacing:.1em;}
+.cbtn:hover{background:rgba(180,255,0,.1);}
+#wrows{display:flex;flex-direction:column;gap:7px;}
+.wr{background:var(--plate);border:1px solid rgba(255,69,0,.1);padding:8px 12px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;position:relative;overflow:hidden;transition:border-color .3s;}
+.wr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;transition:background .3s;}
+.wr.queued::before{background:rgba(255,255,255,.08)}.wr.eating::before{background:var(--danger);animation:pr .6s ease infinite}.wr.digesting::before{background:var(--magma)}.wr.composted::before{background:var(--acid)}.wr.fossil::before{background:var(--fossil)}
+@keyframes pr{0%,100%{opacity:1}50%{opacity:.3}}
+.wn{font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--bone);}
+.wn small{display:block;font-size:.56rem;opacity:.38;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;}
+.wsz{font-family:'Bebas Neue',sans-serif;font-size:1rem;text-align:right;white-space:nowrap;}
+.wr.queued .wsz{color:rgba(204,200,188,.25)}.wr.eating .wsz{color:var(--danger)}.wr.digesting .wsz{color:var(--magma)}.wr.composted .wsz{color:var(--acid)}.wr.fossil .wsz{color:var(--fossil)}
+.wbadge{font-family:'Share Tech Mono',monospace;font-size:.56rem;padding:2px 6px;border:1px solid currentColor;white-space:nowrap;letter-spacing:.1em;}
+.wr.queued .wbadge{color:rgba(255,255,255,.18)}.wr.eating .wbadge{color:var(--danger);animation:bk .8s step-end infinite}.wr.digesting .wbadge{color:var(--magma)}.wr.composted .wbadge{color:var(--acid)}.wr.fossil .wbadge{color:var(--fossil)}
+.wbar{grid-column:1/-1;height:2px;background:rgba(255,255,255,.04);position:relative;}
+.wbf{height:100%;position:absolute;left:0;top:0;transition:width .4s ease;}
+.wr.eating .wbf{background:var(--danger);box-shadow:0 0 4px var(--danger)}.wr.digesting .wbf{background:var(--magma)}.wr.composted .wbf{background:var(--acid);box-shadow:0 0 4px var(--acid)}.wr.fossil .wbf{background:var(--fossil)}
+#cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;}
+.crop{background:var(--plate);border:1px solid rgba(180,255,0,.08);padding:8px 6px;text-align:center;opacity:0;transform:translateY(7px);transition:all .5s ease;}
+.crop.fc{border-color:rgba(204,68,255,.22);}.crop.grown{opacity:1;transform:translateY(0);}
+.ci{font-size:1.3rem}.cn{font-family:'Share Tech Mono',monospace;font-size:.51rem;color:var(--acid);margin-top:3px;letter-spacing:.07em}.crop.fc .cn{color:var(--fossil)}.cv{font-family:'Bebas Neue',sans-serif;font-size:.82rem;color:var(--gold);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="tbt">◈ BURNCROW DIGESTOR v2</div>
+    <div class="tbb wait" id="tb1">AWAITING REAL DATA...</div>
+    <div class="tbb warn" id="tb2" style="display:none">⚠ DRIVE CRITICAL</div>
+    <div class="ds">
+      <span style="font-family:'Share Tech Mono',monospace;font-size:.61rem;color:var(--bone);opacity:.35">C:\</span>
+      <div class="dt"><div class="df" id="dfilll" style="width:0%;background:linear-gradient(90deg,var(--ember),var(--danger));box-shadow:0 0 8px var(--danger)"></div></div>
+      <div id="dfree" style="color:var(--bone);opacity:.35">—</div>
+    </div>
+  </div>
+
+  <div class="gut-panel">
+    <div class="glbl">⬡ DIGESTIVE TRACT — REAL HOST DATA</div>
+    <canvas id="tract"></canvas>
+    <div class="gst">
+      <div class="gs freed">Freed: <span id="gsF">0</span>GB</div>
+      <div class="gs crops">Crops: <span id="gsC">0</span></div>
+      <div class="gs fossils">Fossils: <span id="gsFo">0</span></div>
+      <div class="gs waste">Waste: <span id="gsW">?</span>GB</div>
+    </div>
+    <div id="qlist"></div>
+  </div>
+
+  <div class="main-panel">
+    <div id="waitState" class="show">
+      <div class="wt">FEED THE ORACLE</div>
+      <div class="wb">The digestor is waiting for real machine data.<br>Run the scanner in PowerShell as Administrator.<br>It saves disk_scan.json to your oracle folder.<br>The digestor detects it automatically and starts.</div>
+      <div class="wc" id="wcmd">Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+& "$env:USERPROFILE\Desktop\burncrow_scan.ps1"</div>
+      <button class="cbtn" onclick="cpCmd()">COPY COMMAND</button>
+    </div>
+    <div id="liveSec" style="display:none">
+      <div class="slbl">LIVE DIGESTION FEED — REAL HOST DATA</div>
+      <div class="fbox">
+        <div class="fhead"><div class="fdot"></div>AUTO-METABOLISM ACTIVE — NO INPUT REQUIRED</div>
+        <div id="feed"></div>
+      </div>
+    </div>
+    <div id="wasteSec" style="display:none">
+      <div class="slbl" id="wlbl">WASTE ITEMS</div>
+      <div id="wrows"></div>
+    </div>
+    <div id="cropSec" style="display:none">
+      <div class="slbl">COMPOST OUTPUT — GROWN FROM REAL WASTE</div>
+      <div id="cgrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tract=document.getElementById('tract'),tc=tract.getContext('2d');
+let tW,tH,tTime=0,tParts=[];
+const SEGS=[{name:'INTAKE',y:0,c:'#ff4500'},{name:'STOMACH',y:.2,c:'#ff7300'},{name:'GUT',y:.42,c:'#c8a84b'},{name:'COLON',y:.65,c:'#556655'},{name:'COMPOST',y:.82,c:'#b4ff00'}];
+function rzT(){tW=tract.offsetWidth||293;tH=290;tract.width=tW;tract.height=tH;}
+function spawnP(w){tParts.push({x:tW*.5+(Math.random()-.5)*15,y:5,vy:.7+Math.random()*.5,vx:(Math.random()-.5)*.4,sz:2.5+Math.random()*2.5,w,a:1});}
+function drawTract(){
+  tc.clearRect(0,0,tW,tH);tc.fillStyle='#020304';tc.fillRect(0,0,tW,tH);
+  const cx=tW*.5,pw=33;
+  SEGS.forEach((s,i)=>{
+    const y1=s.y*tH,y2=i<SEGS.length-1?SEGS[i+1].y*tH:tH;
+    const g=tc.createLinearGradient(cx-pw,0,cx+pw,0);
+    g.addColorStop(0,'rgba(0,0,0,.8)');g.addColorStop(.35,s.c+'26');g.addColorStop(.65,s.c+'26');g.addColorStop(1,'rgba(0,0,0,.8)');
+    tc.fillStyle=g;tc.fillRect(cx-pw,y1,pw*2,y2-y1);
+    tc.strokeStyle=s.c+'3a';tc.lineWidth=1;tc.strokeRect(cx-pw,y1,pw*2,y2-y1);
+    tc.fillStyle=s.c+'75';tc.font='7px "Share Tech Mono"';tc.textAlign='left';tc.fillText(s.name,cx+pw+5,y1+11);
+  });
+  const wp=tTime*.04;tc.strokeStyle='rgba(255,115,0,.16)';tc.lineWidth=1.5;tc.beginPath();
+  for(let y=0;y<tH;y+=2){const wx=Math.sin(y*.06+wp)*7;y===0?tc.moveTo(cx+wx,y):tc.lineTo(cx+wx,y);}tc.stroke();
+  tParts=tParts.filter(p=>p.y<tH);
+  tParts.forEach(p=>{
+    p.y+=p.vy;p.x+=p.vx;const pr=p.y/tH;
+    const r=Math.round(255*(1-pr*.4)),g2=Math.round(pr>.55?255*((pr-.55)/.45):0);
+    tc.globalAlpha=Math.min(1,(1-pr)*1.5)*.8;tc.fillStyle=`rgb(${r},${g2},0)`;
+    tc.beginPath();tc.arc(p.x,p.y,p.sz*(1-pr*.25),0,Math.PI*2);tc.fill();tc.globalAlpha=1;
+  });
+  const ca=.1+Math.sin(tTime*.05)*.04,cg=tc.createRadialGradient(cx,tH-17,3,cx,tH-17,50);
+  cg.addColorStop(0,`rgba(180,255,0,${ca*2})`);cg.addColorStop(1,'transparent');tc.fillStyle=cg;tc.fillRect(0,tH-52,tW,52);
+  tTime++;
+}
+
+function flog(msg,cls='info'){
+  const f=document.getElementById('feed'),t=new Date();
+  const ts=`${t.getHours().toString().padStart(2,'0')}:${t.getMinutes().toString().padStart(2,'0')}:${t.getSeconds().toString().padStart(2,'0')}`;
+  const d=document.createElement('div');d.className='fl';
+  d.innerHTML=`<span class="ft">${ts}</span><span class="fm ${cls}">${msg}</span>`;
+  f.appendChild(d);f.scrollTop=f.scrollHeight;
+  while(f.children.length>100)f.removeChild(f.firstChild);
+}
+
+let scanData=null,dItems=[],dIdx=0,dPhase=0,pTimer=0,totFreed=0,totCrops=0;
+const PDUR=[90,150,80,120];
+
+function classify(item){
+  const l=(item.label||item.path||'').toLowerCase(),sz=item.size_gb||0;
+  if(l.includes('fossil')||l.includes('workspacestorage')||l.includes('history'))return'fossil';
+  if(sz<0.05)return'skip';
+  return'waste';
+}
+
+function buildItems(data){
+  const items=[];
+  (data.wsl_vhdx||[]).forEach(v=>items.push({id:'vhdx',name:'WSL2 Virtual Disk',path:v.path,size_gb:v.size_gb,label:'wsl vhdx',type:classify({label:'wsl',size_gb:v.size_gb}),cmd:'Right-click shrink_wsl.bat on Desktop → Run as Admin',compost:`Compact returns ~${Math.round(v.size_gb*.4)}GB — Linux files untouched`,crop:{icon:'🪨',name:'Bedrock',val:`~${Math.round(v.size_gb*.4)}GB`}}));
+  (data.temp_files||[]).forEach(t=>{if(t.size_gb>0.05)items.push({id:'tmp_'+t.label.replace(/\W/g,'_'),name:t.label,path:t.path,size_gb:t.size_gb,label:t.label,type:classify(t),cmd:`Remove-Item "${t.path}\\*" -Recurse -Force`,compost:`${t.label} cleared — auto-rebuilds`,crop:{icon:'💨',name:t.label.split(' ')[0],val:`${t.size_gb.toFixed(2)}GB`}});});
+  (data.npm_modules||[]).forEach(n=>items.push({id:'npm_'+Math.random().toString(36).substr(2,4),name:'node_modules',path:n.path,size_gb:n.size_gb,label:'node_modules',type:'waste',cmd:`Remove-Item "${n.path}" -Recurse -Force`,compost:'Dead forest cleared. npm install restores it.',crop:{icon:'🌲',name:'Mulch',val:`${n.size_gb.toFixed(2)}GB`}}));
+  (data.ollama||[]).forEach(o=>items.push({id:'ollama',name:'Ollama Model Cache',path:o.path,size_gb:o.size_gb,label:'ollama',type:'waste',cmd:'ollama list  # then: ollama rm <unused-model>',compost:'Unused weights composted. Keep burncrow-mistral + llama3.2',crop:{icon:'🧠',name:'Neural Soil',val:`~${Math.round(o.size_gb*.5)}GB`}}));
+  (data.cursor_cache||[]).forEach(c=>{if(c.size_gb>0.01)items.push({id:'cur_'+Math.random().toString(36).substr(2,4),name:c.label,path:c.path,size_gb:c.size_gb,label:c.label+(c.is_fossil?' fossil':''),type:c.is_fossil?'fossil':'waste',cmd:c.is_fossil?`xcopy "${c.path}" "D:\\BurnCrow_Fossils\\" /E /I /Y`:`Remove-Item "${c.path}\\*" -Recurse -Force`,compost:c.is_fossil?'AI thought fossil archived — preserved not deleted':'Cache cleared, rebuilds automatically',crop:c.is_fossil?{icon:'🦴',name:'AI Fossil',val:`${c.size_gb.toFixed(2)}GB`}:{icon:'✨',name:'Clear',val:`${c.size_gb.toFixed(2)}GB`}});});
+  items.sort((a,b)=>{if(a.type==='fossil'&&b.type!=='fossil')return 1;if(b.type==='fossil'&&a.type!=='fossil')return-1;return b.size_gb-a.size_gb;});
+  return items;
+}
+
+function renderRows(items){
+  const wr=document.getElementById('wrows'),cg=document.getElementById('cgrid'),ql=document.getElementById('qlist');
+  wr.innerHTML='';cg.innerHTML='';ql.innerHTML='';
+  const tw=items.filter(i=>i.type!=='fossil').reduce((s,i)=>s+i.size_gb,0);
+  document.getElementById('wlbl').textContent=`${items.length} ITEMS IDENTIFIED — ~${tw.toFixed(1)}GB RECLAIMABLE`;
+  document.getElementById('gsW').textContent=tw.toFixed(1);
+  items.forEach(item=>{
+    const cls=item.type==='fossil'?'fossil':'queued',szStr=item.size_gb>=1?item.size_gb.toFixed(1)+'GB':Math.round(item.size_gb*1024)+'MB';
+    const d=document.createElement('div');d.className=`wr ${cls}`;d.id=`wr_${item.id}`;
+    d.innerHTML=`<div class="wn">${item.name}<small>${item.path}</small></div><div class="wsz">${szStr}</div><div class="wbadge">${item.type==='fossil'?'FOSSIL':'QUEUED'}</div><div class="wbar"><div class="wbf" id="wbf_${item.id}" style="width:0%"></div></div>`;
+    wr.appendChild(d);
+    const qi=document.createElement('div');qi.className=`qi ${item.type==='fossil'?'fdone':'queued'}`;qi.id=`qi_${item.id}`;
+    qi.innerHTML=`<div class="qd"></div><span>${item.name.length>25?item.name.substr(0,25)+'…':item.name}</span>`;ql.appendChild(qi);
+    const cr=document.createElement('div');cr.className=`crop${item.type==='fossil'?' fc':''}`;cr.id=`crp_${item.id}`;
+    cr.innerHTML=`<div class="ci">${item.crop.icon}</div><div class="cn">${item.crop.name}</div><div class="cv">${item.crop.val}</div>`;cg.appendChild(cr);
+  });
+}
+
+function tickD(){
+  if(!dItems.length)return;
+  while(dIdx<dItems.length&&dItems[dIdx].type==='fossil')dIdx++;
+  if(dIdx>=dItems.length){
+    dIdx=0;
+    dItems.forEach(item=>{if(item.type!=='fossil'){
+      const e=document.getElementById(`wr_${item.id}`);if(e){e.className='wr queued';e.querySelector('.wbadge').textContent='QUEUED';}
+      const b=document.getElementById(`wbf_${item.id}`);if(b)b.style.width='0%';
+      const q=document.getElementById(`qi_${item.id}`);if(q)q.className='qi queued';
+    }});
+    flog('◈ Full cycle complete — restarting','compost');return;
+  }
+  const item=dItems[dIdx],el=document.getElementById(`wr_${item.id}`),wbf=document.getElementById(`wbf_${item.id}`),qi=document.getElementById(`qi_${item.id}`),crp=document.getElementById(`crp_${item.id}`);
+  pTimer++;
+  if(dPhase===0){
+    if(pTimer===1){if(el){el.className='wr eating';el.querySelector('.wbadge').textContent='EATING';}if(qi)qi.className='qi active';flog(`◈ Consuming: ${item.name} (${item.size_gb.toFixed(2)}GB)`,'eat');flog(`  ${item.path}`,'info');}
+    if(pTimer%5===0)spawnP(true);if(wbf)wbf.style.width=(pTimer/PDUR[0]*40)+'%';
+    if(pTimer>=PDUR[0]){pTimer=0;dPhase=1;}
+  } else if(dPhase===1){
+    if(pTimer===1){if(el){el.className='wr digesting';el.querySelector('.wbadge').textContent='DIGESTING';}flog(`  Classifying: ${item.type.toUpperCase()} — ${item.size_gb.toFixed(2)}GB`,'info');}
+    if(pTimer%8===0)spawnP(false);if(wbf)wbf.style.width=(40+pTimer/PDUR[1]*50)+'%';
+    if(pTimer===Math.floor(PDUR[1]/2))flog(`  Decision: ${item.type==='waste'?'COMPOST IT':'ARCHIVE AS FOSSIL'}`,item.type==='waste'?'eat':'fossil');
+    if(pTimer>=PDUR[1]){pTimer=0;dPhase=2;}
+  } else if(dPhase===2){
+    if(pTimer===1){
+      if(el){el.className='wr composted';el.querySelector('.wbadge').textContent='COMPOSTED';}
+      if(qi)qi.className='qi done';if(crp)crp.classList.add('grown');if(wbf)wbf.style.width='100%';
+      flog(`♻ ${item.compost}`,'compost');flog(`▶ Reclaim: ${item.cmd.split('\n')[0]}`,'warn');
+      totFreed+=item.size_gb;totCrops++;
+      document.getElementById('gsF').textContent=totFreed.toFixed(1);document.getElementById('gsC').textContent=totCrops;
+      if(scanData){
+        const nf=scanData.drive_free+totFreed,np=Math.max(1,(scanData.drive_total-nf)/scanData.drive_total*100);
+        document.getElementById('dfilll').style.width=np+'%';
+        document.getElementById('dfree').textContent=nf.toFixed(1)+'GB FREE';
+        document.getElementById('dfree').style.color=nf>50?'var(--acid)':nf>10?'var(--magma)':'var(--danger)';
+      }
+    }
+    if(pTimer>=PDUR[2]){pTimer=0;dPhase=3;}
+  } else if(dPhase===3){if(pTimer>=PDUR[3]){pTimer=0;dPhase=0;dIdx++;}}
+}
+
+let loaded=false;
+async function tryLoad(){
+  if(loaded)return;
+  try{
+    const r=await fetch('./disk_scan.json?t='+Date.now());if(!r.ok)throw 0;
+    const data=await r.json();if(!data.drive_total&&!data.drive_free)throw 0;
+    loaded=true;scanData=data;onLoad(data);
+  }catch(e){}
+}
+
+function onLoad(data){
+  document.getElementById('waitState').classList.remove('show');
+  document.getElementById('liveSec').style.display='block';
+  document.getElementById('wasteSec').style.display='block';
+  document.getElementById('cropSec').style.display='block';
+  document.getElementById('tb1').textContent='● REAL DATA LOADED';document.getElementById('tb1').className='tbb live';
+  if(data.drive_pct>90)document.getElementById('tb2').style.display='';
+  document.getElementById('dfilll').style.width=(data.drive_pct||0)+'%';
+  document.getElementById('dfree').textContent=(data.drive_free||0).toFixed(1)+'GB FREE';
+  document.getElementById('dfree').style.color=data.drive_free<10?'var(--danger)':data.drive_free<50?'var(--magma)':'var(--acid)';
+  flog('◈ Real scan data ingested from host','ok');
+  flog(`Drive: ${data.drive_used}GB used / ${data.drive_total}GB total (${data.drive_pct}% full)`,data.drive_pct>95?'danger':'warn');
+  flog(`Free: ${data.drive_free}GB — ${data.drive_free<5?'CRITICAL':data.drive_free<50?'WARNING':'OK'}`,data.drive_free<5?'danger':data.drive_free<50?'warn':'ok');
+  flog(`Reclaimable: ~${data.total_reclaimable_gb||'?'}GB`,'compost');
+  flog(`Scan: ${data.scan_date||'unknown'}`,'info');
+  flog('──────────── beginning auto-digestion ────────────','info');
+  const fc=(data.cursor_cache||[]).filter(c=>c.is_fossil).length;
+  document.getElementById('gsFo').textContent=fc;
+  dItems=buildItems(data);renderRows(dItems);
+  dItems.filter(i=>i.type==='fossil').forEach(f=>{
+    flog(`🦴 FOSSIL DETECTED: ${f.name} — archiving not deleting`,'fossil');
+    flog(`   xcopy to D:\\BurnCrow_Fossils\\ before any cleanup`,'fossil');
+  });
+}
+
+function loop(){drawTract();if(loaded)tickD();requestAnimationFrame(loop);}
+rzT();window.addEventListener('resize',rzT);
+tryLoad();setInterval(tryLoad,5000);loop();
+function cpCmd(){navigator.clipboard.writeText(document.getElementById('wcmd').textContent).then(()=>{const b=document.querySelector('.cbtn');b.textContent='COPIED ✓';setTimeout(()=>b.textContent='COPY COMMAND',2000);});}
+</script>
+</body>
+</html>

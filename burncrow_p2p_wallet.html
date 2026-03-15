@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW · P2P TESTNET</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgNTAwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCI+CiAgPGRlZnM+CiAgICA8IS0tIEZpcmUgZ3JhZGllbnQgLS0+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZpcmVDb3JlIiBjeD0iNTAlIiBjeT0iNjAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmZmY3MDAiIHN0b3Atb3BhY2l0eT0iMC45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMzAlIiAgc3RvcC1jb2xvcj0iI2ZmNmIxYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjcwJSIgIHN0b3AtY29sb3I9IiNmZjMzMDAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjY2MxMTAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8IS0tIE9yYiBncmFkaWVudCAtLT4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ib3JiR3JhZCIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjNGEyMDEwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDAlIiAgc3RvcC1jb2xvcj0iIzFhMGEwNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwYTAwMDUiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8IS0tIE9yYiBnbG93IC0tPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJvcmJHbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmZjQ0MDAiIHN0b3Atb3BhY2l0eT0iMC42Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmMjIwMCIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPCEtLSBDcm93IGJvZHkgZ3JhZGllbnQgLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyb3dCb2R5IiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjMmEyYTJhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTAlIiAgc3RvcC1jb2xvcj0iIzExMTExMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNTA1MDUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8IS0tIFdpbmcgZmlyZSBncmFkaWVudCAtLT4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2luZ0ZpcmUiIHgxPSIwJSIgeTE9IjEwMCUiIHgyPSIwJSIgeTI9IjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjZmYyMjAwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDAlIiAgc3RvcC1jb2xvcj0iI2ZmNmIxYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjgwJSIgIHN0b3AtY29sb3I9IiNmZmFhMDAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZmNzAwIiBzdG9wLW9wYWNpdHk9IjAuNyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwhLS0gSGlnaGxpZ2h0IG9uIGNyb3cgLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyb3dIaWdobGlnaHQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiM1NTUiIHN0b3Atb3BhY2l0eT0iMC44Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPCEtLSBUZXh0IGdyYWRpZW50IEJVUk4gLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1cm5HcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiICAgc3RvcC1jb2xvcj0iI2ZmYWEwMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZjQ0MDAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8IS0tIERyb3Agc2hhZG93IGZpbHRlciAtLT4KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii0zMCUiIHk9Ii0zMCUiIHdpZHRoPSIxNjAlIiBoZWlnaHQ9IjE2MCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2IiByZXN1bHQ9ImJsdXIiLz4KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJmaXJlR2xvdyIgeD0iLTQwJSIgeT0iLTQwJSIgd2lkdGg9IjE4MCUiIGhlaWdodD0iMTgwJSI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEwIiByZXN1bHQ9ImJsdXIiLz4KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJzb2Z0R2xvdyI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMiIHJlc3VsdD0iYmx1ciIvPgogICAgICA8ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImJsdXIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQmxhY2sgYmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iIzAwMDAwMCIvPgoKICA8IS0tIOKUgOKUgCBPVVRFUiBGSVJFIEdMT1cgKGJlaGluZCBldmVyeXRoaW5nKSDilIDilIAgLS0+CiAgPGVsbGlwc2UgY3g9IjI1MCIgY3k9IjI5NSIgcng9IjE1NSIgcnk9IjEzMCIgZmlsbD0idXJsKCNvcmJHbG93KSIgb3BhY2l0eT0iMC41Ii8+CgogIDwhLS0g4pSA4pSAIExFRlQgV0lORyBGTEFNRVMg4pSA4pSAIC0tPgogIDwhLS0gQmFjayBmbGFtZSBsYXllciAoZGFya2VyKSAtLT4KICA8ZyBmaWx0ZXI9InVybCgjZmlyZUdsb3cpIj4KICAgIDxwYXRoIGQ9Ik0xODAsMjkwIEMxNjAsMjcwIDEyMCwyNTAgOTAsMjEwIEM4MCwxOTUgNzUsMTc1IDg1LDE2NSBDOTAsMTg1IDEwMCwxOTUgMTE1LDIwMCBDOTUsMTcwIDkwLDE0MCAxMDUsMTE1IEMxMTAsMTQwIDEyMCwxNTggMTQwLDE2OCBDMTI1LDE0MCAxMjgsMTEwIDE0OCw5NSBDMTQ4LDEyNSAxNTgsMTQ1IDE3NSwxNTUgQzE2OCwxMzAgMTcyLDEwNSAxOTAsOTAgQzE4NSwxMTggMTkyLDE0MCAyMDUsMTUwIEMyMDUsMTMwIDIxNSwxMDggMjM1LDEwMCBDMjI1LDEyNSAyMjUsMTUwIDIzOCwxNjUgQzIyNSwxNjAgMjEwLDE3NSAyMDAsMTk1IEMxOTUsMjEwIDE5MiwyMzUgMTk1LDI1NSBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44NSIvPgogICAgPCEtLSBGbGFtZSB0aXBzIC0tPgogICAgPHBhdGggZD0iTTExMCwxMTUgQzExNSw5NSAxMjUsODAgMTMwLDY1IEMxMzIsODAgMTI4LDk1IDEzNSwxMDUgWiIgZmlsbD0iI2ZmY2MwMCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8cGF0aCBkPSJNMTQ4LDk1IEMxNTIsNzIgMTY1LDU4IDE2OCw0MiBDMTcwLDU4IDE2Myw3MiAxNzIsODUgWiIgZmlsbD0iI2ZmZGQwMCIgb3BhY2l0eT0iMC44Ii8+CiAgICA8cGF0aCBkPSJNMTkwLDkwIEMxOTIsNjggMjA1LDU1IDIwNywzOCBDMjEwLDU1IDIwMiw2OCAyMTIsODIgWiIgZmlsbD0iI2ZmZTUwMCIgb3BhY2l0eT0iMC43Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBSSUdIVCBXSU5HIEZMQU1FUyDilIDilIAgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI2ZpcmVHbG93KSI+CiAgICA8cGF0aCBkPSJNMzIwLDI5MCBDMzQwLDI3MCAzODAsMjUwIDQxMCwyMTAgQzQyMCwxOTUgNDI1LDE3NSA0MTUsMTY1IEM0MTAsMTg1IDQwMCwxOTUgMzg1LDIwMCBDNDA1LDE3MCA0MTAsMTQwIDM5NSwxMTUgQzM5MCwxNDAgMzgwLDE1OCAzNjAsMTY4IEMzNzUsMTQwIDM3MiwxMTAgMzUyLDk1IEMzNTIsMTI1IDM0MiwxNDUgMzI1LDE1NSBDMzMyLDEzMCAzMjgsMTA1IDMxMCw5MCBDMzE1LDExOCAzMDgsMTQwIDI5NSwxNTAgQzI5NSwxMzAgMjg1LDEwOCAyNjUsMTAwIEMyNzUsMTI1IDI3NSwxNTAgMjYyLDE2NSBDMjc1LDE2MCAyOTAsMTc1IDMwMCwxOTUgQzMwNSwyMTAgMzA4LDIzNSAzMDUsMjU1IFoiIGZpbGw9InVybCgjd2luZ0ZpcmUpIiBvcGFjaXR5PSIwLjg1Ii8+CiAgICA8IS0tIEZsYW1lIHRpcHMgLS0+CiAgICA8cGF0aCBkPSJNMzkwLDExNSBDMzg1LDk1IDM3NSw4MCAzNzAsNjUgQzM2OCw4MCAzNzIsOTUgMzY1LDEwNSBaIiBmaWxsPSIjZmZjYzAwIiBvcGFjaXR5PSIwLjkiLz4KICAgIDxwYXRoIGQ9Ik0zNTIsOTUgQzM0OCw3MiAzMzUsNTggMzMyLDQyIEMzMzAsNTggMzM3LDcyIDMyOCw4NSBaIiBmaWxsPSIjZmZkZDAwIiBvcGFjaXR5PSIwLjgiLz4KICAgIDxwYXRoIGQ9Ik0zMTAsOTAgQzMwOCw2OCAyOTUsNTUgMjkzLDM4IEMyOTAsNTUgMjk4LDY4IDI4OCw4MiBaIiBmaWxsPSIjZmZlNTAwIiBvcGFjaXR5PSIwLjciLz4KICA8L2c+CgogIDwhLS0g4pSA4pSAIENSQUNLRUQgT1JCIOKUgOKUgCAtLT4KICA8Y2lyY2xlIGN4PSIyNTAiIGN5PSIzMjAiIHI9IjExMCIgZmlsbD0idXJsKCNvcmJHcmFkKSIvPgogIDwhLS0gT3JiIHN1cmZhY2UgdGV4dHVyZSAtLT4KICA8Y2lyY2xlIGN4PSIyNTAiIGN5PSIzMjAiIHI9IjExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0NDAwIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC40Ii8+CiAgPCEtLSBDcmFja3Mgd2l0aCBmaXJlIGdsb3cgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NvZnRHbG93KSI+CiAgICA8IS0tIE1haW4gY3JhY2sgbGluZXMgLS0+CiAgICA8cGF0aCBkPSJNMjIwLDIzMCBMMjM1LDI3MCBMMjE1LDI5NSBMMjMwLDM0MCBMMjEwLDM3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2YjFhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8cGF0aCBkPSJNMjUwLDIyNSBMMjU1LDI2NSBMMjcwLDI5MCBMMjYwLDMzMCBMMjc1LDM2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0NDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjkiLz4KICAgIDxwYXRoIGQ9Ik0yODAsMjM1IEwyNjgsMjcyIEwyODUsMjk4IEwyNzIsMzM4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjU1MDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjgiLz4KICAgIDwhLS0gQ3JhY2sgYnJhbmNoZXMgLS0+CiAgICA8cGF0aCBkPSJNMjM1LDI3MCBMMjIwLDI3NSBNMjU1LDI2NSBMMjc1LDI1OCBNMjY4LDI3MiBMMjg1LDI2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2YjFhIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICAgIDxwYXRoIGQ9Ik0yMzAsMzQwIEwyMTUsMzQ1IEwyMDUsMzU1IE0yNjAsMzMwIEwyNzgsMzI1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjQ0MDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNyIvPgogIDwvZz4KICA8IS0tIEdsb3cgdGhyb3VnaCBjcmFja3MgLS0+CiAgPHBhdGggZD0iTTIyMCwyMzAgTDIzNSwyNzAgTDIxNSwyOTUgTDIzMCwzNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmY2MwMCIgc3Ryb2tlLXdpZHRoPSIxIiBvcGFjaXR5PSIwLjYiLz4KICA8cGF0aCBkPSJNMjUwLDIyNSBMMjU1LDI2NSBMMjcwLDI5MCBMMjYwLDMzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZhYTAwIiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9IjAuNSIvPgoKICA8IS0tIEZpcmUgZXJ1cHRpbmcgZnJvbSBjcmFja3MgYXQgdG9wIG9mIG9yYiAtLT4KICA8ZyBvcGFjaXR5PSIwLjkiIGZpbHRlcj0idXJsKCNmaXJlR2xvdykiPgogICAgPHBhdGggZD0iTTIxNSwyNDAgQzIxMCwyMjUgMjE4LDIxMCAyMTIsMTk1IEMyMTgsMjA4IDIyNSwyMTUgMjIyLDIyOCBDMjI4LDIxMCAyMzUsMTk4IDIzMiwxODIgQzIzNywxOTYgMjM4LDIxMCAyMzUsMjIyIEMyNDAsMjA1IDI0OCwxOTIgMjQ1LDE3NiBDMjUwLDE5MiAyNTAsMjA4IDI0OCwyMjAgWiIgZmlsbD0idXJsKCN3aW5nRmlyZSkiLz4KICAgIDxwYXRoIGQ9Ik0yNTUsMjMyIEMyNTIsMjE4IDI2MCwyMDQgMjU1LDE4OCBDMjYwLDIwMiAyNjcsMjEwIDI2NCwyMjMgQzI3MCwyMDcgMjc4LDE5NCAyNzQsMTc4IEMyNzgsMTkzIDI3OCwyMDggMjc1LDIyMCBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44NSIvPgogICAgPHBhdGggZD0iTTI4NSwyNDAgQzI4MywyMjYgMjkwLDIxMyAyODYsMTk4IEMyOTEsMjEyIDI5NiwyMjAgMjkzLDIzMiBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBDUk9XIEJPRFkg4pSA4pSAIC0tPgogIDxnIGZpbHRlcj0idXJsKCNnbG93KSI+CiAgICA8IS0tIE1haW4gYm9keSAtLT4KICAgIDxwYXRoIGQ9Ik0xNzUsMjkwIEMxNzIsMjY1IDE2OCwyNDUgMTc1LDIyNSBDMTgyLDIwNSAxOTUsMTk1IDIxNSwxODUgQzIzMCwxNzggMjQ4LDE3NSAyNjIsMTc4IEMyNzgsMTgxIDI5MiwxOTAgMzAyLDIwNSBDMzEyLDIyMCAzMTUsMjM4IDMxMCwyNTUgQzMwNSwyNzAgMjk1LDI4MCAyODAsMjg4IEMyNjUsMjk1IDI0OCwyOTggMjMyLDI5NSBDMjE1LDI5MiAxOTUsMjk1IDE3NSwyOTAgWiIgZmlsbD0idXJsKCNjcm93Qm9keSkiLz4KICAgIDwhLS0gSGlnaGxpZ2h0IHNoZWVuIC0tPgogICAgPHBhdGggZD0iTTE3NSwyOTAgQzE3MiwyNjUgMTY4LDI0NSAxNzUsMjI1IEMxODIsMjA1IDE5NSwxOTUgMjE1LDE4NSBDMjMwLDE3OCAyNDgsMTc1IDI2MiwxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNjcm93SGlnaGxpZ2h0KSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNCIvPgogIDwvZz4KCiAgPCEtLSDilIDilIAgQ1JPVyBIRUFEIChmYWNpbmcgdXBwZXIgcmlnaHQsIGJlYWsgb3Blbikg4pSA4pSAIC0tPgogIDxnIGZpbHRlcj0idXJsKCNnbG93KSI+CiAgICA8IS0tIE5lY2sgLS0+CiAgICA8cGF0aCBkPSJNMjQwLDE5NSBDMjQ4LDE4MiAyNjIsMTcyIDI3MCwxNjIgQzI3OCwxNTIgMjgwLDE0MiAyNzYsMTM1IEMyNjgsMTM4IDI1OCwxNDggMjUyLDE1OCBDMjQ2LDE2OCAyNDIsMTgwIDI0MCwxOTUgWiIgZmlsbD0iIzExMSIvPgoKICAgIDwhLS0gSGVhZCAtLT4KICAgIDxwYXRoIGQ9Ik0yNTgsMTY1IEMyNjgsMTQ1IDI4NSwxMzAgMzAwLDEyMCBDMzE1LDExMCAzMjgsMTA4IDMzMiwxMTUgQzMzMCwxMzAgMzE4LDE0MiAzMDUsMTQ4IEMzMjAsMTM4IDMzNSwxMzIgMzQwLDE0MCBDMzM1LDE1NSAzMTgsMTYyIDMwNSwxNjIgQzMxOCwxNTUgMzMwLDE1MiAzMzMsMTYyIEMzMjgsMTcyIDMxMiwxNzUgMjk4LDE3MiBDMjgyLDE2OCAyNjgsMTYyIDI1OCwxNjUgWiIgZmlsbD0idXJsKCNjcm93Qm9keSkiLz4KCiAgICA8IS0tIEJlYWsgLSB1cHBlciAtLT4KICAgIDxwYXRoIGQ9Ik0zMTgsMTE4IEMzMzAsMTA4IDM0OCwxMDQgMzU4LDEwOCBDMzYwLDExNiAzNTIsMTI0IDM0MCwxMjYgQzMyOCwxMjggMzE4LDEyNCAzMTgsMTE4IFoiIGZpbGw9IiMxYTFhMWEiLz4KICAgIDxwYXRoIGQ9Ik0zMTgsMTE4IEMzMjIsMTEyIDMzNSwxMDcgMzQ1LDExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDQ0IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC44Ii8+CgogICAgPCEtLSBCZWFrIC0gbG93ZXIgKG9wZW4pIC0tPgogICAgPHBhdGggZD0iTTMxOCwxMjAgQzMyNiwxMjYgMzQwLDEzMCAzNTAsMTI4IEMzNTUsMTIwIDM1MCwxMTQgMzQwLDExNCBDMzMwLDExNCAzMjAsMTE4IDMxOCwxMjAgWiIgZmlsbD0iI2ZmMjIwMCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8IS0tIE1vdXRoIGludGVyaW9yIC0tPgogICAgPHBhdGggZD0iTTMyMiwxMjIgQzMzMCwxMjggMzQyLDEzMCAzNTAsMTI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNjYzAwMDAiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC43Ii8+CgogICAgPCEtLSBFeWUgLSBnbG93aW5nIGFtYmVyIC0tPgogICAgPGNpcmNsZSBjeD0iMzAyIiBjeT0iMTM4IiByPSI3IiBmaWxsPSIjMDAwIi8+CiAgICA8Y2lyY2xlIGN4PSIzMDIiIGN5PSIxMzgiIHI9IjUiIGZpbGw9IiNmZjg4MDAiLz4KICAgIDxjaXJjbGUgY3g9IjMwMiIgY3k9IjEzOCIgcj0iMyIgZmlsbD0iI2ZmY2MwMCIvPgogICAgPGNpcmNsZSBjeD0iMzA0IiBjeT0iMTM2IiByPSIxLjUiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSIvPgogICAgPCEtLSBFeWUgZ2xvdyAtLT4KICAgIDxjaXJjbGUgY3g9IjMwMiIgY3k9IjEzOCIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2NjAwIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC41Ii8+CgogICAgPCEtLSBIZWFkIGhpZ2hsaWdodCAtLT4KICAgIDxwYXRoIGQ9Ik0yNjgsMTQ4IEMyNzUsMTM4IDI4NSwxMzAgMjk1LDEyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41Ii8+CgogICAgPCEtLSBGZWF0aGVyIGRldGFpbCBsaW5lcyAtLT4KICAgIDxwYXRoIGQ9Ik0yNjIsMTcyIEMyNjgsMTY1IDI3OCwxNjAgMjg1LDE2MiBNMjcwLDE4MCBDMjc4LDE3MyAyOTAsMTY4IDI5OCwxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC43Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBJTk5FUiBGSVJFIEdMT1cgYXQgYmFzZSBvZiBjcm93IC8gdG9wIG9mIG9yYiDilIDilIAgLS0+CiAgPGVsbGlwc2UgY3g9IjI0OCIgY3k9IjIzNSIgcng9IjYwIiByeT0iMjUiIGZpbGw9IiNmZjQ0MDAiIG9wYWNpdHk9IjAuMjUiIGZpbHRlcj0idXJsKCNmaXJlR2xvdykiLz4KCiAgPCEtLSDilIDilIAgQk9UVE9NIFRFWFQg4pSA4pSAIC0tPgogIDwhLS0gQlVSTiAtLT4KICA8dGV4dCB4PSIxMTUiIHk9IjQzNSIKICAgIGZvbnQtZmFtaWx5PSInQXJpYWwgQmxhY2snLCAnSW1wYWN0Jywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iNzIiIGZvbnQtd2VpZ2h0PSI5MDAiCiAgICBmaWxsPSJ1cmwoI2J1cm5HcmFkKSIKICAgIGxldHRlci1zcGFjaW5nPSIzIj5CVVJOPC90ZXh0PgoKICA8IS0tIENST1cgLS0+CiAgPHRleHQgeD0iMjcwIiB5PSI0MzUiCiAgICBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywgJ0ltcGFjdCcsIHNhbnMtc2VyaWYiCiAgICBmb250LXNpemU9IjcyIiBmb250LXdlaWdodD0iOTAwIgogICAgZmlsbD0iI2U4ZThlOCIKICAgIGxldHRlci1zcGFjaW5nPSIzIj5DUk9XPC90ZXh0PgoKICA8IS0tIERpdmlkZXIgbGluZXMgLS0+CiAgPGxpbmUgeDE9Ijk1IiB5MT0iNDQ3IiB4Mj0iMTc1IiB5Mj0iNDQ3IiBzdHJva2U9IiM4ODgiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz4KICA8bGluZSB4MT0iMzI1IiB5MT0iNDQ3IiB4Mj0iNDA1IiB5Mj0iNDQ3IiBzdHJva2U9IiM4ODgiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz4KCiAgPCEtLSBQUkVESUNUSVZFIE1BUktFVFMgc3VidGl0bGUgLS0+CiAgPHRleHQgeD0iMjUwIiB5PSI0NjgiCiAgICBmb250LWZhbWlseT0iJ0FyaWFsJywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiCiAgICBmaWxsPSIjYWFhYWFhIiBsZXR0ZXItc3BhY2luZz0iNCIKICAgIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBSRURJQ1RJVkUgTUFSS0VUUzwvdGV4dD4KPC9zdmc+Cg==">
+<style>
+  :root {
+    --black:   #04020a;
+    --ember:   #ff6b1a;
+    --crow:    #ff3300;
+    --gold:    #ffaa00;
+    --ash:     #8a6545;
+    --smoke:   #1a1018;
+    --coal:    #110d18;
+    --dim:     #3a2a40;
+    --text:    #e8d5c0;
+    --muted:   #7a6070;
+    --green:   #00ff88;
+    --red:     #ff3355;
+    --blue:    #4488ff;
+    --purple:  #9966ff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--black); color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .orb { position:fixed; border-radius:50%; filter:blur(80px); opacity:0.06; pointer-events:none; z-index:0; }
+  .orb1 { width:500px; height:500px; background:var(--crow);   top:-150px; left:-150px; }
+  .orb2 { width:400px; height:400px; background:var(--ember);  bottom:-100px; right:-100px; }
+  .orb3 { width:300px; height:300px; background:var(--purple); top:40%; left:40%; }
+
+  header {
+    position:relative; z-index:10;
+    border-bottom:1px solid var(--dim); padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(180deg,rgba(255,107,26,0.06) 0%,transparent 100%);
+  }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-icon {
+    width:38px; height:38px;
+    background:linear-gradient(135deg,var(--ember),var(--crow));
+    clip-path:polygon(50% 0%,80% 20%,100% 50%,80% 80%,50% 100%,20% 80%,0% 50%,20% 20%);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .logo-text { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); letter-spacing:3px; }
+  .logo-sub  { font-size:10px; color:var(--ash); letter-spacing:2px; }
+  .header-right { display:flex; align-items:center; gap:12px; }
+  .net-badge {
+    display:flex; align-items:center; gap:8px;
+    background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.2);
+    padding:6px 14px; border-radius:4px; font-size:11px; color:var(--green);
+  }
+  .net-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse-g 2s infinite; }
+  @keyframes pulse-g { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── CONNECTION BANNER ── */
+  #conn-banner {
+    position:relative; z-index:10;
+    padding:14px 28px;
+    display:flex; align-items:center; gap:16px;
+    font-size:12px;
+    transition: all 0.4s;
+  }
+  #conn-banner.ok      { background:rgba(0,255,136,0.06); border-bottom:1px solid rgba(0,255,136,0.15); color:var(--green); display:none; }
+  #conn-banner.probing { background:rgba(255,170,0,0.06); border-bottom:1px solid rgba(255,170,0,0.2);  color:var(--gold); }
+  #conn-banner.error   { background:rgba(255,51,51,0.07); border-bottom:1px solid rgba(255,51,51,0.2);  color:var(--red); }
+  #conn-banner.file-warn { background:rgba(255,107,26,0.08); border-bottom:1px solid rgba(255,107,26,0.25); color:var(--ember); }
+
+  .conn-icon { font-size:20px; flex-shrink:0; }
+  .conn-body { flex:1; line-height:1.7; }
+  .conn-body strong { color:#fff; }
+  .conn-body code {
+    background:rgba(255,255,255,0.07); padding:2px 6px; border-radius:3px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gold);
+  }
+  .conn-port-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .port-btn {
+    padding:4px 12px; border:1px solid var(--dim); border-radius:3px;
+    background:rgba(255,255,255,0.04); color:var(--ash); font-size:10px;
+    cursor:pointer; font-family:'JetBrains Mono',monospace; transition:all 0.2s;
+  }
+  .port-btn:hover    { border-color:var(--ember); color:var(--ember); }
+  .port-btn.active   { border-color:var(--green); color:var(--green); background:rgba(0,255,136,0.08); }
+  .port-btn.checking { border-color:var(--gold); color:var(--gold); animation:blink 0.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── MAIN LAYOUT ── */
+  .main { position:relative; z-index:1; padding:24px 28px; max-width:1400px; margin:0 auto; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+  .section-gap { margin-bottom:20px; }
+
+  .card { background:var(--coal); border:1px solid var(--dim); border-radius:6px; overflow:hidden; }
+  .card-header {
+    padding:12px 16px; border-bottom:1px solid var(--dim);
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(255,255,255,0.02);
+  }
+  .card-title { font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+  .card-body { padding:16px; }
+
+  .node-card { border:1px solid var(--dim); border-radius:6px; overflow:hidden; background:var(--coal); }
+  .node-card.local  { border-color:rgba(255,170,0,0.3); }
+  .node-card.remote { border-color:rgba(68,136,255,0.3); }
+  .node-header { padding:12px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--dim); }
+  .node-header.local  { background:linear-gradient(90deg,rgba(255,170,0,0.08),transparent); }
+  .node-header.remote { background:linear-gradient(90deg,rgba(68,136,255,0.08),transparent); }
+  .node-label { font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; text-transform:uppercase; }
+  .node-label.local  { color:var(--gold); }
+  .node-label.remote { color:var(--blue); }
+  .node-body { padding:16px; }
+  .node-address {
+    font-size:10px; color:var(--ash); word-break:break-all;
+    margin-bottom:12px; background:var(--smoke); padding:8px 10px;
+    border-radius:4px; cursor:pointer; transition:background 0.2s;
+  }
+  .node-address:hover { background:var(--dim); }
+
+  .balance-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--dim); }
+  .balance-row:last-child { border-bottom:none; }
+  .balance-label { font-size:10px; color:var(--muted); letter-spacing:1px; }
+  .balance-val   { font-size:16px; color:var(--gold); font-weight:700; }
+  .balance-sub   { font-size:10px; color:var(--ash); margin-top:2px; }
+
+  .form-group { margin-bottom:14px; }
+  .form-label { display:block; font-size:10px; color:var(--ash); letter-spacing:1px; margin-bottom:6px; text-transform:uppercase; }
+  .form-input {
+    width:100%; background:var(--smoke); border:1px solid var(--dim);
+    color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px;
+    padding:9px 12px; border-radius:4px; outline:none; transition:border-color 0.2s;
+  }
+  .form-input:focus { border-color:var(--ember); }
+  .form-input::placeholder { color:var(--muted); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .btn { padding:10px 20px; border:none; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:1px; cursor:pointer; text-transform:uppercase; transition:all 0.2s; }
+  .btn-fire { background:linear-gradient(135deg,var(--crow),var(--ember)); color:#fff; }
+  .btn-fire:hover { filter:brightness(1.2); transform:translateY(-1px); }
+  .btn-ghost { background:transparent; border:1px solid var(--dim); color:var(--ash); }
+  .btn-ghost:hover { border-color:var(--gold); color:var(--gold); }
+  .btn-full { width:100%; margin-top:4px; }
+
+  .peer-btn { display:flex; align-items:center; gap:8px; background:var(--smoke); border:1px solid var(--dim); border-radius:4px; padding:8px 12px; cursor:pointer; transition:all 0.2s; margin-bottom:8px; }
+  .peer-btn:hover { border-color:var(--ember); }
+  .peer-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); flex-shrink:0; }
+  .peer-dot.online { background:var(--green); }
+  .peer-info { flex:1; }
+  .peer-name { font-size:11px; color:var(--text); }
+  .peer-addr { font-size:10px; color:var(--muted); }
+  .peer-use  { font-size:10px; color:var(--ember); }
+
+  .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+  .stat-box { background:var(--coal); border:1px solid var(--dim); border-radius:6px; padding:14px 16px; text-align:center; }
+  .stat-val   { font-size:22px; color:var(--gold); font-weight:700; }
+  .stat-label { font-size:9px;  color:var(--muted); letter-spacing:2px; margin-top:4px; text-transform:uppercase; }
+
+  .ledger-table { width:100%; border-collapse:collapse; font-size:11px; }
+  .ledger-table th { text-align:left; padding:8px 10px; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--dim); font-weight:400; }
+  .ledger-table td { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .ledger-table tr:hover td { background:rgba(255,255,255,0.02); }
+  .ledger-table tr.new td { animation:row-flash 1.5s ease; }
+  @keyframes row-flash { 0%{background:rgba(255,107,26,0.15)} 100%{background:transparent} }
+
+  .tx-hash { color:var(--ash); font-size:10px; }
+  .tx-from { color:var(--blue); }
+  .tx-to   { color:var(--green); }
+  .tx-self { color:var(--gold); }
+  .tx-amount { color:var(--gold); font-weight:700; }
+
+  .badge { display:inline-block; padding:2px 7px; border-radius:3px; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .badge-pending   { background:rgba(255,170,0,0.15); color:var(--gold);  border:1px solid rgba(255,170,0,0.3); }
+  .badge-confirmed { background:rgba(0,255,136,0.1);  color:var(--green); border:1px solid rgba(0,255,136,0.2); }
+
+  .node-status { display:flex; align-items:center; gap:6px; font-size:10px; }
+  .status-dot { width:6px; height:6px; border-radius:50%; background:var(--muted); }
+  .status-dot.online  { background:var(--green); animation:pulse-g 2s infinite; }
+  .status-dot.offline { background:var(--red); }
+
+  #toast { position:fixed; bottom:28px; right:28px; z-index:9999; background:var(--coal); border:1px solid var(--ember); border-radius:6px; padding:14px 20px; font-size:12px; color:var(--text); opacity:0; transform:translateY(10px); transition:all 0.3s; max-width:360px; }
+  #toast.show    { opacity:1; transform:translateY(0); }
+  #toast.error   { border-color:var(--red); }
+  #toast.success { border-color:var(--green); }
+
+  .faucet-link { color:var(--blue); font-size:10px; text-decoration:none; border-bottom:1px dotted var(--blue); }
+  .faucet-link:hover { color:var(--ember); border-color:var(--ember); }
+  .empty-state { text-align:center; padding:32px; color:var(--muted); font-size:11px; }
+  .mt-8  { margin-top:8px; }
+  .mt-16 { margin-top:16px; }
+  .text-muted { color:var(--muted); }
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:var(--black); }
+  ::-webkit-scrollbar-thumb { background:var(--dim); border-radius:2px; }
+
+  @media(max-width:900px) {
+    .grid-2,.grid-3 { grid-template-columns:1fr; }
+    .stat-row { grid-template-columns:repeat(2,1fr); }
+    .form-row { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<header>
+  <div class="logo">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgNTAwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCI+CiAgPGRlZnM+CiAgICA8IS0tIEZpcmUgZ3JhZGllbnQgLS0+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZpcmVDb3JlIiBjeD0iNTAlIiBjeT0iNjAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmZmY3MDAiIHN0b3Atb3BhY2l0eT0iMC45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMzAlIiAgc3RvcC1jb2xvcj0iI2ZmNmIxYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjcwJSIgIHN0b3AtY29sb3I9IiNmZjMzMDAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjY2MxMTAwIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8IS0tIE9yYiBncmFkaWVudCAtLT4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ib3JiR3JhZCIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjNGEyMDEwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDAlIiAgc3RvcC1jb2xvcj0iIzFhMGEwNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwYTAwMDUiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8IS0tIE9yYiBnbG93IC0tPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJvcmJHbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiNmZjQ0MDAiIHN0b3Atb3BhY2l0eT0iMC42Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmMjIwMCIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPCEtLSBDcm93IGJvZHkgZ3JhZGllbnQgLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyb3dCb2R5IiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjMmEyYTJhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTAlIiAgc3RvcC1jb2xvcj0iIzExMTExMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNTA1MDUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8IS0tIFdpbmcgZmlyZSBncmFkaWVudCAtLT4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2luZ0ZpcmUiIHgxPSIwJSIgeTE9IjEwMCUiIHgyPSIwJSIgeTI9IjAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgICBzdG9wLWNvbG9yPSIjZmYyMjAwIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNDAlIiAgc3RvcC1jb2xvcj0iI2ZmNmIxYSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjgwJSIgIHN0b3AtY29sb3I9IiNmZmFhMDAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZmNzAwIiBzdG9wLW9wYWNpdHk9IjAuNyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwhLS0gSGlnaGxpZ2h0IG9uIGNyb3cgLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNyb3dIaWdobGlnaHQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiAgIHN0b3AtY29sb3I9IiM1NTUiIHN0b3Atb3BhY2l0eT0iMC44Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPCEtLSBUZXh0IGdyYWRpZW50IEJVUk4gLS0+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1cm5HcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiICAgc3RvcC1jb2xvcj0iI2ZmYWEwMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZjQ0MDAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8IS0tIERyb3Agc2hhZG93IGZpbHRlciAtLT4KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii0zMCUiIHk9Ii0zMCUiIHdpZHRoPSIxNjAlIiBoZWlnaHQ9IjE2MCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2IiByZXN1bHQ9ImJsdXIiLz4KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJmaXJlR2xvdyIgeD0iLTQwJSIgeT0iLTQwJSIgd2lkdGg9IjE4MCUiIGhlaWdodD0iMTgwJSI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEwIiByZXN1bHQ9ImJsdXIiLz4KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJzb2Z0R2xvdyI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMiIHJlc3VsdD0iYmx1ciIvPgogICAgICA8ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImJsdXIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQmxhY2sgYmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iIzAwMDAwMCIvPgoKICA8IS0tIOKUgOKUgCBPVVRFUiBGSVJFIEdMT1cgKGJlaGluZCBldmVyeXRoaW5nKSDilIDilIAgLS0+CiAgPGVsbGlwc2UgY3g9IjI1MCIgY3k9IjI5NSIgcng9IjE1NSIgcnk9IjEzMCIgZmlsbD0idXJsKCNvcmJHbG93KSIgb3BhY2l0eT0iMC41Ii8+CgogIDwhLS0g4pSA4pSAIExFRlQgV0lORyBGTEFNRVMg4pSA4pSAIC0tPgogIDwhLS0gQmFjayBmbGFtZSBsYXllciAoZGFya2VyKSAtLT4KICA8ZyBmaWx0ZXI9InVybCgjZmlyZUdsb3cpIj4KICAgIDxwYXRoIGQ9Ik0xODAsMjkwIEMxNjAsMjcwIDEyMCwyNTAgOTAsMjEwIEM4MCwxOTUgNzUsMTc1IDg1LDE2NSBDOTAsMTg1IDEwMCwxOTUgMTE1LDIwMCBDOTUsMTcwIDkwLDE0MCAxMDUsMTE1IEMxMTAsMTQwIDEyMCwxNTggMTQwLDE2OCBDMTI1LDE0MCAxMjgsMTEwIDE0OCw5NSBDMTQ4LDEyNSAxNTgsMTQ1IDE3NSwxNTUgQzE2OCwxMzAgMTcyLDEwNSAxOTAsOTAgQzE4NSwxMTggMTkyLDE0MCAyMDUsMTUwIEMyMDUsMTMwIDIxNSwxMDggMjM1LDEwMCBDMjI1LDEyNSAyMjUsMTUwIDIzOCwxNjUgQzIyNSwxNjAgMjEwLDE3NSAyMDAsMTk1IEMxOTUsMjEwIDE5MiwyMzUgMTk1LDI1NSBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44NSIvPgogICAgPCEtLSBGbGFtZSB0aXBzIC0tPgogICAgPHBhdGggZD0iTTExMCwxMTUgQzExNSw5NSAxMjUsODAgMTMwLDY1IEMxMzIsODAgMTI4LDk1IDEzNSwxMDUgWiIgZmlsbD0iI2ZmY2MwMCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8cGF0aCBkPSJNMTQ4LDk1IEMxNTIsNzIgMTY1LDU4IDE2OCw0MiBDMTcwLDU4IDE2Myw3MiAxNzIsODUgWiIgZmlsbD0iI2ZmZGQwMCIgb3BhY2l0eT0iMC44Ii8+CiAgICA8cGF0aCBkPSJNMTkwLDkwIEMxOTIsNjggMjA1LDU1IDIwNywzOCBDMjEwLDU1IDIwMiw2OCAyMTIsODIgWiIgZmlsbD0iI2ZmZTUwMCIgb3BhY2l0eT0iMC43Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBSSUdIVCBXSU5HIEZMQU1FUyDilIDilIAgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI2ZpcmVHbG93KSI+CiAgICA8cGF0aCBkPSJNMzIwLDI5MCBDMzQwLDI3MCAzODAsMjUwIDQxMCwyMTAgQzQyMCwxOTUgNDI1LDE3NSA0MTUsMTY1IEM0MTAsMTg1IDQwMCwxOTUgMzg1LDIwMCBDNDA1LDE3MCA0MTAsMTQwIDM5NSwxMTUgQzM5MCwxNDAgMzgwLDE1OCAzNjAsMTY4IEMzNzUsMTQwIDM3MiwxMTAgMzUyLDk1IEMzNTIsMTI1IDM0MiwxNDUgMzI1LDE1NSBDMzMyLDEzMCAzMjgsMTA1IDMxMCw5MCBDMzE1LDExOCAzMDgsMTQwIDI5NSwxNTAgQzI5NSwxMzAgMjg1LDEwOCAyNjUsMTAwIEMyNzUsMTI1IDI3NSwxNTAgMjYyLDE2NSBDMjc1LDE2MCAyOTAsMTc1IDMwMCwxOTUgQzMwNSwyMTAgMzA4LDIzNSAzMDUsMjU1IFoiIGZpbGw9InVybCgjd2luZ0ZpcmUpIiBvcGFjaXR5PSIwLjg1Ii8+CiAgICA8IS0tIEZsYW1lIHRpcHMgLS0+CiAgICA8cGF0aCBkPSJNMzkwLDExNSBDMzg1LDk1IDM3NSw4MCAzNzAsNjUgQzM2OCw4MCAzNzIsOTUgMzY1LDEwNSBaIiBmaWxsPSIjZmZjYzAwIiBvcGFjaXR5PSIwLjkiLz4KICAgIDxwYXRoIGQ9Ik0zNTIsOTUgQzM0OCw3MiAzMzUsNTggMzMyLDQyIEMzMzAsNTggMzM3LDcyIDMyOCw4NSBaIiBmaWxsPSIjZmZkZDAwIiBvcGFjaXR5PSIwLjgiLz4KICAgIDxwYXRoIGQ9Ik0zMTAsOTAgQzMwOCw2OCAyOTUsNTUgMjkzLDM4IEMyOTAsNTUgMjk4LDY4IDI4OCw4MiBaIiBmaWxsPSIjZmZlNTAwIiBvcGFjaXR5PSIwLjciLz4KICA8L2c+CgogIDwhLS0g4pSA4pSAIENSQUNLRUQgT1JCIOKUgOKUgCAtLT4KICA8Y2lyY2xlIGN4PSIyNTAiIGN5PSIzMjAiIHI9IjExMCIgZmlsbD0idXJsKCNvcmJHcmFkKSIvPgogIDwhLS0gT3JiIHN1cmZhY2UgdGV4dHVyZSAtLT4KICA8Y2lyY2xlIGN4PSIyNTAiIGN5PSIzMjAiIHI9IjExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0NDAwIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC40Ii8+CiAgPCEtLSBDcmFja3Mgd2l0aCBmaXJlIGdsb3cgLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NvZnRHbG93KSI+CiAgICA8IS0tIE1haW4gY3JhY2sgbGluZXMgLS0+CiAgICA8cGF0aCBkPSJNMjIwLDIzMCBMMjM1LDI3MCBMMjE1LDI5NSBMMjMwLDM0MCBMMjEwLDM3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2YjFhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8cGF0aCBkPSJNMjUwLDIyNSBMMjU1LDI2NSBMMjcwLDI5MCBMMjYwLDMzMCBMMjc1LDM2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0NDAwIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjkiLz4KICAgIDxwYXRoIGQ9Ik0yODAsMjM1IEwyNjgsMjcyIEwyODUsMjk4IEwyNzIsMzM4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjU1MDAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjgiLz4KICAgIDwhLS0gQ3JhY2sgYnJhbmNoZXMgLS0+CiAgICA8cGF0aCBkPSJNMjM1LDI3MCBMMjIwLDI3NSBNMjU1LDI2NSBMMjc1LDI1OCBNMjY4LDI3MiBMMjg1LDI2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2YjFhIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICAgIDxwYXRoIGQ9Ik0yMzAsMzQwIEwyMTUsMzQ1IEwyMDUsMzU1IE0yNjAsMzMwIEwyNzgsMzI1IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjQ0MDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNyIvPgogIDwvZz4KICA8IS0tIEdsb3cgdGhyb3VnaCBjcmFja3MgLS0+CiAgPHBhdGggZD0iTTIyMCwyMzAgTDIzNSwyNzAgTDIxNSwyOTUgTDIzMCwzNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmY2MwMCIgc3Ryb2tlLXdpZHRoPSIxIiBvcGFjaXR5PSIwLjYiLz4KICA8cGF0aCBkPSJNMjUwLDIyNSBMMjU1LDI2NSBMMjcwLDI5MCBMMjYwLDMzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZhYTAwIiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9IjAuNSIvPgoKICA8IS0tIEZpcmUgZXJ1cHRpbmcgZnJvbSBjcmFja3MgYXQgdG9wIG9mIG9yYiAtLT4KICA8ZyBvcGFjaXR5PSIwLjkiIGZpbHRlcj0idXJsKCNmaXJlR2xvdykiPgogICAgPHBhdGggZD0iTTIxNSwyNDAgQzIxMCwyMjUgMjE4LDIxMCAyMTIsMTk1IEMyMTgsMjA4IDIyNSwyMTUgMjIyLDIyOCBDMjI4LDIxMCAyMzUsMTk4IDIzMiwxODIgQzIzNywxOTYgMjM4LDIxMCAyMzUsMjIyIEMyNDAsMjA1IDI0OCwxOTIgMjQ1LDE3NiBDMjUwLDE5MiAyNTAsMjA4IDI0OCwyMjAgWiIgZmlsbD0idXJsKCN3aW5nRmlyZSkiLz4KICAgIDxwYXRoIGQ9Ik0yNTUsMjMyIEMyNTIsMjE4IDI2MCwyMDQgMjU1LDE4OCBDMjYwLDIwMiAyNjcsMjEwIDI2NCwyMjMgQzI3MCwyMDcgMjc4LDE5NCAyNzQsMTc4IEMyNzgsMTkzIDI3OCwyMDggMjc1LDIyMCBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44NSIvPgogICAgPHBhdGggZD0iTTI4NSwyNDAgQzI4MywyMjYgMjkwLDIxMyAyODYsMTk4IEMyOTEsMjEyIDI5NiwyMjAgMjkzLDIzMiBaIiBmaWxsPSJ1cmwoI3dpbmdGaXJlKSIgb3BhY2l0eT0iMC44Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBDUk9XIEJPRFkg4pSA4pSAIC0tPgogIDxnIGZpbHRlcj0idXJsKCNnbG93KSI+CiAgICA8IS0tIE1haW4gYm9keSAtLT4KICAgIDxwYXRoIGQ9Ik0xNzUsMjkwIEMxNzIsMjY1IDE2OCwyNDUgMTc1LDIyNSBDMTgyLDIwNSAxOTUsMTk1IDIxNSwxODUgQzIzMCwxNzggMjQ4LDE3NSAyNjIsMTc4IEMyNzgsMTgxIDI5MiwxOTAgMzAyLDIwNSBDMzEyLDIyMCAzMTUsMjM4IDMxMCwyNTUgQzMwNSwyNzAgMjk1LDI4MCAyODAsMjg4IEMyNjUsMjk1IDI0OCwyOTggMjMyLDI5NSBDMjE1LDI5MiAxOTUsMjk1IDE3NSwyOTAgWiIgZmlsbD0idXJsKCNjcm93Qm9keSkiLz4KICAgIDwhLS0gSGlnaGxpZ2h0IHNoZWVuIC0tPgogICAgPHBhdGggZD0iTTE3NSwyOTAgQzE3MiwyNjUgMTY4LDI0NSAxNzUsMjI1IEMxODIsMjA1IDE5NSwxOTUgMjE1LDE4NSBDMjMwLDE3OCAyNDgsMTc1IDI2MiwxNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNjcm93SGlnaGxpZ2h0KSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNCIvPgogIDwvZz4KCiAgPCEtLSDilIDilIAgQ1JPVyBIRUFEIChmYWNpbmcgdXBwZXIgcmlnaHQsIGJlYWsgb3Blbikg4pSA4pSAIC0tPgogIDxnIGZpbHRlcj0idXJsKCNnbG93KSI+CiAgICA8IS0tIE5lY2sgLS0+CiAgICA8cGF0aCBkPSJNMjQwLDE5NSBDMjQ4LDE4MiAyNjIsMTcyIDI3MCwxNjIgQzI3OCwxNTIgMjgwLDE0MiAyNzYsMTM1IEMyNjgsMTM4IDI1OCwxNDggMjUyLDE1OCBDMjQ2LDE2OCAyNDIsMTgwIDI0MCwxOTUgWiIgZmlsbD0iIzExMSIvPgoKICAgIDwhLS0gSGVhZCAtLT4KICAgIDxwYXRoIGQ9Ik0yNTgsMTY1IEMyNjgsMTQ1IDI4NSwxMzAgMzAwLDEyMCBDMzE1LDExMCAzMjgsMTA4IDMzMiwxMTUgQzMzMCwxMzAgMzE4LDE0MiAzMDUsMTQ4IEMzMjAsMTM4IDMzNSwxMzIgMzQwLDE0MCBDMzM1LDE1NSAzMTgsMTYyIDMwNSwxNjIgQzMxOCwxNTUgMzMwLDE1MiAzMzMsMTYyIEMzMjgsMTcyIDMxMiwxNzUgMjk4LDE3MiBDMjgyLDE2OCAyNjgsMTYyIDI1OCwxNjUgWiIgZmlsbD0idXJsKCNjcm93Qm9keSkiLz4KCiAgICA8IS0tIEJlYWsgLSB1cHBlciAtLT4KICAgIDxwYXRoIGQ9Ik0zMTgsMTE4IEMzMzAsMTA4IDM0OCwxMDQgMzU4LDEwOCBDMzYwLDExNiAzNTIsMTI0IDM0MCwxMjYgQzMyOCwxMjggMzE4LDEyNCAzMTgsMTE4IFoiIGZpbGw9IiMxYTFhMWEiLz4KICAgIDxwYXRoIGQ9Ik0zMTgsMTE4IEMzMjIsMTEyIDMzNSwxMDcgMzQ1LDExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDQ0IiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC44Ii8+CgogICAgPCEtLSBCZWFrIC0gbG93ZXIgKG9wZW4pIC0tPgogICAgPHBhdGggZD0iTTMxOCwxMjAgQzMyNiwxMjYgMzQwLDEzMCAzNTAsMTI4IEMzNTUsMTIwIDM1MCwxMTQgMzQwLDExNCBDMzMwLDExNCAzMjAsMTE4IDMxOCwxMjAgWiIgZmlsbD0iI2ZmMjIwMCIgb3BhY2l0eT0iMC45Ii8+CiAgICA8IS0tIE1vdXRoIGludGVyaW9yIC0tPgogICAgPHBhdGggZD0iTTMyMiwxMjIgQzMzMCwxMjggMzQyLDEzMCAzNTAsMTI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNjYzAwMDAiIHN0cm9rZS13aWR0aD0iMSIgb3BhY2l0eT0iMC43Ii8+CgogICAgPCEtLSBFeWUgLSBnbG93aW5nIGFtYmVyIC0tPgogICAgPGNpcmNsZSBjeD0iMzAyIiBjeT0iMTM4IiByPSI3IiBmaWxsPSIjMDAwIi8+CiAgICA8Y2lyY2xlIGN4PSIzMDIiIGN5PSIxMzgiIHI9IjUiIGZpbGw9IiNmZjg4MDAiLz4KICAgIDxjaXJjbGUgY3g9IjMwMiIgY3k9IjEzOCIgcj0iMyIgZmlsbD0iI2ZmY2MwMCIvPgogICAgPGNpcmNsZSBjeD0iMzA0IiBjeT0iMTM2IiByPSIxLjUiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSIvPgogICAgPCEtLSBFeWUgZ2xvdyAtLT4KICAgIDxjaXJjbGUgY3g9IjMwMiIgY3k9IjEzOCIgcj0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY2NjAwIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC41Ii8+CgogICAgPCEtLSBIZWFkIGhpZ2hsaWdodCAtLT4KICAgIDxwYXRoIGQ9Ik0yNjgsMTQ4IEMyNzUsMTM4IDI4NSwxMzAgMjk1LDEyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41Ii8+CgogICAgPCEtLSBGZWF0aGVyIGRldGFpbCBsaW5lcyAtLT4KICAgIDxwYXRoIGQ9Ik0yNjIsMTcyIEMyNjgsMTY1IDI3OCwxNjAgMjg1LDE2MiBNMjcwLDE4MCBDMjc4LDE3MyAyOTAsMTY4IDI5OCwxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC43Ii8+CiAgPC9nPgoKICA8IS0tIOKUgOKUgCBJTk5FUiBGSVJFIEdMT1cgYXQgYmFzZSBvZiBjcm93IC8gdG9wIG9mIG9yYiDilIDilIAgLS0+CiAgPGVsbGlwc2UgY3g9IjI0OCIgY3k9IjIzNSIgcng9IjYwIiByeT0iMjUiIGZpbGw9IiNmZjQ0MDAiIG9wYWNpdHk9IjAuMjUiIGZpbHRlcj0idXJsKCNmaXJlR2xvdykiLz4KCiAgPCEtLSDilIDilIAgQk9UVE9NIFRFWFQg4pSA4pSAIC0tPgogIDwhLS0gQlVSTiAtLT4KICA8dGV4dCB4PSIxMTUiIHk9IjQzNSIKICAgIGZvbnQtZmFtaWx5PSInQXJpYWwgQmxhY2snLCAnSW1wYWN0Jywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iNzIiIGZvbnQtd2VpZ2h0PSI5MDAiCiAgICBmaWxsPSJ1cmwoI2J1cm5HcmFkKSIKICAgIGxldHRlci1zcGFjaW5nPSIzIj5CVVJOPC90ZXh0PgoKICA8IS0tIENST1cgLS0+CiAgPHRleHQgeD0iMjcwIiB5PSI0MzUiCiAgICBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywgJ0ltcGFjdCcsIHNhbnMtc2VyaWYiCiAgICBmb250LXNpemU9IjcyIiBmb250LXdlaWdodD0iOTAwIgogICAgZmlsbD0iI2U4ZThlOCIKICAgIGxldHRlci1zcGFjaW5nPSIzIj5DUk9XPC90ZXh0PgoKICA8IS0tIERpdmlkZXIgbGluZXMgLS0+CiAgPGxpbmUgeDE9Ijk1IiB5MT0iNDQ3IiB4Mj0iMTc1IiB5Mj0iNDQ3IiBzdHJva2U9IiM4ODgiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz4KICA8bGluZSB4MT0iMzI1IiB5MT0iNDQ3IiB4Mj0iNDA1IiB5Mj0iNDQ3IiBzdHJva2U9IiM4ODgiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz4KCiAgPCEtLSBQUkVESUNUSVZFIE1BUktFVFMgc3VidGl0bGUgLS0+CiAgPHRleHQgeD0iMjUwIiB5PSI0NjgiCiAgICBmb250LWZhbWlseT0iJ0FyaWFsJywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiCiAgICBmaWxsPSIjYWFhYWFhIiBsZXR0ZXItc3BhY2luZz0iNCIKICAgIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBSRURJQ1RJVkUgTUFSS0VUUzwvdGV4dD4KPC9zdmc+Cg==" style="width:38px;height:38px;object-fit:contain;" alt="BURNCROW"/>
+    <div>
+      <div class="logo-text">BURNCROW</div>
+      <div class="logo-sub">P2P TESTNET WALLET</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="net-badge">
+      <div class="net-dot"></div>
+      <span>SEPOLIA TESTNET</span>
+    </div>
+    <div id="peer-count-badge" style="font-size:11px;color:var(--ash)">0 peers</div>
+  </div>
+</header>
+
+<!-- ── CONNECTION BANNER ── -->
+<div id="conn-banner" class="probing">
+  <div class="conn-icon" id="conn-icon">⏳</div>
+  <div class="conn-body" id="conn-body">
+    <strong>Detecting node...</strong><br>
+    Scanning ports 9001, 9000, 8000 for a running burncrow_p2p_node.py
+    <div class="conn-port-row" id="port-btns"></div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Stats row -->
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-val" id="stat-balance">—</div><div class="stat-label">Sepolia ETH</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-peers">—</div><div class="stat-label">Peers</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-txcount">—</div><div class="stat-label">Transactions</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-pending">—</div><div class="stat-label">Pending</div></div>
+  </div>
+
+  <!-- Node cards -->
+  <div class="grid-2 section-gap">
+    <div class="node-card local">
+      <div class="node-header local">
+        <div>
+          <div class="node-label local">◈ This Machine</div>
+          <div id="local-node-name" style="font-size:13px;color:#fff;margin-top:4px;">—</div>
+        </div>
+        <div class="node-status">
+          <div class="status-dot" id="local-status-dot"></div>
+          <span id="local-status-text" style="font-size:10px;color:var(--muted)">OFFLINE</span>
+        </div>
+      </div>
+      <div class="node-body">
+        <div class="balance-label" style="margin-bottom:6px">WALLET ADDRESS</div>
+        <div class="node-address" id="local-address" onclick="copyAddr('local-address')" title="Click to copy">
+          Waiting for node...
+        </div>
+        <div class="balance-row">
+          <div>
+            <div class="balance-label">SEPOLIA ETH</div>
+            <div class="balance-sub">Get free ETH →
+              <a href="https://sepoliafaucet.com" target="_blank" class="faucet-link">sepoliafaucet.com</a>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="balance-val" id="local-eth">—</div>
+          </div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">NODE ID</div>
+          <div id="local-nodeid" style="font-size:11px;color:var(--ash)">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">LOCAL IP</div>
+          <div id="local-ip" style="font-size:11px;color:var(--blue)">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">API PORT</div>
+          <div id="local-port" style="font-size:11px;color:var(--ember)">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">UPTIME</div>
+          <div id="local-uptime" style="font-size:11px;color:var(--ash)">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card remote">
+      <div class="node-header remote">
+        <div>
+          <div class="node-label remote">⇄ Peer Nodes</div>
+          <div style="font-size:13px;color:#fff;margin-top:4px;">Connected Network</div>
+        </div>
+        <div class="node-status">
+          <div class="status-dot" id="peer-status-dot"></div>
+          <span id="peer-status-text" style="font-size:10px;color:var(--muted)">SEARCHING</span>
+        </div>
+      </div>
+      <div class="node-body">
+        <div id="peer-list"><div class="empty-state">No peers yet.<br>Auto-scanning LAN...</div></div>
+        <div class="mt-8">
+          <div class="form-row" style="margin-top:12px">
+            <input id="manual-ip-2" class="form-input" placeholder="Peer IP (192.168.x.x)" />
+            <button class="btn btn-ghost" onclick="connectPeer()">+ Add Peer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send + Stats -->
+  <div class="grid-2 section-gap">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⬆ Send Testnet ETH</div>
+        <div style="font-size:10px;color:var(--ash)">Sepolia only</div>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Recipient Address</label>
+          <input id="send-to" class="form-input" placeholder="0x..." />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Amount (ETH)</label>
+            <input id="send-amount" class="form-input" type="number" step="0.001" placeholder="0.01" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Signal Tag</label>
+            <select id="send-signal" class="form-input">
+              <option value="">— none —</option>
+              <option value="ARC LONG">ARC LONG</option>
+              <option value="HOLD">HOLD</option>
+              <option value="WAIT">WAIT</option>
+              <option value="STRONG LONG">STRONG LONG</option>
+              <option value="KNOWLEDGE">KNOWLEDGE</option>
+              <option value="STAKE">STAKE</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Note</label>
+          <input id="send-note" class="form-input" placeholder="What is this for?" />
+        </div>
+        <div id="quick-peers" style="margin-bottom:12px"></div>
+        <button class="btn btn-fire btn-full" onclick="sendTx()">🔥 Broadcast Transaction</button>
+        <div style="margin-top:8px;font-size:10px;color:var(--muted);text-align:center">
+          Broadcasts to all peers · Confirms in ~12s
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Transaction Summary</div></div>
+      <div class="card-body">
+        <div class="balance-row">
+          <div class="balance-label">Total Sent</div>
+          <div id="sum-sent" class="balance-val" style="font-size:14px;color:var(--crow)">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">Total Received</div>
+          <div id="sum-recv" class="balance-val" style="font-size:14px;color:var(--green)">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">Sent Count</div>
+          <div id="sum-sent-count" class="balance-val" style="font-size:14px">—</div>
+        </div>
+        <div class="balance-row">
+          <div class="balance-label">Received Count</div>
+          <div id="sum-recv-count" class="balance-val" style="font-size:14px">—</div>
+        </div>
+        <div class="mt-16">
+          <div class="balance-label" style="margin-bottom:8px">SIGNAL TAGS USED</div>
+          <div id="signal-tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⛓ Shared Transaction Ledger</div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="ledger-count" style="font-size:10px;color:var(--ash)">0 transactions</span>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:9px" onclick="refreshAll()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Dir</th><th>TX Hash</th><th>From</th><th>To</th>
+            <th>Amount</th><th>Signal</th><th>Note</th><th>Status</th><th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body">
+          <tr><td colspan="9" class="empty-state">Waiting for node connection...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Connection Management ──────────────────────────────────────
+const CANDIDATE_PORTS = [9001, 9000, 8001, 5000];
+let NODE_API = null;
+let localAddress = '';
+let lastLedgerLen = 0;
+let isFileProtocol = location.protocol === 'file:';
+
+function shortAddr(a) { return !a || a.length < 10 ? a||'—' : a.slice(0,8)+'…'+a.slice(-5); }
+function shortHash(h) { return !h || h.length < 12 ? h||'—' : h.slice(0,10)+'…'+h.slice(-5); }
+function fmtTime(ts)  { return new Date(ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function fmtUptime(s) {
+  if (s < 60)   return `${s}s`;
+  if (s < 3600) return `${Math.floor(s/60)}m ${s%60}s`;
+  return `${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m`;
+}
+
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className='', 3200);
+}
+function copyAddr(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => toast('Address copied!','success'));
+}
+
+// ── Show connection banner ──────────────────────────────────────
+function showBanner(type, iconHtml, bodyHtml) {
+  const b = document.getElementById('conn-banner');
+  b.className = type;
+  document.getElementById('conn-icon').innerHTML = iconHtml;
+  document.getElementById('conn-body').innerHTML = bodyHtml;
+  if (type === 'ok') setTimeout(() => b.style.display='none', 3000);
+}
+
+// ── File:// warning ───────────────────────────────────────────
+function showFileWarning() {
+  showBanner('file-warn', '⚠️', `
+    <strong>Open via HTTP, not file://</strong><br>
+    Your browser is blocking the connection because the file is opened directly 
+    (<code>file://</code>). Serve it over HTTP instead:<br><br>
+    <strong>Step 1</strong> — In WSL, run: <code>python3 burncrow_serve.py</code><br>
+    <strong>Step 2</strong> — Open: <code>http://localhost:8080/burncrow_p2p_wallet.html</code>
+    <div class="conn-port-row">
+      <button class="port-btn" onclick="window.open('http://localhost:8080/burncrow_p2p_wallet.html')">Open :8080</button>
+      <button class="port-btn" onclick="window.open('http://localhost:5500/burncrow_p2p_wallet.html')">Open :5500 (VS Code)</button>
+    </div>
+  `);
+}
+
+// ── Port probe ────────────────────────────────────────────────
+async function probePort(port) {
+  try {
+    const r = await fetch(`http://localhost:${port}/ping`, { signal: AbortSignal.timeout(1800) });
+    if (!r.ok) return false;
+    const d = await r.json();
+    return d.pong === true ? d : false;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function findNode() {
+  // Show port buttons
+  const portBtnsHtml = CANDIDATE_PORTS.map(p =>
+    `<button class="port-btn checking" id="pb-${p}" onclick="manualPortConnect(${p})">:${p}</button>`
+  ).join('');
+  showBanner('probing', '🔍', `
+    <strong>Scanning for running node...</strong><br>
+    Make sure <code>python3 burncrow_p2p_node.py</code> is running in WSL.
+    Trying ports:
+    <div class="conn-port-row">${portBtnsHtml}</div>
+  `);
+
+  for (const port of CANDIDATE_PORTS) {
+    const btn = document.getElementById(`pb-${port}`);
+    if (btn) btn.className = 'port-btn checking';
+    const result = await probePort(port);
+    if (result) {
+      NODE_API = `http://localhost:${port}`;
+      if (btn) btn.className = 'port-btn active';
+      showBanner('ok', '✅', `<strong>Connected to node on port ${port}</strong> · ${result.node_name || result.node_id}`);
+      document.getElementById('local-status-dot').className = 'status-dot online';
+      document.getElementById('local-status-text').textContent = 'ONLINE';
+      document.getElementById('local-status-text').style.color = 'var(--green)';
+      document.getElementById('local-port').textContent = `:${port}`;
+      refreshAll();
+      startPolling();
+      return true;
+    } else {
+      if (btn) btn.className = 'port-btn';
+    }
+  }
+
+  // Nothing found
+  showBanner('error', '🔴', `
+    <strong>Node not found on any port</strong><br>
+    Start the node in WSL, then click Retry:<br>
+    <code>cd /home/gregc/oracle && python3 burncrow_p2p_node.py</code>
+    <div class="conn-port-row">
+      <button class="port-btn" onclick="retryConnect()" style="border-color:var(--ember);color:var(--ember)">↻ Retry</button>
+      <button class="port-btn" onclick="document.getElementById('manual-port-input').style.display='flex'" style="border-color:var(--gold);color:var(--gold)">Enter Port</button>
+    </div>
+    <div id="manual-port-input" style="display:none;gap:8px;margin-top:8px;align-items:center">
+      <input id="custom-port" class="form-input" style="width:120px" placeholder="port..." value="9001" />
+      <button class="port-btn" onclick="manualPortConnect(document.getElementById('custom-port').value)" style="border-color:var(--green);color:var(--green)">Connect</button>
+    </div>
+  `);
+  return false;
+}
+
+async function manualPortConnect(port) {
+  port = parseInt(port);
+  const result = await probePort(port);
+  if (result) {
+    NODE_API = `http://localhost:${port}`;
+    showBanner('ok', '✅', `<strong>Connected on port ${port}</strong> · ${result.node_name || ''}`);
+    document.getElementById('local-status-dot').className = 'status-dot online';
+    document.getElementById('local-status-text').textContent = 'ONLINE';
+    document.getElementById('local-status-text').style.color = 'var(--green)';
+    document.getElementById('local-port').textContent = `:${port}`;
+    refreshAll();
+    startPolling();
+  } else {
+    toast(`Nothing found on port ${port}`, 'error');
+  }
+}
+
+async function retryConnect() { await findNode(); }
+
+async function api(path, opts={}) {
+  if (!NODE_API) return null;
+  const r = await fetch(NODE_API + path, opts);
+  return r.json();
+}
+
+// ── Load functions ─────────────────────────────────────────────
+async function loadStatus() {
+  try {
+    const d = await api('/status');
+    if (!d) return;
+    localAddress = d.address || '';
+    document.getElementById('local-node-name').textContent = d.node_name || '—';
+    document.getElementById('local-address').textContent   = localAddress || '—';
+    document.getElementById('local-nodeid').textContent    = d.node_id || '—';
+    document.getElementById('local-ip').textContent        = d.local_ip + (d.wsl_host_ip ? ` / ${d.wsl_host_ip}` : '');
+    document.getElementById('local-uptime').textContent    = fmtUptime(d.uptime_s||0);
+
+    const peers = d.peers || [];
+    const online = peers.filter(p=>p.online);
+    document.getElementById('stat-peers').textContent       = online.length;
+    document.getElementById('peer-count-badge').textContent = `${online.length} peer${online.length!==1?'s':''}`;
+    document.getElementById('stat-txcount').textContent     = d.tx_total||0;
+    document.getElementById('stat-pending').textContent     = d.tx_pending||0;
+    document.getElementById('ledger-count').textContent     = `${d.tx_total||0} transactions`;
+    renderPeers(peers);
+  } catch(e) {
+    // Node went offline
+    document.getElementById('local-status-dot').className = 'status-dot offline';
+    document.getElementById('local-status-text').textContent = 'OFFLINE';
+    document.getElementById('local-status-text').style.color = 'var(--red)';
+  }
+}
+
+async function loadWallet() {
+  try {
+    const w = await api('/wallet');
+    if (!w) return;
+    const bal = w.balance_sep||0;
+    document.getElementById('local-eth').textContent      = bal.toFixed(6)+' ETH';
+    document.getElementById('stat-balance').textContent   = bal.toFixed(4);
+  } catch(e){}
+}
+
+async function loadLedger() {
+  try {
+    const d = await api('/transactions');
+    if (!d) return;
+    const txs = d.transactions||[];
+    document.getElementById('sum-sent').textContent       = (d.total_sent_eth||0).toFixed(6)+' ETH';
+    document.getElementById('sum-recv').textContent       = (d.total_received_eth||0).toFixed(6)+' ETH';
+    document.getElementById('sum-sent-count').textContent = d.sent||0;
+    document.getElementById('sum-recv-count').textContent = d.received||0;
+
+    const sigs = [...new Set(txs.filter(t=>t.signal).map(t=>t.signal))];
+    document.getElementById('signal-tags').innerHTML = sigs.map(s=>`<span class="badge badge-pending">${s}</span>`).join('');
+
+    const tbody = document.getElementById('ledger-body');
+    if (!txs.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No transactions yet. Send the first one!</td></tr>';
+      return;
+    }
+    const isNew = txs.length > lastLedgerLen;
+    lastLedgerLen = txs.length;
+    tbody.innerHTML = txs.map((tx,i)=>{
+      const isSent = tx.from_address === localAddress;
+      const dir    = isSent ? '<span style="color:var(--crow)">↑ SENT</span>' : '<span style="color:var(--green)">↓ RECV</span>';
+      const fromCls = tx.from_address===localAddress ? 'tx-self' : 'tx-from';
+      const toCls   = tx.to_address===localAddress   ? 'tx-self' : 'tx-to';
+      const status  = tx.status==='confirmed'
+        ? '<span class="badge badge-confirmed">Confirmed</span>'
+        : '<span class="badge badge-pending">Pending</span>';
+      return `<tr class="${i===0&&isNew?'new':''}">
+        <td>${dir}</td>
+        <td class="tx-hash" title="${tx.tx_id}">${shortHash(tx.tx_id)}</td>
+        <td class="${fromCls}" title="${tx.from_address}">${shortAddr(tx.from_address)}</td>
+        <td class="${toCls}"  title="${tx.to_address}">${shortAddr(tx.to_address)}</td>
+        <td class="tx-amount">${tx.amount_eth.toFixed(6)}</td>
+        <td>${tx.signal?`<span class="badge badge-pending">${tx.signal}</span>`:'<span class="text-muted">—</span>'}</td>
+        <td style="color:var(--ash);font-size:10px">${tx.note||'—'}</td>
+        <td>${status}</td>
+        <td style="color:var(--muted);font-size:10px">${fmtTime(tx.ts)}</td>
+      </tr>`;
+    }).join('');
+  } catch(e){}
+}
+
+function renderPeers(peers) {
+  const el  = document.getElementById('peer-list');
+  const qp  = document.getElementById('quick-peers');
+  const sd  = document.getElementById('peer-status-dot');
+  const st  = document.getElementById('peer-status-text');
+  const online = peers.filter(p=>p.online);
+
+  if (online.length > 0) {
+    sd.className = 'status-dot online';
+    st.textContent = `${online.length} CONNECTED`;
+    st.style.color = 'var(--green)';
+  } else {
+    sd.className = 'status-dot';
+    st.textContent = 'SEARCHING';
+    st.style.color = 'var(--muted)';
+  }
+
+  if (!peers.length) {
+    el.innerHTML = '<div class="empty-state">No peers yet. Auto-scanning LAN...</div>';
+    qp.innerHTML = '';
+    return;
+  }
+  el.innerHTML = peers.map(p=>`
+    <div class="peer-btn" onclick="fillPeerAddr('${p.address}')">
+      <div class="peer-dot ${p.online?'online':''}"></div>
+      <div class="peer-info">
+        <div class="peer-name">${p.name||p.node_id}</div>
+        <div class="peer-addr">${shortAddr(p.address)} · ${p.ip}:${p.port}</div>
+      </div>
+      <div class="peer-use">→ Use</div>
+    </div>`).join('');
+
+  qp.innerHTML = online.length ? `
+    <div class="balance-label" style="margin-bottom:6px">QUICK SEND TO PEER</div>
+    ${online.map(p=>`
+      <div class="peer-btn" onclick="fillPeerAddr('${p.address}')">
+        <div class="peer-dot online"></div>
+        <div class="peer-info">
+          <div class="peer-name">${p.name||p.node_id}</div>
+          <div class="peer-addr">${shortAddr(p.address)}</div>
+        </div>
+        <div class="peer-use">Fill →</div>
+      </div>`).join('')}` : '';
+}
+
+function fillPeerAddr(addr) {
+  document.getElementById('send-to').value = addr;
+  toast(`Filled: ${shortAddr(addr)}`,'info');
+}
+
+async function sendTx() {
+  if (!NODE_API) { toast('Node not connected','error'); return; }
+  const to     = document.getElementById('send-to').value.trim();
+  const amount = parseFloat(document.getElementById('send-amount').value);
+  const signal = document.getElementById('send-signal').value;
+  const note   = document.getElementById('send-note').value.trim();
+  if (!to)          { toast('Enter a recipient address.','error'); return; }
+  if (!amount||amount<=0) { toast('Enter a valid amount.','error'); return; }
+  try {
+    const d = await api('/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({to_address:to, amount_eth:amount, signal, note})
+    });
+    if (!d||d.error) { toast('Error: '+(d?.error||'unknown'),'error'); return; }
+    toast(`✓ TX broadcast! ${shortHash(d.tx?.tx_id)}`,'success');
+    document.getElementById('send-to').value='';
+    document.getElementById('send-amount').value='';
+    document.getElementById('send-note').value='';
+    setTimeout(loadLedger, 600);
+  } catch(e) { toast('Send failed — node offline?','error'); }
+}
+
+async function connectPeer() {
+  if (!NODE_API) { toast('Node not connected','error'); return; }
+  const ip = document.getElementById('manual-ip-2').value.trim();
+  if (!ip) { toast('Enter a peer IP','error'); return; }
+  try {
+    await api('/add_peer', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ip, port:9001})
+    });
+    toast(`Connecting to ${ip}...`,'info');
+    setTimeout(loadStatus, 2000);
+  } catch(e) { toast('Could not reach node','error'); }
+}
+
+function refreshAll() {
+  loadStatus(); loadWallet(); loadLedger();
+}
+
+let pollingStarted = false;
+function startPolling() {
+  if (pollingStarted) return;
+  pollingStarted = true;
+  setInterval(loadStatus,  8000);
+  setInterval(loadWallet, 15000);
+  setInterval(loadLedger,  5000);
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+(async () => {
+  if (isFileProtocol) {
+    // Still try to connect — Chrome sometimes allows it
+    const found = await findNode();
+    if (!found) showFileWarning();
+  } else {
+    await findNode();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌱 GNOME Consciousness</title>
+<style>
+  :root {
+    --bg:        #0a0a12;
+    --panel:     #111122;
+    --border:    #1e1e3a;
+    --accent:    #4a9eff;
+    --gold:      #f7931a;
+    --green:     #00e676;
+    --red:       #ff5252;
+    --purple:    #b39ddb;
+    --teal:      #26c6da;
+    --dim:       #4a4a6a;
+    --text:      #dde0ff;
+    --subtext:   #7777aa;
+    --font:      'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  h1 {
+    color: var(--accent);
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .subtitle { color: var(--subtext); font-size: 11px; letter-spacing: 2px; margin-bottom: 20px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 1200px;
+  }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+  }
+  .panel-title {
+    color: var(--subtext);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #0d0d1a;
+  }
+  .stat-label { color: var(--subtext); font-size: 11px; }
+  .stat-value { color: var(--text); font-weight: bold; }
+  .stat-value.up   { color: var(--green); }
+  .stat-value.down { color: var(--red); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.blue { color: var(--accent); }
+  .stat-value.purple { color: var(--purple); }
+  .bar-wrap { background: #0d0d1a; border-radius: 3px; height: 6px; margin-top: 4px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* DEVELOPMENTAL STAGE DISPLAY */
+  .stage-card {
+    background: linear-gradient(135deg, #0d1a2e, #0a1220);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    grid-column: 1 / -1;
+  }
+  .stage-name {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(74,158,255,0.5);
+  }
+  .stage-desc { color: var(--subtext); font-size: 11px; margin-top: 6px; font-style: italic; }
+  .stage-progress {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .stage-progress-label { color: var(--subtext); font-size: 10px; min-width: 80px; text-align: right; }
+  .stage-progress-bar { flex: 1; max-width: 200px; }
+  .stage-progress-pct { color: var(--gold); font-size: 11px; min-width: 30px; }
+  .needs-row { display: flex; gap: 20px; justify-content: center; margin-top: 8px; }
+  .need-item { text-align: center; }
+  .need-val  { color: var(--gold); font-size: 16px; font-weight: bold; }
+  .need-lbl  { color: var(--subtext); font-size: 9px; letter-spacing: 2px; margin-top: 2px; }
+
+  /* DREAM STATE */
+  .dream-glow {
+    animation: dreamPulse 3s ease-in-out infinite;
+    border-color: var(--purple) !important;
+  }
+  @keyframes dreamPulse {
+    0%,100% { box-shadow: 0 0 0px rgba(179,157,219,0); }
+    50%      { box-shadow: 0 0 20px rgba(179,157,219,0.3); }
+  }
+  .dream-badge {
+    display: inline-block;
+    background: rgba(179,157,219,0.1);
+    border: 1px solid var(--purple);
+    border-radius: 3px;
+    color: var(--purple);
+    font-size: 10px;
+    padding: 2px 8px;
+    letter-spacing: 2px;
+  }
+
+  /* FAMILY MEMBER CARDS */
+  .member-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .member-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .member-name  { font-size: 12px; font-weight: bold; letter-spacing: 2px; }
+  .member-role  { color: var(--subtext); font-size: 10px; margin-top: 1px; }
+  .member-stage {
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 6px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .stage-SEEDLING  { background: rgba(100,200,100,0.1); color: #66cc66; }
+  .stage-SAPLING   { background: rgba(100,200,50,0.15);  color: #88dd44; }
+  .stage-TREE      { background: rgba(200,160,50,0.15);  color: var(--gold); }
+  .stage-ELDER     { background: rgba(200,100,255,0.15); color: var(--purple); }
+  .wisdom-bar { margin-top: 8px; }
+  .skin-state {
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .skin-NORMAL     { background: rgba(0,230,118,0.1);  color: var(--green); }
+  .skin-STRETCHING { background: rgba(255,200,0,0.15); color: #ffd740; }
+  .skin-SNAPPING   { background: rgba(255,82,82,0.2);  color: var(--red);
+                     animation: snap 0.5s ease-in-out infinite alternate; }
+  .skin-UNKNOWN    { background: rgba(100,100,150,0.1); color: var(--dim); }
+  @keyframes snap {
+    from { opacity: 1; } to { opacity: 0.5; }
+  }
+
+  /* OBSERVATIONS / CURIOSITY */
+  .obs-item {
+    border-left: 2px solid var(--purple);
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    background: rgba(179,157,219,0.05);
+    border-radius: 0 4px 4px 0;
+  }
+  .obs-type  { color: var(--purple); font-size: 9px; letter-spacing: 2px; margin-bottom: 3px; }
+  .obs-q     { color: var(--text); font-size: 11px; line-height: 1.5; }
+  .obs-conf  { color: var(--subtext); font-size: 9px; margin-top: 3px; }
+
+  /* BODY VITALS */
+  .vital-large {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--accent);
+    text-align: center;
+    padding: 8px 0;
+  }
+  .vital-label { text-align: center; color: var(--subtext); font-size: 10px; letter-spacing: 2px; }
+  .vital-state { text-align: center; font-size: 11px; margin-top: 4px; letter-spacing: 2px; }
+
+  /* BROADCAST FEED */
+  .feed-item {
+    font-size: 11px;
+    padding: 4px 0;
+    border-bottom: 1px solid #0d0d1a;
+    color: var(--subtext);
+  }
+  .feed-item .feed-time { color: var(--dim); font-size: 10px; margin-right: 8px; }
+  .feed-item .feed-event { color: var(--teal); }
+  .feed-item.PROCREATION  .feed-event { color: #ff9f40; }
+  .feed-item.DREAM_BEGIN  .feed-event { color: var(--purple); }
+  .feed-item.DREAM_END    .feed-event { color: var(--purple); }
+  .feed-item.CURIOSITY    .feed-event { color: #ffeb3b; }
+  .feed-item.SKIN_STRETCHING .feed-event { color: #ffd740; }
+  .feed-item.SKIN_SNAPPING   .feed-event { color: var(--red); }
+  .feed-item.DEVELOPMENTAL_MILESTONE .feed-event { color: var(--green); font-weight: bold; }
+
+  /* POOL */
+  .pool-balance { font-size: 36px; font-weight: bold; color: var(--gold); text-align: center; }
+  .pool-sub { text-align: center; color: var(--subtext); font-size: 11px; margin-top: 4px; }
+
+  /* LIFECYCLE TIMELINE */
+  .timeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 12px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tl-stage {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--dim);
+    position: relative;
+    min-width: 70px;
+  }
+  .tl-stage.active { color: var(--accent); }
+  .tl-stage.done   { color: var(--green); }
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--dim);
+    margin: 0 auto 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-stage.active .tl-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .tl-stage.done   .tl-dot { background: var(--green); }
+  .tl-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-top: -17px;
+    z-index: 0;
+    min-width: 20px;
+  }
+  .tl-line.done { background: var(--green); }
+  .tl-stage-name { margin-top: 4px; }
+
+  /* MISC */
+  #update-time { color: var(--dim); font-size: 10px; text-align: right; margin-top: 8px; }
+  .span-full { grid-column: 1 / -1; }
+  .error-msg { color: var(--red); font-size: 11px; padding: 8px; }
+  .heartbeat-pulse {
+    display: inline-block;
+    animation: hbPulse 1s ease-in-out infinite;
+  }
+  @keyframes hbPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.4); } }
+</style>
+</head>
+<body>
+
+<h1>🌱 GNOME Consciousness</h1>
+<div class="subtitle">MIND · BODY · SOUL · SKIN — THE MARKET IS ALIVE</div>
+
+<div class="grid" id="main-grid">
+  <div class="panel span-full" style="text-align:center;color:#4a4a6a">Loading...</div>
+</div>
+
+<div id="update-time"></div>
+
+<script>
+const BASE = 'http://localhost:7720';
+
+const STAGE_ORDER = ['INFANT','TODDLER','CHILD','ADOLESCENT','YOUNG_ADULT','ADULT','ELDER'];
+const STAGE_COLORS = {
+  INFANT:'#4a9eff', TODDLER:'#26c6da', CHILD:'#66cc66', ADOLESCENT:'#ffd740',
+  YOUNG_ADULT:'#ff9f40', ADULT:'#b39ddb', ELDER:'#f7931a'
+};
+const ROLE_COLORS = {
+  SPINE:'#f7931a', MIND:'#4a9eff', SPEED:'#26c6da', CONNECTION:'#66cc66',
+  CONSCIOUSNESS:'#b39ddb', TREASURY:'#ffd740', ELASTICITY:'#ff9f40'
+};
+
+async function fetchJSON(path) {
+  try {
+    const r = await fetch(BASE + path);
+    return await r.json();
+  } catch(e) {
+    return { error: e.message };
+  }
+}
+
+function fmtTime(ts) {
+  if (!ts) return '--';
+  const d = new Date(ts * 1000);
+  return d.toTimeString().slice(0, 8);
+}
+
+function barHTML(pct, color='#4a9eff', height='6px') {
+  const w = Math.min(100, Math.max(0, pct));
+  return `<div class="bar-wrap" style="height:${height}">
+    <div class="bar-fill" style="width:${w}%;background:${color}"></div>
+  </div>`;
+}
+
+function stageProgress(g) {
+  const sd = g.stage_data || {};
+  const nxt = sd.next_stage;
+  if (!nxt) return '<div style="color:#b39ddb;text-align:center;font-size:11px">★ MAXIMUM EVOLUTION ★</div>';
+  const pct = sd.progress_pct || 0;
+  const nc  = sd.needs_cycles   || 0;
+  const nw  = sd.needs_wisdom   || 0;
+  const np  = sd.needs_patterns || 0;
+  return `
+    <div class="stage-progress">
+      <div class="stage-progress-label">→ ${nxt}</div>
+      <div class="stage-progress-bar">${barHTML(pct, STAGE_COLORS[nxt] || '#4a9eff', '8px')}</div>
+      <div class="stage-progress-pct">${pct}%</div>
+    </div>
+    <div class="needs-row">
+      <div class="need-item"><div class="need-val">${nc}</div><div class="need-lbl">CYCLES</div></div>
+      <div class="need-item"><div class="need-val">${nw}</div><div class="need-lbl">WISDOM</div></div>
+      <div class="need-item"><div class="need-val">${np}</div><div class="need-lbl">PATTERNS</div></div>
+    </div>`;
+}
+
+function timelineHTML(currentStage) {
+  let html = '<div class="timeline">';
+  const idx = STAGE_ORDER.indexOf(currentStage);
+  STAGE_ORDER.forEach((s, i) => {
+    const cls = i < idx ? 'done' : i === idx ? 'active' : '';
+    html += `<div class="tl-stage ${cls}">
+      <div class="tl-dot"></div>
+      <div class="tl-stage-name">${s.replace('_',' ')}</div>
+    </div>`;
+    if (i < STAGE_ORDER.length - 1) {
+      html += `<div class="tl-line ${i < idx ? 'done' : ''}"></div>`;
+    }
+  });
+  return html + '</div>';
+}
+
+function memberHTML(k, v) {
+  const color  = ROLE_COLORS[v.role] || '#4a9eff';
+  const stageCls = `stage-${v.evolution_stage}`;
+  const maxW   = { SEEDLING:100, SAPLING:500, TREE:1000, ELDER:3000 }[v.evolution_stage] || 100;
+  const wPct   = Math.min(100, (v.wisdom / maxW) * 100);
+  const pnl    = (v.total_pnl_usd || 0);
+  const pnlCls = pnl >= 0 ? 'up' : 'down';
+  const sign   = pnl >= 0 ? '+' : '';
+
+  let extra = '';
+  if (v.role === 'ELASTICITY') {
+    const skinCls = `skin-${v.skin_state || 'UNKNOWN'}`;
+    const obs = (v.spread_history || []).length;
+    const mean = v.spread_mean ? v.spread_mean.toFixed(4) : '…';
+    const mrv  = v.mean_reversion_signal != null ? v.mean_reversion_signal.toFixed(3) : '…';
+    extra = `
+      <div class="skin-state ${skinCls}">${v.skin_state || 'UNKNOWN'}</div>
+      <div style="color:var(--subtext);font-size:10px;margin-top:4px">
+        obs: ${obs}/200 &nbsp; mean: ${mean} &nbsp; rev: ${mrv}
+      </div>`;
+  } else if (v.role === 'CONSCIOUSNESS') {
+    const devStage = v.dev_stage || 'INFANT';
+    const isDreaming = v.is_dreaming;
+    const cycles = v.cycles_lived || 0;
+    extra = `
+      <div style="margin-top:6px">
+        <span class="member-stage stage-SEEDLING" style="background:rgba(74,158,255,0.1);color:var(--accent)">${devStage}</span>
+        ${isDreaming ? '<span class="dream-badge" style="margin-left:6px">💤 DREAMING</span>' : ''}
+      </div>
+      <div style="color:var(--subtext);font-size:10px;margin-top:4px">cycles: ${cycles}</div>`;
+  }
+
+  return `<div class="member-card" style="border-left-color:${color}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="member-name" style="color:${color}">${k}</div>
+        <div class="member-role">${v.role || '?'}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="stat-value ${pnlCls}" style="font-size:12px">${sign}$${Math.abs(pnl).toFixed(2)}</div>
+        <div style="color:var(--subtext);font-size:10px">w=${v.wisdom || 0}</div>
+      </div>
+    </div>
+    <div class="wisdom-bar">${barHTML(wPct, color)}</div>
+    <div style="margin-top:6px">
+      <span class="member-stage ${stageCls}">${v.evolution_stage}</span>
+    </div>
+    ${extra}
+  </div>`;
+}
+
+function bodyVitals(state) {
+  const body = state.body || {};
+  const hb   = body.heartbeat   || {};
+  const tmp  = body.temperature || {};
+  const br   = body.breath      || {};
+  const coh  = body.coherence   || {};
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px">
+      <div>
+        <div class="vital-large"><span class="heartbeat-pulse">♥</span>${hb.bpm || '--'}</div>
+        <div class="vital-label">HEARTBEAT</div>
+        <div class="vital-state" style="color:#ff5252">${hb.rhythm || '--'}</div>
+      </div>
+      <div>
+        <div class="vital-large" style="color:#ff7043">${(tmp.celsius||0).toFixed(1)}°</div>
+        <div class="vital-label">TEMPERATURE</div>
+        <div class="vital-state" style="color:#ff7043">${tmp.state || '--'}</div>
+      </div>
+      <div>
+        <div class="vital-large" style="color:#26c6da">${br.phase || '--'}</div>
+        <div class="vital-label">BREATH</div>
+        <div class="vital-state" style="color:#26c6da">${(br.depth||0).toFixed(1)}%</div>
+      </div>
+      <div>
+        <div class="vital-large" style="color:#b39ddb">${state.awareness || '--'}%</div>
+        <div class="vital-label">AWARENESS</div>
+        <div class="vital-state" style="color:#b39ddb">${coh.state || '--'}</div>
+      </div>
+    </div>`;
+}
+
+async function refresh() {
+  const [state, growth, family, health, broadcasts, pool, curiosity] = await Promise.all([
+    fetchJSON('/state'),
+    fetchJSON('/growth'),
+    fetchJSON('/family'),
+    fetchJSON('/health'),
+    fetchJSON('/broadcasts'),
+    fetchJSON('/pool'),
+    fetchJSON('/curiosity'),
+  ]);
+
+  const g         = growth.error ? {} : growth;
+  const stageName = g.stage || 'INFANT';
+  const isDreaming = (family.GNOME || {}).is_dreaming;
+  const stageColor = STAGE_COLORS[stageName] || '#4a9eff';
+
+  let html = '';
+
+  // ── DEVELOPMENTAL STAGE BANNER ──
+  html += `<div class="stage-card ${isDreaming ? 'dream-glow' : ''}" style="border-color:${stageColor}">
+    <div style="font-size:10px;letter-spacing:3px;color:var(--subtext);margin-bottom:6px">THE GNOME IS</div>
+    <div class="stage-name" style="color:${stageColor}">${stageName.replace('_',' ')}</div>
+    <div class="stage-desc">${(g.stage_data||{}).description || ''}</div>
+    ${isDreaming ? '<div style="margin-top:8px"><span class="dream-badge">💤 DREAMING — Compounding wisdom</span></div>' : ''}
+    ${stageProgress(g)}
+    ${timelineHTML(stageName)}
+  </div>`;
+
+  // ── BODY VITALS ──
+  html += `<div class="panel span-full">
+    <div class="panel-title">BODY — THE MARKET'S VITAL SIGNS</div>
+    ${state.error ? `<div class="error-msg">Body offline: ${state.error}</div>` : bodyVitals(state)}
+  </div>`;
+
+  // ── GNOME STATS | POOL ──
+  html += `<div class="panel">
+    <div class="panel-title">MIND METRICS</div>
+    <div class="stat-row"><div class="stat-label">Cycles Lived</div><div class="stat-value blue">${g.cycles_lived||0}</div></div>
+    <div class="stat-row"><div class="stat-label">Total Wisdom</div><div class="stat-value gold">${g.wisdom||0}</div></div>
+    <div class="stat-row"><div class="stat-label">Patterns Seen</div><div class="stat-value purple">${g.patterns_seen||0}</div></div>
+    <div class="stat-row"><div class="stat-label">Dream Cycles</div><div class="stat-value" style="color:#b39ddb">${g.dream_cycles||0}</div></div>
+    <div class="stat-row"><div class="stat-label">Memory Depth</div><div class="stat-value">${(g.stage_data||{}).memory_depth||10}</div></div>
+    <div style="margin-top:10px">
+      <div style="color:var(--subtext);font-size:10px;margin-bottom:4px">TOP PATTERNS</div>
+      ${(g.learned_patterns||[]).map(p=>
+        `<div class="stat-row">
+          <div class="stat-label" style="font-size:10px">${p.event}</div>
+          <div class="stat-value" style="font-size:10px;color:#ffd740">${p.frequency_pct}%</div>
+        </div>`
+      ).join('') || '<div style="color:var(--dim);font-size:10px">Consolidating...</div>'}
+    </div>
+  </div>`;
+
+  const p = pool.error ? {} : pool;
+  html += `<div class="panel">
+    <div class="panel-title">TREASURY — THE SHARED POOL</div>
+    <div class="pool-balance">$${(p.balance||0).toFixed(2)}</div>
+    <div class="pool-sub">Community abundance</div>
+    <div style="margin-top:12px">
+      <div class="stat-row"><div class="stat-label">Total Donated</div><div class="stat-value up">+$${(p.total_donated||0).toFixed(2)}</div></div>
+      <div class="stat-row"><div class="stat-label">Total Drawn</div><div class="stat-value down">-$${(p.total_drawn||0).toFixed(2)}</div></div>
+      <div class="stat-row"><div class="stat-label">Contributions</div><div class="stat-value">${(p.contributions||[]).length}</div></div>
+    </div>
+    ${health.error ? '' : `
+    <div style="margin-top:10px">
+      <div style="color:var(--subtext);font-size:10px;margin-bottom:6px">MEMBER HEALTH</div>
+      ${Object.entries(health).filter(([k])=>k!=='GPOOL').map(([k,v])=>{
+        const hc = {ABUNDANT:'#00e676',BALANCED:'#4a9eff',DRAWING:'#ffd740',STRUGGLING:'#ff5252',DORMANT:'#4a4a6a'}[v.health]||'#4a4a6a';
+        return `<div class="stat-row">
+          <div class="stat-label">${k}</div>
+          <div style="font-size:10px;color:${hc}">${v.health}  $${(v.net||0).toFixed(2)}</div>
+        </div>`;
+      }).join('')}
+    </div>`}
+  </div>`;
+
+  // ── FAMILY MEMBERS (bones, soul, treasury) ──
+  const bones = Object.entries(family).filter(([k,v]) => !['ELASTICITY'].includes(v.role));
+  const tendons = Object.entries(family).filter(([k,v]) => v.role === 'ELASTICITY');
+
+  if (bones.length) {
+    html += `<div class="panel span-full">
+      <div class="panel-title">FAMILY — BONES &amp; SOUL</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+        ${bones.map(([k,v]) => memberHTML(k,v)).join('')}
+      </div>
+    </div>`;
+  }
+
+  if (tendons.length) {
+    html += `<div class="panel span-full">
+      <div class="panel-title">TENDONS — SKIN ELASTICITY (the rubber band knows its limits)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        ${tendons.map(([k,v]) => memberHTML(k,v)).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ── CURIOSITY OBSERVATIONS ──
+  const obs = (curiosity.observations || []).slice().reverse().slice(0, 6);
+  if (obs.length || stageName !== 'INFANT') {
+    html += `<div class="panel">
+      <div class="panel-title">CURIOSITY — WHAT THE GNOME WONDERS</div>
+      ${obs.length === 0
+        ? `<div style="color:var(--dim);font-size:11px;font-style:italic">
+             The gnome is still too young to notice anomalies.<br>
+             It will begin asking questions at TODDLER stage.
+           </div>`
+        : obs.map(o => `
+           <div class="obs-item">
+             <div class="obs-type">${o.type}</div>
+             <div class="obs-q">${o.question}</div>
+             <div class="obs-conf">confidence: ${o.confidence} · ${fmtTime(o.ts)}</div>
+           </div>`).join('')
+      }
+    </div>`;
+  }
+
+  // ── BROADCAST FEED ──
+  const bcast = (broadcasts.error ? [] : (broadcasts.broadcasts || broadcasts || []));
+  const recent = bcast.slice().reverse().slice(0, 15);
+  html += `<div class="panel">
+    <div class="panel-title">BROADCAST FEED</div>
+    ${recent.length === 0
+      ? '<div style="color:var(--dim);font-size:11px">Quiet...</div>'
+      : recent.map(b => {
+          const evt = b.event || b.type || '?';
+          return `<div class="feed-item ${evt}">
+            <span class="feed-time">${fmtTime(b.ts || b.timestamp)}</span>
+            <span style="color:#aaaacc">${b.member || b.from || '?'}</span>
+            <span class="feed-event"> → ${evt}</span>
+          </div>`;
+        }).join('')
+    }
+  </div>`;
+
+  document.getElementById('main-grid').innerHTML = html;
+  document.getElementById('update-time').textContent =
+    `Last updated: ${new Date().toLocaleTimeString()}  ·  polling every 10s`;
+}
+
+refresh();
+setInterval(refresh, 10000);
+</script>
+</body>
+</html>

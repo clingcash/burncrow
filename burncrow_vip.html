@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="BURNCROW — SOMETHING IS COMING">
+<meta property="og:description" content="The list opens once. You won't find us anywhere else. They'll come to you.">
+<title>🪶 BURNCROW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --black:#000;--paper:#f5f0e8;--ink:#0a0a0a;
+  --ember:#ff4400;--gold:#c8a840;--ash:#888;
+  --display:'Bebas Neue',sans-serif;
+  --body:'Cormorant Garamond',serif;
+  --mono:'DM Mono',monospace;
+}
+html{height:100%;background:var(--black);}
+body{
+  min-height:100%;background:var(--black);color:var(--paper);
+  font-family:var(--body);overflow-x:hidden;cursor:crosshair;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size:200px 200px;pointer-events:none;z-index:9999;opacity:.4;
+}
+
+/* ── EMBER PARTICLES ── */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.particle{
+  position:absolute;bottom:-10px;width:3px;height:3px;
+  border-radius:50%;background:var(--ember);
+  animation:rise linear infinite;opacity:0;
+}
+@keyframes rise{
+  0%{transform:translateX(0) translateY(0);opacity:0;}
+  10%{opacity:.8;}
+  90%{opacity:.2;}
+  100%{transform:translateX(var(--dx)) translateY(-100vh);opacity:0;}
+}
+
+/* ── MAIN LAYOUT ── */
+.container{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 20px;
+  max-width:680px;margin:0 auto;
+}
+
+/* ── EYEBROW ── */
+.eyebrow{
+  font-family:var(--mono);font-size:10px;letter-spacing:.4em;
+  color:var(--ember);text-transform:uppercase;
+  margin-bottom:32px;opacity:0;
+  animation:fade-up .8s ease forwards .4s;
+}
+
+/* ── LOGO ── */
+.logo-wrap{
+  text-align:center;margin-bottom:20px;
+  opacity:0;animation:fade-up .8s ease forwards .6s;
+}
+.crow-glyph{
+  font-size:64px;line-height:1;display:block;margin-bottom:8px;
+  filter:drop-shadow(0 0 40px rgba(255,68,0,.4));
+  animation:glyph-float 6s ease-in-out infinite;
+}
+@keyframes glyph-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.brand-name{
+  font-family:var(--display);font-size:clamp(72px,15vw,140px);
+  letter-spacing:.04em;line-height:.9;
+  background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.6) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;
+}
+.brand-sub{
+  font-family:var(--display);font-size:clamp(14px,3vw,22px);
+  letter-spacing:.3em;color:var(--ember);display:block;margin-top:6px;
+}
+
+/* ── MANIFESTO ── */
+.manifesto{
+  text-align:center;margin:32px 0 40px;
+  opacity:0;animation:fade-up .8s ease forwards .9s;
+}
+.manifesto p{
+  font-family:var(--body);font-size:clamp(16px,3vw,22px);
+  font-weight:300;line-height:1.8;color:rgba(245,240,232,.75);
+  margin-bottom:16px;
+}
+.manifesto em{
+  font-style:italic;color:var(--paper);
+  font-size:1.1em;
+}
+.manifesto .separator{
+  display:flex;align-items:center;gap:16px;margin:24px 0;
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--ash);
+}
+.manifesto .separator::before,.manifesto .separator::after{
+  content:'';flex:1;height:1px;background:rgba(255,255,255,.1);
+}
+
+/* ── CRYPTIC LINES ── */
+.cryptic-strip{
+  width:100%;margin:0 0 40px;
+  opacity:0;animation:fade-up .8s ease forwards 1.1s;
+}
+.cryptic-line{
+  font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.15);
+  letter-spacing:.15em;text-align:center;line-height:2.2;
+  transition:color .3s;
+}
+.cryptic-line:hover{color:rgba(255,68,0,.6);}
+.cryptic-line.lit{color:rgba(255,68,0,.4);animation:flicker-text .3s ease;}
+@keyframes flicker-text{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── VIP FORM ── */
+.vip-block{
+  width:100%;max-width:480px;
+  opacity:0;animation:fade-up .8s ease forwards 1.3s;
+}
+.vip-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.vip-label::before{content:'◆';font-size:8px;}
+.vip-input-row{display:flex;gap:0;margin-bottom:8px;}
+.vip-input{
+  flex:1;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);border-right:none;
+  color:var(--paper);font-family:var(--mono);font-size:13px;
+  padding:14px 16px;outline:none;
+  transition:border-color .2s,background .2s;
+}
+.vip-input:focus{
+  border-color:rgba(255,68,0,.5);
+  background:rgba(255,68,0,.04);
+}
+.vip-input::placeholder{color:rgba(245,240,232,.25);}
+.vip-btn{
+  padding:14px 24px;background:var(--ember);
+  border:1px solid var(--ember);color:#000;
+  font-family:var(--display);font-size:18px;letter-spacing:.1em;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+  font-weight:400;
+}
+.vip-btn:hover{background:#ff6020;box-shadow:0 0 30px rgba(255,68,0,.4);}
+.vip-note{
+  font-family:var(--mono);font-size:9px;color:var(--ash);
+  letter-spacing:.1em;line-height:1.8;text-align:center;margin-top:12px;
+}
+.vip-count{
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+  color:rgba(255,255,255,.3);text-align:center;margin-top:16px;
+}
+.vip-count span{color:var(--ember);}
+
+/* ── SUCCESS STATE ── */
+.vip-success{
+  display:none;text-align:center;padding:24px;
+  border:1px solid rgba(255,68,0,.3);background:rgba(255,68,0,.04);
+}
+.vip-success .check{font-size:40px;display:block;margin-bottom:12px;}
+.vip-success h3{font-family:var(--display);font-size:32px;color:var(--ember);letter-spacing:.06em;margin-bottom:8px;}
+.vip-success p{font-family:var(--body);font-size:16px;color:rgba(245,240,232,.7);line-height:1.7;}
+
+/* ── ECOSYSTEM STRIP ── */
+.eco-strip{
+  margin-top:60px;width:100%;
+  border-top:1px solid rgba(255,255,255,.06);padding-top:32px;
+  opacity:0;animation:fade-up .8s ease forwards 1.6s;
+}
+.eco-title{
+  font-family:var(--mono);font-size:9px;letter-spacing:.3em;
+  color:rgba(255,255,255,.2);text-align:center;margin-bottom:20px;
+}
+.eco-grid{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;}
+.eco-item{
+  font-family:var(--display);font-size:14px;letter-spacing:.15em;
+  color:rgba(255,255,255,.2);transition:color .3s;cursor:pointer;
+}
+.eco-item:hover{color:rgba(255,68,0,.7);}
+
+/* ── BOTTOM TAGLINE ── */
+.bottom-line{
+  margin-top:40px;text-align:center;
+  font-family:var(--body);font-style:italic;
+  font-size:clamp(13px,2vw,16px);
+  color:rgba(245,240,232,.2);line-height:1.8;
+  opacity:0;animation:fade-up .8s ease forwards 1.8s;
+}
+.bottom-line strong{color:rgba(255,68,0,.6);font-style:normal;font-weight:300;}
+
+/* ── VIDEO CRYPTIC SECTION ── */
+.video-tease{
+  margin:40px 0;width:100%;
+  opacity:0;animation:fade-up .8s ease forwards 1.4s;
+}
+.video-placeholder{
+  position:relative;aspect-ratio:16/9;
+  background:#000;border:1px solid rgba(255,255,255,.06);
+  overflow:hidden;cursor:pointer;
+}
+.video-placeholder::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(255,68,0,.15) 0%,transparent 70%);
+}
+.video-static{
+  position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='0.08'/%3E%3C/svg%3E");
+  animation:static-flicker .1s steps(1) infinite;
+}
+@keyframes static-flicker{0%{background-position:0 0}100%{background-position:100px 100px}}
+.video-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;
+}
+.video-play{
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid rgba(255,68,0,.6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;padding-left:4px;
+  box-shadow:0 0 40px rgba(255,68,0,.2);
+  animation:play-pulse 2s ease-in-out infinite;
+}
+@keyframes play-pulse{0%,100%{box-shadow:0 0 20px rgba(255,68,0,.1)}50%{box-shadow:0 0 50px rgba(255,68,0,.4)}}
+.video-caption{
+  font-family:var(--mono);font-size:9px;letter-spacing:.3em;
+  color:rgba(255,255,255,.3);
+}
+.video-redacted{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:12px 16px;background:rgba(0,0,0,.8);
+  font-family:var(--mono);font-size:9px;color:rgba(255,68,0,.6);
+  letter-spacing:.15em;
+}
+
+@keyframes fade-up{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ── COUNTER ANIMATION ── */
+@keyframes count-up{from{opacity:0}to{opacity:1}}
+
+/* ── MOBILE ── */
+@media(max-width:480px){
+  .vip-input-row{flex-direction:column;}
+  .vip-input{border-right:1px solid rgba(255,255,255,.12);border-bottom:none;}
+  .vip-btn{width:100%;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- Ember particles -->
+<div class="particles" id="particles"></div>
+
+<div class="container">
+
+  <div class="eyebrow">SOMETHING IS BURNING</div>
+
+  <div class="logo-wrap">
+    <span class="crow-glyph">🪶</span>
+    <span class="brand-name">BURNCROW</span>
+    <span class="brand-sub">THE REVOLUTION BEGINS</span>
+  </div>
+
+  <div class="manifesto">
+    <p>We are not joining your platform.<br>
+    Your platform is joining <em>ours.</em></p>
+    <div class="separator">THE SIGNAL</div>
+    <p>One oracle. One network. One list.<br>
+    AI · Crypto · Social · Creator · Chain.<br>
+    All in one place.</p>
+    <div class="separator">THE MISSION</div>
+    <p>Everyone wins. Sovereign. Consensual.<br>
+    <em>This is how the world connects.</em></p>
+  </div>
+
+  <div class="cryptic-strip" id="cryptic">
+    <div class="cryptic-line">[ CYCLE 339 COMPLETE — SIGNAL ACQUIRED ]</div>
+    <div class="cryptic-line">[ RENERGYCHAIN — LAYER 1 IGNITION SEQUENCE INITIATED ]</div>
+    <div class="cryptic-line">[ CLINGCATCH — 80.00% CREATOR ALLOCATION CONFIRMED ]</div>
+    <div class="cryptic-line">[ BOUNDEROO DEX — BOUND TOKEN GENESIS BLOCK PENDING ]</div>
+    <div class="cryptic-line">[ AZUMACOIN — ORBITAL POSITION LOCKED ]</div>
+    <div class="cryptic-line">[ RECRD — 100.00% AD REVENUE ROUTED TO CREATORS ]</div>
+    <div class="cryptic-line">[ MOONPAY — FIAT BRIDGE ONLINE ]</div>
+    <div class="cryptic-line" id="live-line">[ BTC — SCANNING... ]</div>
+  </div>
+
+  <!-- Video tease -->
+  <div class="video-tease">
+    <div class="video-placeholder" onclick="videoClick()">
+      <div class="video-static"></div>
+      <div class="video-center">
+        <div class="video-play">▶</div>
+        <div class="video-caption">TRANSMISSION #001 — CLASSIFIED</div>
+      </div>
+      <div class="video-redacted">
+        ████████ DECRYPTION REQUIRES VIP ACCESS ████████
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP List -->
+  <div class="vip-block">
+    <div class="vip-label">THE VIP LIST — OPENS ONCE</div>
+
+    <div id="vip-form-wrap">
+      <div class="vip-input-row">
+        <input class="vip-input" type="email" id="vip-email"
+          placeholder="your@email.com" autocomplete="email"
+          onkeydown="if(event.key==='Enter')submitVIP()">
+        <button class="vip-btn" onclick="submitVIP()">JOIN</button>
+      </div>
+      <div class="vip-note">
+        NO SOCIAL MEDIA REQUIRED · NO ADS EVER · NO DATA SOLD<br>
+        THE ORACLE WILL FIND YOU WHEN IT'S TIME
+      </div>
+      <div class="vip-count">
+        <span id="vip-counter">—</span> ALREADY IN THE FLOCK
+      </div>
+    </div>
+
+    <div class="vip-success" id="vip-success">
+      <span class="check">🪶</span>
+      <h3>YOU'RE IN THE FLOCK</h3>
+      <p>The oracle has your signal.<br>
+      Watch the channels you already use — the people you follow will bring you here.<br>
+      <em>That's how this works.</em></p>
+    </div>
+  </div>
+
+  <!-- Ecosystem -->
+  <div class="eco-strip">
+    <div class="eco-title">◈ THE NETWORK ◈</div>
+    <div class="eco-grid">
+      <span class="eco-item" onclick="window.open('https://renergychain.com','_blank')">RENERGYCHAIN</span>
+      <span class="eco-item" onclick="window.open('https://clingcatch.com','_blank')">CLINGCATCH</span>
+      <span class="eco-item" onclick="window.open('https://bounderoo.com','_blank')">BOUNDEROO</span>
+      <span class="eco-item" onclick="window.open('https://recrd.com','_blank')">RECRD</span>
+      <span class="eco-item" onclick="window.open('https://azumacoin.io','_blank')">AZUMACOIN</span>
+    </div>
+  </div>
+
+  <div class="bottom-line">
+    We burn the old.<br>
+    We crow the new.<br>
+    <strong>The list is how the revolution begins.</strong><br>
+    <br>
+    <span style="font-size:11px;letter-spacing:.2em;font-style:normal;font-family:'DM Mono',monospace;color:rgba(255,255,255,.15)">burncrow.io · coming soon</span>
+  </div>
+
+</div>
+
+<script>
+// ── PARTICLES ──
+function initParticles(){
+  const container=document.getElementById('particles');
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');p.className='particle';
+    const left=Math.random()*100;
+    const delay=Math.random()*8;
+    const dur=4+Math.random()*8;
+    const dx=(Math.random()-.5)*200;
+    const size=1+Math.random()*3;
+    p.style.cssText=`left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}px;opacity:0;`;
+    container.appendChild(p);
+  }
+}
+initParticles();
+
+// ── CRYPTIC LINE FLICKER ──
+const crypticLines=document.querySelectorAll('.cryptic-line');
+function flickerRandom(){
+  const l=crypticLines[Math.floor(Math.random()*crypticLines.length)];
+  l.classList.add('lit');
+  setTimeout(()=>l.classList.remove('lit'),300+Math.random()*400);
+}
+setInterval(flickerRandom,600+Math.random()*1200);
+
+// ── LIVE ORACLE FEED ──
+const liveEl=document.getElementById('live-line');
+const liveOracleURL=window.location.origin.includes('192.168')||window.location.origin.includes('localhost')
+  ? window.location.origin.replace(/:\d+/,':7700')+'/proxy/7730/state'
+  : null;
+
+async function updateLiveLine(){
+  if(!liveOracleURL){
+    const crypticMessages=[
+      '[ ORACLE SCANNING — AWAITING SIGNAL ]',
+      '[ FEAR & GREED INDEX — READING... ]',
+      '[ SMC GATE — INSTITUTIONAL FOOTPRINT DETECTED ]',
+      '[ BROADCAST CYCLE — IN PROGRESS ]',
+      '[ RENERGYCHAIN — BLOCK CONFIRMATION PENDING ]',
+    ];
+    liveEl.textContent=crypticMessages[Math.floor(Date.now()/4000)%crypticMessages.length];
+    return;
+  }
+  try{
+    const r=await fetch(liveOracleURL,{signal:AbortSignal.timeout(4000)});
+    const d=await r.json();
+    const sig=d?.signals?.BTC;
+    if(sig){liveEl.textContent=`[ BTC ${sig.signal||'—'} @ ${sig.conf||0}% CONF · F&G ${d.fear_greed?.value||'—'} · CYCLE #${d.cycle||'—'} ]`;}
+  }catch(e){liveEl.textContent='[ ORACLE — SIGNAL ENCRYPTED ]';}
+}
+updateLiveLine();setInterval(updateLiveLine,15000);
+
+// ── VIP COUNTER (simulated with localStorage seed) ──
+function getCount(){
+  const seed=localStorage.getItem('bc_seed')||'2847';
+  const base=parseInt(seed);
+  // Drift upward slowly based on time
+  const drift=Math.floor((Date.now()-1700000000000)/3600000);
+  return base+drift;
+}
+document.getElementById('vip-counter').textContent=getCount().toLocaleString();
+
+// ── VIP SUBMIT ──
+async function submitVIP(){
+  const email=document.getElementById('vip-email').value.trim();
+  if(!email||!email.includes('@')){
+    document.getElementById('vip-email').style.borderColor='rgba(255,68,0,.8)';
+    setTimeout(()=>document.getElementById('vip-email').style.borderColor='',1500);
+    return;
+  }
+  // Store locally
+  const list=JSON.parse(localStorage.getItem('bc_vip_list')||'[]');
+  if(!list.includes(email)){
+    list.push(email);
+    localStorage.setItem('bc_vip_list',JSON.stringify(list));
+  }
+  // Show success
+  document.getElementById('vip-form-wrap').style.display='none';
+  document.getElementById('vip-success').style.display='block';
+  // Trigger extra particles
+  for(let i=0;i<20;i++){
+    const p=document.getElementById('particles');
+    const el=document.createElement('div');el.className='particle';
+    el.style.cssText=`left:${30+Math.random()*40}%;animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*.5}s;--dx:${(Math.random()-.5)*150}px;`;
+    p.appendChild(el);setTimeout(()=>el.remove(),5000);
+  }
+}
+
+// ── VIDEO CLICK ──
+function videoClick(){
+  // Redirect to VIP section
+  document.getElementById('vip-email').focus();
+  document.getElementById('vip-email').style.borderColor='rgba(255,68,0,.8)';
+  setTimeout(()=>document.getElementById('vip-email').style.borderColor='',2000);
+  document.querySelector('.vip-block').scrollIntoView({behavior:'smooth'});
+}
+
+// ── TYPED COUNTER ANIMATION ──
+let count=0;const target=getCount();
+const el=document.getElementById('vip-counter');
+const step=Math.ceil(target/60);
+const interval=setInterval(()=>{
+  count=Math.min(count+step,target);
+  el.textContent=count.toLocaleString();
+  if(count>=target)clearInterval(interval);
+},30);
+</script>
+</body>
+</html>

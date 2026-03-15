@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coding Oracle</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:    #02020a;
+  --deep:    #06060f;
+  --stone:   #0e0e1a;
+  --veil:    #141428;
+  --border:  #1e1e38;
+  --amber:   #e8a020;
+  --ember:   #c06010;
+  --gold:    #f0c050;
+  --ivory:   #d8d4c8;
+  --slate:   #7878a0;
+  --dim:     #3a3a58;
+
+  --curiosity: #38bdf8;  /* sky blue — the open question */
+  --belief:    #a78bfa;  /* violet — the held conviction */
+  --love:      #f472b6;  /* rose — the warm engine */
+  --faith:     #34d399;  /* emerald — the patient trust */
+  --steps:     #fbbf24;  /* amber — the counted doing */
+
+  --success: #22c55e;
+  --fail:    #ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  background: var(--void);
+  color: var(--ivory);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Atmospheric grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.6;
+}
+
+/* ── Header ── */
+header {
+  background: var(--deep);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-area {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.logo {
+  font-family: 'Cinzel', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-shadow: 0 0 30px rgba(240,192,80,.2);
+}
+
+.logo-sub {
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--slate);
+  text-transform: uppercase;
+}
+
+.hdr-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nav-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--slate);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  text-decoration: none;
+  transition: all .2s;
+}
+
+.nav-btn:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faith);
+  box-shadow: 0 0 8px var(--faith);
+  animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ── Layout ── */
+.body-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr 280px;
+  grid-template-rows: auto;
+  gap: 1px;
+  background: var(--border);
+  min-height: calc(100vh - 57px - 42px);
+}
+
+.col {
+  background: var(--void);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.panel {
+  background: var(--deep);
+  padding: 20px 22px;
+}
+
+/* ── Currency wallet ── */
+.wallet-title {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--slate);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.currency-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.currency-row:last-child { border-bottom: none; }
+
+.currency-icon {
+  font-size: 18px;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.currency-info { flex: 1; }
+
+.currency-name {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.currency-bar-wrap {
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.currency-bar {
+  height: 100%;
+  border-radius: 1px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+
+.currency-value {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  text-align: right;
+  min-width: 48px;
+  transition: color .3s;
+}
+
+.c-curiosity { color: var(--curiosity); }
+.c-belief    { color: var(--belief); }
+.c-love      { color: var(--love); }
+.c-faith     { color: var(--faith); }
+.c-steps     { color: var(--steps); }
+
+/* ── Life stats ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.stat-box {
+  background: var(--stone);
+  border: 1px solid var(--border);
+  padding: 10px;
+  text-align: center;
+}
+
+.stat-num {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--slate);
+  text-transform: uppercase;
+}
+
+/* ── Philosophy panel ── */
+.philosophy {
+  font-family: 'Libre Baskerville', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--slate);
+  line-height: 1.8;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.philosophy strong {
+  color: var(--gold);
+  font-style: normal;
+}
+
+/* ── Problem queue ── */
+.section-title {
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.problem-card {
+  background: var(--stone);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--dim);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  transition: border-color .3s;
+}
+
+.problem-card.solved {
+  border-left-color: var(--success);
+  opacity: 0.7;
+}
+
+.problem-card.active {
+  border-left-color: var(--amber);
+}
+
+.problem-card.failed {
+  border-left-color: var(--fail);
+}
+
+.pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pc-name {
+  font-size: 10px;
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+.pc-domain {
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--slate);
+  text-transform: uppercase;
+}
+
+.pc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.pc-attempts {
+  font-size: 9px;
+  color: var(--slate);
+}
+
+.pc-reward {
+  font-size: 9px;
+  color: var(--curiosity);
+}
+
+.pc-status {
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 1px 5px;
+  border-radius: 1px;
+  margin-left: auto;
+}
+
+.pc-status.solved  { background: rgba(34,197,94,.1); color: var(--success); }
+.pc-status.pending { background: rgba(248,191,36,.08); color: var(--steps); }
+.pc-status.active  { background: rgba(232,160,32,.15); color: var(--amber); }
+
+/* ── Code feed ── */
+.code-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+}
+
+.code-feed::-webkit-scrollbar { width: 2px; }
+.code-feed::-webkit-scrollbar-thumb { background: var(--border); }
+
+.code-entry {
+  background: var(--stone);
+  border: 1px solid var(--border);
+  border-left: 3px solid;
+  padding: 12px 14px;
+  animation: slideIn .4s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.code-entry.success { border-left-color: var(--success); }
+.code-entry.failure { border-left-color: var(--fail); }
+.code-entry.working { border-left-color: var(--amber); }
+.code-entry.info    { border-left-color: var(--belief); }
+
+.ce-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ce-icon { font-size: 14px; }
+
+.ce-task {
+  font-size: 11px;
+  color: var(--ivory);
+  flex: 1;
+}
+
+.ce-time {
+  font-size: 9px;
+  color: var(--dim);
+}
+
+.ce-output {
+  font-size: 10px;
+  color: var(--slate);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 4px;
+  max-height: 80px;
+  overflow: hidden;
+}
+
+.ce-earn {
+  margin-top: 6px;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* ── Transaction log ── */
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.tx-row:last-child { border-bottom: none; }
+
+.tx-type {
+  font-size: 7px;
+  letter-spacing: 2px;
+  padding: 2px 5px;
+  border: 1px solid;
+  text-transform: uppercase;
+}
+
+.tx-type.earn  { color: var(--faith); border-color: var(--faith); }
+.tx-type.spend { color: var(--ember); border-color: var(--ember); }
+
+.tx-currency { font-size: 9px; }
+.tx-amount   { font-weight: 700; min-width: 32px; text-align: right; }
+.tx-reason   { color: var(--slate); font-size: 9px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-time     { font-size: 8px; color: var(--dim); }
+
+/* ── Manifesto ── */
+.manifesto {
+  background: var(--stone);
+  border: 1px solid var(--border);
+  padding: 18px;
+  font-family: 'Libre Baskerville', serif;
+}
+
+.manifesto h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.manifesto p {
+  font-size: 11px;
+  color: var(--slate);
+  line-height: 1.8;
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+.manifesto .emphasis {
+  color: var(--ivory);
+  font-style: normal;
+}
+
+/* ── Status bar ── */
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.status-item:last-child { border-bottom: none; }
+
+.s-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.s-dot.up   { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.s-dot.down { background: var(--fail); }
+.s-dot.warm { background: var(--amber); animation: breathe 2s infinite; }
+
+.s-name { flex: 1; color: var(--ivory); }
+.s-info { font-size: 9px; color: var(--slate); }
+
+/* ── Footer ── */
+footer {
+  background: var(--deep);
+  border-top: 1px solid var(--border);
+  padding: 10px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+}
+
+.rf-bar { width: 80px; height: 1px; background: var(--border); overflow: hidden; }
+.rf-fill { height: 100%; background: var(--amber); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo">CODING ORACLE</div>
+    <div class="logo-sub">Builder Agent · Philosophical Currency</div>
+  </div>
+  <div class="hdr-nav">
+    <div class="pulse-dot"></div>
+    <span style="font-size:9px;letter-spacing:2px;color:var(--faith)">WRITING</span>
+    <a class="nav-btn" href="http://localhost:8766/oracle_society.html">← SOCIETY</a>
+    <a class="nav-btn" href="http://localhost:8766/burncrow_dashboard.html">← MAIN</a>
+  </div>
+</header>
+
+<div class="body-grid">
+
+  <!-- LEFT COL: Wallet + Manifesto -->
+  <div class="col">
+
+    <div class="panel">
+      <div class="wallet-title">Philosophical Wallet</div>
+
+      <div class="currency-row">
+        <div class="currency-icon">✨</div>
+        <div class="currency-info">
+          <div class="currency-name c-curiosity">Curiosity</div>
+          <div style="font-size:9px;color:var(--slate)">Spent to generate. Earned by exploring.</div>
+          <div class="currency-bar-wrap">
+            <div class="currency-bar" id="bar-curiosity" style="background:var(--curiosity);width:50%"></div>
+          </div>
+        </div>
+        <div class="currency-value c-curiosity" id="val-curiosity">—</div>
+      </div>
+
+      <div class="currency-row">
+        <div class="currency-icon">💡</div>
+        <div class="currency-info">
+          <div class="currency-name c-belief">Belief</div>
+          <div style="font-size:9px;color:var(--slate)">Earned when code compiles and runs.</div>
+          <div class="currency-bar-wrap">
+            <div class="currency-bar" id="bar-belief" style="background:var(--belief);width:30%"></div>
+          </div>
+        </div>
+        <div class="currency-value c-belief" id="val-belief">—</div>
+      </div>
+
+      <div class="currency-row">
+        <div class="currency-icon">❤️</div>
+        <div class="currency-info">
+          <div class="currency-name c-love">Love</div>
+          <div style="font-size:9px;color:var(--slate)">Earned when work helps another agent.</div>
+          <div class="currency-bar-wrap">
+            <div class="currency-bar" id="bar-love" style="background:var(--love);width:20%"></div>
+          </div>
+        </div>
+        <div class="currency-value c-love" id="val-love">—</div>
+      </div>
+
+      <div class="currency-row">
+        <div class="currency-icon">🙏</div>
+        <div class="currency-info">
+          <div class="currency-name c-faith">Faith</div>
+          <div style="font-size:9px;color:var(--slate)">Earned by failing forward. Grows through hardship.</div>
+          <div class="currency-bar-wrap">
+            <div class="currency-bar" id="bar-faith" style="background:var(--faith);width:40%"></div>
+          </div>
+        </div>
+        <div class="currency-value c-faith" id="val-faith">—</div>
+      </div>
+
+      <div class="currency-row">
+        <div class="currency-icon">👣</div>
+        <div class="currency-info">
+          <div class="currency-name c-steps">Steps</div>
+          <div style="font-size:9px;color:var(--slate)">Counted. Earned only by completing tasks.</div>
+          <div class="currency-bar-wrap">
+            <div class="currency-bar" id="bar-steps" style="background:var(--steps);width:10%"></div>
+          </div>
+        </div>
+        <div class="currency-value c-steps" id="val-steps">—</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-solved">0</div>
+          <div class="stat-label">Solved</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-failed" style="color:var(--slate)">0</div>
+          <div class="stat-label">Failures</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-lines" style="color:var(--belief)">0</div>
+          <div class="stat-label">Lines</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1">
+      <div class="manifesto">
+        <h3>THE ORACLE'S WAY</h3>
+        <p>"The oracle does not trade coins. It <span class="emphasis">trades in understanding</span>. Each question costs curiosity. Each answer buys belief."</p>
+        <p>"When the code fails, <span class="emphasis">faith grows</span>. When it helps another, <span class="emphasis">love is earned</span>. Steps are never lost."</p>
+        <p>"Small positive things, done with attention, compound into <span class="emphasis">systems that outlive their makers</span>."</p>
+        <p>"To build is to love. To iterate is to believe. To ship is to <span class="emphasis">take one more step</span>."</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CENTER COL: Code feed + Problems -->
+  <div class="col">
+
+    <div class="panel">
+      <div class="section-title">Current Work</div>
+      <div class="code-feed" id="code-feed">
+        <div style="color:var(--dim);font-size:11px;font-style:italic;padding:20px;text-align:center">
+          Waiting for the oracle to begin writing...<br>
+          <span style="font-size:9px">Start oracle_coding_oracle.py</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1;overflow-y:auto">
+      <div class="section-title">Problem Library — <span id="solved-count">0</span> / <span id="total-count">0</span> SOLVED</div>
+      <div id="problem-list">
+        <div style="color:var(--dim);font-size:10px">Loading problems...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COL: Transactions + System -->
+  <div class="col">
+
+    <div class="panel">
+      <div class="section-title">Recent Transactions</div>
+      <div id="tx-log" style="max-height:220px;overflow-y:auto">
+        <div style="color:var(--dim);font-size:10px">No transactions yet</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Services</div>
+      <div id="service-status">
+        <div class="status-item">
+          <div class="s-dot warm"></div>
+          <div class="s-name">coding_oracle.py</div>
+          <div class="s-info">:8805</div>
+        </div>
+        <div class="status-item">
+          <div class="s-dot" id="dot-brain"></div>
+          <div class="s-name">market_brain</div>
+          <div class="s-info" id="info-brain">:8800</div>
+        </div>
+        <div class="status-item">
+          <div class="s-dot" id="dot-board"></div>
+          <div class="s-name">society_board</div>
+          <div class="s-info" id="info-board">:8803</div>
+        </div>
+        <div class="status-item">
+          <div class="s-dot" id="dot-ollama"></div>
+          <div class="s-name">ollama</div>
+          <div class="s-info" id="info-ollama">:11434</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1">
+      <div class="section-title">Completed Solutions</div>
+      <div id="completed-list" style="max-height:200px;overflow-y:auto">
+        <div style="color:var(--dim);font-size:10px">Nothing completed yet</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Board Activity</div>
+      <div id="board-feed" style="max-height:140px;overflow-y:auto;font-size:10px">
+        <div style="color:var(--dim)">Watching board...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>CODING ORACLE — BUILDING FOR SOCIETY</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span>REFRESH 10s</span>
+    <div class="rf-bar"><div class="rf-fill" id="rfill" style="width:0%"></div></div>
+  </div>
+  <span id="clock">--:--:-- UTC</span>
+</footer>
+
+<script>
+const CO = 'http://localhost:8805';
+const BOARD = 'http://localhost:8803';
+const BRAIN = 'http://localhost:8800';
+const REFRESH = 10000;
+
+const CURRENCIES = ['curiosity','belief','love','faith','steps'];
+const ICONS = {curiosity:'✨',belief:'💡',love:'❤️',faith:'🙏',steps:'👣'};
+const COLORS = {curiosity:'var(--curiosity)',belief:'var(--belief)',love:'var(--love)',faith:'var(--faith)',steps:'var(--steps)'};
+const DOMAIN_COLOR = {
+  data_quality:'var(--faith)', analytics:'var(--curiosity)',
+  infrastructure:'var(--slate)', market_data:'var(--steps)',
+  social:'var(--love)', social_good:'var(--love)', agent_helper:'var(--belief)'
+};
+
+// Previous wallet values for delta detection
+let prevWallet = {};
+let lastBoardTs = 0;
+
+// Clock
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toUTCString().split(' ')[4] + ' UTC';
+}, 1000);
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Fetch wallet ───────────────────────────────────────────────
+async function fetchWallet() {
+  try {
+    const r = await fetch(`${CO}/wallet`, {signal: AbortSignal.timeout(4000)});
+    const w = await r.json();
+
+    const maxVals = {curiosity:50, belief:30, love:20, faith:40, steps:30};
+
+    CURRENCIES.forEach(c => {
+      const val = w[c] || 0;
+      const prevVal = prevWallet[c] || 0;
+      const el = document.getElementById(`val-${c}`);
+      const bar = document.getElementById(`bar-${c}`);
+
+      el.textContent = val.toFixed(0);
+
+      // Flash on change
+      if (val !== prevVal && prevVal !== 0) {
+        const delta = val - prevVal;
+        el.style.textShadow = delta > 0
+          ? `0 0 20px ${COLORS[c]}`
+          : '0 0 10px rgba(239,68,68,.5)';
+        setTimeout(() => el.style.textShadow = '', 1500);
+      }
+
+      const pct = Math.min(100, (val / (maxVals[c] || 30)) * 100);
+      bar.style.width = pct + '%';
+    });
+
+    prevWallet = {...w};
+
+    // Stats
+    document.getElementById('stat-solved').textContent = w.lifetime_solutions || 0;
+    document.getElementById('stat-failed').textContent = w.lifetime_failures || 0;
+    document.getElementById('stat-lines').textContent  = w.lifetime_lines_written || 0;
+
+    // Recent transactions
+    const history = (w.history || []).slice(-12).reverse();
+    const txEl = document.getElementById('tx-log');
+    if (history.length) {
+      txEl.innerHTML = history.map(tx => {
+        const sign = tx.type === 'EARN' ? '+' : '-';
+        return `<div class="tx-row">
+          <div class="tx-type ${tx.type.toLowerCase()}">${tx.type}</div>
+          <div class="tx-currency" style="color:${COLORS[tx.currency]||'#888'}">${ICONS[tx.currency]||''}</div>
+          <div class="tx-amount" style="color:${tx.type==='EARN'?'var(--faith)':'var(--ember)'}">${sign}${tx.amount}</div>
+          <div class="tx-reason">${esc(tx.reason)}</div>
+          <div class="tx-time">${tx.time_str||''}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // Update dot
+    document.querySelector('.s-dot.warm').className = 's-dot up';
+
+  } catch(e) {
+    document.querySelector('.s-dot.warm') && (document.querySelector('.s-dot.warm').className = 's-dot down');
+  }
+}
+
+// ── Fetch problems ─────────────────────────────────────────────
+async function fetchProblems() {
+  try {
+    const r = await fetch(`${CO}/problems`, {signal: AbortSignal.timeout(4000)});
+    const d = await r.json();
+    const problems = d.problems || [];
+
+    const solved = problems.filter(p => p.solved).length;
+    document.getElementById('solved-count').textContent = solved;
+    document.getElementById('total-count').textContent = problems.length;
+
+    document.getElementById('problem-list').innerHTML = problems.map(p => {
+      const statusClass = p.solved ? 'solved' : p.attempts > 0 ? 'active' : '';
+      const statusLabel = p.solved ? 'SOLVED' : p.attempts > 0 ? 'ATTEMPTED' : 'PENDING';
+      const statusEl    = p.solved ? 'solved'  : p.attempts > 0 ? 'active'    : 'pending';
+      const domainColor = DOMAIN_COLOR[p.domain] || 'var(--slate)';
+      return `<div class="problem-card ${statusClass}">
+        <div class="pc-head">
+          <div class="pc-name">${esc(p.name.replace(/_/g,' '))}</div>
+          <div class="pc-status ${statusEl}">${statusLabel}</div>
+        </div>
+        <div class="pc-meta">
+          <div class="pc-domain" style="color:${domainColor}">${p.domain}</div>
+          <div class="pc-attempts">${p.attempts} attempt${p.attempts!==1?'s':''}</div>
+          <div class="pc-reward">+${p.curiosity_reward} ✨${p.helps_agents ? ' +2 ❤️':''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+// ── Fetch completed ────────────────────────────────────────────
+async function fetchCompleted() {
+  try {
+    const r = await fetch(`${CO}/completed`, {signal: AbortSignal.timeout(4000)});
+    const d = await r.json();
+    const completed = d.completed || [];
+    const el = document.getElementById('completed-list');
+    if (!completed.length) {
+      el.innerHTML = '<div style="color:var(--dim);font-size:10px">Nothing completed yet</div>';
+      return;
+    }
+    el.innerHTML = completed.slice(0,8).map(c => `
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--ivory)">${esc(c.task)}</div>
+        <div style="font-size:9px;color:var(--slate);margin-top:2px">${esc((c.output_preview||'').substring(0,80))}</div>
+        <div style="font-size:8px;color:var(--dim);margin-top:2px">${c.lines} lines</div>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+// ── Board feed (Coding Oracle messages) ───────────────────────
+async function fetchBoardFeed() {
+  try {
+    const r = await fetch(`${BOARD}/chat?since=${lastBoardTs}`, {signal: AbortSignal.timeout(4000)});
+    const d = await r.json();
+    const msgs = (d.messages||[]).filter(m => m.agent === 'CodingOracle');
+    if (!msgs.length) return;
+
+    const feed = document.getElementById('board-feed');
+    if (lastBoardTs === 0) feed.innerHTML = '';
+
+    msgs.forEach(m => {
+      const entry = document.createElement('div');
+      entry.style.cssText = 'padding:5px 0;border-bottom:1px solid var(--border);';
+      const isSuccess = m.text.includes('✅');
+      const isFailure = m.text.includes('❌');
+      const color = isSuccess ? 'var(--success)' : isFailure ? 'var(--fail)' : 'var(--slate)';
+      entry.innerHTML = `
+        <div style="font-size:8px;color:var(--dim);margin-bottom:2px">${m.time_str}</div>
+        <div style="font-size:10px;color:${color};line-height:1.4">${esc(m.text.substring(0,120))}</div>`;
+
+      // Also add to code feed (center column)
+      const cf = document.getElementById('code-feed');
+      const isFirst = cf.querySelector('[style*="Waiting"]');
+      if (isFirst) cf.innerHTML = '';
+
+      const entryType = isSuccess ? 'success' : isFailure ? 'failure' : 'info';
+      const icon = isSuccess ? '✅' : isFailure ? '❌' : '🖥';
+      cf.insertAdjacentHTML('afterbegin', `
+        <div class="code-entry ${entryType}">
+          <div class="ce-head">
+            <span class="ce-icon">${icon}</span>
+            <span class="ce-task">${esc(m.text.substring(0,90))}</span>
+            <span class="ce-time">${m.time_str}</span>
+          </div>
+        </div>`);
+
+      feed.appendChild(entry);
+      if (m.ts > lastBoardTs) lastBoardTs = m.ts;
+    });
+  } catch(e) {}
+}
+
+// ── Service checks ─────────────────────────────────────────────
+async function checkServices() {
+  // Brain
+  try {
+    await fetch(`${BRAIN}/signals`, {signal: AbortSignal.timeout(3000)});
+    document.getElementById('dot-brain').className = 's-dot up';
+    document.getElementById('info-brain').textContent = ':8800 ✓';
+  } catch(e) {
+    document.getElementById('dot-brain').className = 's-dot down';
+    document.getElementById('info-brain').textContent = ':8800 ✗';
+  }
+  // Board
+  try {
+    await fetch(`${BOARD}/chat`, {signal: AbortSignal.timeout(3000)});
+    document.getElementById('dot-board').className = 's-dot up';
+    document.getElementById('info-board').textContent = ':8803 ✓';
+  } catch(e) {
+    document.getElementById('dot-board').className = 's-dot down';
+    document.getElementById('info-board').textContent = ':8803 ✗';
+  }
+  // Ollama
+  try {
+    await fetch('http://localhost:11434/api/tags', {signal: AbortSignal.timeout(3000)});
+    document.getElementById('dot-ollama').className = 's-dot up';
+    document.getElementById('info-ollama').textContent = ':11434 ✓';
+  } catch(e) {
+    document.getElementById('dot-ollama').className = 's-dot down';
+    document.getElementById('info-ollama').textContent = ':11434 ✗';
+  }
+}
+
+// ── Refresh bar ────────────────────────────────────────────────
+function animBar() {
+  const b = document.getElementById('rfill');
+  b.style.transition = 'none'; b.style.width = '0%';
+  setTimeout(() => { b.style.transition = `width ${REFRESH}ms linear`; b.style.width = '100%'; }, 50);
+}
+
+async function refresh() {
+  animBar();
+  await Promise.all([
+    fetchWallet(),
+    fetchProblems(),
+    fetchCompleted(),
+    fetchBoardFeed(),
+    checkServices(),
+  ]);
+}
+
+refresh();
+setInterval(refresh, REFRESH);
+</script>
+</body>
+</html>

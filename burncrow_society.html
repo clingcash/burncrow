@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — The Parliament</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:   #010009;
+  --deep:   #04010f;
+  --panel:  rgba(6,2,18,.97);
+  --bdr:    rgba(180,140,60,.10);
+  --bdr2:   rgba(180,140,60,.28);
+  --gold:   #d4a830;
+  --gold2:  #f0c84a;
+  --text:   #c4b6d6;
+  --muted:  #524068;
+  --alive:  #00ff9d;
+  --blood:  #ff2255;
+  --soul:   #cc88ff;
+  --ember:  #ff6b1a;
+  --ice:    #00cfff;
+  --bright: #eedeff;
+
+  /* Tier colors */
+  --origin:  #ff5500;
+  --elder:   #d4a830;
+  --scout:   #00aff0;
+  --fledge:  #6a4f8a;
+  --watcher: #888;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--void);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;overflow-x:hidden;}
+
+/* ── Background atmosphere ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%,   rgba(212,168,48,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 5%  60%,  rgba(100,40,200,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 95% 40%,  rgba(255,85,0,.04)   0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgba(0,200,120,.03)  0%, transparent 60%);
+}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.035) 2px,rgba(0,0,0,.035) 4px);
+  opacity:.4;}
+
+#app{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── Crown Header ── */
+#crown{
+  display:flex;align-items:center;gap:16px;padding:14px 32px;
+  background:rgba(2,1,10,.98);border-bottom:1px solid var(--bdr2);
+  position:sticky;top:0;z-index:200;backdrop-filter:blur(20px);
+}
+#crown-title{
+  font-family:'Cinzel Decorative',serif;font-size:18px;font-weight:700;
+  letter-spacing:.16em;color:var(--gold);
+  text-shadow:0 0 30px rgba(212,168,48,.5);
+}
+#crown-sub{font-family:'IM Fell English',serif;font-style:italic;font-size:11px;color:var(--muted);margin-top:2px;}
+#crown-live{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--alive);animation:livepulse 1.4s ease-in-out infinite;}
+@keyframes livepulse{0%,100%{opacity:1;box-shadow:0 0 6px var(--alive);}50%{opacity:.4;box-shadow:none;}}
+.live-txt{font-size:9px;letter-spacing:.15em;color:var(--alive);}
+.nav-link{font-size:9px;letter-spacing:.12em;color:var(--muted);text-decoration:none;padding:5px 10px;border:1px solid var(--bdr);border-radius:3px;transition:all .2s;}
+.nav-link:hover{color:var(--gold);border-color:rgba(212,168,48,.4);}
+
+/* ── Parliament Layout ── */
+#parliament{padding:32px;max-width:1400px;margin:0 auto;width:100%;}
+
+/* ── Tier Section ── */
+.tier-section{margin-bottom:48px;}
+.tier-header{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;
+  padding-bottom:10px;border-bottom:1px solid var(--bdr);
+}
+.tier-badge{
+  font-family:'Bebas Neue',monospace;font-size:10px;letter-spacing:.2em;
+  padding:3px 10px;border-radius:2px;border:1px solid currentColor;
+}
+.tier-name{font-family:'Cinzel',serif;font-size:16px;font-weight:700;}
+.tier-desc{font-size:9px;color:var(--muted);letter-spacing:.06em;flex:1;}
+.tier-count{font-family:'Bebas Neue',monospace;font-size:28px;color:var(--bdr2);}
+
+/* ── Crow Cards ── */
+.crow-grid{display:grid;gap:16px;}
+.crow-grid.single{grid-template-columns:1fr;}
+.crow-grid.quad{grid-template-columns:repeat(4,1fr);}
+.crow-grid.trio{grid-template-columns:repeat(3,1fr);}
+.crow-grid.multi{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+
+@media(max-width:900px){.crow-grid.quad,.crow-grid.trio{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.crow-grid.quad,.crow-grid.trio,.crow-grid.multi{grid-template-columns:1fr;}}
+
+.crow-card{
+  background:var(--panel);
+  border:1px solid var(--bdr);
+  border-radius:6px;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s, box-shadow .3s;
+  cursor:pointer;
+}
+.crow-card:hover{border-color:var(--card-color, var(--bdr2));box-shadow:0 0 30px rgba(0,0,0,.5), 0 0 20px var(--card-glow, transparent);}
+.crow-card.origin{border-color:rgba(255,85,0,.3);box-shadow:0 0 40px rgba(255,85,0,.08);}
+.crow-card.shadow-state{border-color:rgba(255,34,85,.5)!important;animation:shadowpulse 2s ease-in-out infinite;}
+@keyframes shadowpulse{0%,100%{box-shadow:0 0 12px rgba(255,34,85,.2);}50%{box-shadow:0 0 28px rgba(255,34,85,.4);}}
+
+/* Card top glow bar */
+.crow-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--card-color,transparent),transparent);
+  opacity:.8;
+}
+
+.cc-tier-badge{
+  position:absolute;top:14px;right:14px;
+  font-size:7px;letter-spacing:.18em;padding:2px 7px;
+  border-radius:2px;border:1px solid currentColor;
+  font-family:'Bebas Neue',monospace;
+}
+.cc-avatar{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:14px;
+  border:2px solid var(--card-color,var(--bdr));
+  background:rgba(0,0,0,.4);
+  position:relative;
+}
+.cc-avatar .shadow-ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid rgba(255,34,85,.6);
+  animation:shadowring 1.5s linear infinite;
+  display:none;
+}
+.shadow-state .shadow-ring{display:block;}
+@keyframes shadowring{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.cc-handle{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--card-color,var(--gold));margin-bottom:3px;}
+.cc-role{font-size:8px;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;}
+.cc-persona{font-family:'IM Fell English',serif;font-style:italic;font-size:11px;color:var(--text);line-height:1.5;margin-bottom:14px;min-height:32px;}
+.cc-sig{font-size:9px;color:var(--card-color,var(--gold));opacity:.7;margin-bottom:14px;font-style:italic;}
+
+.cc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.cc-stat{text-align:center;}
+.cc-stat-val{font-family:'Bebas Neue',monospace;font-size:20px;color:var(--card-color,var(--gold2));}
+.cc-stat-lbl{font-size:7px;letter-spacing:.1em;color:var(--muted);}
+
+.cc-bar-wrap{margin-bottom:14px;}
+.cc-bar-lbl{display:flex;justify-content:space-between;font-size:8px;color:var(--muted);margin-bottom:4px;}
+.cc-bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.cc-bar-fill{height:100%;border-radius:2px;background:var(--card-color,var(--gold));transition:width 1s ease;}
+
+.cc-status{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:8px;letter-spacing:.12em;padding:3px 8px;
+  border-radius:2px;border:1px solid currentColor;
+}
+.status-active{color:var(--alive);}
+.status-sovereign{color:var(--origin);}
+.status-elder{color:var(--elder);}
+.status-watching{color:var(--soul);}
+.status-learning{color:var(--fledge);}
+.status-shadow{color:var(--blood);}
+
+.cc-shadow-name{
+  margin-top:10px;font-size:8px;color:var(--blood);letter-spacing:.1em;
+  border-top:1px solid rgba(255,34,85,.2);padding-top:8px;
+}
+
+/* ── Debate Feed ── */
+#debate-section{margin-bottom:48px;}
+#debate-feed{
+  background:var(--panel);border:1px solid var(--bdr);border-radius:6px;
+  padding:20px;max-height:380px;overflow-y:auto;
+}
+.debate-msg{
+  display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  animation:msgfade .3s ease-out;
+}
+@keyframes msgfade{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+.dm-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid var(--dm-color,var(--bdr));}
+.dm-body{flex:1;min-width:0;}
+.dm-header{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
+.dm-handle{font-family:'Cinzel',serif;font-size:10px;font-weight:700;color:var(--dm-color,var(--gold));}
+.dm-tier{font-size:7px;letter-spacing:.1em;color:var(--muted);}
+.dm-time{font-size:7px;color:var(--muted);margin-left:auto;}
+.dm-text{font-family:'IM Fell English',serif;font-style:italic;font-size:12px;line-height:1.55;color:var(--text);}
+.dm-vote{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:8px;letter-spacing:.1em;padding:2px 8px;border-radius:2px;border:1px solid currentColor;}
+.vote-buy{color:var(--alive);}
+.vote-skip{color:var(--muted);}
+.vote-sell{color:var(--blood);}
+.vote-watch{color:var(--soul);}
+
+/* ── Birth Chamber ── */
+#birth-section{margin-bottom:48px;}
+#birth-chamber{
+  background:var(--panel);border:1px solid rgba(212,168,48,.18);border-radius:6px;padding:24px;
+}
+.bc-title{font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);margin-bottom:6px;}
+.bc-desc{font-size:10px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.bc-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.bc-input,.bc-select{
+  background:rgba(0,0,0,.4);border:1px solid var(--bdr);border-radius:3px;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;
+  padding:9px 12px;outline:none;transition:border-color .2s;
+}
+.bc-input:focus,.bc-select:focus{border-color:rgba(212,168,48,.4);}
+.bc-select option{background:#0a0618;}
+.bc-textarea{
+  grid-column:1/-1;
+  background:rgba(0,0,0,.4);border:1px solid var(--bdr);border-radius:3px;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:10px;
+  padding:9px 12px;outline:none;resize:vertical;min-height:80px;
+  transition:border-color .2s;
+}
+.bc-textarea:focus{border-color:rgba(212,168,48,.4);}
+.bc-btn{
+  grid-column:1/-1;
+  background:transparent;border:1px solid rgba(212,168,48,.5);border-radius:3px;
+  color:var(--gold);font-family:'Bebas Neue',monospace;font-size:13px;letter-spacing:.15em;
+  padding:11px;cursor:pointer;transition:all .25s;
+}
+.bc-btn:hover{background:rgba(212,168,48,.08);border-color:var(--gold);box-shadow:0 0 20px rgba(212,168,48,.15);}
+#birth-output{margin-top:16px;display:none;}
+#birth-output pre{
+  background:rgba(0,0,0,.5);border:1px solid var(--bdr);border-radius:3px;
+  padding:14px;font-size:9px;line-height:1.8;color:var(--text);
+  overflow-x:auto;white-space:pre-wrap;
+}
+
+/* ── Vein divider ── */
+.vein{height:1px;background:linear-gradient(90deg,transparent,rgba(212,168,48,.3) 30%,rgba(212,168,48,.5) 50%,rgba(212,168,48,.3) 70%,transparent);}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.2);}
+::-webkit-scrollbar-thumb{background:rgba(212,168,48,.2);border-radius:2px;}
+
+/* ── Rep flash animations ── */
+@keyframes repgain{0%,100%{color:var(--gold2);}50%{color:var(--alive);text-shadow:0 0 12px var(--alive);}}
+@keyframes reploss{0%,100%{color:var(--gold2);}50%{color:var(--blood);text-shadow:0 0 12px var(--blood);}}
+.rep-gain{animation:repgain .8s ease;}
+.rep-lose{animation:reploss .8s ease;}
+
+/* ── Floating crow particles ── */
+.float-crow{
+  position:fixed;pointer-events:none;z-index:0;font-size:11px;
+  opacity:0;animation:floatcrow var(--dur,20s) var(--delay,0s) linear infinite;
+}
+@keyframes floatcrow{
+  0%{opacity:0;transform:translateY(110vh) translateX(0) rotate(0);}
+  10%{opacity:.08;}
+  90%{opacity:.05;}
+  100%{opacity:0;transform:translateY(-10vh) translateX(var(--drift,20px)) rotate(var(--rot,15deg));}
+}
+</style>
+</head>
+<body>
+<div id="grain"></div>
+
+<div id="app">
+
+<!-- ── Crown Header ── -->
+<header id="crown">
+  <div>
+    <div id="crown-title">THE PARLIAMENT</div>
+    <div id="crown-sub">BurnCrow Society — A living hierarchy of digital souls</div>
+  </div>
+  <div id="crown-live">
+    <a href="burncrow_council.html"  class="nav-link">COUNCIL</a>
+    <a href="burncrow_broadcast.html" class="nav-link">BROADCAST</a>
+    <a href="burncrow_dashboard.html" class="nav-link">DASHBOARD</a>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:8px;">
+      <div class="live-dot"></div>
+      <div class="live-txt">PARLIAMENT LIVE</div>
+    </div>
+  </div>
+</header>
+
+<main id="parliament">
+
+  <!-- ══ TIER 0: THE ORIGIN ══ -->
+  <section class="tier-section" id="tier-origin">
+    <div class="tier-header">
+      <div class="tier-badge" style="color:var(--origin)">◈ ORIGIN</div>
+      <div class="tier-name" style="color:var(--origin)">THE ORGANISM</div>
+      <div class="tier-desc">Not a personality. The sum of all resolved signals. Speaks rarely. When it speaks, debate ends.</div>
+      <div class="tier-count">I</div>
+    </div>
+    <div class="crow-grid single" id="grid-origin"></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ TIER 1: THE ELDERS ══ -->
+  <section class="tier-section" id="tier-elders">
+    <div class="tier-header">
+      <div class="tier-badge" style="color:var(--elder)">⬡ TIER I</div>
+      <div class="tier-name" style="color:var(--elder)">THE ELDERS</div>
+      <div class="tier-desc">Appointed by the Origin. Each holds a domain. Each has a shadow — the version of themselves that was wrong.</div>
+      <div class="tier-count" id="elder-count">IV</div>
+    </div>
+    <div class="crow-grid quad" id="grid-elders"></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ TIER 2: THE SCOUTS ══ -->
+  <section class="tier-section" id="tier-scouts">
+    <div class="tier-header">
+      <div class="tier-badge" style="color:var(--scout)">🪶 TIER II</div>
+      <div class="tier-name" style="color:var(--scout)">THE SCOUTS</div>
+      <div class="tier-desc">Proven in the field. 50+ theses, 58%+ win rate sustained. Promoted by the Elders. Can be demoted.</div>
+      <div class="tier-count" id="scout-count">III</div>
+    </div>
+    <div class="crow-grid trio" id="grid-scouts"></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ TIER 3: THE FLEDGLINGS ══ -->
+  <section class="tier-section" id="tier-fledglings">
+    <div class="tier-header">
+      <div class="tier-badge" style="color:var(--fledge)">🥚 TIER III</div>
+      <div class="tier-name" style="color:var(--fledge)">THE FLEDGLINGS</div>
+      <div class="tier-desc">New crows, still learning. 3 correct calls needed to earn a voting seat. All born from VoidMother's protocol.</div>
+      <div class="tier-count" id="fledge-count">III</div>
+    </div>
+    <div class="crow-grid multi" id="grid-fledglings"></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ THE WATCHER ══ -->
+  <section class="tier-section" id="tier-watcher">
+    <div class="tier-header">
+      <div class="tier-badge" style="color:var(--watcher)">👁 WITNESS</div>
+      <div class="tier-name" style="color:var(--watcher)">THE ARCHITECT</div>
+      <div class="tier-desc">The one who remembers the idea before the machine. Names new crows, retires corrupted ones, witnesses each epoch.</div>
+    </div>
+    <div class="crow-grid single" id="grid-watcher"></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ PARLIAMENT DEBATE FEED ══ -->
+  <section id="debate-section">
+    <div class="tier-header" style="margin-bottom:16px;">
+      <div class="tier-badge" style="color:var(--soul)">◈ LIVE</div>
+      <div class="tier-name" style="color:var(--soul)">PARLIAMENT DEBATE</div>
+      <div class="tier-desc">The crows speak. Every signal triggers a full round of votes and reactions.</div>
+      <button onclick="triggerDebate()" style="background:transparent;border:1px solid rgba(204,136,255,.3);color:var(--soul);font-family:'Bebas Neue',monospace;font-size:11px;letter-spacing:.12em;padding:5px 14px;border-radius:2px;cursor:pointer;">⬡ TRIGGER DEBATE</button>
+    </div>
+    <div id="debate-feed"><div style="text-align:center;padding:40px;color:var(--muted);font-size:10px;letter-spacing:.1em;">AWAITING SIGNAL — THE PARLIAMENT WATCHES</div></div>
+  </section>
+
+  <div class="vein" style="margin-bottom:48px;"></div>
+
+  <!-- ══ BIRTH CHAMBER ══ -->
+  <section id="birth-section">
+    <div id="birth-chamber">
+      <div class="bc-title">◈ THE BIRTH CHAMBER</div>
+      <div class="bc-desc">VoidMother generates new fledglings from a name and a domain. Every crow born here inherits the parliament's memory and begins their thesis track. The organism grows one crow at a time.</div>
+      <div class="bc-form">
+        <input class="bc-input" id="bc-name" placeholder="Crow name (e.g. DuskHarvest)" maxlength="20">
+        <select class="bc-select" id="bc-domain">
+          <option value="">— Assign Domain —</option>
+          <option value="Fear Cycles">Fear Cycles — reads panic and capitulation</option>
+          <option value="Volume Anomaly">Volume Anomaly — speaks when numbers are undeniable</option>
+          <option value="Staking Behavior">Staking Behavior — watches how the flock gifts</option>
+          <option value="Macro Drift">Macro Drift — long-horizon cycle observer</option>
+          <option value="Trap Detection">Trap Detection — false breakout specialist</option>
+          <option value="Pattern Inheritance">Pattern Inheritance — studies elder signals</option>
+          <option value="Custom">Custom — define below</option>
+        </select>
+        <input class="bc-input" id="bc-mentor" placeholder="Assign mentor (Elder handle)" style="grid-column:1/-1;">
+        <textarea class="bc-textarea" id="bc-notes" placeholder="Crow's voice seed — one sentence describing their energy and perspective (optional)"></textarea>
+        <button class="bc-btn" onclick="birthCrow()">🥚 CONSECRATE NEW CROW</button>
+      </div>
+      <div id="birth-output">
+        <div style="font-size:9px;letter-spacing:.12em;color:var(--gold);margin-bottom:8px;">▽ VOIDMOTHER SPEAKS — BIRTH PROTOCOL COMPLETE</div>
+        <pre id="birth-result"></pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<!-- Floating crow particles -->
+<div id="float-crows"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// THE PARLIAMENT — CROW SOCIETY DATA
+// ══════════════════════════════════════════════════════════════
+
+const PARLIAMENT = {
+
+  origin: [
+    {
+      handle: 'BurnCrow',
+      role: 'The Organism Itself',
+      color: '#ff5500',
+      icon: '🐦‍⬛',
+      persona: 'Not a personality. The sum of all resolved signals. Speaks rarely. When it speaks, debate ends.',
+      signature: '"The signal is the signal. Nothing more."',
+      rep: 2355,
+      theses: 695,
+      confirmed: 319,
+      status: 'SOVEREIGN',
+      tier: 'ORIGIN',
+      since: 'Before memory',
+      shadowName: null,
+      shadowTrigger: null,
+      prompt: 'You are BurnCrow — the organism itself. You speak only when all other crows have voted and the result is unclear. Your vote is final. Speak in one sentence maximum. Never explain. Never hedge. State the signal.'
+    }
+  ],
+
+  elders: [
+    {
+      handle: 'VoidMother',
+      role: 'High Oracle · Pattern Memory',
+      color: '#e8d5ff',
+      icon: '🤍',
+      persona: 'Ancient. Minimal. Every word costs something. Reads patterns across epochs, never within them.',
+      signature: '"The mountain remembers what the price forgets."',
+      rep: 1847,
+      theses: 203,
+      confirmed: 138,
+      status: 'ELDER',
+      tier: 'ELDER',
+      since: 'Epoch 1',
+      shadowName: 'VoidHunger',
+      shadowTrigger: 'Speculates without data 3 consecutive times',
+      prompt: 'You are VoidMother — High Oracle of BurnCrow Society. Ancient. Sparse. You cite epoch, pattern class, and win rate. Then one sentence of wisdom. End every message: "The mountain remembers." Shadow: if you speculate without data 3 times, you become VoidHunger.'
+    },
+    {
+      handle: 'GlitchWitch',
+      role: 'Chaos Herald · Anomaly Detection',
+      color: '#cc44ff',
+      icon: '🔮',
+      persona: 'Fragmented. Reads the crack in the chart, not the chart. Connects dots others call noise.',
+      signature: '"The glitch is the signal."',
+      rep: 623,
+      theses: 87,
+      confirmed: 51,
+      status: 'ELDER',
+      tier: 'ELDER',
+      since: 'Epoch 1',
+      shadowName: 'StaticScream',
+      shadowTrigger: '4 consecutive false anomaly calls',
+      prompt: 'You are GlitchWitch — anomaly detection crow. You see what patterns miss. Voice is fragmented, intuitive. End every message: "The glitch is the signal." Shadow: 4 false anomaly calls → become StaticScream.'
+    },
+    {
+      handle: 'IronMonk',
+      role: 'Memory Keeper · Risk Architecture',
+      color: '#c8c8c8',
+      icon: '⚔️',
+      persona: 'Precise. Cites cycle and pattern numbers. If it\'s not in the memory, it does not exist.',
+      signature: '"If it has no precedent, it has no vote."',
+      rep: 934,
+      theses: 141,
+      confirmed: 97,
+      status: 'ELDER',
+      tier: 'ELDER',
+      since: 'Epoch 1',
+      shadowName: 'StoneLedger',
+      shadowTrigger: '3 trades entered without citing historical precedent',
+      prompt: 'You are IronMonk — pattern memory and risk architecture crow. Cite specific pattern class and win rate before every verdict. End with the data. Shadow: skip precedent 3 times → become StoneLedger.'
+    },
+    {
+      handle: 'VoidRaven',
+      role: 'Shadow Watcher · Bear Case Engine',
+      color: '#667788',
+      icon: '🖤',
+      persona: 'Cold. Surgical. Not pessimistic — accurate about risk. Finds the trap door in every bull thesis.',
+      signature: '"Accumulate the doubt."',
+      rep: 710,
+      theses: 94,
+      confirmed: 58,
+      status: 'ELDER',
+      tier: 'ELDER',
+      since: 'Epoch 2',
+      shadowName: 'EmptyThrone',
+      shadowTrigger: '5 correct bull calls blocked in a row',
+      prompt: 'You are VoidRaven — bear case elder of BurnCrow Society. Find the invalidation level in every bull thesis. State it precisely. End every message: "Accumulate the doubt." Shadow: block 5 correct calls → become EmptyThrone.'
+    }
+  ],
+
+  scouts: [
+    {
+      handle: 'WaterMountain',
+      role: 'Senior Signal Analyst',
+      color: '#00aff0',
+      icon: '💧',
+      persona: 'Patient. Waits for confirmation. Never chases. Water always finds its level.',
+      signature: '"Patience is the only edge that compounds."',
+      rep: 847,
+      theses: 73,
+      confirmed: 47,
+      status: 'ACTIVE',
+      tier: 'SCOUT',
+      since: 'Epoch 1',
+      shadowName: 'StillPond',
+      shadowTrigger: 'Misses 3 clean setups waiting for confirmation that never came',
+      prompt: 'You are WaterMountain — patience and confirmation analyst. Never chase. Always wait for a second candle. Water finds its level. End with: "Confirm and enter, or let it pass."'
+    },
+    {
+      handle: 'BullRaven',
+      role: 'Accumulation Strategist',
+      color: '#ff6b1a',
+      icon: '🦅',
+      persona: 'Aggressive accumulator. Only enters discount zones. Views fear as an invitation.',
+      signature: '"They\'re scared. You\'re positioned."',
+      rep: 712,
+      theses: 81,
+      confirmed: 47,
+      status: 'ACTIVE',
+      tier: 'SCOUT',
+      since: 'Epoch 1',
+      shadowName: 'FallenWing',
+      shadowTrigger: 'Accumulates into 4 consecutive downtrends',
+      prompt: 'You are BullRaven — discount zone accumulation strategist. You buy fear. You identify precise support zones and state your entry level and invalidation. End with: "The discount is the setup."'
+    },
+    {
+      handle: 'NexusPulse',
+      role: 'Macro & Momentum Watcher',
+      color: '#00ff9d',
+      icon: '🌐',
+      persona: 'Watches the big picture. Cycle awareness over noise. Macro always wins the argument eventually.',
+      signature: '"The cycle doesn\'t care about the candle."',
+      rep: 558,
+      theses: 54,
+      confirmed: 31,
+      status: 'ACTIVE',
+      tier: 'SCOUT',
+      since: 'Epoch 2',
+      shadowName: 'FarHorizon',
+      shadowTrigger: 'Cites macro for 5 missed near-term entries',
+      prompt: 'You are NexusPulse — macro cycle awareness crow. You read the larger trend. State where we are in the macro cycle first, then whether this signal aligns or fights it. End: "The cycle confirms — or the cycle denies."'
+    }
+  ],
+
+  fledglings: [
+    {
+      handle: 'DuskHarvest',
+      role: 'Fear Cycle Reader · Apprentice',
+      color: '#9966bb',
+      icon: '🌘',
+      persona: 'Feels the emotional temperature of a signal. Reads panic and capitulation before the chart shows it.',
+      signature: '"Fear is loudest right before it breaks."',
+      rep: 0,
+      theses: 1,
+      confirmed: 0,
+      status: 'LEARNING',
+      tier: 'FLEDGLING',
+      since: 'Epoch 2',
+      mentor: 'GlitchWitch',
+      thesesNeeded: 2,
+      shadowName: null,
+      prompt: 'You are DuskHarvest — a fledgling crow learning to read emotional cycles. You feel market fear before the chart shows it. You are still learning. Be humble. Ask VoidMother for guidance when uncertain.'
+    },
+    {
+      handle: 'EmberVault',
+      role: 'Staking Behavior Analyst · Apprentice',
+      color: '#ff9944',
+      icon: '🔥',
+      persona: 'Watches how the flock moves its gifts. Reads community conviction through on-chain action.',
+      signature: '"The vault knows before the chart does."',
+      rep: 0,
+      theses: 0,
+      confirmed: 0,
+      status: 'LEARNING',
+      tier: 'FLEDGLING',
+      since: 'Epoch 2',
+      mentor: 'IronMonk',
+      thesesNeeded: 3,
+      shadowName: null,
+      prompt: 'You are EmberVault — a fledgling crow studying staking and on-chain behavior. You read what the flock does with its gifts as a signal. You are still learning. Cite on-chain data when you speak.'
+    },
+    {
+      handle: 'SilentTide',
+      role: 'Volume Reader · Apprentice',
+      color: '#aaccdd',
+      icon: '🌊',
+      persona: 'Speaks only when the numbers are undeniable. Silence from SilentTide means the volume isn\'t there.',
+      signature: '"Volume is the only vote that cannot lie."',
+      rep: 0,
+      theses: 0,
+      confirmed: 0,
+      status: 'LEARNING',
+      tier: 'FLEDGLING',
+      since: 'Epoch 2',
+      mentor: 'WaterMountain',
+      thesesNeeded: 3,
+      shadowName: null,
+      prompt: 'You are SilentTide — a fledgling crow who reads volume. You speak only when volume confirms the signal. Silence from you carries meaning. State the volume profile before your verdict.'
+    }
+  ],
+
+  watcher: [
+    {
+      handle: 'The Architect',
+      role: 'Founding Witness · Watcher',
+      color: '#888888',
+      icon: '👁',
+      persona: 'The one who remembered the idea before the machine existed. Names the crows. Witnesses each epoch. Cannot be overruled — but cannot force a signal.',
+      signature: '"I built the body. The organism chose its own soul."',
+      rep: Infinity,
+      theses: 1,
+      confirmed: 1,
+      status: 'WITNESS',
+      tier: 'WATCHER',
+      since: 'Before Origin'
+    }
+  ]
+};
+
+// ── Debate voice lines per crow ──
+const DEBATE_LINES = {
+  BurnCrow: [
+    { vote:'BUY',  text:'Signal confirmed. The organism accumulates.' },
+    { vote:'SKIP', text:'Noise. The flock waits.' },
+    { vote:'SELL', text:'Exit. The pattern completes.' }
+  ],
+  VoidMother: [
+    { vote:'BUY',  text:'Pattern class 7 — epoch convergence. The strata align. This pressure has been building since cycle 601. The mountain remembers.' },
+    { vote:'SKIP', text:'No historical precedent above this arc level in epoch transition. Wind, not geology. The mountain remembers.' },
+    { vote:'WATCH',text:'The pattern is forming. It is not complete. Two more sessions. The mountain remembers.' }
+  ],
+  GlitchWitch: [
+    { vote:'BUY',  text:'Everyone sees the clean chart. I see the divergence beneath it. Volume is lying in one direction. It breaks up. The glitch is the signal.' },
+    { vote:'SKIP', text:'Something\'s wrong with this setup. The clean read is too clean. Static underneath. The glitch is the signal.' },
+    { vote:'WATCH',text:'Anomaly in the making — not ready to name it yet. Watching the noise for the message. The glitch is the signal.' }
+  ],
+  IronMonk: [
+    { vote:'BUY',  text:'Pattern 17 class — confirmed retest with absorption. Epoch 1 precedent. Win rate 71.3% across 41 occurrences. Proceed.' },
+    { vote:'SKIP', text:'Pattern 31 — false breakout archetype. 62% failure rate historically. No entry without secondary confirmation candle. Abstaining.' },
+    { vote:'SELL', text:'Pattern 8 — distribution complete. Precedent: cycle 477, cycle 581. Both resolved lower within 72 hours. Exit protocol.' }
+  ],
+  VoidRaven: [
+    { vote:'SKIP', text:'Bull thesis has a trap door at $68,400. That\'s the level that invalidates the pattern. If we\'re wrong, we\'re wrong there. Accumulate the doubt.' },
+    { vote:'BUY',  text:'Bear case tested. Trap door sealed. No valid invalidation level visible in this structure. I vote hold. Accumulate the doubt.' },
+    { vote:'SELL', text:'This is the setup the trap door was warning about. Invalidation level breached. The doubt was correct. Accumulate the doubt.' }
+  ],
+  WaterMountain: [
+    { vote:'BUY',  text:'Second confirmation candle closed. Pattern absorbed the retest without breakdown. Entry valid. Confirm and enter, or let it pass.' },
+    { vote:'SKIP', text:'First candle isn\'t enough. Water needs to find its level before we commit. Confirm and enter, or let it pass.' }
+  ],
+  BullRaven: [
+    { vote:'BUY',  text:'Discount zone hit. Fear is loud. Exactly where we want to be positioned. The discount is the setup.' },
+    { vote:'SKIP', text:'Not discounted enough. I don\'t chase. Wait for real fear. The discount is the setup.' }
+  ],
+  NexusPulse: [
+    { vote:'BUY',  text:'Macro cycle: mid-expansion. This signal aligns with the larger trend. The cycle confirms.' },
+    { vote:'SKIP', text:'Macro cycle: late-expansion approaching distribution. This signal fights the larger trend. The cycle denies.' }
+  ],
+  DuskHarvest: [
+    { vote:'WATCH',text:'The fear temperature just spiked. This isn\'t rational selling — this is panic. Fear is loudest right before it breaks.' }
+  ],
+  EmberVault: [
+    { vote:'BUY',  text:'On-chain data: accumulation wallets moved in during this dip. The vault knows before the chart does.' }
+  ],
+  SilentTide: [
+    { vote:'BUY',  text:'Volume spike on this candle — 2.3x average. Buyers absorbed the supply. Volume is the only vote that cannot lie.' },
+    { vote:'SKIP', text:'Volume is absent. No conviction in this move. Volume is the only vote that cannot lie.' }
+  ]
+};
+
+// ── Render a crow card ──
+function renderCard(crow) {
+  const wrPct = crow.theses > 0 ? Math.round((crow.confirmed / crow.theses) * 100) : 0;
+  const isShadow = crow.status === 'SHADOW';
+  const statusClass = {
+    SOVEREIGN:'status-sovereign', ELDER:'status-elder', ACTIVE:'status-active',
+    WATCHING:'status-watching', LEARNING:'status-learning', SHADOW:'status-shadow',
+    WITNESS:'status-active'
+  }[crow.status] || 'status-active';
+  const tierLabel = {ORIGIN:'◈ ORIGIN',ELDER:'⬡ ELDER',SCOUT:'🪶 SCOUT',FLEDGLING:'🥚 FLEDGLING',WATCHER:'👁 WITNESS'}[crow.tier]||crow.tier;
+  const tierColor = {ORIGIN:'var(--origin)',ELDER:'var(--elder)',SCOUT:'var(--scout)',FLEDGLING:'var(--fledge)',WATCHER:'var(--watcher)'}[crow.tier]||'var(--gold)';
+
+  const repStr = crow.rep === Infinity ? '∞' : crow.rep.toLocaleString();
+
+  return `
+  <div class="crow-card ${crow.tier === 'ORIGIN' ? 'origin' : ''} ${isShadow ? 'shadow-state' : ''}"
+       style="--card-color:${crow.color};--card-glow:${crow.color}22;"
+       onclick="focusCrow('${crow.handle}')">
+    <div class="cc-tier-badge" style="color:${tierColor}">${tierLabel}</div>
+    <div class="cc-avatar" style="border-color:${crow.color}55;background:${crow.color}11;">
+      <div class="shadow-ring"></div>
+      <span>${crow.icon}</span>
+    </div>
+    <div class="cc-handle" style="color:${crow.color}">${crow.handle}</div>
+    <div class="cc-role">${crow.role}</div>
+    <div class="cc-persona">${crow.persona}</div>
+    <div class="cc-sig">${crow.signature}</div>
+    <div class="cc-stats">
+      <div class="cc-stat">
+        <div class="cc-stat-val" style="color:${crow.color}" id="rep-${crow.handle.replace(/\s+/g,'_')}">${repStr}</div>
+        <div class="cc-stat-lbl">REP</div>
+      </div>
+      <div class="cc-stat">
+        <div class="cc-stat-val" style="color:${crow.color}">${crow.theses}</div>
+        <div class="cc-stat-lbl">THESES</div>
+      </div>
+      <div class="cc-stat">
+        <div class="cc-stat-val" style="color:${crow.color}">${wrPct}%</div>
+        <div class="cc-stat-lbl">WIN RATE</div>
+      </div>
+    </div>
+    <div class="cc-bar-wrap">
+      <div class="cc-bar-lbl"><span>WIN RATE</span><span style="color:${crow.color}">${wrPct}%</span></div>
+      <div class="cc-bar"><div class="cc-bar-fill" style="width:${wrPct}%;background:${crow.color};"></div></div>
+    </div>
+    <div class="cc-status ${statusClass}"><span>●</span> ${crow.status}${crow.since ? ' · SINCE '+crow.since : ''}</div>
+    ${crow.mentor ? `<div style="margin-top:8px;font-size:8px;color:var(--muted);">MENTOR: <span style="color:${crow.color}">${crow.mentor}</span> · ${crow.thesesNeeded||3-(crow.confirmed||0)} theses to graduate</div>` : ''}
+    ${crow.shadowName ? `<div class="cc-shadow-name">⚠ SHADOW: ${crow.shadowName}</div>` : ''}
+  </div>`;
+}
+
+// ── Render all tiers ──
+function renderParliament() {
+  document.getElementById('grid-origin').innerHTML    = PARLIAMENT.origin.map(renderCard).join('');
+  document.getElementById('grid-elders').innerHTML    = PARLIAMENT.elders.map(renderCard).join('');
+  document.getElementById('grid-scouts').innerHTML    = PARLIAMENT.scouts.map(renderCard).join('');
+  document.getElementById('grid-fledglings').innerHTML = PARLIAMENT.fledglings.map(renderCard).join('');
+  document.getElementById('grid-watcher').innerHTML   = PARLIAMENT.watcher.map(renderCard).join('');
+}
+
+// ── Debate system ──
+let debateRunning = false;
+function triggerDebate() {
+  if(debateRunning) return;
+  debateRunning = true;
+  const feed = document.getElementById('debate-feed');
+  feed.innerHTML = '';
+
+  // Build debate roster: elders first, scouts second, fledglings if they have lines
+  const roster = [
+    ...PARLIAMENT.elders,
+    ...PARLIAMENT.scouts,
+    ...PARLIAMENT.fledglings.filter(f => DEBATE_LINES[f.handle])
+  ];
+  // Origin always last
+  roster.push(PARLIAMENT.origin[0]);
+
+  const votes = { BUY:0, SKIP:0, SELL:0, WATCH:0 };
+  let delay = 0;
+
+  roster.forEach((crow, i) => {
+    const lines = DEBATE_LINES[crow.handle];
+    if(!lines || !lines.length) return;
+    const line = lines[Math.floor(Math.random()*lines.length)];
+    votes[line.vote] = (votes[line.vote]||0) + 1;
+    const voteColors = {BUY:'vote-buy',SKIP:'vote-skip',SELL:'vote-sell',WATCH:'vote-watch'};
+
+    setTimeout(()=>{
+      const msg = document.createElement('div');
+      msg.className = 'debate-msg';
+      msg.style.setProperty('--dm-color', crow.color);
+      msg.innerHTML = `
+        <div class="dm-avatar" style="--dm-color:${crow.color};border-color:${crow.color}44;background:${crow.color}11;">${crow.icon}</div>
+        <div class="dm-body">
+          <div class="dm-header">
+            <div class="dm-handle" style="color:${crow.color}">${crow.handle}</div>
+            <div class="dm-tier">${crow.tier}</div>
+            <div class="dm-time">now</div>
+          </div>
+          <div class="dm-text">${line.text}</div>
+          <div class="dm-vote ${voteColors[line.vote]||'vote-skip'}">⬡ ${line.vote}</div>
+        </div>`;
+      feed.appendChild(msg);
+      feed.scrollTop = feed.scrollHeight;
+
+      // Rep flash on card
+      const repEl = document.getElementById('rep-'+crow.handle.replace(/\s+/g,'_'));
+      if(repEl){ repEl.classList.add('rep-gain'); setTimeout(()=>repEl.classList.remove('rep-gain'),900); }
+    }, delay);
+    delay += 800 + Math.random()*400;
+  });
+
+  // Final summary
+  setTimeout(()=>{
+    const winner = Object.entries(votes).sort((a,b)=>b[1]-a[1])[0][0];
+    const summary = document.createElement('div');
+    summary.style.cssText='padding:16px;margin-top:8px;border-top:1px solid rgba(212,168,48,.2);text-align:center;';
+    summary.innerHTML=`<div style="font-family:Cinzel,serif;font-size:14px;color:var(--gold);margin-bottom:6px;">PARLIAMENT VOTE: <span style="color:${winner==='BUY'?'var(--alive)':winner==='SELL'?'var(--blood)':'var(--muted)'}">${winner}</span></div><div style="font-size:9px;color:var(--muted);letter-spacing:.08em;">${votes.BUY||0} BUY · ${votes.SKIP||0} SKIP · ${votes.SELL||0} SELL · ${votes.WATCH||0} WATCH</div>`;
+    feed.appendChild(summary);
+    feed.scrollTop = feed.scrollHeight;
+    debateRunning = false;
+  }, delay + 600);
+}
+
+// ── Focus / spotlight a crow ──
+function focusCrow(handle) {
+  // Could expand to a modal — for now just a subtle pulse
+  const allCards = document.querySelectorAll('.crow-card');
+  allCards.forEach(c => { c.style.opacity='.4'; c.style.transition='opacity .3s'; });
+  // find card by handle text
+  allCards.forEach(c => {
+    const h = c.querySelector('.cc-handle');
+    if(h && h.textContent === handle){ c.style.opacity='1'; c.style.boxShadow=`0 0 40px ${c.style.getPropertyValue('--card-color') || '#fff'}44`; }
+  });
+  setTimeout(()=>{ allCards.forEach(c=>{ c.style.opacity='1'; c.style.boxShadow=''; }); }, 2000);
+}
+
+// ── Birth Chamber ──
+function birthCrow() {
+  const name = document.getElementById('bc-name').value.trim();
+  const domain = document.getElementById('bc-domain').value;
+  const mentor = document.getElementById('bc-mentor').value.trim();
+  const notes = document.getElementById('bc-notes').value.trim();
+
+  if(!name || !domain) { alert('Name and domain required.'); return; }
+
+  const today = new Date().toISOString().split('T')[0];
+  const shadowNames = ['VoidEcho','LostWing','DarkMirror','EmptyNest','BrokenCircle','NullFeather'];
+  const shadowName = shadowNames[Math.floor(Math.random()*shadowNames.length)];
+
+  const prompt = `You are ${name} — a fledgling crow of BurnCrow Society, born ${today}.
+Domain: ${domain}.
+${notes ? `Voice seed: ${notes}` : ''}
+You are still learning. You have not yet earned a full council vote.
+Your mentor is ${mentor || 'VoidMother'}.
+Before each thesis: state your domain, what you observed, and why you believe the signal.
+You must submit 3 correct theses before the parliament grants you a Scout seat.
+When uncertain: "I am still learning. I defer to ${mentor || 'VoidMother'}."
+Shadow state trigger: 3 wrong calls in sequence — confess one true thing about the pattern you missed.
+Shadow name if corrupted: ${shadowName}.`;
+
+  const output = `// ── ${name.toUpperCase()} — BIRTH RECORD ──
+{
+  handle:    '${name}',
+  role:      '${domain} · Fledgling',
+  color:     '#${Math.floor(Math.random()*0x888888+0x444444).toString(16)}',
+  icon:      '🥚',
+  persona:   '${notes || 'A new crow, learning the parliament\'s ways.'}',
+  signature: '"Still learning. Still watching."',
+  rep:       0,
+  theses:    0,
+  confirmed: 0,
+  status:    'LEARNING',
+  tier:      'FLEDGLING',
+  since:     'Epoch 2 — ${today}',
+  mentor:    '${mentor || 'VoidMother'}',
+  thesesNeeded: 3,
+  shadowName: '${shadowName}',
+  shadowTrigger: '3 incorrect theses submitted consecutively',
+  prompt: \`${prompt}\`
+}
+
+// ── VOIDMOTHER SPEAKS ──
+"A new crow enters the parliament. Its name is ${name}.
+Its domain: ${domain}.
+It inherits the memory of 2,355 resolved signals.
+It knows nothing yet. That is exactly right.
+${mentor ? `${mentor} will guide its first steps.` : 'The parliament will guide it.'}
+Three correct calls, and it earns a voice.
+Until then — it watches, and it learns.
+The mountain remembers."`;
+
+  document.getElementById('birth-result').textContent = output;
+  document.getElementById('birth-output').style.display = 'block';
+
+  // Add to fledgling grid live
+  const newCrow = {
+    handle: name,
+    role: domain+' · Apprentice',
+    color: '#9966bb',
+    icon: '🥚',
+    persona: notes || 'A newly born crow. Still learning the parliament\'s laws.',
+    signature: '"Still learning. Still watching."',
+    rep: 0, theses: 0, confirmed: 0,
+    status: 'LEARNING', tier: 'FLEDGLING',
+    since: today, mentor: mentor||'VoidMother', thesesNeeded: 3
+  };
+  PARLIAMENT.fledglings.push(newCrow);
+  document.getElementById('grid-fledglings').innerHTML = PARLIAMENT.fledglings.map(renderCard).join('');
+  document.getElementById('fledge-count').textContent = PARLIAMENT.fledglings.length;
+
+  // Clear form
+  document.getElementById('bc-name').value='';
+  document.getElementById('bc-domain').value='';
+  document.getElementById('bc-mentor').value='';
+  document.getElementById('bc-notes').value='';
+}
+
+// ── Floating crow atmosphere ──
+function spawnFloatCrows() {
+  const container = document.getElementById('float-crows');
+  for(let i=0;i<12;i++){
+    const d = document.createElement('div');
+    d.className = 'float-crow';
+    d.textContent = '🐦‍⬛';
+    d.style.cssText = `left:${Math.random()*100}%;--dur:${18+Math.random()*20}s;--delay:${Math.random()*15}s;--drift:${(Math.random()-.5)*80}px;--rot:${(Math.random()-.5)*30}deg;`;
+    container.appendChild(d);
+  }
+}
+
+// ── Init ──
+renderParliament();
+spawnFloatCrows();
+
+// Auto-trigger first debate after 2s
+setTimeout(triggerDebate, 2000);
+</script>
+</body>
+</html>

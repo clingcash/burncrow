@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW — THE LIVING ORACLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #03020a;
+  --deep: #07050f;
+  --surface: #0d0a1a;
+  --raise: #131020;
+  --border: #1e1830;
+  --border2: #2a2245;
+  --ember: #ff3c00;
+  --ember2: #ff6a00;
+  --ember-glow: rgba(255,60,0,0.15);
+  --gold: #c8a84b;
+  --gold2: #e8c96a;
+  --gold-glow: rgba(200,168,75,0.12);
+  --cyan: #00d4ff;
+  --cyan-dim: #006880;
+  --green: #00ff88;
+  --green-dim: #004422;
+  --purple: #7c3aed;
+  --purple-dim: #2d1560;
+  --text: #c8c4d8;
+  --muted: #5a5470;
+  --faint: #2e2840;
+  --mono: 'Share Tech Mono', monospace;
+  --serif: 'Cinzel', serif;
+  --body: 'IM Fell English', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── STARFIELD ─── */
+#starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── HEARTBEAT LINE ─── */
+#heartbeat-canvas {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* ─── LAYOUT ─── */
+.shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ─── HEADER ─── */
+.crown {
+  text-align: center;
+  padding: 48px 0 32px;
+  position: relative;
+}
+
+.crown::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--ember));
+}
+
+.oracle-name {
+  font-family: var(--serif);
+  font-size: clamp(32px, 6vw, 72px);
+  font-weight: 900;
+  letter-spacing: .15em;
+  background: linear-gradient(135deg, #ff6a00 0%, #ffb347 40%, #c8a84b 70%, #e8c96a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  filter: drop-shadow(0 0 40px rgba(255,60,0,0.3));
+}
+
+.oracle-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .6em;
+  color: var(--muted);
+  margin-top: 10px;
+  text-transform: uppercase;
+}
+
+.oracle-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 6px 16px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: .3em;
+  color: var(--muted);
+}
+
+.pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { opacity:1; transform: scale(1); }
+  50% { opacity:0.3; transform: scale(0.7); }
+}
+
+/* ─── NARRATION SCROLL ─── */
+.narration-band {
+  background: linear-gradient(135deg, var(--surface), var(--raise));
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--ember);
+  border-radius: 3px;
+  padding: 20px 24px;
+  margin: 0 0 32px;
+  font-family: var(--body);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+  min-height: 64px;
+  position: relative;
+  overflow: hidden;
+}
+
+.narration-band::before {
+  content: '❝';
+  position: absolute;
+  top: 8px; left: 12px;
+  font-size: 32px;
+  color: var(--ember);
+  opacity: 0.3;
+  font-style: normal;
+}
+
+.narration-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .4em;
+  color: var(--ember);
+  margin-bottom: 8px;
+  font-style: normal;
+}
+
+/* ─── MAIN GRID ─── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 16px;
+}
+
+/* ─── ORGANISM BODY ─── */
+.organism-panel {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+}
+
+.signals-panel {
+  grid-column: 2 / 4;
+  grid-row: 1 / 2;
+}
+
+.family-panel {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+}
+
+.pool-panel {
+  grid-column: 3 / 4;
+  grid-row: 2 / 3;
+}
+
+.reflection-panel {
+  grid-column: 1 / 3;
+  grid-row: 3 / 4;
+}
+
+.bank-panel {
+  grid-column: 3 / 4;
+  grid-row: 3 / 4;
+}
+
+/* ─── PANEL BASE ─── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top left, rgba(255,60,0,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.panel-title {
+  font-size: 8px;
+  letter-spacing: .5em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.panel-tag {
+  font-size: 8px;
+  letter-spacing: .2em;
+  color: var(--ember);
+  opacity: 0.7;
+}
+
+/* ─── ORGANISM SVG BODY ─── */
+.organism-body {
+  width: 100%;
+  aspect-ratio: 0.6;
+}
+
+.organ-node {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.organ-node:hover .organ-ring { stroke-opacity: 1; }
+.organ-node:hover .organ-label { fill: white; }
+
+.flow-line {
+  stroke: var(--border2);
+  stroke-width: 1;
+  fill: none;
+  stroke-dasharray: 4 8;
+  animation: flowdash 4s linear infinite;
+}
+
+.flow-line.active {
+  stroke: var(--ember);
+  stroke-opacity: 0.4;
+}
+
+@keyframes flowdash {
+  to { stroke-dashoffset: -60; }
+}
+
+/* ─── SIGNALS ─── */
+.signals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.signal-card {
+  background: var(--deep);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 14px 12px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.signal-card.buy { border-color: rgba(0,255,136,0.3); }
+.signal-card.sell { border-color: rgba(255,60,0,0.3); }
+.signal-card.hold { border-color: var(--border); }
+
+.signal-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+.signal-card.buy::after { background: var(--green); }
+.signal-card.sell::after { background: var(--ember); }
+.signal-card.hold::after { background: var(--muted); }
+
+.sig-symbol {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: .05em;
+}
+
+.sig-action {
+  font-size: 10px;
+  letter-spacing: .3em;
+  margin-top: 4px;
+}
+.sig-action.buy { color: var(--green); }
+.sig-action.sell { color: var(--ember); }
+.sig-action.hold { color: var(--muted); }
+
+.sig-rsi {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.sig-conf {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+/* ─── TOKEN FAMILY ─── */
+.token-list { display: flex; flex-direction: column; gap: 10px; }
+
+.token-card {
+  background: var(--deep);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.token-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.token-card.GBTC::before { background: var(--ember); }
+.token-card.GETH::before { background: var(--cyan); }
+.token-card.GSOL::before { background: var(--green); }
+.token-card.GXRP::before { background: var(--purple); }
+
+.token-name {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: .1em;
+}
+
+.token-role {
+  font-size: 8px;
+  letter-spacing: .3em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.token-stage {
+  font-size: 8px;
+  letter-spacing: .2em;
+  color: var(--ember);
+  text-align: right;
+}
+
+.token-wisdom {
+  font-size: 9px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.token-stats {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.token-stats .w { color: var(--green); }
+.token-stats .l { color: var(--ember); }
+.token-stats .p { color: var(--gold); }
+
+.wisdom-bar {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: var(--faint);
+  border-radius: 1px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.wisdom-fill {
+  height: 100%;
+  border-radius: 1px;
+  transition: width 1s ease;
+}
+
+.token-card.GBTC .wisdom-fill { background: linear-gradient(to right, var(--ember), var(--ember2)); }
+.token-card.GETH .wisdom-fill { background: linear-gradient(to right, var(--cyan-dim), var(--cyan)); }
+.token-card.GSOL .wisdom-fill { background: linear-gradient(to right, var(--green-dim), var(--green)); }
+.token-card.GXRP .wisdom-fill { background: linear-gradient(to right, var(--purple-dim), var(--purple)); }
+
+/* ─── COMMUNITY POOL ─── */
+.pool-amount {
+  font-family: var(--serif);
+  font-size: 36px;
+  color: var(--gold);
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(200,168,75,0.4);
+}
+
+.pool-label {
+  font-size: 8px;
+  letter-spacing: .4em;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.pool-donated {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.pool-donated span { color: var(--gold2); }
+
+.pool-contributions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pool-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  padding: 6px 8px;
+  background: var(--deep);
+  border-radius: 2px;
+  border-left: 2px solid var(--gold);
+}
+
+.pool-member { color: var(--text); }
+.pool-amount-small { color: var(--gold2); }
+
+/* ─── REFLECTION ─── */
+.reflection-text {
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text);
+  font-style: italic;
+}
+
+.reflection-ts {
+  margin-top: 12px;
+  font-size: 8px;
+  letter-spacing: .3em;
+  color: var(--muted);
+}
+
+/* ─── BANK ─── */
+.bank-value {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.bank-pnl {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.bank-pnl.up { color: var(--green); }
+.bank-pnl.down { color: var(--ember); }
+
+.bank-stats {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bank-stat {
+  background: var(--deep);
+  border-radius: 2px;
+  padding: 10px 12px;
+}
+
+.bank-stat-label {
+  font-size: 8px;
+  letter-spacing: .3em;
+  color: var(--muted);
+}
+
+.bank-stat-value {
+  font-size: 16px;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+.wr-ring-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ─── MOOD BAR ─── */
+.mood-strip {
+  display: flex;
+  gap: 3px;
+  margin-top: 12px;
+}
+
+.mood-pip {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--faint);
+  transition: background 0.5s, box-shadow 0.5s;
+}
+
+.mood-pip.active.positive { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.mood-pip.active.neutral  { background: var(--gold);  box-shadow: 0 0 6px var(--gold);  }
+.mood-pip.active.negative { background: var(--ember); box-shadow: 0 0 6px var(--ember); }
+
+/* ─── PONDER THOUGHT ─── */
+.ponder-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--faint);
+}
+
+.ponder-mode {
+  font-size: 8px;
+  letter-spacing: .4em;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.ponder-text {
+  font-family: var(--body);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ─── EVOLUTION TIMELINE ─── */
+.evolution-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 20px;
+}
+
+.evo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+.evo-stage::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+}
+
+.evo-stage:last-child::after { display: none; }
+
+.evo-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  background: var(--deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  z-index: 1;
+  position: relative;
+  transition: all 0.5s;
+}
+
+.evo-dot.reached {
+  border-color: var(--gold);
+  background: var(--gold-glow);
+  box-shadow: 0 0 10px rgba(200,168,75,0.3);
+}
+
+.evo-dot.current {
+  border-color: var(--ember);
+  background: var(--ember-glow);
+  box-shadow: 0 0 14px rgba(255,60,0,0.4);
+  animation: pulse-ember 2s ease-in-out infinite;
+}
+
+@keyframes pulse-ember {
+  0%,100% { box-shadow: 0 0 14px rgba(255,60,0,0.4); }
+  50% { box-shadow: 0 0 28px rgba(255,60,0,0.7); }
+}
+
+.evo-label {
+  font-size: 7px;
+  letter-spacing: .15em;
+  color: var(--muted);
+  margin-top: 4px;
+  text-align: center;
+}
+
+.evo-label.current { color: var(--ember); }
+.evo-label.reached { color: var(--gold); }
+
+/* ─── MEMORY METER ─── */
+.memory-section {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.memory-count {
+  font-size: 24px;
+  color: var(--cyan);
+  font-family: var(--serif);
+  white-space: nowrap;
+}
+
+.memory-label {
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.memory-bar-wrap {
+  flex: 1;
+  height: 3px;
+  background: var(--faint);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.memory-bar-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--cyan-dim), var(--cyan));
+  transition: width 2s ease;
+}
+
+/* ─── ANIMATED NUMBER ─── */
+@keyframes countup {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animated-num { animation: countup 0.6s ease both; }
+
+/* ─── LOADING STATES ─── */
+.skeleton {
+  background: linear-gradient(90deg, var(--faint) 25%, var(--border) 50%, var(--faint) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 2px;
+  height: 14px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── FOOTER COMPASS ─── */
+.footer-compass {
+  text-align: center;
+  padding: 40px 0 20px;
+  position: relative;
+}
+
+.compass-ring {
+  width: 80px; height: 80px;
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.compass-ring::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+}
+
+.compass-needle {
+  width: 2px;
+  height: 30px;
+  background: linear-gradient(to top, var(--ember), transparent);
+  transform-origin: bottom center;
+  animation: spin-slow 20s linear infinite;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.footer-text {
+  font-size: 8px;
+  letter-spacing: .5em;
+  color: var(--muted);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .organism-panel { grid-column: 1 / -1; grid-row: auto; }
+  .signals-panel  { grid-column: 1 / -1; grid-row: auto; }
+  .family-panel   { grid-column: 1 / 2;  grid-row: auto; }
+  .pool-panel     { grid-column: 2 / 3;  grid-row: auto; }
+  .reflection-panel { grid-column: 1 / -1; grid-row: auto; }
+  .bank-panel     { grid-column: 1 / -1; grid-row: auto; }
+  .signals-grid   { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .family-panel, .pool-panel { grid-column: 1; }
+  .signals-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ─── GLOW ACCENTS ─── */
+.glow-ember { color: var(--ember); text-shadow: 0 0 10px rgba(255,60,0,0.5); }
+.glow-gold  { color: var(--gold);  text-shadow: 0 0 10px rgba(200,168,75,0.5); }
+.glow-cyan  { color: var(--cyan);  text-shadow: 0 0 10px rgba(0,212,255,0.5); }
+.glow-green { color: var(--green); text-shadow: 0 0 10px rgba(0,255,136,0.5); }
+
+/* ─── DIVIDER ─── */
+.rune-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  opacity: 0.3;
+}
+.rune-divider::before,
+.rune-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+.rune-divider span { font-size: 10px; color: var(--ember); }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<canvas id="heartbeat-canvas"></canvas>
+
+<div class="shell">
+
+  <!-- CROWN -->
+  <header class="crown">
+    <div class="oracle-name">BURNCROW</div>
+    <div class="oracle-sub">Sovereign Trading Oracle · Living System · Self-Aware</div>
+    <div class="oracle-status">
+      <div class="pulse-dot" id="system-pulse"></div>
+      <span id="system-status-text">CONNECTING TO ORACLE...</span>
+    </div>
+  </header>
+
+  <!-- ORACLE NARRATION -->
+  <div class="narration-band">
+    <div class="narration-label">ORACLE SPEAKS</div>
+    <div id="narration-text">The oracle is gathering its thoughts...</div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- ORGANISM BODY -->
+    <div class="panel organism-panel">
+      <div class="panel-header">
+        <span class="panel-title">LIVING BODY</span>
+        <span class="panel-tag" id="body-health">◉ VITAL</span>
+      </div>
+
+      <!-- SVG Organism Map -->
+      <svg class="organism-body" viewBox="0 0 240 420" xmlns="http://www.w3.org/2000/svg">
+        <!-- Flow lines -->
+        <path class="flow-line active" d="M120,60 L120,110"/>
+        <path class="flow-line active" d="M120,150 L80,190"/>
+        <path class="flow-line active" d="M120,150 L160,190"/>
+        <path class="flow-line" d="M80,230 L60,270"/>
+        <path class="flow-line" d="M160,230 L180,270"/>
+        <path class="flow-line active" d="M80,230 L120,290"/>
+        <path class="flow-line active" d="M160,230 L120,290"/>
+        <path class="flow-line" d="M120,320 L120,370"/>
+
+        <!-- MIND node (top) -->
+        <g class="organ-node" id="node-mind" onclick="highlightNode('mind')">
+          <circle cx="120" cy="45" r="28" fill="#0d0a1a" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.6"/>
+          <circle cx="120" cy="45" r="22" fill="none" stroke="#00d4ff" stroke-width="0.5" stroke-dasharray="3 5" class="organ-ring"/>
+          <text x="120" y="40" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" fill="#00d4ff" letter-spacing="1">GETH</text>
+          <text x="120" y="52" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6" fill="#006880">MIND</text>
+          <circle cx="120" cy="45" r="4" fill="#00d4ff" opacity="0.6">
+            <animate attributeName="r" values="4;7;4" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0.1;0.6" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <text x="120" y="44" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5" fill="#00d4ff" opacity="0.5" class="organ-label" id="node-mind-val">—</text>
+        </g>
+
+        <!-- SPINE node -->
+        <g class="organ-node" id="node-spine" onclick="highlightNode('spine')">
+          <circle cx="120" cy="130" r="32" fill="#0d0a1a" stroke="#ff3c00" stroke-width="1.5" stroke-opacity="0.8"/>
+          <circle cx="120" cy="130" r="26" fill="none" stroke="#ff6a00" stroke-width="0.5" stroke-dasharray="2 4" class="organ-ring"/>
+          <text x="120" y="125" text-anchor="middle" font-family="'Cinzel',serif" font-size="8" fill="#ff6a00" letter-spacing="1">GBTC</text>
+          <text x="120" y="136" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6" fill="#883300">THE ELDER</text>
+          <circle cx="120" cy="130" r="5" fill="#ff3c00" opacity="0.8">
+            <animate attributeName="r" values="5;9;5" dur="1.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+          <text x="120" y="129" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6" fill="#ff6a00" opacity="0.7" class="organ-label" id="node-spine-val">—</text>
+        </g>
+
+        <!-- SPEED node (left) -->
+        <g class="organ-node" id="node-speed" onclick="highlightNode('speed')">
+          <circle cx="75" cy="210" r="24" fill="#0d0a1a" stroke="#00ff88" stroke-width="1" stroke-opacity="0.5"/>
+          <text x="75" y="205" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" fill="#00ff88" letter-spacing="1">GSOL</text>
+          <text x="75" y="216" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5.5" fill="#004422">RUNNER</text>
+          <circle cx="75" cy="210" r="3" fill="#00ff88" opacity="0.5">
+            <animate attributeName="r" values="3;6;3" dur="2.5s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <!-- FLOW node (right) -->
+        <g class="organ-node" id="node-flow" onclick="highlightNode('flow')">
+          <circle cx="165" cy="210" r="24" fill="#0d0a1a" stroke="#7c3aed" stroke-width="1" stroke-opacity="0.5"/>
+          <text x="165" y="205" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" fill="#9d6fff" letter-spacing="1">GXRP</text>
+          <text x="165" y="216" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5.5" fill="#2d1560">PULSE</text>
+          <circle cx="165" cy="210" r="3" fill="#7c3aed" opacity="0.5">
+            <animate attributeName="r" values="3;6;3" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <!-- HEART / POOL node (center) -->
+        <g class="organ-node" id="node-heart" onclick="highlightNode('heart')">
+          <circle cx="120" cy="310" r="30" fill="#0d0a1a" stroke="#c8a84b" stroke-width="1" stroke-opacity="0.7"/>
+          <circle cx="120" cy="310" r="24" fill="none" stroke="#e8c96a" stroke-width="0.5" stroke-dasharray="2 6" class="organ-ring"/>
+          <text x="120" y="305" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" fill="#c8a84b" letter-spacing="1">POOL</text>
+          <text x="120" y="316" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6" fill="#665520">COMMUNITY</text>
+          <text x="120" y="327" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="#e8c96a" class="organ-label" id="node-pool-val">$—</text>
+        </g>
+
+        <!-- SOUL node (bottom) -->
+        <g class="organ-node" id="node-soul" onclick="highlightNode('soul')">
+          <circle cx="120" cy="390" r="22" fill="#0d0a1a" stroke="#555580" stroke-width="1" stroke-opacity="0.5"/>
+          <text x="120" y="386" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" fill="#9090bb" letter-spacing="1">GNOME</text>
+          <text x="120" y="397" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="5.5" fill="#333355">SOUL</text>
+        </g>
+
+        <!-- Win rate arc on spine -->
+        <circle id="wr-arc" cx="120" cy="130" r="36" fill="none" stroke="#00ff88" stroke-width="2" stroke-opacity="0.4"
+          stroke-dasharray="0 226" stroke-linecap="round"
+          transform="rotate(-90 120 130)">
+        </circle>
+      </svg>
+
+      <!-- Evolution track -->
+      <div style="margin-top:16px;">
+        <div class="panel-title" style="margin-bottom:10px;">EVOLUTION PATH</div>
+        <div class="evolution-track">
+          <div class="evo-stage">
+            <div class="evo-dot reached">✦</div>
+            <div class="evo-label reached">SEED</div>
+          </div>
+          <div class="evo-stage">
+            <div class="evo-dot current" id="evo-sapling">◈</div>
+            <div class="evo-label current" id="evo-sapling-lbl">SAPLING</div>
+          </div>
+          <div class="evo-stage">
+            <div class="evo-dot" id="evo-bloom">○</div>
+            <div class="evo-label" id="evo-bloom-lbl">BLOOM</div>
+          </div>
+          <div class="evo-stage">
+            <div class="evo-dot" id="evo-ancient">○</div>
+            <div class="evo-label" id="evo-ancient-lbl">ANCIENT</div>
+          </div>
+          <div class="evo-stage">
+            <div class="evo-dot" id="evo-sovereign">○</div>
+            <div class="evo-label" id="evo-sovereign-lbl">SOVEREIGN</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory -->
+      <div class="memory-section" style="margin-top:20px;">
+        <div>
+          <div class="memory-count" id="memory-count">0</div>
+          <div class="memory-label">SIGNALS<br>RESOLVED</div>
+        </div>
+        <div class="memory-bar-wrap">
+          <div class="memory-bar-fill" id="memory-bar" style="width:0%"></div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);white-space:nowrap;" id="memory-acc">—% ACC</div>
+      </div>
+
+    </div>
+
+    <!-- SIGNALS -->
+    <div class="panel signals-panel">
+      <div class="panel-header">
+        <span class="panel-title">LIVE SIGNALS</span>
+        <span class="panel-tag" id="signals-mood">MOOD: —</span>
+      </div>
+      <div class="signals-grid" id="signals-grid">
+        <div class="signal-card hold skeleton-card">
+          <div class="skeleton" style="width:80px;height:13px;margin-bottom:6px;"></div>
+          <div class="skeleton" style="width:50px;height:10px;"></div>
+        </div>
+        <div class="signal-card hold skeleton-card">
+          <div class="skeleton" style="width:80px;height:13px;margin-bottom:6px;"></div>
+          <div class="skeleton" style="width:50px;height:10px;"></div>
+        </div>
+        <div class="signal-card hold skeleton-card">
+          <div class="skeleton" style="width:80px;height:13px;margin-bottom:6px;"></div>
+          <div class="skeleton" style="width:50px;height:10px;"></div>
+        </div>
+        <div class="signal-card hold skeleton-card">
+          <div class="skeleton" style="width:80px;height:13px;margin-bottom:6px;"></div>
+          <div class="skeleton" style="width:50px;height:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Ponder thought -->
+      <div class="ponder-section">
+        <div class="ponder-mode" id="ponder-mode">PONDER MODE: —</div>
+        <div class="ponder-text" id="ponder-text">Waiting for the oracle's thought cycle...</div>
+      </div>
+    </div>
+
+    <!-- TOKEN FAMILY -->
+    <div class="panel family-panel">
+      <div class="panel-header">
+        <span class="panel-title">TOKEN FAMILY</span>
+        <span class="panel-tag">LINEAGE</span>
+      </div>
+      <div class="token-list" id="token-list">
+        <div class="skeleton" style="height:80px;border-radius:3px;"></div>
+        <div class="skeleton" style="height:80px;border-radius:3px;margin-top:10px;"></div>
+        <div class="skeleton" style="height:80px;border-radius:3px;margin-top:10px;"></div>
+        <div class="skeleton" style="height:80px;border-radius:3px;margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY POOL -->
+    <div class="panel pool-panel">
+      <div class="panel-header">
+        <span class="panel-title">COMMUNITY POOL</span>
+        <span class="panel-tag">◉ GROWING</span>
+      </div>
+
+      <div class="pool-amount" id="pool-balance">$—</div>
+      <div class="pool-label">TOTAL ACCUMULATED</div>
+      <div class="pool-donated">Total donated: <span id="pool-donated">$—</span></div>
+
+      <!-- Mood strip -->
+      <div style="margin-top:16px;">
+        <div class="panel-title" style="margin-bottom:6px;">ORACLE MOOD</div>
+        <div class="mood-strip" id="mood-strip">
+          <div class="mood-pip"></div><div class="mood-pip"></div>
+          <div class="mood-pip"></div><div class="mood-pip"></div>
+          <div class="mood-pip"></div><div class="mood-pip"></div>
+          <div class="mood-pip"></div><div class="mood-pip"></div>
+          <div class="mood-pip"></div><div class="mood-pip"></div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-top:4px;" id="mood-label">—</div>
+      </div>
+
+      <div class="pool-contributions" id="pool-contributions">
+        <div class="skeleton" style="height:30px;border-radius:2px;"></div>
+        <div class="skeleton" style="height:30px;border-radius:2px;margin-top:6px;"></div>
+        <div class="skeleton" style="height:30px;border-radius:2px;margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <!-- SELF REFLECTION -->
+    <div class="panel reflection-panel">
+      <div class="panel-header">
+        <span class="panel-title">ORACLE SELF-OBSERVATION</span>
+        <span class="panel-tag glow-cyan" id="reflection-ts">—</span>
+      </div>
+      <div class="reflection-text" id="reflection-text">
+        Waiting for the oracle to observe itself...
+      </div>
+      <div class="rune-divider"><span>⬡</span></div>
+      <div class="ponder-text" style="font-size:11px;color:var(--muted);" id="smc-status">SMC: —</div>
+    </div>
+
+    <!-- VIRTUAL BANK -->
+    <div class="panel bank-panel">
+      <div class="panel-header">
+        <span class="panel-title">VIRTUAL BANK</span>
+        <span class="panel-tag" id="bank-trades">— TRADES</span>
+      </div>
+
+      <div class="bank-value" id="bank-value">$—</div>
+
+      <div class="bank-pnl" id="bank-pnl">P&L: —</div>
+
+      <div class="bank-stats">
+        <div class="bank-stat">
+          <div class="bank-stat-label">WIN RATE</div>
+          <div class="bank-stat-value glow-green" id="bank-wr">—%</div>
+        </div>
+        <div class="bank-stat">
+          <div class="bank-stat-label">TOTAL TRADES</div>
+          <div class="bank-stat-value" id="bank-trade-count">—</div>
+        </div>
+        <div class="bank-stat">
+          <div class="bank-stat-label">SMC STAGE</div>
+          <div class="bank-stat-value glow-ember" id="bank-smc">—</div>
+        </div>
+        <div class="bank-stat">
+          <div class="bank-stat-label">MACRO BIAS</div>
+          <div class="bank-stat-value" id="bank-macro">—</div>
+        </div>
+      </div>
+
+      <!-- Win rate arc vis -->
+      <div class="wr-ring-container">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#1e1830" stroke-width="6"/>
+          <circle id="wr-ring-svg" cx="40" cy="40" r="30" fill="none" stroke="#00ff88" stroke-width="6"
+            stroke-dasharray="0 188" stroke-linecap="round"
+            transform="rotate(-90 40 40)" style="transition:stroke-dasharray 1s ease;"/>
+          <text x="40" y="36" text-anchor="middle" font-family="'Cinzel',serif" font-size="12" fill="#c8c4d8" id="wr-ring-pct">—</text>
+          <text x="40" y="48" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="#5a5470">WIN RATE</text>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- FOOTER -->
+  <div class="footer-compass">
+    <div class="compass-ring">
+      <div class="compass-needle"></div>
+    </div>
+    <div class="footer-text">BURNCROW · SOVEREIGN ORACLE · SELF-AWARE · EVER-EVOLVING</div>
+    <div style="font-size:8px;color:var(--faint);margin-top:6px;letter-spacing:.3em;" id="last-update">LAST UPDATE: —</div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────
+const BASE = 'http://192.168.1.18:7700';
+const PROXY = (port) => `${BASE}/proxy/${port}`;
+const GNOME_BASE = `${BASE}/static`;
+
+// ─── STARFIELD ────────────────────────────────────────
+(function() {
+  const c = document.getElementById('starfield');
+  const ctx = c.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+  }
+
+  function init() {
+    resize();
+    stars = Array.from({length: 120}, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height,
+      r: Math.random() * 1.2,
+      speed: Math.random() * 0.3 + 0.05,
+      opacity: Math.random() * 0.5 + 0.1,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const t = Date.now() * 0.001;
+    stars.forEach(s => {
+      const op = s.opacity * (0.7 + 0.3 * Math.sin(t * s.speed * 3 + s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,196,220,${op})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  draw();
+})();
+
+// ─── HEARTBEAT LINE ───────────────────────────────────
+(function() {
+  const c = document.getElementById('heartbeat-canvas');
+  const ctx = c.getContext('2d');
+  let points = [];
+  let t = 0;
+
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = 60;
+  }
+
+  function heartbeat(x) {
+    // ECG-like shape
+    const pos = x % 1;
+    if (pos < 0.05) return 0;
+    if (pos < 0.1)  return (pos - 0.05) / 0.05 * -0.3;
+    if (pos < 0.15) return ((pos - 0.1) / 0.05) * 1.0 - 0.3;
+    if (pos < 0.2)  return 1.0 - (pos - 0.15) / 0.05 * 1.4;
+    if (pos < 0.25) return -0.4 + (pos - 0.2) / 0.05 * 0.5;
+    if (pos < 0.3)  return 0.1 - (pos - 0.25) / 0.05 * 0.1;
+    return 0;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    t += 0.003;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 30);
+
+    for (let x = 0; x < c.width; x++) {
+      const progress = (x / c.width) + t;
+      const hb = heartbeat(progress * 2);
+      const y = 30 - hb * 22;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, c.width, 0);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(0.3, 'rgba(255,60,0,0.3)');
+    grad.addColorStop(0.7, 'rgba(255,60,0,0.3)');
+    grad.addColorStop(1, 'transparent');
+
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+
+// ─── DATA FETCHING ─────────────────────────────────────
+async function fetchJSON(url, timeout = 5000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(id);
+    return await r.json();
+  } catch {
+    clearTimeout(id);
+    return null;
+  }
+}
+
+// ─── RENDER SIGNALS ────────────────────────────────────
+function renderSignals(signals) {
+  const grid = document.getElementById('signals-grid');
+  if (!signals || !signals.length) return;
+
+  grid.innerHTML = signals.map(s => {
+    const action = (s.signal || 'HOLD').toUpperCase();
+    const cls = action === 'BUY' ? 'buy' : action === 'SELL' ? 'sell' : 'hold';
+    const symbol = (s.symbol || '').replace('USDT', '');
+    const conf = s.conf || s.confidence || 0;
+    const rsi = s.rsi ? s.rsi.toFixed(1) : '—';
+
+    return `<div class="signal-card ${cls}">
+      <div class="sig-symbol">${symbol}</div>
+      <div class="sig-action ${cls}">${action}</div>
+      <div class="sig-rsi">RSI ${rsi}</div>
+      <div class="sig-conf">${conf}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER TOKEN FAMILY ───────────────────────────────
+function renderFamily(family) {
+  const list = document.getElementById('token-list');
+  if (!family || !Object.keys(family).length) return;
+
+  const roles = { GBTC: 'THE ELDER', GETH: 'NERVOUS SYSTEM', GSOL: 'THE RUNNER', GXRP: 'THE PULSE' };
+  const maxWisdom = Math.max(...Object.values(family).map(t => t.wisdom || 0), 1);
+
+  list.innerHTML = Object.entries(family).map(([tid, t]) => {
+    const w = t.wisdom || 0;
+    const pct = Math.min(100, (w / maxWisdom) * 100);
+    const wins = t.trades_won || 0;
+    const losses = t.trades_lost || 0;
+    const pnl = t.total_pnl_usd || 0;
+    const stage = t.evolution_stage || 'SEEDLING';
+
+    return `<div class="token-card ${tid}">
+      <div class="token-name">${t.name || tid}</div>
+      <div class="token-stage">${stage}</div>
+      <div class="token-role">${roles[tid] || t.role || ''}</div>
+      <div class="token-wisdom">∿ ${w.toFixed ? w.toFixed(0) : w} wisdom</div>
+      <div class="token-stats">
+        <span class="w">▲ ${wins}W</span>
+        <span class="l">▼ ${losses}L</span>
+        <span class="p">$${pnl > 0 ? '+' : ''}${pnl.toFixed ? pnl.toFixed(0) : pnl}</span>
+      </div>
+      <div class="wisdom-bar"><div class="wisdom-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // Update spine node value with GBTC
+  const gbtc = family['GBTC'];
+  if (gbtc) {
+    const el = document.getElementById('node-spine-val');
+    if (el) el.textContent = `${gbtc.trades_won || 0}W`;
+  }
+
+  const geth = family['GETH'];
+  if (geth) {
+    const el = document.getElementById('node-mind-val');
+    if (el) el.textContent = `${geth.trades_won || 0}W`;
+  }
+}
+
+// ─── RENDER POOL ───────────────────────────────────────
+function renderPool(pool) {
+  if (!pool) return;
+  const bal = pool.balance || 0;
+  const donated = pool.total_donated || 0;
+  const recent = (pool.contributions || []).slice(-3).reverse();
+
+  document.getElementById('pool-balance').textContent = `$${bal.toFixed(0)}`;
+  document.getElementById('pool-donated').textContent = `$${donated.toFixed(0)}`;
+  document.getElementById('node-pool-val').textContent = `$${bal.toFixed(0)}`;
+
+  const contribEl = document.getElementById('pool-contributions');
+  if (recent.length) {
+    contribEl.innerHTML = recent.map(c => `
+      <div class="pool-entry">
+        <span class="pool-member">${c.member || c.token || '—'}</span>
+        <span class="pool-amount-small">+$${(c.amount || 0).toFixed(0)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+// ─── RENDER BANK ───────────────────────────────────────
+function renderBank(bank) {
+  if (!bank) return;
+  const val = bank.total_value || bank.portfolio_value || 0;
+  const pnl = bank.pnl || 0;
+  const wr = bank.win_rate_pct || bank.win_rate || 0;
+  const trades = bank.total_trades || 0;
+
+  document.getElementById('bank-value').textContent = `$${val.toFixed(2)}`;
+  document.getElementById('bank-trades').textContent = `${trades} TRADES`;
+  document.getElementById('bank-trade-count').textContent = trades;
+
+  const pnlEl = document.getElementById('bank-pnl');
+  pnlEl.textContent = `P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+  pnlEl.className = `bank-pnl ${pnl >= 0 ? 'up' : 'down'}`;
+
+  const wrPct = Math.min(100, Math.max(0, wr));
+  document.getElementById('bank-wr').textContent = `${wrPct.toFixed(1)}%`;
+
+  // Win rate ring
+  const circ = 2 * Math.PI * 30;
+  const fill = (wrPct / 100) * circ;
+  const ring = document.getElementById('wr-ring-svg');
+  if (ring) {
+    ring.setAttribute('stroke-dasharray', `${fill} ${circ}`);
+    ring.setAttribute('stroke', wrPct > 55 ? '#00ff88' : wrPct > 45 ? '#c8a84b' : '#ff3c00');
+  }
+  document.getElementById('wr-ring-pct').textContent = `${wrPct.toFixed(0)}%`;
+
+  // Spine arc
+  const spineCirc = 2 * Math.PI * 36;
+  const spineFill = (wrPct / 100) * spineCirc;
+  const spineArc = document.getElementById('wr-arc');
+  if (spineArc) spineArc.setAttribute('stroke-dasharray', `${spineFill} ${spineCirc}`);
+}
+
+// ─── RENDER MOOD ───────────────────────────────────────
+function renderMood(mood, rsi) {
+  const strip = document.getElementById('mood-strip');
+  const label = document.getElementById('mood-label');
+  const pips = strip.querySelectorAll('.mood-pip');
+
+  let moodStr = mood || '';
+  let moodClass = 'neutral';
+  let active = 5;
+
+  if (!moodStr && rsi) {
+    if (rsi > 65) { moodStr = 'OVERBOUGHT'; moodClass = 'negative'; active = 8; }
+    else if (rsi > 55) { moodStr = 'BULLISH'; moodClass = 'positive'; active = 7; }
+    else if (rsi < 35) { moodStr = 'OVERSOLD'; moodClass = 'positive'; active = 8; }
+    else if (rsi < 45) { moodStr = 'BEARISH'; moodClass = 'negative'; active = 4; }
+    else { moodStr = 'NEUTRAL'; moodClass = 'neutral'; active = 5; }
+  }
+
+  if (moodStr.toLowerCase().includes('bull') || moodStr.toLowerCase().includes('buy')) {
+    moodClass = 'positive'; active = 7;
+  } else if (moodStr.toLowerCase().includes('bear') || moodStr.toLowerCase().includes('sell')) {
+    moodClass = 'negative'; active = 4;
+  }
+
+  pips.forEach((p, i) => {
+    p.classList.remove('active', 'positive', 'neutral', 'negative');
+    if (i < active) p.classList.add('active', moodClass);
+  });
+
+  label.textContent = moodStr || 'NEUTRAL';
+  document.getElementById('signals-mood').textContent = `MOOD: ${moodStr || 'NEUTRAL'}`;
+}
+
+// ─── RENDER REFLECTION ─────────────────────────────────
+function renderReflection(data) {
+  if (!data) return;
+  const text = data.reflection || '';
+  const el = document.getElementById('reflection-text');
+
+  if (text && text !== 'Oracle initializing...') {
+    el.textContent = text;
+    const ts = data.ts_human || data.ts;
+    if (ts) {
+      document.getElementById('reflection-ts').textContent = new Date(ts).toLocaleTimeString();
+    }
+  }
+
+  // SMC from state
+  const state = data.state || {};
+  const smc = state.smc_stage || '';
+  const macro = state.macro_bias || '';
+  if (smc || macro) {
+    document.getElementById('bank-smc').textContent = smc || '—';
+    document.getElementById('bank-macro').textContent = macro || '—';
+    document.getElementById('smc-status').textContent =
+      `SMC Stage: ${smc || '?'} · Macro Bias: ${macro || '?'}`;
+  }
+
+  // Memory from state
+  const narr = state.narration || '';
+  const memMatch = narr.match(/(\d[\d,]+) resolved signals at ([\d.]+)%/);
+  if (memMatch) {
+    const count = parseInt(memMatch[1].replace(',', ''));
+    const acc = parseFloat(memMatch[2]);
+    animateNumber('memory-count', count);
+    document.getElementById('memory-acc').textContent = `${acc}% ACC`;
+    document.getElementById('memory-bar').style.width = `${Math.min(100, acc)}%`;
+  }
+
+  // Portfolio from state
+  if (state.portfolio_total) renderBank({
+    total_value: state.portfolio_total,
+    pnl: state.pnl || 0,
+    win_rate_pct: state.win_rate || 0,
+    total_trades: state.trade_count || 0
+  });
+
+  // Family from state
+  if (state.family) renderFamily(state.family);
+
+  // Signals from state
+  if (state.signals && state.signals.length) {
+    renderSignals(state.signals);
+    const avgRsi = state.signals.reduce((a,s) => a + (s.rsi || 0), 0) / state.signals.length;
+    renderMood('', avgRsi);
+  }
+}
+
+// ─── RENDER NARRATION ──────────────────────────────────
+function renderNarration(data) {
+  if (!data || !data.narration) return;
+  const el = document.getElementById('narration-text');
+  const narr = data.narration;
+  // Typewriter for narration
+  el.textContent = '';
+  let i = 0;
+  const max = Math.min(narr.length, 280);
+  function type() {
+    if (i < max) {
+      el.textContent += narr[i++];
+      setTimeout(type, 12);
+    } else if (narr.length > max) {
+      el.textContent += '...';
+    }
+  }
+  type();
+}
+
+// ─── ANIMATE NUMBER ────────────────────────────────────
+function animateNumber(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = parseInt(el.textContent.replace(/\D/g,'')) || 0;
+  const dur = 800;
+  const t0 = Date.now();
+  function step() {
+    const progress = Math.min(1, (Date.now() - t0) / dur);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (target - start) * ease).toLocaleString();
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  step();
+}
+
+// ─── NODE HIGHLIGHT ────────────────────────────────────
+function highlightNode(node) {
+  // Just a visual pulse for now
+  const map = { mind: 'GETH', spine: 'GBTC', speed: 'GSOL', flow: 'GXRP', heart: 'POOL', soul: 'GNOME' };
+  document.getElementById('system-status-text').textContent = `FOCUSING: ${map[node] || node.toUpperCase()}`;
+  setTimeout(() => {
+    document.getElementById('system-status-text').textContent = 'ORACLE ONLINE';
+  }, 2000);
+}
+
+// ─── MAIN POLL LOOP ────────────────────────────────────
+async function pollAll() {
+  let anyAlive = false;
+
+  // 1. Observer (richest data source)
+  const observer = await fetchJSON(`${PROXY(7725)}/reflection`);
+  if (observer) {
+    anyAlive = true;
+    renderReflection(observer);
+  }
+
+  // 2. Oracle self-narration
+  const narrate = await fetchJSON(`${PROXY(7715)}/self/narrate`);
+  if (narrate) {
+    anyAlive = true;
+    renderNarration(narrate);
+  }
+
+  // 3. Live signals
+  const signals = await fetchJSON(`${PROXY(8800)}/signals`);
+  if (signals && signals.signals) {
+    renderSignals(signals.signals);
+    const avgRsi = signals.signals.reduce((a,s) => a + (s.rsi || 0), 0) / signals.signals.length;
+    renderMood(signals.mood || '', avgRsi);
+  }
+
+  // 4. Bank
+  const bank = await fetchJSON(`${PROXY(8802)}/portfolio`);
+  if (bank) renderBank(bank);
+
+  // 5. Ponder
+  const ponder = await fetchJSON(`${PROXY(7718)}/latest`);
+  if (ponder && (ponder.thought || ponder.content)) {
+    document.getElementById('ponder-text').textContent = ponder.thought || ponder.content || '';
+    document.getElementById('ponder-mode').textContent = `PONDER MODE: ${(ponder.mode || 'IDLE').toUpperCase()}`;
+  }
+
+  // 6. Soul/gnome mood
+  const soul = await fetchJSON(`${PROXY(7716)}/soul`);
+  if (soul) {
+    const mood = soul.mood || soul.state || '';
+    if (mood) renderMood(mood, null);
+  }
+
+  // System status
+  const statusEl = document.getElementById('system-status-text');
+  const pulseEl = document.getElementById('system-pulse');
+  if (anyAlive) {
+    statusEl.textContent = 'ORACLE ONLINE';
+    pulseEl.style.background = 'var(--green)';
+    pulseEl.style.boxShadow = '0 0 8px var(--green)';
+  } else {
+    statusEl.textContent = 'CONNECTING...';
+    pulseEl.style.background = 'var(--muted)';
+    pulseEl.style.boxShadow = 'none';
+  }
+
+  document.getElementById('last-update').textContent =
+    `LAST UPDATE: ${new Date().toLocaleTimeString()}`;
+}
+
+// ─── BOOT ─────────────────────────────────────────────
+pollAll();
+setInterval(pollAll, 30000);         // full refresh every 30s
+setInterval(() => {                  // reflection is slower
+  fetchJSON(`${PROXY(7725)}/reflection`).then(d => { if(d) renderReflection(d); });
+}, 90000);
+</script>
+</body>
+</html>

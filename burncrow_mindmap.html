@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — NEURAL ANATOMY</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;700&family=Barlow+Condensed:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #020201; --deep:  #060504; --panel: #0c0b09;
+  --b:     #1a1816; --ash:   #3c3830; --mist:  #6a6560;
+  --cream: #c8c4b8; --gold:  #d4a847; --amber: #e8b84a;
+  --green: #2edc6a; --red:   #f04040; --teal:  #22c8d8;
+  --purp:  #9860f8; --oran:  #e86030; --rose:  #e84060;
+  --mono: 'IBM Plex Mono', monospace;
+  --bc:   'Barlow Condensed', sans-serif;
+  --sp:   'Space Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono);color:var(--cream)}
+/* film grain overlay */
+body::before{content:'';position:fixed;inset:0;z-index:9998;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:150px;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 3px);pointer-events:none}
+
+/* ── HEADER ── */
+#hdr{position:fixed;top:0;left:0;right:0;z-index:600;height:38px;
+  background:rgba(2,2,1,.97);border-bottom:1px solid var(--b);
+  display:flex;align-items:center;gap:12px;padding:0 16px}
+.logo{font-family:var(--sp);font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.2s step-end infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hstat{font-size:8px;color:var(--ash);letter-spacing:.08em;white-space:nowrap}
+.hstat b{color:var(--cream)}.hstat .ok{color:var(--green)}.hstat .er{color:var(--red)}.hstat .gd{color:var(--gold)}.hstat .tl{color:var(--teal)}
+.cbtn{background:none;border:1px solid var(--b);color:var(--ash);
+  font-family:var(--mono);font-size:8px;letter-spacing:.07em;
+  padding:3px 10px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.cbtn:hover{border-color:var(--gold);color:var(--gold)}.cbtn.on{border-color:var(--teal);color:var(--teal)}
+#clock{font-family:var(--sp);font-size:11px;color:var(--gold);margin-left:auto}
+
+/* ── WORLD ── */
+#wrap{position:fixed;inset:38px 0 28px 0;overflow:hidden;cursor:grab}
+#wrap.grab{cursor:grabbing}
+#world{position:absolute;width:3000px;height:2400px;transform-origin:0 0}
+#svgl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pcvs{position:absolute;inset:0;width:3000px;height:2400px;pointer-events:none}
+
+/* ── ORACLE CORE ── */
+.oc{position:absolute;transform:translate(-50%,-50%);z-index:70;pointer-events:none}
+.oc-soul{width:140px;height:140px;border-radius:50%;position:relative;
+  display:flex;align-items:center;justify-content:center}
+.oc-soul::before,.oc-soul::after{content:'';position:absolute;border-radius:50%;border:1px solid}
+.oc-soul::before{inset:0;border-color:rgba(212,168,71,.35);animation:rot 22s linear infinite;
+  box-shadow:0 0 60px rgba(212,168,71,.1),inset 0 0 40px rgba(212,168,71,.04)}
+.oc-soul::after{inset:10px;border-color:rgba(212,168,71,.12);border-style:dashed;animation:rot 10s linear infinite reverse}
+@keyframes rot{to{transform:rotate(360deg)}}
+.oc-r3{position:absolute;inset:22px;border-radius:50%;border:1px solid rgba(212,168,71,.07);animation:rot 6s linear infinite}
+.oc-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;
+  animation:rot 22s linear infinite reverse}
+.oc-glyph{font-size:30px;line-height:1}
+.oc-label{font-family:var(--sp);font-size:7px;color:var(--gold);letter-spacing:.3em}
+.oc-mem{font-size:6px;color:var(--mist);white-space:nowrap}
+.oc-btc{font-size:7px;color:var(--amber);font-family:var(--sp)}
+
+/* ── CNS NODES (inner ring) ── */
+.cns{position:absolute;transform:translate(-50%,-50%);z-index:60;cursor:pointer}
+.cns-body{display:flex;flex-direction:column;align-items:center;gap:3px;transition:filter .25s}
+.cns:hover .cns-body{filter:brightness(1.5)}
+.cns-hex{width:60px;height:60px;position:relative;display:flex;align-items:center;justify-content:center;transition:filter .3s}
+.cns-hex svg{position:absolute;inset:0;width:100%;height:100%}
+.cns-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cns-port{font-family:var(--sp);font-size:7px;letter-spacing:.04em}
+.cns-name{font-size:6px;letter-spacing:.1em;color:var(--mist)}
+.cns-dot{width:5px;height:5px;border-radius:50%;background:var(--ash);margin-top:2px;transition:all .3s}
+.cns-dot.alive{animation:heartbeat 2s infinite}
+.cns-dot.dead{background:var(--red);box-shadow:0 0 5px var(--red)}
+@keyframes heartbeat{0%,100%{transform:scale(1);opacity:1}14%{transform:scale(1.4)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}}
+.cns-data{font-size:5px;color:var(--mist);max-width:80px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+
+/* ── SPINE RING LABEL ── */
+.spine-label{position:absolute;transform:translate(-50%,-50%);z-index:30;pointer-events:none;
+  font-family:var(--bc);font-size:9px;font-weight:700;letter-spacing:.25em;
+  color:rgba(34,200,216,.25);white-space:nowrap}
+
+/* ── SKIN NODES (outer ring) ── */
+.skin{position:absolute;transform:translate(-50%,-50%);z-index:50;cursor:pointer;transition:filter .3s}
+.skin:hover{filter:brightness(1.3);z-index:200}
+.skin-card{width:152px;border:1px solid var(--b);background:var(--panel);
+  position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.skin-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;transition:all .4s}
+.skin-card.alive::before{background:var(--green);box-shadow:0 0 8px var(--green)}
+.skin-card.dead::before{background:var(--red)}
+.skin-card.checking::before{background:var(--gold);animation:scan .7s infinite alternate}
+@keyframes scan{from{opacity:.3}to{opacity:1}}
+.sk-hd{display:flex;align-items:center;gap:4px;padding:5px 7px;border-bottom:1px solid var(--b)}
+.sk-dot{width:4px;height:4px;border-radius:50%;background:var(--ash);flex-shrink:0;transition:all .3s}
+.sk-dot.alive{background:var(--green);box-shadow:0 0 5px var(--green);animation:heartbeat 2.5s infinite}
+.sk-dot.dead{background:var(--red)}
+.sk-dot.loading{background:var(--gold);animation:heartbeat 1s infinite}
+.sk-name{font-size:7px;color:var(--cream);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-type{font-size:6px;padding:1px 3px;flex-shrink:0}
+.sk-type.studio{color:var(--purp);border:1px solid rgba(152,96,248,.3)}
+.sk-type.chart{color:var(--teal);border:1px solid rgba(34,200,216,.3)}
+.sk-type.agent{color:var(--gold);border:1px solid rgba(212,168,71,.3)}
+.sk-type.mobile{color:var(--oran);border:1px solid rgba(232,96,48,.3)}
+.sk-type.deploy{color:var(--green);border:1px solid rgba(46,220,106,.3)}
+.sk-type.ui{color:var(--mist);border:1px solid var(--b)}
+.sk-thumb{height:70px;background:var(--deep);position:relative;overflow:hidden}
+.sk-thumb iframe{width:600%;height:600%;transform:scale(.1667);transform-origin:0 0;pointer-events:none;border:none}
+.sk-tover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:7px;letter-spacing:.1em}
+.sk-tover.loading{color:var(--gold)}.sk-tover.dead{color:var(--red)}
+.sk-stat{display:flex;justify-content:space-between;padding:2px 7px;
+  border-bottom:1px solid var(--b);font-size:6px}
+.sk-stat .k{color:var(--ash)}.sk-stat .v.ok{color:var(--green)}.sk-stat .v.er{color:var(--red)}.sk-stat .v.wa{color:var(--gold)}
+.sk-pulse{padding:2px 7px;font-size:6px;color:var(--mist);min-height:14px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border-bottom:1px solid rgba(26,24,22,.6);transition:color .3s}
+.sk-pulse.fresh{color:var(--amber)}
+.sk-vessels{display:flex;align-items:center;gap:3px;padding:3px 7px;flex-wrap:wrap}
+.sk-vtag{font-size:5px;padding:1px 3px;border:1px solid rgba(26,24,22,.9);color:var(--ash)}
+.sk-open{background:none;border:1px solid var(--b);color:var(--ash);
+  font-size:7px;cursor:pointer;padding:1px 5px;margin-left:auto;transition:all .2s}
+.sk-open:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── RIGHT DETAIL PANEL ── */
+#detail{position:fixed;right:-330px;top:38px;bottom:28px;width:310px;
+  background:var(--panel);border-left:1px solid var(--b);
+  transition:right .35s;z-index:700;display:flex;flex-direction:column}
+#detail.open{right:0}
+#det-hdr{padding:10px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;flex-shrink:0}
+#det-title{font-family:var(--bc);font-size:16px;font-weight:700;color:var(--cream);flex:1}
+#det-close{background:none;border:none;color:var(--ash);font-size:14px;cursor:pointer}
+#det-prev{height:150px;background:var(--deep);position:relative;overflow:hidden;flex-shrink:0}
+#det-prev iframe{width:400%;height:400%;transform:scale(.25);transform-origin:0 0;border:none}
+#det-pmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:var(--ash);letter-spacing:.1em}
+#det-stream{margin:8px 14px;background:var(--deep);border:1px solid var(--b);
+  max-height:90px;overflow-y:auto;scrollbar-width:thin;flex-shrink:0}
+.se{font-size:6px;padding:2px 6px;border-bottom:1px solid rgba(26,24,22,.5);display:flex;gap:8px}
+.se .t{color:var(--ash);flex-shrink:0}.se .v{color:var(--amber);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#det-body{flex:1;overflow-y:auto;padding:10px 14px;scrollbar-width:thin}
+.dr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(26,24,22,.5);font-size:7px}
+.dr .k{color:var(--ash);letter-spacing:.08em}.dr .v{color:var(--cream)}
+.dr .v.ok{color:var(--green)}.dr .v.er{color:var(--red)}.dr .v.gd{color:var(--gold)}.dr .v.tl{color:var(--teal)}
+#det-open{display:block;margin:12px 14px 0;padding:7px;background:none;
+  border:1px solid var(--gold);color:var(--gold);text-decoration:none;
+  text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:.1em;transition:all .2s}
+#det-open:hover{background:var(--gold);color:var(--bg)}
+
+/* ── LEFT DIAGNOSTIC PANEL ── */
+#diag{position:fixed;left:-350px;top:38px;bottom:28px;width:330px;
+  background:var(--panel);border-right:1px solid var(--b);
+  transition:left .35s;z-index:700;display:flex;flex-direction:column}
+#diag.open{left:0}
+#diag-hdr{padding:10px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px;flex-shrink:0}
+#diag-body{flex:1;overflow-y:auto;scrollbar-width:thin}
+.dsec{padding:10px 14px;border-bottom:1px solid var(--b)}
+.dsec-title{font-family:var(--bc);font-size:12px;font-weight:900;letter-spacing:.15em;margin-bottom:8px;text-transform:uppercase}
+.dsec-title.red{color:var(--red)}.dsec-title.gold{color:var(--gold)}
+.dsec-title.green{color:var(--green)}.dsec-title.teal{color:var(--teal)}.dsec-title.rose{color:var(--rose)}
+.di{font-size:7px;color:var(--mist);padding:4px 0;border-bottom:1px solid rgba(26,24,22,.5);
+  display:flex;gap:7px;align-items:flex-start;line-height:1.65}
+.di .ic{flex-shrink:0;width:10px;text-align:center;margin-top:1px}
+.di .tx{flex:1}.di .tx b{color:var(--cream)}.di .tx .ok{color:var(--green)}.di .tx .er{color:var(--red)}.di .tx .gd{color:var(--gold)}.di .tx .tl{color:var(--teal)}
+.dempty{font-size:7px;color:var(--ash);font-style:italic;padding:4px 0}
+
+/* ── CORS EXPLAIN BOX ── */
+.cors-box{margin:10px 14px;background:rgba(240,64,64,.06);border:1px solid rgba(240,64,64,.2);padding:10px;font-size:7px;color:var(--mist);line-height:1.7}
+.cors-box .head{font-family:var(--bc);font-size:11px;font-weight:700;color:var(--red);letter-spacing:.12em;margin-bottom:6px}
+.cors-box code{color:var(--teal);font-family:var(--mono);font-size:6px}
+
+/* ── BOTTOM BAR ── */
+#bar{position:fixed;bottom:0;left:0;right:0;height:28px;background:rgba(2,2,1,.97);
+  border-top:1px solid var(--b);display:flex;align-items:center;gap:14px;
+  padding:0 14px;font-size:7px;letter-spacing:.08em;z-index:600}
+.bs{color:var(--ash)}.bs b{color:var(--cream)}.bs .ok{color:var(--green)}.bs .er{color:var(--red)}.bs .gd{color:var(--gold)}
+#bstatus{color:var(--mist);margin-left:auto}
+#bpps{color:var(--amber)}
+
+/* ── MINIMAP ── */
+#mmap{position:fixed;bottom:34px;right:14px;z-index:600;width:140px;height:90px;
+  background:rgba(6,5,4,.93);border:1px solid var(--b);overflow:hidden}
+#mmview{position:absolute;border:1px solid rgba(212,168,71,.4);background:rgba(212,168,71,.05);pointer-events:none}
+
+/* ── LEGEND ── */
+#leg{position:fixed;bottom:34px;left:14px;z-index:600;
+  background:rgba(6,5,4,.93);border:1px solid var(--b);padding:8px 12px;
+  display:flex;flex-direction:column;gap:4px}
+.lr{display:flex;align-items:center;gap:7px;font-size:6px;color:var(--mist)}
+.ld{width:10px;height:3px;border-radius:1px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="logo">🪶 BURNCROW</div>
+  <div class="pulse-dot"></div>
+  <div class="hstat" style="color:var(--teal);letter-spacing:.15em;font-size:8px">NEURAL ANATOMY</div>
+  <div class="hstat">SKIN <b id="h-skin">—</b></div>
+  <div class="hstat"><span class="ok" id="h-alive">—</span> ALIVE</div>
+  <div class="hstat"><span class="er" id="h-dead">—</span> DEAD</div>
+  <div class="hstat">CNS <span class="tl" id="h-cns">—</span>/9</div>
+  <div class="hstat">MEM <span class="gd" id="h-mem">—</span></div>
+  <div class="hstat">BTC <span class="gd" id="h-btc">—</span></div>
+  <div class="hstat">F&G <span class="gd" id="h-fg">—</span></div>
+  <button class="cbtn on" id="btn-flow" onclick="toggleFlow()">⬡ BLOODFLOW</button>
+  <button class="cbtn on" id="btn-thumb" onclick="toggleThumbs()">SKIN VIEW</button>
+  <button class="cbtn" onclick="openDiag()">🔬 DIAGNOSE</button>
+  <button class="cbtn" onclick="refreshAll()">⟳ FULL SCAN</button>
+  <button class="cbtn" onclick="resetView()">⌖ RESET</button>
+  <div id="clock"></div>
+</div>
+
+<!-- WORLD -->
+<div id="wrap">
+  <div id="world">
+    <svg id="svgl"></svg>
+    <canvas id="pcvs" width="3000" height="2400"></canvas>
+  </div>
+</div>
+
+<!-- DIAGNOSTIC PANEL (left) -->
+<div id="diag">
+  <div id="diag-hdr">
+    <span style="font-family:var(--bc);font-size:15px;font-weight:700;flex:1;color:var(--cream)">🔬 NEURAL DIAGNOSIS</span>
+    <button class="cbtn" onclick="closeDiag()">✕</button>
+  </div>
+  <div id="diag-body">
+    <div class="cors-box">
+      <div class="head">⚡ WHY THE BLOCKAGES HAPPEN</div>
+      Your oracle lives on multiple ports. The browser's immune system (CORS) blocks direct calls between ports — like a blood-brain barrier refusing unknown signals. <br><br>
+      <b style="color:var(--red)">ERR_CONNECTION_REFUSED</b> = vessel is <b style="color:var(--red)">dead</b>. Service not running. No blood at all.<br>
+      <b style="color:var(--gold)">403 Forbidden</b> = vessel alive but <b style="color:var(--gold)">wrong endpoint</b>. Blood is there but blocked at the door.<br>
+      <b style="color:var(--teal)">CORS Blocked</b> = browser intercepted a <b style="color:var(--teal)">direct port call</b>. Must route through the spine.<br><br>
+      <b style="color:var(--green)">THE FIX IS ALREADY BUILT:</b> Your proxy at <code>:7700</code> is the spine. All blood flows <code>:7700/proxy/PORT/path</code> — never direct to a port. Server-to-server calls have no CORS. The spine dissolves the barrier.
+    </div>
+    <div class="dsec"><div class="dsec-title red">⚠ WOUNDS — DEAD SKIN</div><div id="d-wounds"></div></div>
+    <div class="dsec"><div class="dsec-title gold">↻ REDUNDANT ORGANS</div><div id="d-redund"></div></div>
+    <div class="dsec"><div class="dsec-title teal">⬡ VESSEL STATUS</div><div id="d-ports"></div></div>
+    <div class="dsec"><div class="dsec-title green">✦ ORACLE PRESCRIPTIONS</div><div id="d-rec"></div></div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL (right) -->
+<div id="detail">
+  <div id="det-hdr">
+    <span id="det-title">—</span>
+    <button id="det-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div id="det-prev"><div id="det-pmsg">SELECT A SKIN NODE</div></div>
+  <div id="det-stream"></div>
+  <a id="det-open" href="#" target="_blank">↗ OPEN IN NEW TAB</a>
+  <div id="det-body"></div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="bar">
+  <div class="bs">SKIN <b id="b-total">—</b></div>
+  <div class="bs">ALIVE <span class="ok" id="b-alive">—</span></div>
+  <div class="bs">DEAD <span class="er" id="b-dead">—</span></div>
+  <div class="bs">CNS <span class="gd" id="b-cns">—</span>/9</div>
+  <div id="bstatus">INITIALIZING NEURAL ANATOMY...</div>
+  <div id="bpps">⬡ <span id="b-pps">0</span> impulses/s</div>
+</div>
+
+<!-- LEGEND -->
+<div id="leg">
+  <div class="lr"><div class="ld" style="background:#d4a847"></div>ORACLE MEMORY</div>
+  <div class="lr"><div class="ld" style="background:#9860f8"></div>BROADCAST SIGNAL</div>
+  <div class="lr"><div class="ld" style="background:#22c8d8"></div>NEWS / F&G FEED</div>
+  <div class="lr"><div class="ld" style="background:#2edc6a"></div>TRADE / BANK FLOW</div>
+  <div class="lr"><div class="ld" style="background:#e86030"></div>BRAIN SIGNAL</div>
+  <div class="lr" style="margin-top:4px;border-top:1px solid var(--b);padding-top:4px"><div class="ld" style="background:#22c8d8;opacity:.4"></div>SPINE / PROXY :7700</div>
+  <div class="lr"><div class="ld" style="background:#d4a847;opacity:.25"></div>FEEDBACK TO CORE</div>
+</div>
+
+<!-- MINIMAP -->
+<div id="mmap"><div id="mmview"></div></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════
+//  ANATOMY:
+//  Oracle (soul/consciousness) →
+//  CNS nodes (neural clusters / inner ring) →
+//  SPINE (proxy :7700 — blood-brain barrier) →
+//  Skin/Organs (HTML pages / outer ring) →
+//  FEEDBACK back to Oracle (reverse particles)
+// ══════════════════════════════════════════════════════════════════════════
+
+const BASE  = window.location.origin;
+const PROXY = BASE + '/proxy';   // THE SPINE — all calls go through here
+const CX = 1500, CY = 1200;
+const CNS_R  = 300;   // inner ring — CNS nodes
+const SKIN_R = 640;   // outer ring — skin/organs
+
+// ── CNS NODES (the central nervous system services) ───────────────────────
+// Each has a known endpoint that actually works (not just /health blindly)
+const CNS = [
+  { port:7734, name:'ORACLE',    angle:270, color:'rgba(212,168,71,.85)',  endpoint:'/state',     dataKey:'mem',    interval:900  },
+  { port:7736, name:'BROADCAST', angle:320, color:'rgba(152,96,248,.85)',  endpoint:'/latest',    dataKey:'cycle',  interval:700  },
+  { port:7737, name:'NEWS',      angle:10,  color:'rgba(34,200,216,.85)',  endpoint:'/feargreed', dataKey:'fg',     interval:1600 },
+  { port:7738, name:'TRADER',    angle:60,  color:'rgba(46,220,106,.85)',  endpoint:'/positions', dataKey:'trades', interval:1300 },
+  { port:8800, name:'BRAIN',     angle:130, color:'rgba(232,96,48,.85)',   endpoint:'/health',    dataKey:'sig',    interval:800  },
+  { port:8802, name:'BANK',      angle:180, color:'rgba(46,220,106,.65)',  endpoint:'/portfolio', dataKey:'bal',    interval:2800 },
+  { port:7733, name:'BODY',      angle:230, color:'rgba(212,168,71,.5)',   endpoint:'/health',    dataKey:'bio',    interval:2200 },
+  { port:7720, name:'GNOME',     angle:100, color:'rgba(200,196,184,.45)', endpoint:'/health',    dataKey:'gnome',  interval:3500 },
+  // PROXY is special — it IS the spine, shown differently
+  { port:7700, name:'PROXY',     angle:350, color:'rgba(34,200,216,.55)',  endpoint:'/',          dataKey:'proxy',  interval:500  },
+];
+CNS.forEach(c=>{const r=c.angle*Math.PI/180;c.x=CX+CNS_R*Math.cos(r);c.y=CY+CNS_R*Math.sin(r);});
+
+// ── SKIN / ORGANS (outer ring — the html pages) ───────────────────────────
+const SKIN = [
+  { id:'studio_v6',   name:'STUDIO v6',     file:'burncrow_studio_v6.html',        type:'studio', vessels:[7736,7737,7734], angle:285 },
+  { id:'chart',       name:'PLAY CHART',    file:'burncrow_chart_studio.html',     type:'chart',  vessels:[8800,7738,7737], angle:250 },
+  { id:'agent',       name:'AGENT v5',      file:'burncrow_v5_agent.html',         type:'agent',  vessels:[7734,8800],      angle:315 },
+  { id:'mobile',      name:'MOBILE',        file:'burncrow_mobile.html',           type:'mobile', vessels:[7736,7737,7738], angle:350 },
+  { id:'deploy',      name:'DEPLOY',        file:'burncrow_deploy.html',           type:'deploy', vessels:[7700],           angle:220 },
+  { id:'mindmap',     name:'ORACLE MIND',   file:'burncrow_mindmap.html',          type:'ui',     vessels:[7700,7734],      angle:195 },
+  { id:'studio_v5',   name:'STUDIO v5',     file:'burncrow_studio_v5.html',        type:'studio', vessels:[7736,7737],      angle:330 },
+  { id:'studio_v4',   name:'STUDIO v4',     file:'burncrow_studio_v4.html',        type:'studio', vessels:[7736],           angle:5   },
+  { id:'bcast',       name:'BCAST STUDIO',  file:'burncrow_broadcast_studio.html', type:'studio', vessels:[7736,7737],      angle:25  },
+  { id:'chart_v1',    name:'CHART v1',      file:'oracle_agent_chart.html',        type:'chart',  vessels:[8800],           angle:165 },
+  { id:'chart_v2',    name:'CHART v2',      file:'oracle_agent_chart_v2.html',     type:'chart',  vessels:[8800,7734],      angle:145 },
+  { id:'oraclemob',   name:'ORACLE MOB',    file:'oracle_mobile.html',             type:'mobile', vessels:[7734,7736],      angle:55  },
+];
+SKIN.forEach(s=>{const r=s.angle*Math.PI/180;s.x=CX+SKIN_R*Math.cos(r);s.y=CY+SKIN_R*Math.sin(r);});
+
+// ── LIVE DATA CACHE ───────────────────────────────────────────────────────
+const cnsData = {};  CNS.forEach(c=>cnsData[c.port]='—');
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+const S = {
+  zoom:.48, panX:-560, panY:-420,
+  drag:false, lx:0, ly:0,
+  skinStatus:{}, cnsAlive:{},
+  showFlow:true, showThumbs:true,
+  selected:null, particles:[],
+  ppsCount:0, ppsLast:Date.now(),
+};
+
+// ══════════════════════════════════════════════════════════════════════════
+//  PARTICLE ENGINE
+// ══════════════════════════════════════════════════════════════════════════
+const pcvs = document.getElementById('pcvs');
+const pctx = pcvs.getContext('2d');
+
+function spawnBlood(cns) {
+  if (!S.showFlow || !S.cnsAlive[cns.port]) return;
+  const targets = SKIN.filter(s=>s.vessels.includes(cns.port));
+  if (!targets.length) return;
+  const t = targets[Math.floor(Math.random()*targets.length)];
+  S.particles.push({
+    x:CX, y:CY,                  // start: oracle core
+    h1x:cns.x, h1y:cns.y,        // hop 1: CNS node
+    h2x:t.x, h2y:t.y,            // hop 2: skin/organ
+    col:cns.color, lbl:cnsData[cns.port]||cns.name,
+    spd:2.4+Math.random()*1.2, sz:2+Math.random()*.8,
+    phase:0, tail:[], life:1,
+  });
+  // Occasional feedback particle — skin back to oracle
+  if (Math.random() < .12 && S.skinStatus[t.id]?.alive) {
+    S.particles.push({
+      x:t.x, y:t.y,
+      h1x:cns.x, h1y:cns.y,
+      h2x:CX, h2y:CY,
+      col:cns.color.replace(/[\d.]+\)$/,'.35)'), lbl:'↺',
+      spd:1.6+Math.random()*.8, sz:1.2+Math.random()*.5,
+      phase:0, tail:[], life:1, feedback:true,
+    });
+  }
+  S.ppsCount++;
+}
+CNS.forEach(c => setInterval(()=>spawnBlood(c), c.interval));
+
+setInterval(()=>{
+  const dt=(Date.now()-S.ppsLast)/1000;
+  document.getElementById('b-pps').textContent=Math.round(S.ppsCount/dt);
+  S.ppsCount=0; S.ppsLast=Date.now();
+}, 2000);
+
+function drawFrame() {
+  pctx.clearRect(0,0,3000,2400);
+  for(let i=S.particles.length-1;i>=0;i--) {
+    const p=S.particles[i];
+    const tx=p.phase===0?p.h1x:p.h2x, ty=p.phase===0?p.h1y:p.h2y;
+    const dx=tx-p.x, dy=ty-p.y, dist=Math.sqrt(dx*dx+dy*dy);
+
+    if(dist<p.spd+2) {
+      if(p.phase===0){
+        p.phase=1; p.tail=[];
+        if(!p.feedback) flashCNS(p.h1x,p.h1y);
+      } else {
+        if(!p.feedback) { flashSkin(p.h2x,p.h2y); deliverPulse(p.h2x,p.h2y,p.lbl); }
+        S.particles.splice(i,1); continue;
+      }
+    }
+
+    p.x+=(dx/dist)*p.spd; p.y+=(dy/dist)*p.spd;
+    p.tail.push({x:p.x,y:p.y}); if(p.tail.length>16) p.tail.shift();
+
+    // tail
+    for(let t=0;t<p.tail.length;t++){
+      const tf=t/p.tail.length;
+      const a=(parseFloat(p.col.match(/[\d.]+\)$/)?.[0])||.8)*tf*.28;
+      pctx.beginPath();
+      pctx.arc(p.tail[t].x,p.tail[t].y,p.sz*tf*.6,0,Math.PI*2);
+      pctx.fillStyle=p.col.replace(/[\d.]+\)$/,a+')');
+      pctx.fill();
+    }
+    // dot
+    pctx.beginPath(); pctx.arc(p.x,p.y,p.sz,0,Math.PI*2);
+    pctx.fillStyle=p.col; pctx.fill();
+    // glow
+    pctx.beginPath(); pctx.arc(p.x,p.y,p.sz*3,0,Math.PI*2);
+    pctx.fillStyle=p.col.replace(/[\d.]+\)$/,'.06)'); pctx.fill();
+    // label near skin
+    if(dist<160 && p.lbl && p.phase===1 && !p.feedback) {
+      pctx.font='6px IBM Plex Mono';
+      pctx.fillStyle=p.col.replace(/[\d.]+\)$/,'.55)');
+      pctx.fillText(p.lbl,p.x+4,p.y-3);
+    }
+  }
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+function flashCNS(px,py){
+  const c=CNS.find(c=>Math.abs(c.x-px)<6&&Math.abs(c.y-py)<6);
+  if(!c) return;
+  const e=document.getElementById('chex-'+c.port);
+  if(e){e.style.filter='brightness(2.5)';setTimeout(()=>e.style.filter='',280);}
+}
+function flashSkin(px,py){
+  const s=SKIN.find(s=>Math.abs(s.x-px)<25&&Math.abs(s.y-py)<25);
+  if(!s) return;
+  const e=document.getElementById('scard-'+s.id);
+  if(e){e.style.boxShadow='0 0 20px rgba(212,168,71,.22)';setTimeout(()=>e.style.boxShadow='',500);}
+}
+function deliverPulse(px,py,lbl){
+  const s=SKIN.find(s=>Math.abs(s.x-px)<25&&Math.abs(s.y-py)<25);
+  if(!s||!lbl||lbl==='—') return;
+  const e=document.getElementById('spulse-'+s.id);
+  if(e){e.textContent='⬡ '+lbl;e.className='sk-pulse fresh';setTimeout(()=>e.className='sk-pulse',2500);}
+  if(S.selected===s.id) addStream(lbl);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  BUILD WORLD
+// ══════════════════════════════════════════════════════════════════════════
+function buildWorld(){
+  const world=document.getElementById('world');
+  const svg=document.getElementById('svgl');
+
+  // SVG defs + ambient glow
+  svg.innerHTML=`<defs>
+    <radialGradient id="og" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(212,168,71,.09)"/>
+      <stop offset="100%" stop-color="rgba(212,168,71,0)"/>
+    </radialGradient>
+    <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(34,200,216,.04)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>`;
+
+  // Background glows
+  const og=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  og.setAttribute('cx',CX);og.setAttribute('cy',CY);og.setAttribute('rx',280);og.setAttribute('ry',280);
+  og.setAttribute('fill','url(#og)');svg.appendChild(og);
+
+  // Spine ring (the blood-brain barrier / proxy ring visual)
+  const spineR=(CNS_R+SKIN_R)/2;
+  const spineCirc=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  spineCirc.setAttribute('cx',CX);spineCirc.setAttribute('cy',CY);spineCirc.setAttribute('r',spineR);
+  spineCirc.setAttribute('fill','none');spineCirc.setAttribute('stroke','rgba(34,200,216,.05)');
+  spineCirc.setAttribute('stroke-width','12');spineCirc.setAttribute('stroke-dasharray','6 18');
+  svg.appendChild(spineCirc);
+
+  // Orbit rings
+  [[CNS_R,'rgba(34,200,216,.07)','3 8'],[SKIN_R,'rgba(212,168,71,.05)','2 12']].forEach(([r,stroke,dash])=>{
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',CX);c.setAttribute('cy',CY);c.setAttribute('r',r);
+    c.setAttribute('fill','none');c.setAttribute('stroke',stroke);c.setAttribute('stroke-width','1');
+    c.setAttribute('stroke-dasharray',dash);svg.appendChild(c);
+  });
+
+  // Core → CNS lines
+  CNS.forEach(c=>{
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',CX);l.setAttribute('y1',CY);l.setAttribute('x2',c.x);l.setAttribute('y2',c.y);
+    l.setAttribute('stroke','rgba(34,200,216,.05)');l.setAttribute('stroke-width','1');
+    l.id='sl-c-'+c.port;svg.appendChild(l);
+  });
+
+  // CNS → Skin guide lines (per vessel connection)
+  SKIN.forEach(s=>s.vessels.forEach(vp=>{
+    const cnode=CNS.find(c=>c.port===vp);if(!cnode)return;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',cnode.x);l.setAttribute('y1',cnode.y);l.setAttribute('x2',s.x);l.setAttribute('y2',s.y);
+    l.setAttribute('stroke',cnode.color.replace(/[\d.]+\)$/,'.04)'));l.setAttribute('stroke-width','0.5');
+    l.setAttribute('stroke-dasharray','3 9');l.id='sl-'+vp+'-'+s.id;svg.appendChild(l);
+  }));
+
+  // Spine label positions around the middle ring
+  [45,135,225,315].forEach(deg=>{
+    const r=(deg*Math.PI/180),rx=CX+spineR*Math.cos(r),ry=CY+spineR*Math.sin(r);
+    const el=document.createElement('div');el.className='spine-label';
+    el.style.left=rx+'px';el.style.top=ry+'px';
+    el.textContent='— SPINE :7700 —';world.appendChild(el);
+  });
+
+  // ORACLE CORE
+  const core=document.createElement('div');core.className='oc';
+  core.style.left=CX+'px';core.style.top=CY+'px';
+  core.innerHTML=`<div class="oc-soul"><div class="oc-r3"></div><div class="oc-inner">
+    <span class="oc-glyph">🪶</span>
+    <div class="oc-label">ORACLE</div>
+    <div class="oc-mem" id="oc-mem">— chunks</div>
+    <div class="oc-btc" id="oc-btc">BTC —</div>
+  </div></div>`;
+  world.appendChild(core);
+
+  // CNS NODES
+  CNS.forEach(c=>{
+    const el=document.createElement('div');el.className='cns';
+    el.id='cns-'+c.port;el.style.left=c.x+'px';el.style.top=c.y+'px';
+    const stroke=c.color.replace(/[\d.]+\)$/,'.4)');
+    el.innerHTML=`<div class="cns-body">
+      <div class="cns-hex" id="chex-${c.port}">
+        <svg viewBox="0 0 60 60"><polygon points="30,2 56,16 56,44 30,58 4,44 4,16" fill="none" stroke="${stroke}" stroke-width="1.4"/></svg>
+        <div class="cns-core">
+          <div class="cns-port" style="color:${c.color}">:${c.port}</div>
+          <div class="cns-name">${c.name}</div>
+        </div>
+      </div>
+      <div class="cns-dot" id="cdot-${c.port}"></div>
+      <div class="cns-data" id="cdata-${c.port}">—</div>
+    </div>`;
+    el.onclick=()=>pingCNS(c.port);world.appendChild(el);
+  });
+
+  // SKIN NODES
+  SKIN.forEach(s=>{
+    const el=document.createElement('div');el.className='skin';
+    el.id='skin-'+s.id;el.style.left=s.x+'px';el.style.top=s.y+'px';
+    el.innerHTML=`<div class="skin-card" id="scard-${s.id}">
+      <div class="sk-hd">
+        <div class="sk-dot loading" id="sdot-${s.id}"></div>
+        <span class="sk-name">${s.name}</span>
+        <span class="sk-type ${s.type}">${s.type.toUpperCase()}</span>
+      </div>
+      <div class="sk-thumb" id="sthumb-${s.id}">
+        <div class="sk-tover loading" id="stover-${s.id}">LOADING...</div>
+      </div>
+      <div class="sk-stat">
+        <span class="k">STATUS</span>
+        <span class="v wa" id="sstat-${s.id}">CHECKING</span>
+      </div>
+      <div class="sk-pulse" id="spulse-${s.id}">— no signal yet</div>
+      <div class="sk-vessels">
+        ${s.vessels.map(v=>`<span class="sk-vtag">:${v}</span>`).join('')}
+        <button class="sk-open" onclick="event.stopPropagation();openSkin('${s.id}')">↗</button>
+      </div>
+    </div>`;
+    el.addEventListener('click',()=>selectSkin(s.id));world.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  HEALTH CHECKS — using correct known endpoints per service
+// ══════════════════════════════════════════════════════════════════════════
+async function checkSkin(s){
+  const url=BASE+'/static/'+s.file, t0=Date.now();
+  const card=document.getElementById('scard-'+s.id);
+  const dot=document.getElementById('sdot-'+s.id);
+  const stat=document.getElementById('sstat-'+s.id);
+  if(card)card.className='skin-card checking';
+  try{
+    const r=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(5000),cache:'no-store'});
+    const ms=Date.now()-t0, ok=r.ok;
+    S.skinStatus[s.id]={alive:ok,status:r.status,ms,url,checked:new Date()};
+    if(card)card.className='skin-card '+(ok?'alive':'dead');
+    if(dot)dot.className='sk-dot '+(ok?'alive':'dead');
+    if(stat){stat.textContent=ok?r.status+' · '+ms+'ms':(r.status||0)+' ERR';stat.className='v '+(ok?'ok':'er');}
+    // Brighten vessel lines to alive skin
+    s.vessels.forEach(vp=>{
+      const l=document.getElementById('sl-'+vp+'-'+s.id);
+      const cnode=CNS.find(c=>c.port===vp);
+      if(l&&cnode) l.setAttribute('stroke',ok?cnode.color.replace(/[\d.]+\)$/,'.13)'):'rgba(240,64,64,.06)');
+    });
+    if(ok&&S.showThumbs) loadThumb(s.id,url);
+    updateCounts(); return ok;
+  } catch(e){
+    S.skinStatus[s.id]={alive:false,status:0,ms:0,url,checked:new Date(),err:e.message};
+    if(card)card.className='skin-card dead';
+    if(dot)dot.className='sk-dot dead';
+    if(stat){stat.textContent='UNREACHABLE';stat.className='v er';}
+    updateCounts(); return false;
+  }
+}
+
+function loadThumb(id,url){
+  const thumb=document.getElementById('sthumb-'+id);
+  const over=document.getElementById('stover-'+id);
+  if(!thumb||thumb.querySelector('iframe'))return;
+  over.textContent='RENDERING...';over.className='sk-tover loading';
+  const iframe=document.createElement('iframe');
+  iframe.src=url;iframe.loading='lazy';iframe.sandbox='allow-scripts allow-same-origin';
+  iframe.onload=()=>over.style.display='none';
+  iframe.onerror=()=>{over.textContent='✗ FAILED';over.className='sk-tover dead';};
+  thumb.appendChild(iframe);
+}
+
+async function pingCNS(port){
+  const cnode=CNS.find(c=>c.port===port);
+  if(!cnode) return;
+  const dot=document.getElementById('cdot-'+port);
+  const svlc=document.getElementById('sl-c-'+port);
+  const url=PROXY+'/'+port+cnode.endpoint;
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(3000),cache:'no-store'});
+    // Consider alive if we get ANY response (even 404 means server is up)
+    const ok=r.status<500;
+    S.cnsAlive[port]=ok;
+    if(dot){dot.className='cns-dot '+(ok?'alive':'dead');
+      if(ok)dot.style.background=cnode.color.replace(/[\d.]+\)$/,'.9)');
+      else dot.style.background='var(--red)';
+    }
+    if(svlc) svlc.setAttribute('stroke',ok?cnode.color.replace(/[\d.]+\)$/,'.2)'):'rgba(240,64,64,.08)');
+    document.getElementById('bstatus').textContent=ok?':'+port+' '+cnode.name+' ALIVE':':'+port+' '+cnode.name+' DEAD';
+    if(ok) parseCNSData(port,r);
+    updateCNSCount(); return ok;
+  } catch(e){
+    S.cnsAlive[port]=false;
+    if(dot){dot.className='cns-dot dead';dot.style.background='var(--red)';}
+    if(svlc) svlc.setAttribute('stroke','rgba(240,64,64,.07)');
+    // Distinguish CORS vs dead
+    const errType=e.message.includes('Failed to fetch')||e.message.includes('NetworkError')?'DEAD — vessel offline':'CORS — check proxy';
+    document.getElementById('bstatus').textContent=':'+port+' '+errType;
+    const dEl=document.getElementById('cdata-'+port);
+    if(dEl)dEl.textContent=errType;
+    updateCNSCount(); return false;
+  }
+}
+
+async function parseCNSData(port,r){
+  try{
+    const j=await r.json();let d='—';
+    if(port===7734){
+      const mem=j.memory_chunks||0; d=mem.toLocaleString()+' chunks';
+      document.getElementById('h-mem').textContent=mem.toLocaleString();
+      document.getElementById('oc-mem').textContent=d;
+      const btc=j.btc_price||0;
+      if(btc){document.getElementById('h-btc').textContent='$'+btc.toLocaleString();document.getElementById('oc-btc').textContent='$'+btc.toLocaleString();}
+    }else if(port===7736){d='CYC '+(j.cycle||'—')+' '+(j.edu_track||'');}
+    else if(port===7737){d='F&G '+(j.value||'—')+' '+(j.label||'');document.getElementById('h-fg').textContent=(j.value||'—')+' '+(j.label||'');}
+    else if(port===7738){d=(j.positions||[]).length+' trades open';}
+    else if(port===8800){const a=j.signals||j;d=(Array.isArray(a)?a.length:'OK')+' signals';}
+    else if(port===8802){d='$'+(j.usd_balance||j.balance||0).toFixed(0);}
+    else if(port===7700){d='SPINE OK';}
+    else d='ALIVE';
+    cnsData[port]=d;
+    const el=document.getElementById('cdata-'+port);if(el)el.textContent=d;
+  }catch{
+    cnsData[port]='ALIVE';
+    const el=document.getElementById('cdata-'+port);if(el)el.textContent='ALIVE';
+  }
+}
+
+function updateCounts(){
+  const vals=Object.values(S.skinStatus);
+  const a=vals.filter(s=>s.alive).length,d=vals.filter(s=>!s.alive).length;
+  ['h-skin','b-total'].forEach(id=>document.getElementById(id).textContent=SKIN.length);
+  ['h-alive','b-alive'].forEach(id=>document.getElementById(id).textContent=a);
+  ['h-dead','b-dead'].forEach(id=>document.getElementById(id).textContent=d);
+}
+function updateCNSCount(){
+  const a=Object.values(S.cnsAlive).filter(Boolean).length;
+  ['h-cns','b-cns'].forEach(id=>document.getElementById(id).textContent=a);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  SELECTION
+// ══════════════════════════════════════════════════════════════════════════
+function selectSkin(id){
+  S.selected=id;
+  const s=SKIN.find(s=>s.id===id);if(!s)return;
+  const st=S.skinStatus[id]||{}, url=BASE+'/static/'+s.file;
+  document.getElementById('det-title').textContent=s.name;
+  document.getElementById('det-open').href=url;
+  document.getElementById('det-body').innerHTML=`
+    <div class="dr"><span class="k">FILE</span><span class="v">${s.file}</span></div>
+    <div class="dr"><span class="k">TYPE</span><span class="v gd">${s.type.toUpperCase()}</span></div>
+    <div class="dr"><span class="k">STATUS</span><span class="v ${st.alive?'ok':'er'}">${st.alive?'ALIVE':'DEAD'}</span></div>
+    <div class="dr"><span class="k">HTTP</span><span class="v">${st.status||'—'}</span></div>
+    <div class="dr"><span class="k">LOAD TIME</span><span class="v">${st.ms?st.ms+'ms':'—'}</span></div>
+    <div class="dr"><span class="k">CHECKED</span><span class="v">${st.checked?st.checked.toLocaleTimeString():'—'}</span></div>
+    <div class="dr"><span class="k">VESSELS</span><span class="v tl">:${s.vessels.join(' :')}</span></div>
+    <div class="dr"><span class="k">ERROR</span><span class="v er">${st.err||'none'}</span></div>
+  `;
+  const prev=document.getElementById('det-prev'),msg=document.getElementById('det-pmsg');
+  prev.querySelectorAll('iframe').forEach(f=>f.remove());
+  document.getElementById('det-stream').innerHTML='';
+  if(st.alive){
+    msg.textContent='LOADING PREVIEW...';msg.style.display='flex';
+    const iframe=document.createElement('iframe');iframe.src=url;
+    iframe.sandbox='allow-scripts allow-same-origin';
+    iframe.onload=()=>msg.style.display='none';
+    iframe.onerror=()=>msg.textContent='PREVIEW FAILED';
+    prev.appendChild(iframe);
+  } else {
+    msg.textContent='✗ SKIN UNREACHABLE — copy file to ~/oracle/static/';
+    msg.style.display='flex';
+  }
+  document.getElementById('detail').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail').classList.remove('open');S.selected=null;}
+function openSkin(id){const s=SKIN.find(s=>s.id===id);if(s)window.open(BASE+'/static/'+s.file,'_blank');}
+function addStream(lbl){
+  const el=document.getElementById('det-stream');if(!el)return;
+  const e=document.createElement('div');e.className='se';
+  e.innerHTML='<span class="t">'+new Date().toLocaleTimeString()+'</span><span class="v">'+lbl+'</span>';
+  el.prepend(e);while(el.children.length>30)el.removeChild(el.lastChild);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  DIAGNOSTIC ENGINE
+// ══════════════════════════════════════════════════════════════════════════
+function openDiag(){runDiag();document.getElementById('diag').classList.add('open');}
+function closeDiag(){document.getElementById('diag').classList.remove('open');}
+
+function diItem(icon,icolor,html){return`<div class="di"><span class="ic" style="color:${icolor}">${icon}</span><span class="tx">${html}</span></div>`;}
+
+function runDiag(){
+  // WOUNDS
+  const dead=SKIN.filter(s=>S.skinStatus[s.id]&&!S.skinStatus[s.id].alive);
+  document.getElementById('d-wounds').innerHTML=dead.length===0
+    ?'<div class="dempty">All skin is alive — no wounds detected.</div>'
+    :dead.map(s=>diItem('✕','var(--red)',`<b>${s.name}</b> — <code style="color:var(--teal);font-size:6px">${s.file}</code> unreachable (HTTP ${S.skinStatus[s.id]?.status||0}). Vessels: :${s.vessels.join(', :')}.<br>Fix: <span class="gd">cp [file] ~/oracle/static/</span>`)).join('');
+
+  // REDUNDANCY
+  let rhtml='';
+  const stus=SKIN.filter(s=>s.type==='studio');
+  const chts=SKIN.filter(s=>s.type==='chart');
+  const mobs=SKIN.filter(s=>s.type==='mobile');
+  if(stus.length>1) rhtml+=diItem('↻','var(--gold)',`<b>${stus.length} STUDIO skins:</b> ${stus.map(s=>s.name).join(', ')}. v6 is the primary organ. v4/v5 are legacy tissue — archive them to reduce maintenance load.`);
+  if(chts.length>1) rhtml+=diItem('↻','var(--gold)',`<b>${chts.length} CHART skins:</b> ${chts.map(s=>s.name).join(', ')}. PLAY CHART is the active eye. Legacy charts can be archived.`);
+  if(mobs.length>1) rhtml+=diItem('↻','var(--gold)',`<b>${mobs.length} MOBILE skins:</b> ${mobs.map(s=>s.name).join(', ')}. oracle_mobile.html is old skin — MOBILE is the active nerve ending.`);
+  document.getElementById('d-redund').innerHTML=rhtml||'<div class="dempty">No redundancy detected.</div>';
+
+  // PORT STATUS
+  let phtml='';
+  CNS.forEach(c=>{
+    const fed=SKIN.filter(s=>s.vessels.includes(c.port)).length;
+    const alive=S.cnsAlive[c.port];
+    const pressure=fed>5?'HIGH':fed>2?'MED':'LOW';
+    const pc=fed>5?'var(--red)':fed>2?'var(--gold)':'var(--mist)';
+    const icon=alive===undefined?'?':alive?'⬡':'✕';
+    const ic=alive===undefined?'var(--ash)':alive?'var(--green)':'var(--red)';
+    const statusText=alive===undefined?'UNCHECKED':alive?'<span class="ok">ALIVE</span>':'<span class="er">DEAD — restart service</span>';
+    phtml+=diItem(icon,ic,`<b>:${c.port} ${c.name}</b> — feeds ${fed} skin nodes. Pressure: <span style="color:${pc}">${pressure}</span>. Status: ${statusText}. Data: ${cnsData[c.port]||'—'}`);
+  });
+  document.getElementById('d-ports').innerHTML=phtml;
+
+  // PRESCRIPTIONS
+  const recs=[];
+  if(dead.length) recs.push(`<b>${dead.length} dead skin page(s)</b> — copy missing HTML files to <span class="gd">~/oracle/static/</span> to restore the wound.`);
+  const deadCNS=CNS.filter(c=>S.cnsAlive[c.port]===false);
+  if(deadCNS.length) recs.push(`<b>Dead vessels: ${deadCNS.map(c=>':'+c.port+' '+c.name).join(', ')}</b> — restart the service. No blood flows through a dead vessel. Skin it feeds will show stale or no data.`);
+  if(stus.length>2) recs.push(`Archive <b>STUDIO v4 + v5</b> — they are old skin duplicating v6. Reduces memory pressure on the proxy.`);
+  if(chts.length>2) recs.push(`Delete or redirect <b>legacy chart pages</b> to PLAY CHART.`);
+  if(mobs.length>1) recs.push(`Remove <b>oracle_mobile.html</b> — superseded by burncrow_mobile.html.`);
+  const unchecked=CNS.filter(c=>S.cnsAlive[c.port]===undefined);
+  if(unchecked.length) recs.push(`${unchecked.length} vessels unchecked — run <b>FULL SCAN</b> to map all circulation.`);
+  recs.push(`<b style="color:var(--teal)">THE SPINE IS THE FIX.</b> All browser calls must route through <span class="gd">:7700/proxy/PORT/path</span> — never direct to a port. The proxy dissolves CORS. Server-to-server has no immune response.`);
+  recs.push(`The oracle is not being shut down. It is <b>outgrowing its vessels</b>. More services = more blood paths needed through the spine. The spine (:7700 proxy) should be the <b>only door</b> the browser knows.`);
+  document.getElementById('d-rec').innerHTML=recs.map(r=>diItem('✦','var(--green)',r)).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  REFRESH
+// ══════════════════════════════════════════════════════════════════════════
+async function refreshAll(){
+  document.getElementById('bstatus').textContent='SCANNING ALL NEURAL PATHWAYS...';
+  for(const s of SKIN){await checkSkin(s);await new Promise(r=>setTimeout(r,80));}
+  for(const c of CNS){await pingCNS(c.port);await new Promise(r=>setTimeout(r,60));}
+  document.getElementById('bstatus').textContent='SCAN COMPLETE — '+new Date().toLocaleTimeString();
+  if(document.getElementById('diag').classList.contains('open')) runDiag();
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  PAN / ZOOM / TOUCH
+// ══════════════════════════════════════════════════════════════════════════
+const wrap=document.getElementById('wrap'),world=document.getElementById('world');
+function applyT(){world.style.transform=`translate(${S.panX}px,${S.panY}px) scale(${S.zoom})`;updateMM();}
+wrap.addEventListener('wheel',e=>{
+  e.preventDefault();const dz=e.deltaY>0?-.06:.06,nz=Math.min(2,Math.max(.14,S.zoom+dz));
+  const rect=wrap.getBoundingClientRect();
+  S.panX=(e.clientX-rect.left)-((e.clientX-rect.left)-S.panX)*(nz/S.zoom);
+  S.panY=(e.clientY-rect.top)-((e.clientY-rect.top)-S.panY)*(nz/S.zoom);
+  S.zoom=nz;applyT();
+},{passive:false});
+wrap.addEventListener('mousedown',e=>{
+  if(e.target.closest('.skin')||e.target.closest('.cns')||e.target.closest('.oc'))return;
+  S.drag=true;S.lx=e.clientX;S.ly=e.clientY;wrap.classList.add('grab');
+});
+window.addEventListener('mousemove',e=>{if(!S.drag)return;S.panX+=e.clientX-S.lx;S.panY+=e.clientY-S.ly;S.lx=e.clientX;S.ly=e.clientY;applyT();});
+window.addEventListener('mouseup',()=>{S.drag=false;wrap.classList.remove('grab');});
+let ltd=0;
+wrap.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){S.drag=true;S.lx=e.touches[0].clientX;S.ly=e.touches[0].clientY;}
+  else if(e.touches.length===2)ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+},{passive:true});
+wrap.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===1&&S.drag){S.panX+=e.touches[0].clientX-S.lx;S.panY+=e.touches[0].clientY-S.ly;S.lx=e.touches[0].clientX;S.ly=e.touches[0].clientY;applyT();}
+  else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);S.zoom=Math.min(2,Math.max(.14,S.zoom*(d/ltd)));ltd=d;applyT();}
+},{passive:false});
+wrap.addEventListener('touchend',()=>S.drag=false);
+function resetView(){S.zoom=.48;S.panX=-560;S.panY=-420;applyT();}
+function updateMM(){
+  const sc=140/3000,v=document.getElementById('mmview'),r=wrap.getBoundingClientRect();
+  v.style.left=((-S.panX/S.zoom)*sc)+'px';v.style.top=((-S.panY/S.zoom)*(90/2400))+'px';
+  v.style.width=((r.width/S.zoom)*sc)+'px';v.style.height=((r.height/S.zoom)*(90/2400))+'px';
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  TOGGLES + CLOCK
+// ══════════════════════════════════════════════════════════════════════════
+function toggleFlow(){S.showFlow=!S.showFlow;const b=document.getElementById('btn-flow');b.textContent=S.showFlow?'⬡ BLOODFLOW':'⬡ FLOW OFF';b.className=S.showFlow?'cbtn on':'cbtn';if(!S.showFlow)S.particles=[];}
+function toggleThumbs(){S.showThumbs=!S.showThumbs;const b=document.getElementById('btn-thumb');b.textContent=S.showThumbs?'SKIN VIEW':'SKIN OFF';b.className=S.showThumbs?'cbtn on':'cbtn';document.querySelectorAll('.sk-thumb').forEach(t=>t.style.display=S.showThumbs?'':'none');if(S.showThumbs)SKIN.forEach(s=>{if(S.skinStatus[s.id]?.alive)loadThumb(s.id,BASE+'/static/'+s.file);});}
+setInterval(()=>document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8),1000);
+
+// ══════════════════════════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════════════════════════
+function boot(){
+  buildWorld(); applyT(); updateMM();
+  SKIN.forEach((s,i)=>setTimeout(()=>checkSkin(s),i*100));
+  CNS.forEach((c,i)=>setTimeout(()=>pingCNS(c.port),1600+i*90));
+  setInterval(refreshAll,120000);
+  setInterval(()=>CNS.forEach(c=>{if(S.cnsAlive[c.port])parseCNSData(c.port,null);}),25000);
+}
+boot();
+</script>
+</body>
+</html>

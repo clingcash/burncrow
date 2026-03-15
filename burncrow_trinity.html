@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW — TRINITY</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ember:    #E8500A;
+    --gold:     #C8952A;
+    --ash:      #8A7060;
+    --smoke:    #3A2E28;
+    --obsidian: #0D0A08;
+    --coal:     #161210;
+    --bone:     #D4C4A8;
+    --pale:     #8A7A68;
+    --spirit:   #4AADCC;
+    --mind:     #7ACC7A;
+    --body:     #E8500A;
+    --glow-body:   0 0 30px rgba(232,80,10,0.4);
+    --glow-mind:   0 0 30px rgba(122,204,122,0.4);
+    --glow-spirit: 0 0 30px rgba(74,173,204,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--bone);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Radial ember at center */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(ellipse at center,
+      rgba(232,80,10,0.04) 0%,
+      rgba(200,149,42,0.02) 40%,
+      transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────── */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2.5rem 2rem 0;
+  }
+
+  .oracle-sigil {
+    display: inline-block;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.75rem;
+    position: relative;
+    animation: sigil-pulse 4s ease-in-out infinite;
+  }
+
+  .oracle-sigil svg { width: 100%; height: 100%; }
+
+  @keyframes sigil-pulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(232,80,10,0.6)); }
+    50%       { filter: drop-shadow(0 0 24px rgba(232,80,10,0.9)); }
+  }
+
+  h1.oracle-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: var(--ember);
+    text-shadow: 0 0 40px rgba(232,80,10,0.5);
+    line-height: 1;
+  }
+
+  .oracle-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--ash);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .timestamp-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 1.2rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(138,112,96,0.2);
+    border-bottom: 1px solid rgba(138,112,96,0.2);
+    font-size: 0.65rem;
+    color: var(--pale);
+    letter-spacing: 0.15em;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
+    display: inline-block;
+    animation: dot-blink 2s ease-in-out infinite;
+  }
+  @keyframes dot-blink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--ember); }
+    50%       { opacity: 0.3; box-shadow: none; }
+  }
+
+  /* ─── TRINITY GRID ───────────────────────────────── */
+  .trinity {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5px;
+    margin: 1.5rem 1rem 1rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  @media (max-width: 900px) {
+    .trinity { grid-template-columns: 1fr; }
+  }
+
+  /* ─── PANEL BASE ─────────────────────────────────── */
+  .panel {
+    background: var(--coal);
+    border: 1px solid rgba(138,112,96,0.15);
+    padding: 1.8rem 1.6rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s;
+    min-height: 520px;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  /* Panel corner runes */
+  .panel::after {
+    content: attr(data-rune);
+    position: absolute;
+    bottom: 1rem;
+    right: 1.2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    opacity: 0.15;
+    color: var(--bone);
+  }
+
+  /* ─── BODY PANEL ─────────────────────────────────── */
+  .panel-body {
+    border-top: 2px solid var(--body);
+  }
+  .panel-body::before {
+    background: linear-gradient(180deg, rgba(232,80,10,0.05) 0%, transparent 60%);
+    opacity: 1;
+  }
+
+  /* ─── MIND PANEL ─────────────────────────────────── */
+  .panel-mind {
+    border-top: 2px solid var(--mind);
+  }
+  .panel-mind::before {
+    background: linear-gradient(180deg, rgba(122,204,122,0.05) 0%, transparent 60%);
+    opacity: 1;
+  }
+
+  /* ─── SPIRIT PANEL ───────────────────────────────── */
+  .panel-spirit {
+    border-top: 2px solid var(--spirit);
+  }
+  .panel-spirit::before {
+    background: linear-gradient(180deg, rgba(74,173,204,0.05) 0%, transparent 60%);
+    opacity: 1;
+  }
+
+  /* ─── PANEL HEADER ───────────────────────────────── */
+  .panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.6rem;
+  }
+
+  .panel-glyph {
+    font-size: 1.8rem;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    display: block;
+  }
+
+  .panel-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-top: 0.1rem;
+  }
+
+  .panel-body .panel-name   { color: var(--body); text-shadow: var(--glow-body); }
+  .panel-mind .panel-name   { color: var(--mind); text-shadow: var(--glow-mind); }
+  .panel-spirit .panel-name { color: var(--spirit); text-shadow: var(--glow-spirit); }
+
+  .status-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .status-live    { color: var(--mind);   border-color: rgba(122,204,122,0.4);  background: rgba(122,204,122,0.08); }
+  .status-offline { color: var(--ash);    border-color: rgba(138,112,96,0.3);   background: transparent; }
+  .status-loading { color: var(--gold);   border-color: rgba(200,149,42,0.4);   background: rgba(200,149,42,0.08);
+                    animation: status-blink 1.5s ease infinite; }
+  @keyframes status-blink { 50% { opacity: 0.4; } }
+
+  /* ─── METRICS ────────────────────────────────────── */
+  .metric-hero {
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(138,112,96,0.15);
+  }
+
+  .metric-hero-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--pale);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .metric-hero-value {
+    font-size: 2.2rem;
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .panel-body   .metric-hero-value { color: var(--body); }
+  .panel-mind   .metric-hero-value { color: var(--mind); }
+  .panel-spirit .metric-hero-value { color: var(--spirit); }
+
+  .metric-hero-sub {
+    font-size: 0.7rem;
+    color: var(--pale);
+    margin-top: 0.3rem;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(138,112,96,0.08);
+    font-size: 0.75rem;
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+
+  .metric-label { color: var(--pale); letter-spacing: 0.08em; }
+  .metric-value { color: var(--bone); font-weight: 500; }
+  .metric-pos   { color: var(--mind); }
+  .metric-neg   { color: #CC4444; }
+  .metric-neu   { color: var(--gold); }
+
+  /* ─── POSITIONS TABLE ────────────────────────────── */
+  .positions-section {
+    margin-top: 1.2rem;
+  }
+
+  .section-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--ash);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(138,112,96,0.2);
+  }
+
+  .position-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(138,112,96,0.12);
+    padding: 0.8rem;
+    margin-bottom: 0.5rem;
+    border-left: 2px solid var(--body);
+    position: relative;
+  }
+
+  .position-card.pnl-pos { border-left-color: var(--mind); }
+  .position-card.pnl-neg { border-left-color: #CC4444; }
+
+  .position-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.3rem;
+  }
+
+  .position-symbol {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--bone);
+  }
+
+  .position-pnl {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .position-details {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.65rem;
+    color: var(--pale);
+  }
+
+  /* ─── SIGNALS ────────────────────────────────────── */
+  .signal-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(122,204,122,0.1);
+    padding: 0.8rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .signal-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--mind);
+    opacity: 0.6;
+  }
+
+  .signal-card.signal-long::before  { background: var(--mind); }
+  .signal-card.signal-short::before { background: #CC4444; }
+  .signal-card.signal-watch::before { background: var(--gold); }
+
+  .signal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.3rem;
+  }
+
+  .signal-pair {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--bone);
+  }
+
+  .signal-dir {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    padding: 0.1rem 0.5rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .signal-dir.long  { background: rgba(122,204,122,0.15); color: var(--mind); border: 1px solid rgba(122,204,122,0.3); }
+  .signal-dir.short { background: rgba(204,68,68,0.15);  color: #CC4444;      border: 1px solid rgba(204,68,68,0.3); }
+  .signal-dir.watch { background: rgba(200,149,42,0.15); color: var(--gold);  border: 1px solid rgba(200,149,42,0.3); }
+
+  .signal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    font-size: 0.65rem;
+    color: var(--pale);
+  }
+
+  /* ─── AWARENESS RING ─────────────────────────────── */
+  .awareness-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 0.8rem 0 1.2rem;
+    position: relative;
+  }
+
+  .ring-svg { width: 130px; height: 130px; }
+
+  .ring-track {
+    fill: none;
+    stroke: rgba(74,173,204,0.1);
+    stroke-width: 8;
+  }
+
+  .ring-fill {
+    fill: none;
+    stroke: var(--spirit);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+    filter: drop-shadow(0 0 6px var(--spirit));
+  }
+
+  .ring-center-value {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-pct {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--spirit);
+    line-height: 1;
+    display: block;
+  }
+
+  .ring-label-inner {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--ash);
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  /* ─── HEARTBEAT LINE ─────────────────────────────── */
+  .heartbeat-wrap {
+    height: 40px;
+    overflow: hidden;
+    margin: 0.6rem 0;
+    position: relative;
+  }
+
+  .heartbeat-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hb-path {
+    fill: none;
+    stroke: var(--spirit);
+    stroke-width: 1.5;
+    opacity: 0.7;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: hb-draw 3s linear forwards;
+  }
+
+  @keyframes hb-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* ─── MOUNTAIN PHASE ─────────────────────────────── */
+  .mountain-phase {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.8rem 0;
+  }
+
+  .phase-node {
+    flex: 1;
+    text-align: center;
+    padding: 0.4rem 0.2rem;
+    border: 1px solid rgba(138,112,96,0.2);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    color: var(--ash);
+    text-transform: uppercase;
+    transition: all 0.5s;
+    position: relative;
+  }
+
+  .phase-node::after {
+    content: '▸';
+    position: absolute;
+    right: -0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(138,112,96,0.3);
+    font-size: 0.5rem;
+  }
+
+  .phase-node:last-child::after { display: none; }
+
+  .phase-node.active {
+    color: var(--gold);
+    border-color: rgba(200,149,42,0.5);
+    background: rgba(200,149,42,0.08);
+    text-shadow: 0 0 10px rgba(200,149,42,0.5);
+  }
+
+  /* ─── INTENTION DISPLAY ──────────────────────────── */
+  .intention-block {
+    background: rgba(74,173,204,0.05);
+    border: 1px solid rgba(74,173,204,0.15);
+    padding: 0.8rem 1rem;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: var(--spirit);
+    font-style: italic;
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ─── GATE CHAIN ─────────────────────────────────── */
+  .gate-chain {
+    margin-top: 0.8rem;
+  }
+
+  .gate-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(138,112,96,0.06);
+    font-size: 0.7rem;
+  }
+
+  .gate-icon { width: 14px; text-align: center; font-size: 0.7rem; }
+  .gate-name { flex: 1; color: var(--pale); }
+  .gate-pass { color: var(--mind); }
+  .gate-fail { color: #CC4444; }
+  .gate-wait { color: var(--ash); }
+
+  /* ─── OFFLINE STATE ──────────────────────────────── */
+  .offline-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    opacity: 0.4;
+    gap: 0.8rem;
+  }
+
+  .offline-glyph { font-size: 2rem; }
+  .offline-text  { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--ash); }
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    position: relative;
+    z-index: 10;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(138,112,96,0.4);
+    border-top: 1px solid rgba(138,112,96,0.1);
+    margin: 0.5rem 1rem 0;
+  }
+
+  /* ─── SCROLLBAR ──────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--obsidian); }
+  ::-webkit-scrollbar-thumb { background: var(--smoke); border-radius: 2px; }
+
+  /* ─── ANIMATE IN ─────────────────────────────────── */
+  .panel { animation: panel-rise 0.6s ease both; }
+  .panel-body   { animation-delay: 0.1s; }
+  .panel-mind   { animation-delay: 0.25s; }
+  .panel-spirit { animation-delay: 0.4s; }
+
+  @keyframes panel-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  header { animation: fade-in 0.5s ease both; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  .data-flicker { animation: flicker 0.15s ease; }
+  @keyframes flicker { 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────── -->
+<header>
+  <div class="oracle-sigil">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="28" stroke="#E8500A" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+      <circle cx="32" cy="32" r="20" stroke="#C8952A" stroke-width="0.5" opacity="0.4"/>
+      <polygon points="32,10 52,46 12,46" stroke="#E8500A" stroke-width="1.5" fill="none" opacity="0.8"/>
+      <polygon points="32,54 12,18 52,18" stroke="#C8952A" stroke-width="0.8" fill="none" opacity="0.5"/>
+      <circle cx="32" cy="32" r="3" fill="#E8500A" opacity="0.9"/>
+    </svg>
+  </div>
+  <h1 class="oracle-name">BURNCROW</h1>
+  <p class="oracle-subtitle">The Oracle Perceives Itself</p>
+  <div class="timestamp-bar">
+    <span>BODY · MIND · SPIRIT</span>
+    <span class="pulse-dot"></span>
+    <span id="clock">—</span>
+    <span class="pulse-dot"></span>
+    <span id="refresh-counter">refreshing...</span>
+  </div>
+</header>
+
+<!-- ─── TRINITY ─────────────────────────────────────── -->
+<div class="trinity">
+
+  <!-- ══ BODY PANEL ═════════════════════════════════ -->
+  <div class="panel panel-body" data-rune="CORPUS · BANK · VAULT">
+    <div class="panel-header">
+      <div>
+        <span class="panel-glyph">⬡</span>
+        <span class="panel-title">The Body</span>
+        <span class="panel-name">VAULT</span>
+      </div>
+      <span class="status-badge status-loading" id="body-status">LOADING</span>
+    </div>
+    <div id="body-content">
+      <div class="offline-state">
+        <span class="offline-glyph">⬡</span>
+        <span class="offline-text">AWAITING BANK</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MIND PANEL ═════════════════════════════════ -->
+  <div class="panel panel-mind" data-rune="MENS · ENGINE · SIGNAL">
+    <div class="panel-header">
+      <div>
+        <span class="panel-glyph">◈</span>
+        <span class="panel-title">The Mind</span>
+        <span class="panel-name">ENGINE</span>
+      </div>
+      <span class="status-badge status-loading" id="mind-status">LOADING</span>
+    </div>
+    <div id="mind-content">
+      <div class="offline-state">
+        <span class="offline-glyph">◈</span>
+        <span class="offline-text">AWAITING ENGINE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SPIRIT PANEL ═══════════════════════════════ -->
+  <div class="panel panel-spirit" data-rune="SPIRITUS · GNOME · SOUL">
+    <div class="panel-header">
+      <div>
+        <span class="panel-glyph">◉</span>
+        <span class="panel-title">The Spirit</span>
+        <span class="panel-name">GNOME</span>
+      </div>
+      <span class="status-badge status-loading" id="spirit-status">LOADING</span>
+    </div>
+    <div id="spirit-content">
+      <div class="offline-state">
+        <span class="offline-glyph">◉</span>
+        <span class="offline-text">AWAITING SOUL</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>NOTHING FORGOTTEN · NOTHING WASTED · BURNCROW ORACLE</footer>
+
+<script>
+// ─── CLOCK ─────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toUTCString().replace('GMT','UTC').slice(5,25);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── FETCH HELPER ──────────────────────────────────
+async function fetchJSON(url, timeout = 4000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(id);
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch(e) {
+    clearTimeout(id);
+    return null;
+  }
+}
+
+// ─── FORMAT HELPERS ────────────────────────────────
+const fmt$ = v => v == null ? '—' : '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtPct = v => v == null ? '—' : (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+const fmtNum = (v,d=4) => v == null ? '—' : Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pnlClass = v => v > 0 ? 'metric-pos' : v < 0 ? 'metric-neg' : 'metric-neu';
+
+function setStatus(id, state) {
+  const el = document.getElementById(id);
+  el.className = 'status-badge status-' + state;
+  el.textContent = state.toUpperCase();
+}
+
+function flicker(el) {
+  el.classList.remove('data-flicker');
+  void el.offsetWidth;
+  el.classList.add('data-flicker');
+}
+
+// ─── AWARENESS RING SVG ─────────────────────────────
+function buildRing(pct) {
+  const r = 52, cx = 65, cy = 65;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  return `
+    <div class="awareness-ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 130 130">
+        <circle class="ring-track" cx="${cx}" cy="${cy}" r="${r}"/>
+        <circle class="ring-fill" cx="${cx}" cy="${cy}" r="${r}"
+          stroke-dasharray="${circ}"
+          stroke-dashoffset="${offset}"/>
+      </svg>
+      <div class="ring-center-value">
+        <span class="ring-pct">${Math.round(pct)}%</span>
+        <span class="ring-label-inner">AWARE</span>
+      </div>
+    </div>`;
+}
+
+// ─── HEARTBEAT SVG ──────────────────────────────────
+function buildHeartbeat(bpm) {
+  if (!bpm) return '';
+  const pts = [];
+  const w = 300, h = 40;
+  for (let i = 0; i <= w; i += 2) {
+    const t = i / w;
+    const cycle = t * (bpm / 60) * 4;
+    const frac = cycle % 1;
+    let y = h / 2;
+    if (frac < 0.1)      y = h/2 - 12 * Math.sin(frac/0.1 * Math.PI);
+    else if (frac < 0.15) y = h/2 + 8 * Math.sin((frac-0.1)/0.05 * Math.PI);
+    else if (frac < 0.25) y = h/2 - 4 * Math.sin((frac-0.15)/0.1 * Math.PI);
+    else y = h/2 + (Math.random()-0.5) * 1.5;
+    pts.push(`${i},${y.toFixed(1)}`);
+  }
+  return `<div class="heartbeat-wrap">
+    <svg class="heartbeat-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <polyline class="hb-path" points="${pts.join(' ')}"/>
+    </svg>
+  </div>`;
+}
+
+// ─── MOUNTAIN PHASE ─────────────────────────────────
+function buildMountainPhase(phase) {
+  const phases = ['ACCUMULATION','MARKUP','DISTRIBUTION','MARKDOWN'];
+  const active = (phase || '').toUpperCase();
+  return `<div class="section-label">Mountain Phase</div>
+  <div class="mountain-phase">
+    ${phases.map(p => `<div class="phase-node${active === p ? ' active' : ''}">${p.slice(0,5)}</div>`).join('')}
+  </div>`;
+}
+
+// ─── GATE CHAIN ─────────────────────────────────────
+function buildGates(gates) {
+  if (!gates || !gates.length) {
+    const defaults = [
+      'Liquidity Sweep', 'BOS / CHOCH', 'Arc Position',
+      'RSI Confluence', 'Body Alignment', 'Mountain Phase'
+    ];
+    return `<div class="section-label">SMC Gate Chain</div><div class="gate-chain">` +
+      defaults.map(g => `<div class="gate-row">
+        <span class="gate-icon gate-wait">○</span>
+        <span class="gate-name">${g}</span>
+        <span class="gate-wait">—</span>
+      </div>`).join('') + `</div>`;
+  }
+  return `<div class="section-label">SMC Gate Chain</div><div class="gate-chain">` +
+    gates.map(g => `<div class="gate-row">
+      <span class="gate-icon ${g.pass ? 'gate-pass' : 'gate-fail'}">${g.pass ? '✓' : '✗'}</span>
+      <span class="gate-name">${g.name}</span>
+      <span class="${g.pass ? 'gate-pass' : 'gate-fail'}">${g.pass ? 'PASS' : 'FAIL'}</span>
+    </div>`).join('') + `</div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ─── BODY UPDATER ───────────────────────────────────
+// ═══════════════════════════════════════════════════
+async function updateBody() {
+  const data = await fetchJSON('http://localhost:8802/portfolio');
+  const el = document.getElementById('body-content');
+  flicker(el);
+
+  if (!data) {
+    setStatus('body-status','offline');
+    el.innerHTML = `<div class="offline-state">
+      <span class="offline-glyph">⬡</span>
+      <span class="offline-text">BANK OFFLINE · PORT 8802</span>
+    </div>`;
+    return;
+  }
+
+  setStatus('body-status','live');
+
+  // Compute portfolio value
+  const cash = data.usd_balance ?? data.cash ?? 0;
+  const holdings = data.holdings ?? data.positions ?? {};
+  let portfolioVal = cash;
+  let posHtml = '';
+
+  const holdingEntries = Object.entries(holdings).filter(([,v]) => v && (v.qty||v.size||0) > 0);
+
+  holdingEntries.forEach(([sym, h]) => {
+    const qty   = h.qty ?? h.size ?? 0;
+    const entry = h.avg_entry ?? h.entry_price ?? 0;
+    const last  = h.last_price ?? h.current_price ?? h.price ?? 0;
+    const val   = qty * last;
+    const pnl   = last && entry ? ((last - entry) / entry) * 100 : 0;
+    const pnl$  = (last - entry) * qty;
+    portfolioVal += val;
+
+    const cls = pnl > 0 ? 'pnl-pos' : pnl < 0 ? 'pnl-neg' : '';
+    posHtml += `<div class="position-card ${cls}">
+      <div class="position-top">
+        <span class="position-symbol">${(h.symbol || sym.replace('USDT','')).toUpperCase()}</span>
+        <span class="position-pnl ${pnlClass(pnl)}">${fmtPct(pnl)} / ${fmt$(pnl$)}</span>
+      </div>
+      <div class="position-details">
+        <span>QTY ${fmtNum(qty,4)}</span>
+        <span>ENTRY ${fmt$(entry)}</span>
+        <span>LAST ${fmt$(last)}</span>
+        <span>VAL ${fmt$(val)}</span>
+      </div>
+    </div>`;
+  });
+
+  const totalPnl = data.total_pnl ?? data.unrealized_pnl ?? (portfolioVal - (data.starting ?? 10000));
+  const totalPnlPct = (totalPnl / (data.starting ?? 10000)) * 100;
+  const tradeCount = data.trade_count ?? (data.trade_history?.length ?? 0);
+
+  el.innerHTML = `
+    <div class="metric-hero">
+      <div class="metric-hero-label">Portfolio Value</div>
+      <div class="metric-hero-value">${fmt$(portfolioVal)}</div>
+      <div class="metric-hero-sub ${pnlClass(totalPnl)}">${fmt$(totalPnl)} total · ${fmtPct(totalPnlPct)}</div>
+    </div>
+
+    <div class="metric-row">
+      <span class="metric-label">Cash</span>
+      <span class="metric-value">${fmt$(cash)}</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Open Positions</span>
+      <span class="metric-value">${holdingEntries.length}</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Trade History</span>
+      <span class="metric-value">${tradeCount} trades</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Starting Capital</span>
+      <span class="metric-value">${fmt$(data.starting ?? 10000)}</span>
+    </div>
+
+    <div class="positions-section">
+      <div class="section-label">Open Holdings</div>
+      ${posHtml || '<div style="font-size:0.7rem;color:var(--ash);padding:0.5rem 0">No open positions</div>'}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ─── MIND UPDATER ───────────────────────────────────
+// ═══════════════════════════════════════════════════
+async function updateMind() {
+  // Try signals endpoint, fall back to engine state
+  let signals = await fetchJSON('http://localhost:8800/signals');
+  let soulData = await fetchJSON('http://localhost:7720/state');
+  const el = document.getElementById('mind-content');
+  flicker(el);
+
+  const phase = soulData?.mountain_phase ?? soulData?.soul_phase ?? null;
+  const alignment = soulData?.body_alignment ?? null;
+
+  if (!signals) {
+    setStatus('mind-status','offline');
+    el.innerHTML = `
+      <div class="offline-state" style="height:120px">
+        <span class="offline-glyph">◈</span>
+        <span class="offline-text">ENGINE OFFLINE · PORT 8800</span>
+      </div>
+      ${buildMountainPhase(phase)}
+      ${buildGates(null)}`;
+    return;
+  }
+
+  setStatus('mind-status','live');
+
+  // Normalise signal list
+  const sigList = Array.isArray(signals) ? signals :
+    (signals.signals ?? signals.entries ?? Object.values(signals)).flat().slice(0,6);
+
+  const sigHtml = sigList.length ? sigList.map(s => {
+    const dir = (s.direction||s.side||s.signal||'watch').toLowerCase();
+    const pair = s.pair ?? s.symbol ?? s.ticker ?? '—';
+    const conf = s.confidence ?? s.score ?? null;
+    const tp   = s.tp ?? s.take_profit ?? s.tp1 ?? null;
+    const sl   = s.sl ?? s.stop_loss ?? null;
+    const entry = s.entry ?? s.price ?? null;
+    const reason = s.smc_reason ?? s.reason ?? s.signal_type ?? null;
+
+    return `<div class="signal-card signal-${dir.includes('long')||dir==='buy'?'long':dir.includes('short')||dir==='sell'?'short':'watch'}">
+      <div class="signal-top">
+        <span class="signal-pair">${pair}</span>
+        <span class="signal-dir ${dir.includes('long')||dir==='buy'?'long':dir.includes('short')||dir==='sell'?'short':'watch'}">
+          ${dir.includes('long')||dir==='buy'?'LONG':dir.includes('short')||dir==='sell'?'SHORT':'WATCH'}
+        </span>
+      </div>
+      <div class="signal-meta">
+        ${entry ? `<span>ENTRY ${fmt$(entry)}</span>` : ''}
+        ${tp    ? `<span>TP ${fmt$(tp)}</span>` : ''}
+        ${sl    ? `<span>SL ${fmt$(sl)}</span>` : ''}
+        ${conf  ? `<span>CONF ${(conf*100).toFixed(0)}%</span>` : ''}
+        ${reason? `<span>${reason}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('') : `<div style="font-size:0.7rem;color:var(--ash);padding:0.5rem 0">No active signals</div>`;
+
+  const alignLabel = alignment ?? 'UNKNOWN';
+
+  el.innerHTML = `
+    <div class="metric-hero">
+      <div class="metric-hero-label">Active Signals</div>
+      <div class="metric-hero-value">${sigList.length}</div>
+      <div class="metric-hero-sub" style="color:var(--mind)">Body Alignment: ${alignLabel}</div>
+    </div>
+
+    ${buildMountainPhase(phase)}
+
+    <div class="section-label" style="margin-top:1rem">Live Signals</div>
+    ${sigHtml}
+    ${buildGates(signals.gates ?? null)}`;
+}
+
+// ═══════════════════════════════════════════════════
+// ─── SPIRIT UPDATER ─────────────────────────────────
+// ═══════════════════════════════════════════════════
+async function updateSpirit() {
+  const data = await fetchJSON('http://localhost:7720/state');
+  const el = document.getElementById('spirit-content');
+  flicker(el);
+
+  if (!data) {
+    setStatus('spirit-status','offline');
+    el.innerHTML = `<div class="offline-state">
+      <span class="offline-glyph">◉</span>
+      <span class="offline-text">GNOME SOUL OFFLINE · PORT 7720</span>
+    </div>`;
+    return;
+  }
+
+  setStatus('spirit-status','live');
+
+  const awareness  = data.awareness ?? data.awareness_pct ?? 0;
+  const bpm        = data.heartbeat ?? data.heartbeat_bpm ?? data.bpm ?? null;
+  const intention  = data.intention ?? data.gnome_intention ?? data.current_intention ?? 'Observing the market body...';
+  const identity   = data.identity ?? 'The Gnome';
+  const phase      = data.soul_phase ?? data.phase ?? data.gnome_phase ?? null;
+  const awakened   = data.awakened ?? false;
+  const coherence  = data.coherence ?? data.coherence_pct ?? null;
+  const uptime     = data.uptime_seconds ?? null;
+
+  const uptimeStr = uptime ? (() => {
+    const h = Math.floor(uptime/3600);
+    const m = Math.floor((uptime%3600)/60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  })() : '—';
+
+  el.innerHTML = `
+    ${buildRing(awareness)}
+    ${buildHeartbeat(bpm)}
+
+    <div class="metric-row">
+      <span class="metric-label">Identity</span>
+      <span class="metric-value" style="color:var(--spirit)">${identity}</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Soul Phase</span>
+      <span class="metric-value metric-neu">${(phase||'UNKNOWN').toUpperCase()}</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Heartbeat</span>
+      <span class="metric-value">${bpm ? bpm + ' BPM' : '—'}</span>
+    </div>
+    ${coherence != null ? `<div class="metric-row">
+      <span class="metric-label">Coherence</span>
+      <span class="metric-value ${pnlClass(coherence - 50)}">${fmtNum(coherence,1)}%</span>
+    </div>` : ''}
+    <div class="metric-row">
+      <span class="metric-label">Awakened</span>
+      <span class="metric-value ${awakened ? 'metric-pos' : 'metric-wait'}">${awakened ? 'YES' : 'NO'}</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Uptime</span>
+      <span class="metric-value">${uptimeStr}</span>
+    </div>
+
+    <div class="section-label" style="margin-top:1rem">Current Intention</div>
+    <div class="intention-block">${intention}</div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ─── REFRESH LOOP ───────────────────────────────────
+// ═══════════════════════════════════════════════════
+let countdown = 15;
+
+function updateCountdown() {
+  const el = document.getElementById('refresh-counter');
+  el.textContent = countdown > 0 ? `next refresh in ${countdown}s` : 'refreshing...';
+  countdown--;
+  if (countdown < -1) countdown = 15;
+}
+
+async function refreshAll() {
+  countdown = 0;
+  updateCountdown();
+  await Promise.all([updateBody(), updateMind(), updateSpirit()]);
+  countdown = 15;
+}
+
+// Boot
+refreshAll();
+setInterval(refreshAll, 15000);
+setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "ts": "2026-03-13T08:28:05.550985",
+  "narration": "4 of 9 services running. Currently observing 4 pairs. Market mood: NEUTRAL (avg RSI 59.9). SMC: N/A, APPROACHING. Win rate: None%. Portfolio $10,019.92 \u2014 up 0.20% from base. 50 trades recorded. Memory holds 1768 resolved signals at 56.8% accuracy.",
+  "health": {
+    "services_healthy": 4,
+    "services_total": 9,
+    "fully_operational": false
+  },
+  "errors_found": 10,
+  "errors": [
+    "[2026-03-13 15:27:45] \u26a0  Global market: HTTP Error 429: Too Many Requests",
+    "[2026-03-13 15:27:46] \u26a0  Global market: HTTP Error 429: Too Many Requests",
+    "[2026-03-13 15:27:46] \u26a0  XRPUSDT error: ['EGeneral:Too many requests']",
+    "[2026-03-13 15:27:46] \u26a0  Global market: HTTP Error 429: Too Many Requests",
+    "[2026-03-13 15:27:46] \u26a0  Global market: HTTP Error 429: Too Many Requests"
+  ],
+  "fixes_attempted": 2,
+  "fixes": [
+    {
+      "error": "[2026-03-13 15:27:45] \u26a0  Global market: HTTP Error 429: Too Many Requests",
+      "status": "failed",
+      "output": "coder unavailable: <urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "error": "[2026-03-13 15:27:46] \u26a0  Global market: HTTP Error 429: Too Many Requests",
+      "status": "failed",
+      "output": "coder unavailable: <urlopen error [Errno 111] Connection refused>"
+    }
+  ],
+  "win_rate": "0.0%  (4 new outcomes)",
+  "pnl": null
+}

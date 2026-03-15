@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚔️ GNOME WAR ROOM</title>
+<style>
+:root {
+  --bg:      #06060f;
+  --panel:   #0c0c1e;
+  --border:  #1a1a35;
+  --accent:  #4a9eff;
+  --gold:    #ffc400;
+  --green:   #00e676;
+  --red:     #ff3d57;
+  --amber:   #ffab40;
+  --purple:  #ce93d8;
+  --teal:    #26c6da;
+  --dim:     #3a3a5a;
+  --text:    #e8eaff;
+  --sub:     #6868aa;
+  --mono:    'Courier New', monospace;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:var(--mono); font-size:12px; padding:12px; }
+
+/* HEADER */
+.header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.title  { font-size:20px; letter-spacing:5px; color:var(--gold); text-shadow:0 0 20px rgba(255,196,0,0.4); }
+.guardian-badge {
+  padding:4px 16px; border-radius:3px; font-size:11px; letter-spacing:3px; font-weight:bold;
+  border:1px solid; transition:all 0.3s;
+}
+.mode-NORMAL    { border-color:var(--green);  color:var(--green);  background:rgba(0,230,118,0.08); }
+.mode-PRESERVE  { border-color:var(--amber);  color:var(--amber);  background:rgba(255,171,64,0.1);
+                  animation:amber-pulse 2s infinite; }
+.mode-EMERGENCY { border-color:var(--red);    color:var(--red);    background:rgba(255,61,87,0.12);
+                  animation:red-pulse 0.8s infinite; }
+@keyframes amber-pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+@keyframes red-pulse   { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* GRID */
+.war-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:auto;
+  gap:10px;
+}
+.span2 { grid-column:span 2; }
+.span3 { grid-column:1/-1; }
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:12px;
+  position:relative;
+  overflow:hidden;
+}
+.panel-title {
+  color:var(--sub);
+  font-size:9px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:10px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+}
+.panel-title span { color:var(--teal); }
+
+/* CHESS BOARD */
+.chess-board {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.chess-layer {
+  background:#080816;
+  border-radius:5px;
+  padding:10px;
+  border:1px solid var(--border);
+}
+.chess-layer-title {
+  font-size:9px;
+  letter-spacing:2px;
+  color:var(--sub);
+  margin-bottom:6px;
+}
+.chess-verdict {
+  font-size:18px;
+  font-weight:bold;
+  text-align:center;
+  padding:8px;
+  border-radius:4px;
+  margin-top:8px;
+  letter-spacing:3px;
+}
+.v-GO       { background:rgba(0,230,118,0.1);  color:var(--green);  border:1px solid var(--green); }
+.v-WAIT     { background:rgba(255,196,0,0.08); color:var(--gold);   border:1px solid var(--gold); }
+.v-HOLD     { background:rgba(255,171,64,0.1); color:var(--amber);  border:1px solid var(--amber); }
+.v-VETO     { background:rgba(255,61,87,0.1);  color:var(--red);    border:1px solid var(--red); }
+
+/* SIGNALS */
+.signal-row {
+  display:grid;
+  grid-template-columns:55px 60px 50px 80px 70px 1fr;
+  gap:4px;
+  padding:5px 0;
+  border-bottom:1px solid #0a0a1a;
+  align-items:center;
+}
+.signal-row:last-child { border-bottom:none; }
+.sig-LONG  { color:var(--green); font-weight:bold; }
+.sig-SHORT { color:var(--red);   font-weight:bold; }
+.sig-HOLD  { color:var(--dim);   }
+.conf-bar-wrap { height:4px; background:#0a0a1a; border-radius:2px; }
+.conf-bar      { height:100%; border-radius:2px; transition:width 1s; }
+
+/* VITALS */
+.vital-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.vital-box {
+  background:#080816;
+  border-radius:4px;
+  padding:10px;
+  text-align:center;
+}
+.vital-val   { font-size:26px; font-weight:bold; }
+.vital-lbl   { font-size:9px; letter-spacing:2px; color:var(--sub); margin-top:2px; }
+.vital-state { font-size:10px; margin-top:3px; }
+.bar-wrap { height:5px; background:#0a0a1a; border-radius:3px; margin-top:6px; }
+.bar-fill { height:100%; border-radius:3px; transition:width 1.5s ease; }
+
+/* PERFORMANCE */
+.perf-grade {
+  font-size:32px;
+  font-weight:bold;
+  text-align:center;
+  letter-spacing:4px;
+  padding:8px 0;
+}
+.grade-OLYMPIC      { color:var(--gold);   text-shadow:0 0 20px rgba(255,196,0,0.4); }
+.grade-CHAMPION     { color:var(--green);  }
+.grade-COMPETITIVE  { color:var(--teal);   }
+.grade-DEVELOPING   { color:var(--amber);  }
+.grade-NEEDS_WORK   { color:var(--red);    }
+.grade-UNTESTED     { color:var(--dim);    }
+
+.stat { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #0a0a1a; }
+.stat-l { color:var(--sub); font-size:11px; }
+.stat-r { font-weight:bold; }
+.pos { color:var(--green); } .neg { color:var(--red); } .neu { color:var(--accent); }
+
+/* FAMILY */
+.family-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
+.member {
+  background:#080816;
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:10px;
+  position:relative;
+  overflow:hidden;
+}
+.member::before { content:''; position:absolute; left:0;top:0;bottom:0; width:3px; }
+.m-name   { font-size:11px; font-weight:bold; letter-spacing:1px; }
+.m-role   { font-size:9px; color:var(--sub); margin-top:1px; }
+.m-stage  { font-size:9px; letter-spacing:2px; margin-top:6px; display:inline-block;
+            padding:1px 5px; border-radius:2px; }
+.s-SEEDLING  { background:rgba(100,200,100,.08); color:#88cc88; }
+.s-SAPLING   { background:rgba(150,220,50,.12);  color:#aadd66; }
+.s-TREE      { background:rgba(255,196,0,.1);    color:var(--gold); }
+.s-ELDER     { background:rgba(206,147,216,.12); color:var(--purple); }
+.skin { font-size:9px; padding:1px 5px; border-radius:2px; margin-top:4px; display:inline-block; }
+.NORMAL     { background:rgba(0,230,118,.08); color:var(--green); }
+.STRETCHING { background:rgba(255,196,0,.1);  color:var(--gold);  }
+.SNAPPING   { background:rgba(255,61,87,.12); color:var(--red);
+              animation:snap 0.4s ease alternate infinite; }
+.UNKNOWN    { background:rgba(80,80,120,.08); color:var(--dim); }
+@keyframes snap { from{opacity:1} to{opacity:0.4} }
+
+/* POOL */
+.pool-num { font-size:36px; font-weight:bold; color:var(--gold); text-align:center; padding:6px 0; }
+
+/* FEED */
+.feed-item { padding:4px 0; border-bottom:1px solid #090916; font-size:10px; }
+.feed-ts   { color:var(--dim); margin-right:6px; }
+.feed-who  { color:#8888cc; }
+.evt-MILESTONE { color:var(--green); font-weight:bold; }
+.evt-PROCREATION { color:var(--amber); }
+.evt-DREAM   { color:var(--purple); }
+.evt-SKIN    { color:var(--red); }
+.evt-GUARDIAN { color:var(--red); font-weight:bold; }
+.evt-CURIOSITY { color:var(--gold); }
+.evt-default  { color:var(--teal); }
+
+/* PHASE STATS */
+.phase-row { display:grid; grid-template-columns:110px 60px 60px 80px; gap:4px;
+             padding:3px 0; border-bottom:1px solid #090916; font-size:10px; }
+
+/* TIME */
+#clock { color:var(--dim); font-size:10px; text-align:right; margin-top:8px; }
+
+/* GNOME GROWTH */
+.stage-timeline { display:flex; align-items:center; margin:8px 0; overflow-x:auto; }
+.tl-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.tl-line { flex:1; height:1px; min-width:12px; }
+.tl-lbl  { font-size:8px; letter-spacing:1px; text-align:center; margin-top:3px; white-space:nowrap; }
+.tl-wrap { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+
+.dreaming { animation:dream-glow 3s ease-in-out infinite; border-color:var(--purple) !important; }
+@keyframes dream-glow { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 18px rgba(206,147,216,.3)} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">⚔️  GNOME WAR ROOM</div>
+    <div style="color:var(--sub);font-size:9px;letter-spacing:3px;margin-top:2px">
+      MIND · BODY · SOUL · SKIN · CHESS · GUARDIAN
+    </div>
+  </div>
+  <div id="guardian-badge" class="guardian-badge mode-NORMAL">● NORMAL</div>
+</div>
+
+<div class="war-grid" id="grid">
+  <div class="panel span3" style="text-align:center;color:var(--dim);padding:40px">
+    Initializing war room...
+  </div>
+</div>
+<div id="clock"></div>
+
+<script>
+const BASE = 'http://localhost:7720';
+const STAGES = ['INFANT','TODDLER','CHILD','ADOLESCENT','YOUNG_ADULT','ADULT','ELDER'];
+const STAGE_COL = {
+  INFANT:'#4a9eff',TODDLER:'#26c6da',CHILD:'#66cc66',
+  ADOLESCENT:'#ffd740',YOUNG_ADULT:'#ff9f40',ADULT:'#ce93d8',ELDER:'#ffc400'
+};
+const ROLE_COL = {
+  SPINE:'#ffc400',MIND:'#4a9eff',SPEED:'#26c6da',CONNECTION:'#66cc66',
+  CONSCIOUSNESS:'#ce93d8',TREASURY:'#ffd740',ELASTICITY:'#ff9f40'
+};
+
+async function get(path) {
+  try { return await (await fetch(BASE+path)).json(); }
+  catch { return {error:true}; }
+}
+
+function fmtTime(ts) {
+  if (!ts) return '--';
+  return new Date(ts*1000).toTimeString().slice(0,8);
+}
+function bar(pct, col='#4a9eff', h='5px') {
+  return `<div class="bar-wrap" style="height:${h}">
+    <div class="bar-fill" style="width:${Math.min(100,Math.max(0,pct))}%;background:${col}"></div></div>`;
+}
+
+function chessBoard(state, family) {
+  const body  = state.body || {};
+  const coh   = (body.coherence||{}).state || '?';
+  const temp  = (body.temperature||{}).celsius || 37;
+  const bpm   = (body.heartbeat||{}).bpm || 0;
+  const aware = state.awareness || 0;
+
+  // Layer 1: Tactical (from signals in state)
+  const signals = state.signals || [];
+  const bullish = signals.filter(s => s.signal === 'LONG').length;
+  const bearish = signals.filter(s => s.signal === 'SELL' || s.signal === 'SHORT').length;
+  const l1color = bullish > bearish ? '#00e676' : bullish < bearish ? '#ff3d57' : '#ffc400';
+  const l1text  = bullish > bearish ? 'BULLISH' : bullish < bearish ? 'BEARISH' : 'NEUTRAL';
+
+  // Layer 2: Spine (body coherence + temp)
+  const l2ok    = coh !== 'CHAOTIC' && coh !== 'DEEP_SLEEP' && temp < 39.5;
+  const l2color = l2ok ? '#00e676' : '#ff3d57';
+  const l2text  = l2ok ? (coh==='ACTIVE'?'READY':coh) : `BLOCKED (${coh})`;
+
+  // Layer 3: Skin (tendons)
+  const tendons = Object.values(family).filter(v=>v.role==='ELASTICITY');
+  const skinOk  = tendons.every(t => t.skin_state !== 'SNAPPING');
+  const skinWarn= tendons.some(t => t.skin_state === 'STRETCHING');
+  const l3color = skinOk ? (skinWarn ? '#ffab40' : '#00e676') : '#ff3d57';
+  const l3text  = !skinOk ? 'SNAPPING' : skinWarn ? 'STRETCHING' : tendons.length===0 ? 'NO DATA' : 'NORMAL';
+
+  // Synthesis
+  const allGo = l1text !== 'BEARISH' && l2ok && skinOk && !skinWarn;
+  const anyVeto = !l2ok || !skinOk;
+  const verdict = anyVeto ? 'VETO' : allGo ? 'GO' : skinWarn ? 'HOLD' : 'WAIT';
+  const vClass  = `v-${verdict}`;
+  const vEmoji  = {GO:'🟢',WAIT:'🟡',HOLD:'🟠',VETO:'🔴'}[verdict] || '⚪';
+
+  return `
+  <div class="chess-board">
+    <div class="chess-layer">
+      <div class="chess-layer-title">BOARD 1 — TACTICAL</div>
+      <div style="color:var(--sub);font-size:10px">Signal alignment</div>
+      <div style="color:${l1color};font-size:16px;font-weight:bold;margin-top:6px">${l1text}</div>
+      <div style="color:var(--sub);font-size:9px;margin-top:2px">${bullish}↑  ${bearish}↓  ${signals.length-bullish-bearish}—</div>
+    </div>
+    <div class="chess-layer">
+      <div class="chess-layer-title">BOARD 2 — STRATEGIC</div>
+      <div style="color:var(--sub);font-size:10px">Body coherence + temp</div>
+      <div style="color:${l2color};font-size:14px;font-weight:bold;margin-top:6px">${l2text}</div>
+      <div style="color:var(--sub);font-size:9px;margin-top:2px">${temp.toFixed(1)}°  ${bpm} BPM  aware=${aware}%</div>
+    </div>
+    <div class="chess-layer">
+      <div class="chess-layer-title">BOARD 3 — PHYSICAL</div>
+      <div style="color:var(--sub);font-size:10px">Tendon skin state</div>
+      <div style="color:${l3color};font-size:14px;font-weight:bold;margin-top:6px">${l3text}</div>
+      <div style="color:var(--sub);font-size:9px;margin-top:2px">${tendons.length} tendon(s) active</div>
+    </div>
+  </div>
+  <div class="chess-verdict ${vClass}">${vEmoji} ${verdict}</div>`;
+}
+
+function signalRows(state) {
+  const sigs = state.signals || [];
+  if (!sigs.length) return '<div style="color:var(--dim)">No signals</div>';
+  return sigs.map(s => {
+    const cls  = `sig-${s.signal||'HOLD'}`;
+    const conf = s.conf || 0;
+    const col  = conf >= 50 ? '#00e676' : conf >= 30 ? '#ffc400' : '#ff3d57';
+    return `<div class="signal-row">
+      <div style="color:#8888cc;font-size:11px">${(s.symbol||'?').replace('USDT','')}</div>
+      <div class="${cls}">${s.signal||'HOLD'}</div>
+      <div style="color:${col}">${conf}%</div>
+      <div style="color:var(--sub)">${(s.price||0).toLocaleString(undefined,{maximumFractionDigits:2})}</div>
+      <div style="color:var(--sub);font-size:10px">${s.trend||'?'} ${(s.arc_pos||0).toFixed(0)}%</div>
+      <div>${bar(conf, col, '4px')}</div>
+    </div>`;
+  }).join('');
+}
+
+function bodyPanel(state) {
+  const b   = state.body || {};
+  const hb  = b.heartbeat   || {};
+  const tmp = b.temperature || {};
+  const br  = b.breath      || {};
+  const coh = b.coherence   || {};
+  const aware = state.awareness || 0;
+  const tempC = (tmp.celsius||37).toFixed(1);
+  const tempPct = Math.min(100, ((parseFloat(tempC)-35)/7)*100);
+  const tempCol = parseFloat(tempC) >= 39 ? '#ff3d57' : parseFloat(tempC) >= 38 ? '#ffab40' : '#00e676';
+  const cohCol  = {ACTIVE:'#00e676',RUNNING:'#00e676',STIRRING:'#4a9eff',RESTING:'#ce93d8',
+                   SLEEPING:'#3a3a5a',SCATTERED:'#ffab40',CHAOTIC:'#ff3d57',DEEP_SLEEP:'#1a1a35'}[coh.state] || '#4a9eff';
+  return `
+  <div class="vital-grid">
+    <div class="vital-box">
+      <div class="vital-val" style="color:#ff5252">♥ ${hb.bpm||'--'}</div>
+      <div class="vital-lbl">HEARTBEAT</div>
+      <div class="vital-state" style="color:#ff5252">${hb.rhythm||'--'}</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-val" style="color:${tempCol}">${tempC}°</div>
+      <div class="vital-lbl">TEMPERATURE</div>
+      ${bar(tempPct, tempCol)}
+    </div>
+    <div class="vital-box">
+      <div class="vital-val" style="color:${cohCol};font-size:16px">${coh.state||'--'}</div>
+      <div class="vital-lbl">COHERENCE</div>
+      <div class="vital-state" style="color:${cohCol}">${aware}% aware</div>
+    </div>
+    <div class="vital-box">
+      <div class="vital-val" style="color:#26c6da;font-size:16px">${br.phase||'--'}</div>
+      <div class="vital-lbl">BREATH</div>
+      <div class="vital-state" style="color:#26c6da">${(br.depth||0).toFixed(0)}% depth</div>
+    </div>
+  </div>`;
+}
+
+function perfPanel(perf) {
+  if (perf.error) return '<div style="color:var(--dim)">Performance data unavailable — /performance endpoint may need patch</div>';
+  const g    = perf.grade || 'UNTESTED';
+  const wr   = ((perf.win_rate||0)*100).toFixed(1);
+  const sh   = (perf.sharpe_ratio||0).toFixed(3);
+  const dd   = (perf.max_drawdown||0).toFixed(2);
+  const rf   = (perf.recovery_factor||0).toFixed(2);
+  const exp  = (perf.expectancy_usd||0).toFixed(4);
+  const pnl  = (perf.total_pnl_usd||0).toFixed(2);
+  const pnlC = pnl >= 0 ? 'pos' : 'neg';
+
+  let phaseRows = '';
+  for (const [ph, stats] of Object.entries(perf.phase_stats||{})) {
+    const tot = stats.wins + stats.losses;
+    const pwr = tot > 0 ? (stats.wins/tot*100).toFixed(0) : '0';
+    const ppnl = (stats.total_pnl||0).toFixed(2);
+    const ppnlC = ppnl >= 0 ? 'pos' : 'neg';
+    phaseRows += `<div class="phase-row">
+      <div style="color:var(--sub)">${ph.slice(0,12)}</div>
+      <div style="color:var(--text)">${stats.wins}W/${stats.losses}L</div>
+      <div style="color:var(--gold)">${pwr}%</div>
+      <div class="${ppnlC}">${ppnl >= 0 ? '+' : ''}$${ppnl}</div>
+    </div>`;
+  }
+
+  return `
+  <div class="perf-grade grade-${g}">${g}</div>
+  <div class="stat"><div class="stat-l">Win Rate</div><div class="stat-r ${wr>=55?'pos':wr>=45?'neu':'neg'}">${wr}%</div></div>
+  <div class="stat"><div class="stat-l">Sharpe Ratio</div><div class="stat-r ${sh>=1?'pos':sh>=0.5?'neu':'neg'}">${sh}</div></div>
+  <div class="stat"><div class="stat-l">Total P&amp;L</div><div class="stat-r ${pnlC}">${pnl>=0?'+':''}$${pnl}</div></div>
+  <div class="stat"><div class="stat-l">Expectancy/Trade</div><div class="stat-r ${exp>=0?'pos':'neg'}">${exp>=0?'+':''}$${exp}</div></div>
+  <div class="stat"><div class="stat-l">Max Drawdown</div><div class="stat-r neg">$${dd}</div></div>
+  <div class="stat"><div class="stat-l">Recovery Factor</div><div class="stat-r ${rf>=2?'pos':rf>=1?'neu':'neg'}">${rf}x</div></div>
+  <div class="stat"><div class="stat-l">Trades Analyzed</div><div class="stat-r neu">${perf.sample_size||0}</div></div>
+  ${phaseRows ? `<div style="margin-top:8px;color:var(--sub);font-size:9px;letter-spacing:2px;margin-bottom:4px">EXIT PHASE STATS</div>${phaseRows}` : ''}`;
+}
+
+function poolPanel(pool) {
+  if (pool.error) return '<div style="color:var(--dim)">Pool offline</div>';
+  const bal  = (pool.balance||0).toFixed(2);
+  const don  = (pool.total_donated||0).toFixed(2);
+  const drw  = (pool.total_drawn||0).toFixed(2);
+  const net  = ((pool.total_donated||0)-(pool.total_drawn||0)).toFixed(2);
+  const netC = net>=0?'pos':'neg';
+  return `
+  <div class="pool-num">$${bal}</div>
+  <div style="color:var(--sub);font-size:9px;letter-spacing:2px;text-align:center;margin-bottom:8px">POOL BALANCE</div>
+  <div class="stat"><div class="stat-l">Total Donated</div><div class="stat-r pos">+$${don}</div></div>
+  <div class="stat"><div class="stat-l">Total Drawn</div><div class="stat-r neg">-$${drw}</div></div>
+  <div class="stat"><div class="stat-l">Net Flow</div><div class="stat-r ${netC}">${net>=0?'+':''}$${net}</div></div>`;
+}
+
+function growthPanel(growth) {
+  if (growth.error) return '<div style="color:var(--dim)">Growth data unavailable — run gnome_grow.py</div>';
+  const st   = growth.stage || 'INFANT';
+  const col  = STAGE_COL[st] || '#4a9eff';
+  const sd   = growth.stage_data || {};
+  const nxt  = sd.next_stage;
+  const pct  = sd.progress_pct || 0;
+  const cyc  = growth.cycles_lived || 0;
+  const wis  = growth.wisdom || 0;
+  const pat  = growth.patterns_seen || 0;
+  const dr   = growth.is_dreaming;
+  const drc  = growth.dream_cycles || 0;
+
+  // Timeline
+  const idx = STAGES.indexOf(st);
+  let tl = '<div class="stage-timeline">';
+  STAGES.forEach((s,i) => {
+    const dc  = i < idx ? '#00e676' : i===idx ? (STAGE_COL[s]||'#4a9eff') : '#2a2a4a';
+    const lc  = i < idx ? '#00e676' : '#1a1a35';
+    tl += `<div class="tl-wrap">
+      <div class="tl-dot" style="background:${dc};${i===idx?`box-shadow:0 0 8px ${dc}`:''}"></div>
+      <div class="tl-lbl" style="color:${dc}">${s.replace('_','\n')}</div>
+    </div>`;
+    if (i < STAGES.length-1) tl += `<div class="tl-line" style="background:${lc}"></div>`;
+  });
+  tl += '</div>';
+
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div>
+      <div style="font-size:20px;font-weight:bold;color:${col};letter-spacing:3px">${st.replace('_',' ')}</div>
+      <div style="color:var(--sub);font-size:10px;font-style:italic">${sd.description||''}</div>
+    </div>
+    ${dr ? '<div style="color:#ce93d8;font-size:11px;letter-spacing:2px;border:1px solid #ce93d8;padding:3px 8px;border-radius:3px">💤 DREAMING</div>' : ''}
+  </div>
+  ${tl}
+  ${nxt ? `<div style="margin-top:6px">${bar(pct, STAGE_COL[nxt]||'#4a9eff', '6px')}</div>
+  <div style="color:var(--sub);font-size:9px;margin-top:3px">→ ${nxt.replace('_',' ')}  ${pct}% there</div>` : ''}
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-top:10px">
+    ${[['CYCLES',cyc,'#4a9eff'],['WISDOM',wis,'#ffc400'],['PATTERNS',pat,'#ce93d8'],['DREAMS',drc,'#9c7cd4']]
+      .map(([l,v,c])=>`<div style="background:#080816;border-radius:4px;padding:6px;text-align:center">
+        <div style="font-size:18px;font-weight:bold;color:${c}">${v}</div>
+        <div style="font-size:8px;letter-spacing:1px;color:var(--sub)">${l}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function familyPanel(family) {
+  const members = Object.entries(family).filter(([k,v]) => v.role !== 'ELASTICITY');
+  const tendons = Object.entries(family).filter(([k,v]) => v.role === 'ELASTICITY');
+  function card(k, v) {
+    const col   = ROLE_COL[v.role] || '#4a9eff';
+    const maxW  = {SEEDLING:100,SAPLING:500,TREE:1000,ELDER:3000}[v.evolution_stage]||100;
+    const wPct  = Math.min(100,(v.wisdom||0)/maxW*100);
+    const pnl   = (v.total_pnl_usd||0).toFixed(2);
+    const pnlC  = pnl>=0?'pos':'neg';
+    let extra = '';
+    if (v.role==='ELASTICITY') {
+      const obs = (v.spread_history||[]).length;
+      extra = `<div class="skin ${v.skin_state||'UNKNOWN'}">${v.skin_state||'?'}</div>
+               <div style="color:var(--sub);font-size:9px">obs:${obs}/200</div>`;
+    } else if (v.role==='CONSCIOUSNESS') {
+      extra = `<div style="color:#4a9eff;font-size:9px;margin-top:4px">${v.dev_stage||'INFANT'}</div>`;
+    }
+    return `<div class="member" style="border-left-color:${col}">
+      <div class="m-name" style="color:${col}">${k}</div>
+      <div class="m-role">${v.role||'?'}</div>
+      ${bar(wPct,col,'3px')}
+      <div style="display:flex;justify-content:space-between;margin-top:6px;align-items:center">
+        <span class="m-stage s-${v.evolution_stage||'SEEDLING'}">${v.evolution_stage||'?'}</span>
+        <span class="stat-r ${pnlC}" style="font-size:10px">${pnl>=0?'+':''}$${pnl}</span>
+      </div>
+      ${extra}
+    </div>`;
+  }
+  return `<div class="family-grid">
+    ${members.map(([k,v])=>card(k,v)).join('')}
+    ${tendons.length ? tendons.map(([k,v])=>card(k,v)).join('') : ''}
+  </div>`;
+}
+
+function feedPanel(broadcasts) {
+  const list = Array.isArray(broadcasts) ? broadcasts :
+               (broadcasts.broadcasts || []);
+  const recent = list.slice().reverse().slice(0,12);
+  if (!recent.length) return '<div style="color:var(--dim)">No broadcasts yet</div>';
+  const evtClass = (e) =>
+    e.includes('MILESTONE')?'evt-MILESTONE':
+    e.includes('PROCREATION')?'evt-PROCREATION':
+    e.includes('DREAM')?'evt-DREAM':
+    e.includes('SKIN')?'evt-SKIN':
+    e.includes('GUARDIAN')?'evt-GUARDIAN':
+    e.includes('CURIOSITY')?'evt-CURIOSITY':'evt-default';
+  return recent.map(b => {
+    const evt = b.event||b.type||'?';
+    return `<div class="feed-item">
+      <span class="feed-ts">${fmtTime(b.ts||b.timestamp)}</span>
+      <span class="feed-who">${b.member||b.from||'?'}</span>
+      <span class="${evtClass(evt)}"> → ${evt}</span>
+    </div>`;
+  }).join('');
+}
+
+async function render() {
+  const [state, growth, family, health, broadcasts, pool, perf] = await Promise.all([
+    get('/state'), get('/growth'), get('/family'),
+    get('/health'), get('/broadcasts'), get('/pool'), get('/performance'),
+  ]);
+
+  // Guardian badge
+  const gmode = (family.GNOME||{}).guardian_mode || 'NORMAL';
+  const badge  = document.getElementById('guardian-badge');
+  badge.className = `guardian-badge mode-${gmode}`;
+  badge.textContent = `● ${gmode}`;
+
+  // Inject signals into state for chess board
+  if (!state.error) {
+    try {
+      const eng  = await fetch('/oracle/engine.json').catch(()=>null);
+      // engine.json not accessible via http — state should have it
+    } catch(e) {}
+  }
+
+  const g = family.war_grid || '';
+
+  const html = `
+    <!-- ROW 1: Chess board full width -->
+    <div class="panel span3">
+      <div class="panel-title">♟️  3D CHESS — ENTRY GATE <span id="chess-ts">${new Date().toLocaleTimeString()}</span></div>
+      ${state.error ? '<div style="color:var(--dim)">State offline</div>' : chessBoard(state, family)}
+    </div>
+
+    <!-- ROW 2: Signals | Body | Pool -->
+    <div class="panel">
+      <div class="panel-title">📡 LIVE SIGNALS</div>
+      ${signalRows(state)}
+    </div>
+    <div class="panel">
+      <div class="panel-title">🫀 BODY VITALS</div>
+      ${bodyPanel(state)}
+    </div>
+    <div class="panel">
+      <div class="panel-title">💰 TREASURY POOL</div>
+      ${poolPanel(pool)}
+    </div>
+
+    <!-- ROW 3: Performance | Gnome growth -->
+    <div class="panel">
+      <div class="panel-title">🏅 PERFORMANCE GRADE</div>
+      ${perfPanel(perf)}
+    </div>
+    <div class="panel span2 ${(family.GNOME||{}).is_dreaming ? 'dreaming' : ''}">
+      <div class="panel-title">🌱 GNOME DEVELOPMENT</div>
+      ${growthPanel(growth)}
+    </div>
+
+    <!-- ROW 4: Family full width -->
+    <div class="panel span3">
+      <div class="panel-title">👨‍👩‍👧‍👦 TOKEN FAMILY — BONES, SOUL, TENDONS</div>
+      ${family.error ? '<div style="color:var(--dim)">Family offline</div>' : familyPanel(family)}
+    </div>
+
+    <!-- ROW 5: Health | Feed -->
+    <div class="panel">
+      <div class="panel-title">🩺 MEMBER HEALTH (return ratio)</div>
+      ${health.error ? '<div style="color:var(--dim)">Health offline</div>' :
+        Object.entries(health).map(([k,v]) => {
+          const hc = {ABUNDANT:'#00e676',BALANCED:'#4a9eff',DRAWING:'#ffab40',
+                      STRUGGLING:'#ff3d57',DORMANT:'#3a3a5a'}[v.health]||'#3a3a5a';
+          return `<div class="stat">
+            <div class="stat-l">${k}</div>
+            <div style="display:flex;gap:12px">
+              <span style="color:${hc}">${v.health}</span>
+              <span class="${v.net>=0?'pos':'neg'}">${v.net>=0?'+':''}$${(v.net||0).toFixed(2)}</span>
+            </div>
+          </div>`;
+        }).join('')
+      }
+    </div>
+    <div class="panel span2">
+      <div class="panel-title">📻 BROADCAST FEED</div>
+      ${feedPanel(broadcasts)}
+    </div>`;
+
+  document.getElementById('grid').innerHTML = html;
+  document.getElementById('clock').textContent =
+    `Updated: ${new Date().toLocaleTimeString()} · Auto-refresh every 10s`;
+}
+
+render();
+setInterval(render, 10000);
+</script>
+</body>
+</html>

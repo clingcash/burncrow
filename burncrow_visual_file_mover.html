@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪶 BURNCROW — FILE MOVER</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg:       #0a080d;
+    --card:     #110e17;
+    --border:   #2a1f3a;
+    --gold:     #f0b840;
+    --teal:     #28d0e8;
+    --purple:   #a060ff;
+    --green:    #38c068;
+    --red:      #e04848;
+    --orange:   #e87030;
+    --cream:    #e8dfc8;
+    --mist:     #6a5f80;
+    --mono:     'Space Mono', monospace;
+    --head:     'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: var(--mono);
+    font-size: 11px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(160,96,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160,96,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,8,13,.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-family: var(--head);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .logo span { color: var(--mist); font-weight: 400; font-size: 11px; letter-spacing: 1px; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .hbtn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--mist);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .hbtn:hover { border-color: var(--gold); color: var(--gold); }
+  .hbtn.primary { border-color: var(--gold); color: var(--gold); }
+  .hbtn.primary:hover { background: rgba(240,184,64,.1); }
+
+  /* ── STATUS BAR ── */
+  #status-bar {
+    background: rgba(17,14,23,.8);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 24px;
+    font-size: 10px;
+    color: var(--mist);
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+  }
+  .stat-chip { display: flex; align-items: center; gap: 5px; }
+  .stat-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .stat-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .stat-dot.gold  { background: var(--gold);  box-shadow: 0 0 6px var(--gold); }
+  .stat-dot.red   { background: var(--red);   box-shadow: 0 0 6px var(--red); }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    gap: 0;
+    min-height: calc(100vh - 90px);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    min-height: 100%;
+  }
+  .panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+  .panel-title {
+    font-family: var(--head);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-title span { font-size: 12px; }
+
+  /* ── FILE ZONES ── */
+  .zone {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all .2s;
+  }
+  .zone.drag-over {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(240,184,64,.15);
+    background: rgba(240,184,64,.04);
+  }
+  .zone-header {
+    background: rgba(255,255,255,.03);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .zone-ico { font-size: 14px; }
+  .zone-name {
+    font-family: var(--head);
+    font-size: 11px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .zone-path {
+    font-size: 9px;
+    color: var(--mist);
+    font-family: var(--mono);
+  }
+  .zone-port {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  .zone-port.gold   { background: rgba(240,184,64,.15); color: var(--gold); }
+  .zone-port.teal   { background: rgba(40,208,232,.15); color: var(--teal); }
+  .zone-port.purple { background: rgba(160,96,255,.15); color: var(--purple); }
+  .zone-port.green  { background: rgba(56,192,104,.15); color: var(--green); }
+
+  .zone-body {
+    padding: 8px;
+    min-height: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .zone-empty {
+    width: 100%;
+    text-align: center;
+    color: var(--mist);
+    font-size: 10px;
+    padding: 8px 0;
+    opacity: .5;
+  }
+  .zone-desc {
+    padding: 0 12px 8px;
+    font-size: 9px;
+    color: var(--mist);
+    line-height: 1.5;
+  }
+
+  /* ── FILE CARDS ── */
+  .file-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    cursor: grab;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all .15s;
+    position: relative;
+  }
+  .file-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  }
+  .file-card.dragging {
+    opacity: .4;
+    cursor: grabbing;
+  }
+  .file-card.correct-place {
+    border-color: var(--green);
+    background: rgba(56,192,104,.08);
+  }
+  .file-card.wrong-place {
+    border-color: var(--red);
+    background: rgba(224,72,72,.06);
+  }
+  .file-card.needs-move {
+    border-color: var(--gold);
+    background: rgba(240,184,64,.06);
+    animation: pulse-border 2s infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(240,184,64,.3); }
+    50%      { box-shadow: 0 0 0 4px rgba(240,184,64,.1); }
+  }
+
+  .file-ext {
+    font-size: 8px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+  .ext-html { background: rgba(40,208,232,.2); color: var(--teal); }
+  .ext-js   { background: rgba(240,184,64,.2); color: var(--gold); }
+  .ext-py   { background: rgba(56,192,104,.2); color: var(--green); }
+
+  .file-name {
+    font-size: 9px;
+    color: var(--cream);
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-status {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .file-status.ok      { background: var(--green); }
+  .file-status.warn    { background: var(--gold); }
+  .file-status.missing { background: var(--red); }
+
+  /* ── CENTER CANVAS ── */
+  .center-panel {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+  }
+
+  /* ── MAP VIEW ── */
+  #map-canvas {
+    width: 100%;
+    height: 500px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Folder nodes on map */
+  .map-node {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(17,14,23,.9);
+    padding: 10px 14px;
+    min-width: 160px;
+  }
+  .map-node-title {
+    font-family: var(--head);
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .map-node-path {
+    font-size: 8px;
+    color: var(--mist);
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+  .map-file-list { display: flex; flex-direction: column; gap: 3px; }
+  .map-file-row {
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+  }
+  .map-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SVG arrows */
+  #arrow-svg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── CMD PANEL ── */
+  .cmd-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .cmd-header {
+    background: rgba(255,255,255,.03);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--gold);
+    font-family: var(--head);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cmd-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .cmd-line {
+    background: rgba(0,0,0,.3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cmd-line .cmd-text { flex: 1; word-break: break-all; }
+  .cmd-copy {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--mist);
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    flex-shrink: 0;
+  }
+  .cmd-copy:hover { border-color: var(--gold); color: var(--gold); }
+  .cmd-copy.copied { border-color: var(--green); color: var(--green); }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 9px;
+    color: var(--mist);
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot  { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--card);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 20px;
+    border-radius: 6px;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+    box-shadow: 0 0 20px rgba(56,192,104,.2);
+    pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── TABS ── */
+  .view-tabs {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    align-self: flex-start;
+  }
+  .view-tab {
+    background: var(--card);
+    border: none;
+    color: var(--mist);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: 1px;
+  }
+  .view-tab:hover { color: var(--cream); }
+  .view-tab.active { background: rgba(240,184,64,.12); color: var(--gold); }
+
+  .view-pane { display: none; }
+  .view-pane.active { display: block; }
+
+  /* ── DRAG GHOST ── */
+  .drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    background: var(--card);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--gold);
+    opacity: .9;
+    box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🪶 BURNCROW <span>/ FILE MOVER</span></div>
+  <div class="header-actions">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> in correct place</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> needs moving</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> wrong place / missing</div>
+    </div>
+    <button class="hbtn" onclick="scanLive()">↺ SCAN</button>
+    <button class="hbtn primary" onclick="copyAllCmds()">COPY ALL MOVES</button>
+  </div>
+</header>
+
+<div id="status-bar">
+  <div class="stat-chip"><div class="stat-dot gold"></div> <span id="stat-correct">0 files in place</span></div>
+  <div class="stat-chip"><div class="stat-dot gold" id="stat-dot-warn"></div> <span id="stat-warn">0 need moving</span></div>
+  <div class="stat-chip"><div class="stat-dot red" id="stat-dot-miss"></div> <span id="stat-miss">0 missing</span></div>
+  <div style="margin-left:auto;font-size:9px;color:var(--mist)">Drag files between zones • Click a card to see its purpose</div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: SOURCE LOCATIONS -->
+  <div class="panel">
+    <div class="panel-title"><span>📥</span> SOURCE LOCATIONS</div>
+
+    <div class="zone" id="zone-downloads" data-zone="downloads">
+      <div class="zone-header">
+        <div class="zone-ico">📂</div>
+        <div>
+          <div class="zone-name">Windows Downloads</div>
+          <div class="zone-path">/mnt/c/Users/gregc/Downloads/</div>
+        </div>
+      </div>
+      <div class="zone-body" id="zone-downloads-body">
+        <div class="zone-empty">Drop files here or they appear after scan</div>
+      </div>
+    </div>
+
+    <div class="zone" id="zone-oracle-root" data-zone="oracle-root">
+      <div class="zone-header">
+        <div class="zone-ico">🏠</div>
+        <div>
+          <div class="zone-name">Oracle Root</div>
+          <div class="zone-path">~/oracle/</div>
+        </div>
+        <div class="zone-port green">SCRIPTS</div>
+      </div>
+      <div class="zone-body" id="zone-oracle-root-body">
+      </div>
+      <div class="zone-desc">Python server processes live here. Not served publicly.</div>
+    </div>
+
+    <div class="zone" id="zone-nexus" data-zone="nexus">
+      <div class="zone-header">
+        <div class="zone-ico">⚙️</div>
+        <div>
+          <div class="zone-name">Nexus Server</div>
+          <div class="zone-path">~/.nexus/server/</div>
+        </div>
+        <div class="zone-port purple">:7700</div>
+      </div>
+      <div class="zone-body" id="zone-nexus-body">
+      </div>
+      <div class="zone-desc">Nexus FastAPI server. server.py is the main entry point for all :7700 traffic.</div>
+    </div>
+
+  </div>
+
+  <!-- CENTER: MAP / COMMANDS -->
+  <div class="center-panel">
+
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="switchView('map', this)">🗺 MAP VIEW</button>
+      <button class="view-tab" onclick="switchView('cmds', this)">⚡ COMMANDS</button>
+      <button class="view-tab" onclick="switchView('detail', this)">◈ FILE DETAIL</button>
+    </div>
+
+    <!-- MAP VIEW -->
+    <div class="view-pane active" id="view-map">
+      <div id="map-canvas">
+        <svg id="arrow-svg"></svg>
+
+        <!-- Map nodes are rendered by JS -->
+        <div class="map-node" id="node-downloads" style="top:20px;left:20px;border-color:rgba(160,96,255,.3)">
+          <div class="map-node-title" style="color:var(--purple)">📂 Downloads</div>
+          <div class="map-node-path">/mnt/c/Users/gregc/Downloads/</div>
+          <div class="map-file-list" id="map-downloads"></div>
+        </div>
+
+        <div class="map-node" id="node-oracle-root" style="top:20px;left:240px;border-color:rgba(56,192,104,.3)">
+          <div class="map-node-title" style="color:var(--green)">🏠 Oracle Root</div>
+          <div class="map-node-path">~/oracle/</div>
+          <div class="map-file-list" id="map-oracle-root"></div>
+        </div>
+
+        <div class="map-node" id="node-static" style="top:20px;left:460px;border-color:rgba(240,184,64,.4);box-shadow:0 0 20px rgba(240,184,64,.08)">
+          <div class="map-node-title" style="color:var(--gold)">🌐 Static (SERVED)</div>
+          <div class="map-node-path">~/oracle/static/ → :7700/static/</div>
+          <div class="map-file-list" id="map-static"></div>
+        </div>
+
+        <div class="map-node" id="node-nexus" style="top:280px;left:240px;border-color:rgba(160,96,255,.3)">
+          <div class="map-node-title" style="color:var(--purple)">⚙️ Nexus</div>
+          <div class="map-node-path">~/.nexus/server/</div>
+          <div class="map-file-list" id="map-nexus"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COMMANDS VIEW -->
+    <div class="view-pane" id="view-cmds">
+      <div class="cmd-box">
+        <div class="cmd-header">
+          ⚡ GENERATED MOVE COMMANDS
+          <span style="font-size:9px;color:var(--mist);font-weight:400">Based on current file positions</span>
+        </div>
+        <div class="cmd-body" id="cmd-list">
+          <div style="color:var(--mist);font-size:10px;text-align:center;padding:20px">
+            Drag files into the right zones to generate commands
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-box" style="margin-top:12px">
+        <div class="cmd-header">📋 KNOWN REQUIRED MOVES</div>
+        <div class="cmd-body" id="known-moves"></div>
+      </div>
+
+      <div class="cmd-box" style="margin-top:12px">
+        <div class="cmd-header">🔍 SCAN FROM BROWSER</div>
+        <div class="cmd-body">
+          <div style="font-size:10px;color:var(--mist);margin-bottom:8px">Paste in WSL to check live state of all files:</div>
+          <div class="cmd-line">
+            <div class="cmd-text">for f in burncrow_mobile_v4.html burncrow_oracle_mind.html burncrow_smart_browser.html burncrow_ecosystem_map.html burncrow_links_db.js burncrow_vip.html burncrow_sovereign.html burncrow_quantum_minimesh.html burncrow_homeserver.html burncrow_research.html; do STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 3 "http://localhost:7700/static/$f"); [ "$STATUS" = "200" ] && echo "✓ $f" || echo "✗ $f ($STATUS)"; done</div>
+            <button class="cmd-copy" onclick="copyCmd(this, 'for f in burncrow_mobile_v4.html burncrow_oracle_mind.html burncrow_smart_browser.html burncrow_ecosystem_map.html burncrow_links_db.js burncrow_vip.html burncrow_sovereign.html burncrow_quantum_minimesh.html burncrow_homeserver.html burncrow_research.html; do STATUS=$(curl -s -o /dev/null -w \"%{http_code}\" --max-time 3 \"http://localhost:7700/static/$f\"); [ \"$STATUS\" = \"200\" ] && echo \"✓ $f\" || echo \"✗ $f ($STATUS)\"; done')">COPY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="view-pane" id="view-detail">
+      <div id="detail-content" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;">
+        <div style="color:var(--mist);font-size:11px;text-align:center;padding:40px 0">
+          Click any file card to see its full detail
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: DESTINATION -->
+  <div class="panel">
+    <div class="panel-title"><span>📤</span> DESTINATION — STATIC</div>
+
+    <div class="zone" id="zone-static" data-zone="static" style="border-color:rgba(240,184,64,.3)">
+      <div class="zone-header" style="background:rgba(240,184,64,.05)">
+        <div class="zone-ico">🌐</div>
+        <div>
+          <div class="zone-name" style="color:var(--gold)">oracle/static/</div>
+          <div class="zone-path">~/oracle/static/ → :7700/static/</div>
+        </div>
+        <div class="zone-port gold">PUBLIC</div>
+      </div>
+      <div class="zone-body" id="zone-static-body" style="min-height:80px">
+      </div>
+      <div class="zone-desc">All HTML pages and .js files go here. Nexus serves them publicly at /static/ with no auth required.</div>
+    </div>
+
+    <div class="panel-title" style="margin-top:20px"><span>⚙️</span> DESTINATION — SCRIPTS</div>
+
+    <div class="zone" id="zone-scripts" data-zone="scripts">
+      <div class="zone-header">
+        <div class="zone-ico">🐍</div>
+        <div>
+          <div class="zone-name">oracle/ (server processes)</div>
+          <div class="zone-path">~/oracle/</div>
+        </div>
+        <div class="zone-port green">PRIVATE</div>
+      </div>
+      <div class="zone-body" id="zone-scripts-body" style="min-height:60px">
+      </div>
+      <div class="zone-desc">Python services run from here. Not web-accessible. Started via nohup or watchdog.</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- DRAG GHOST -->
+<div class="drag-ghost" id="drag-ghost">📄 file.html</div>
+
+<!-- TOAST -->
+<div id="toast">✓ Copied to clipboard</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════
+// FILE REGISTRY — single source of truth
+// ═══════════════════════════════════════════════
+const FILES = [
+  // HTML pages → must be in oracle/static/
+  { name:'burncrow_mobile_v4.html',          ext:'html', dest:'static',  icon:'📱', color:'gold',
+    purpose:'Main oracle app — 23 tabs covering signals, chart, AI chat, brands, CORS, terminal, settings.',
+    url:'http://192.168.1.18:7700/static/burncrow_mobile_v4.html',
+    size:'~237KB', lines:3744, status:'confirmed-in-static' },
+  { name:'burncrow_oracle_mind.html',         ext:'html', dest:'static',  icon:'🧠', color:'purple',
+    purpose:'Self-diagnostic system — SCAN, SETTINGS, DEPLOY, VERIFY tabs. Oracle looks at itself.',
+    url:'http://192.168.1.18:7700/static/burncrow_oracle_mind.html',
+    size:'~103KB', lines:1817, status:'confirmed-in-static' },
+  { name:'burncrow_smart_browser.html',       ext:'html', dest:'static',  icon:'🌐', color:'teal',
+    purpose:'Cockpit — entire stack in one sidebar browser. All 7 pages + ecosystem links + live dashboard.',
+    url:'http://192.168.1.18:7700/static/burncrow_smart_browser.html',
+    size:'~36KB', lines:639, status:'confirmed-in-static' },
+  { name:'burncrow_ecosystem_map.html',       ext:'html', dest:'static',  icon:'🗺️', color:'gold',
+    purpose:"Oracle's complete self-portrait. Every page, service, port, and partner mapped and searchable.",
+    url:'http://192.168.1.18:7700/static/burncrow_ecosystem_map.html',
+    size:'~27KB', lines:506, status:'confirmed-in-static' },
+  { name:'burncrow_research.html',            ext:'html', dest:'static',  icon:'📰', color:'teal',
+    purpose:'Research hub — SMC concept library, macro intel, ecosystem research, AI deep research.',
+    url:'http://192.168.1.18:7700/static/burncrow_research.html',
+    size:'~43KB', lines:669, status:'confirmed-in-static' },
+  { name:'burncrow_vip.html',                 ext:'html', dest:'static',  icon:'🔥', color:'orange',
+    purpose:"VIP launch list — ember particle landing page. The revolution's front door.",
+    url:'http://192.168.1.18:7700/static/burncrow_vip.html',
+    size:'~17KB', lines:475, status:'confirmed-in-static' },
+  { name:'burncrow_sovereign.html',           ext:'html', dest:'static',  icon:'🛡️', color:'gold',
+    purpose:'Household sovereignty dashboard — machine fingerprint, LAN-only boundary, drag-drop deploy zone.',
+    url:'http://192.168.1.18:7700/static/burncrow_sovereign.html',
+    size:'~41KB', lines:939, status:'confirmed-in-static' },
+  { name:'burncrow_quantum_minimesh.html',    ext:'html', dest:'static',  icon:'⚛️', color:'teal',
+    purpose:'Distributed compute mesh manager — canvas topology map, CPU/RAM gauges, task allocation.',
+    url:'http://192.168.1.18:7700/static/burncrow_quantum_minimesh.html',
+    size:'~30KB', lines:632, status:'confirmed-in-static' },
+  { name:'burncrow_homeserver.html',          ext:'html', dest:'static',  icon:'🏠', color:'green',
+    purpose:'Home server setup guide — 4 hardware tiers, full software stack, port map, setup checklist.',
+    url:'http://192.168.1.18:7700/static/burncrow_homeserver.html',
+    size:'~34KB', lines:517, status:'confirmed-in-static' },
+  { name:'burncrow_visual_file_mover.html',   ext:'html', dest:'static',  icon:'📁', color:'purple',
+    purpose:'THIS FILE — Visual file organizer with drag-and-drop. Maps all files to their correct locations.',
+    url:'http://192.168.1.18:7700/static/burncrow_visual_file_mover.html',
+    size:'~new', lines:null, status:'needs-deploy' },
+
+  // JS → must be in oracle/static/
+  { name:'burncrow_links_db.js',              ext:'js',   dest:'static',  icon:'🔗', color:'gold',
+    purpose:'Central links database. Loaded by all pages. Exposes BC global with navigate(), explain(), ping(), status().',
+    url:'http://192.168.1.18:7700/static/burncrow_links_db.js',
+    size:'~30KB', lines:573, status:'needs-deploy' },  // ← KNOWN MISSING
+
+  // Python → stay in ~/oracle/
+  { name:'burncrow_anthropic_proxy.py',       ext:'py',   dest:'scripts', icon:'🤖', color:'teal',
+    purpose:'Dedicated Anthropic API proxy on :7739. Stores key in ~/oracle/.anthropic_key. Routes Claude API calls.',
+    url:'http://192.168.1.18:7739/health',
+    size:'~9KB', lines:259, status:'in-oracle-root-confirmed' },
+  { name:'burncrow_watchdog.py',              ext:'py',   dest:'scripts', icon:'🐕', color:'green',
+    purpose:'Auto-restart watchdog. Monitors all oracle services every 30s. Detects failures, resurrects processes, logs events.',
+    url:null,
+    size:'~31KB', lines:763, status:'in-oracle-root-confirmed' },
+];
+
+// Zone → where files currently live (based on known state)
+const FILE_LOCATIONS = {
+  'burncrow_mobile_v4.html':         'static',
+  'burncrow_oracle_mind.html':       'static',
+  'burncrow_smart_browser.html':     'static',
+  'burncrow_ecosystem_map.html':     'static',
+  'burncrow_research.html':          'static',
+  'burncrow_vip.html':               'static',
+  'burncrow_sovereign.html':         'static',
+  'burncrow_quantum_minimesh.html':  'static',
+  'burncrow_homeserver.html':        'static',
+  'burncrow_visual_file_mover.html': 'oracle-root',   // just saved here
+  'burncrow_links_db.js':            'oracle-root',   // known missing from static
+  'burncrow_anthropic_proxy.py':     'scripts',
+  'burncrow_watchdog.py':            'scripts',
+};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let currentLocations = {...FILE_LOCATIONS};
+let dragFile = null;
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function getFileObj(name) {
+  return FILES.find(f => f.name === name);
+}
+
+function extClass(ext) {
+  return { html:'ext-html', js:'ext-js', py:'ext-py' }[ext] || 'ext-html';
+}
+
+function fileStatusDot(name) {
+  const loc = currentLocations[name];
+  const dest = getFileObj(name)?.dest;
+  if (!loc) return 'missing';
+  if (loc === dest || (dest === 'scripts' && loc === 'scripts')) return 'ok';
+  return 'warn';
+}
+
+function buildCard(name, zone) {
+  const f = getFileObj(name);
+  if (!f) return null;
+
+  const loc  = currentLocations[name];
+  const correct = loc === f.dest || (f.dest==='scripts' && loc==='scripts');
+  const cls  = correct ? 'correct-place' : (loc === zone ? 'needs-move' : '');
+
+  const card = document.createElement('div');
+  card.className = `file-card ${cls}`;
+  card.dataset.file = name;
+  card.title = f.purpose;
+  card.draggable = true;
+
+  card.innerHTML = `
+    <div class="file-status ${correct ? 'ok' : 'warn'}"></div>
+    <div class="file-ext ${extClass(f.ext)}">.${f.ext}</div>
+    <div class="file-name">${f.name.replace('burncrow_','bc_')}</div>
+  `;
+
+  card.addEventListener('dragstart', onDragStart);
+  card.addEventListener('dragend', onDragEnd);
+  card.addEventListener('click', () => showDetail(name));
+
+  return card;
+}
+
+function renderZone(zoneId, files) {
+  const body = document.getElementById(`zone-${zoneId}-body`);
+  if (!body) return;
+  body.innerHTML = '';
+  const here = Object.entries(currentLocations)
+    .filter(([n, loc]) => loc === zoneId)
+    .map(([n]) => n);
+  if (!here.length) {
+    body.innerHTML = '<div class="zone-empty">— empty —</div>';
+    return;
+  }
+  here.forEach(name => {
+    const card = buildCard(name, zoneId);
+    if (card) body.appendChild(card);
+  });
+}
+
+function renderAll() {
+  ['downloads', 'oracle-root', 'nexus', 'static', 'scripts'].forEach(z => renderZone(z));
+  updateMapNodes();
+  updateStats();
+  generateCommands();
+}
+
+// ═══════════════════════════════════════════════
+// MAP NODES
+// ═══════════════════════════════════════════════
+function updateMapNodes() {
+  const nodes = {
+    'map-downloads':   ['downloads'],
+    'map-oracle-root': ['oracle-root'],
+    'map-static':      ['static'],
+    'map-nexus':       ['nexus'],
+  };
+  const zoneMap = {
+    'downloads': 'downloads',
+    'oracle-root': 'oracle-root',
+    'static': 'static',
+    'nexus': 'nexus',
+    'scripts': 'oracle-root',
+  };
+
+  Object.entries(nodes).forEach(([elId, zones]) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '';
+    const files = Object.entries(currentLocations)
+      .filter(([n, loc]) => zones.includes(loc))
+      .map(([n]) => n);
+    files.forEach(name => {
+      const f = getFileObj(name);
+      if (!f) return;
+      const correct = currentLocations[name] === f.dest || (f.dest==='scripts' && ['scripts','oracle-root'].includes(currentLocations[name]));
+      const row = document.createElement('div');
+      row.className = 'map-file-row';
+      row.innerHTML = `<div class="map-dot" style="background:${correct ? 'var(--green)' : 'var(--gold)'}"></div>
+        <div style="font-size:9px;color:${correct?'var(--cream)':'var(--gold)'}">${f.icon} ${name.replace('burncrow_','').replace('.html','').replace('.js','').replace('.py','')}</div>`;
+      el.appendChild(row);
+    });
+    if (!files.length) {
+      el.innerHTML = '<div style="font-size:9px;color:var(--mist);padding:2px 0">— empty —</div>';
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════
+function updateStats() {
+  let correct=0, warn=0, miss=0;
+  FILES.forEach(f => {
+    const loc = currentLocations[f.name];
+    if (!loc) miss++;
+    else if (loc === f.dest || (f.dest==='scripts' && loc==='scripts')) correct++;
+    else warn++;
+  });
+  document.getElementById('stat-correct').textContent = `${correct} files in place`;
+  document.getElementById('stat-warn').textContent    = `${warn} need moving`;
+  document.getElementById('stat-miss').textContent    = `${miss} missing`;
+}
+
+// ═══════════════════════════════════════════════
+// COMMANDS
+// ═══════════════════════════════════════════════
+function generateCommands() {
+  const list = document.getElementById('cmd-list');
+  const known = document.getElementById('known-moves');
+  list.innerHTML = '';
+  known.innerHTML = '';
+
+  const moves = [];
+  FILES.forEach(f => {
+    const loc = currentLocations[f.name];
+    if (!loc || loc === f.dest || (f.dest==='scripts' && loc==='scripts')) return;
+
+    let cmd = '';
+    if (f.dest === 'static') {
+      if (loc === 'downloads') cmd = `cp /mnt/c/Users/gregc/Downloads/${f.name} ~/oracle/static/`;
+      else if (loc === 'oracle-root') cmd = `cp ~/oracle/${f.name} ~/oracle/static/`;
+    } else if (f.dest === 'scripts') {
+      if (loc === 'downloads') cmd = `cp /mnt/c/Users/gregc/Downloads/${f.name} ~/oracle/`;
+      else if (loc === 'static') cmd = `cp ~/oracle/static/${f.name} ~/oracle/`;
+    }
+    if (cmd) moves.push({ name: f.name, cmd, icon: f.icon });
+  });
+
+  if (!moves.length) {
+    list.innerHTML = '<div style="color:var(--green);font-size:10px;text-align:center;padding:16px">✓ All files in correct locations</div>';
+  } else {
+    moves.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'cmd-line';
+      row.innerHTML = `<div class="cmd-text">${m.icon} ${m.cmd}</div>
+        <button class="cmd-copy" onclick="copyCmd(this, '${m.cmd.replace(/'/g,"\\'")}')">COPY</button>`;
+      list.appendChild(row);
+    });
+  }
+
+  // Always show the known critical moves
+  const critical = [
+    { label:'Deploy links_db.js to static', cmd:'cp ~/oracle/burncrow_links_db.js ~/oracle/static/' },
+    { label:'Deploy visual file mover to static', cmd:'cp ~/oracle/burncrow_visual_file_mover.html ~/oracle/static/' },
+    { label:'Deploy ALL html from oracle root to static', cmd:'cp ~/oracle/burncrow_*.html ~/oracle/static/ && cp ~/oracle/burncrow_*.js ~/oracle/static/ && echo "✓ all deployed"' },
+    { label:'Pull Ollama llama3 model', cmd:'ollama pull llama3' },
+    { label:'Start Anthropic proxy', cmd:'nohup python3 ~/oracle/burncrow_anthropic_proxy.py >> ~/oracle/logs/anthropic_proxy.log 2>&1 &' },
+    { label:'Verify all static files live', cmd:'for f in burncrow_mobile_v4.html burncrow_oracle_mind.html burncrow_links_db.js burncrow_visual_file_mover.html; do echo "$(curl -s -o /dev/null -w \'%{http_code}\' http://localhost:7700/static/$f) $f"; done' },
+  ];
+
+  critical.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'cmd-line';
+    row.innerHTML = `<div class="cmd-text" style="color:var(--mist)"># ${c.label}<br><span style="color:var(--teal)">${c.cmd}</span></div>
+      <button class="cmd-copy" onclick="copyCmd(this, \`${c.cmd.replace(/`/g,'\\`')}\`)">COPY</button>`;
+    known.appendChild(row);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// DRAG AND DROP
+// ═══════════════════════════════════════════════
+function onDragStart(e) {
+  dragFile = e.currentTarget.dataset.file;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+
+  const ghost = document.getElementById('drag-ghost');
+  const f = getFileObj(dragFile);
+  ghost.textContent = `${f?.icon || '📄'} ${dragFile.replace('burncrow_','')}`;
+  ghost.style.display = 'block';
+  e.dataTransfer.setDragImage(ghost, 0, 0);
+}
+
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.getElementById('drag-ghost').style.display = 'none';
+  dragFile = null;
+  document.querySelectorAll('.zone').forEach(z => z.classList.remove('drag-over'));
+}
+
+// Setup drop zones
+document.querySelectorAll('.zone').forEach(zone => {
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (!dragFile) return;
+
+    const destZone = zone.dataset.zone;
+    const prev = currentLocations[dragFile];
+    currentLocations[dragFile] = destZone;
+
+    renderAll();
+
+    const f = getFileObj(dragFile);
+    const correct = destZone === f?.dest || (f?.dest === 'scripts' && destZone === 'scripts');
+    showToast(correct ? `✓ ${dragFile.replace('burncrow_','')} — in the right place!` : `↑ ${dragFile.replace('burncrow_','')} — moved to ${destZone}`);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// DETAIL VIEW
+// ═══════════════════════════════════════════════
+function showDetail(name) {
+  const f = getFileObj(name);
+  if (!f) return;
+
+  switchView('detail', document.querySelector('.view-tab:nth-child(3)'));
+
+  const loc   = currentLocations[name];
+  const correct = loc === f.dest || (f.dest==='scripts' && loc==='scripts');
+  const destPath = f.dest === 'static' ? '~/oracle/static/' : '~/oracle/';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="font-size:28px">${f.icon}</div>
+      <div>
+        <div style="font-family:var(--head);font-size:16px;font-weight:800;color:var(--${f.color})">${f.name}</div>
+        <div style="font-size:10px;color:var(--mist);margin-top:2px">${f.size} · ${f.lines ? f.lines + ' lines' : 'new file'}</div>
+      </div>
+      <div style="margin-left:auto;font-size:11px;padding:4px 10px;border-radius:4px;background:rgba(${correct?'56,192,104':'240,184,64'},.15);color:var(--${correct?'green':'gold'});font-weight:700;border:1px solid var(--${correct?'green':'gold'})">${correct ? '✓ IN PLACE' : '⚠ NEEDS MOVE'}</div>
+    </div>
+
+    <div style="font-size:11px;color:var(--cream);line-height:1.7;margin-bottom:16px;padding:12px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid var(--border)">
+      ${f.purpose}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:10px">
+        <div style="font-size:9px;color:var(--mist);margin-bottom:4px;letter-spacing:1px">CURRENT LOCATION</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--cream)">${loc || '— unknown'}</div>
+      </div>
+      <div style="background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:10px">
+        <div style="font-size:9px;color:var(--mist);margin-bottom:4px;letter-spacing:1px">CORRECT LOCATION</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--${correct?'green':'gold'})">${destPath}</div>
+      </div>
+    </div>
+
+    ${f.url ? `
+    <div style="margin-bottom:12px">
+      <div style="font-size:9px;color:var(--mist);margin-bottom:4px;letter-spacing:1px">SERVED AT</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--teal);word-break:break-all">${f.url}</div>
+    </div>` : ''}
+
+    ${!correct ? `
+    <div class="cmd-line" style="margin-top:8px">
+      <div class="cmd-text">${
+        f.dest==='static' && loc==='oracle-root' ? `cp ~/oracle/${f.name} ~/oracle/static/` :
+        f.dest==='static' && loc==='downloads'   ? `cp /mnt/c/Users/gregc/Downloads/${f.name} ~/oracle/static/` :
+        f.dest==='scripts' && loc==='static'      ? `cp ~/oracle/static/${f.name} ~/oracle/` :
+        `mv ~/*/${f.name} ${destPath}${f.name}`
+      }</div>
+      <button class="cmd-copy" onclick="copyCmd(this, '${
+        f.dest==='static' && loc==='oracle-root' ? `cp ~/oracle/${f.name} ~/oracle/static/` :
+        f.dest==='static' && loc==='downloads'   ? `cp /mnt/c/Users/gregc/Downloads/${f.name} ~/oracle/static/` :
+        `cp ~/oracle/static/${f.name} ~/oracle/`
+      }')">COPY FIX</button>
+    </div>` : ''}
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// SCAN (check live status via fetch)
+// ═══════════════════════════════════════════════
+async function scanLive() {
+  const _h = window.location.hostname || '192.168.1.18';
+  const base = `http://${_h}:7700/static`;
+
+  // Probe each HTML/JS file
+  await Promise.all(FILES.filter(f => f.dest === 'static').map(async f => {
+    try {
+      const r = await fetch(`${base}/${f.name}`, { method: 'HEAD', signal: AbortSignal.timeout(3000), cache: 'no-store' });
+      if (r.ok) {
+        currentLocations[f.name] = 'static';
+        showToast(`✓ ${f.name.replace('burncrow_','')} confirmed live`);
+      }
+    } catch(e) {
+      // Can't confirm — keep current state
+    }
+  }));
+
+  renderAll();
+  showToast('↺ Scan complete');
+}
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function copyCmd(btn, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    btn.textContent = '✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1500);
+  }).catch(() => prompt('Copy this command:', cmd));
+}
+
+function copyAllCmds() {
+  const moves = FILES
+    .filter(f => {
+      const loc = currentLocations[f.name];
+      return loc && loc !== f.dest && !(f.dest==='scripts' && loc==='scripts');
+    })
+    .map(f => {
+      const loc = currentLocations[f.name];
+      if (f.dest === 'static' && loc === 'oracle-root') return `cp ~/oracle/${f.name} ~/oracle/static/`;
+      if (f.dest === 'static' && loc === 'downloads') return `cp /mnt/c/Users/gregc/Downloads/${f.name} ~/oracle/static/`;
+      return `# move ${f.name} to ${f.dest}`;
+    });
+  if (!moves.length) { showToast('✓ Nothing to move!'); return; }
+  navigator.clipboard.writeText(moves.join('\n')).then(() => showToast(`✓ ${moves.length} commands copied`));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function switchView(name, btn) {
+  document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`view-${name}`)?.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderAll();
+
+// Auto-scan on load
+setTimeout(scanLive, 800);
+</script>
+</body>
+</html>

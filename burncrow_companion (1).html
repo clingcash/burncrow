@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BURNCROW · OPPORTUNITY THREADS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --void:#020204; --ash:#0b0b0e; --coal:#101014; --iron:#16161c;
+  --feather:#2a2a38; --bone:#55556a; --silver:#8888a8; --chalk:#eeeef5;
+  --flame:#ff4400; --ember:#ff8800; --gold:#c8a84b;
+  --ice:#4488cc; --witch:#9944cc;
+  --pine:#2d6e45; --pine-b:#44bb77;
+  --blood:#6e2020; --blood-b:#cc3333;
+  --amber:#8a6020; --amber-b:#ccaa33;
+  --teal:#1a6e6e; --teal-b:#33cccc;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--void);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:12px}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);pointer-events:none;z-index:999}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-rows:auto 1fr auto;height:100vh;position:relative;z-index:1}
+
+/* ── HEADER ── */
+header{background:var(--ash);border-bottom:2px solid var(--flame);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hlogo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.2em;color:var(--flame)}
+.hopp{font-size:10px;letter-spacing:.1em;color:var(--amber-b);padding:2px 10px;border:1px solid var(--amber-b)}
+.hright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--feather);font-size:9px;letter-spacing:.08em;color:var(--bone)}
+.badge .dot{width:5px;height:5px;border-radius:50%}
+.badge.live{border-color:var(--pine-b);color:var(--pine-b)}.badge.live .dot{background:var(--pine-b);animation:pulse 1.5s ease-in-out infinite}
+.badge.idle{border-color:var(--bone);color:var(--bone)}.badge.idle .dot{background:var(--bone)}
+.badge.warn{border-color:var(--amber-b);color:var(--amber-b)}.badge.warn .dot{background:var(--amber-b)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── FOUR COLUMN MAIN (threads | videos | chat | sop) ── */
+.main{display:grid;grid-template-columns:190px 260px 1fr 300px;gap:1px;background:var(--feather);overflow:hidden}
+.col{background:var(--ash);display:flex;flex-direction:column;overflow:hidden}
+
+/* ── THREAD SIDEBAR ── */
+.thread-list{overflow-y:auto;flex:1;padding:4px}
+.thread-item{padding:8px 10px;margin:2px 0;cursor:pointer;border:1px solid transparent;border-radius:2px;transition:all .15s}
+.thread-item:hover{background:var(--coal);border-color:var(--feather)}
+.thread-item.active{background:var(--iron);border-color:var(--gold)}
+.thread-item.active .t-name{color:var(--gold)}
+.t-name{font-size:10px;letter-spacing:.05em;color:var(--chalk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.t-meta{font-size:8px;color:var(--bone);display:flex;gap:6px;flex-wrap:wrap}
+.t-badge{padding:1px 4px;border:1px solid var(--feather);font-size:7px;letter-spacing:.05em}
+.t-badge.alive{border-color:var(--pine-b);color:var(--pine-b)}
+.t-badge.new{border-color:var(--amber-b);color:var(--amber-b)}
+.thread-new-btn{margin:6px;padding:7px;background:var(--coal);border:1px dashed var(--feather);color:var(--bone);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;cursor:pointer;width:calc(100% - 12px);transition:all .15s;text-align:center}
+.thread-new-btn:hover{border-color:var(--gold);color:var(--gold)}
+.t-action{background:none;border:1px solid var(--feather);color:var(--bone);cursor:pointer;font-size:8px;padding:1px 5px;font-family:'JetBrains Mono',monospace}
+.t-action:hover{border-color:var(--flame);color:var(--flame)}
+
+/* ── PANEL HEADERS ── */
+.ph{padding:7px 12px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.ph-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;color:var(--bone)}
+.ph-tag{font-size:8px;letter-spacing:.1em;padding:1px 5px;border:1px solid var(--feather);color:var(--bone)}
+.ph-tag.live{border-color:var(--pine-b);color:var(--pine-b)}
+.ph-tag.gold{border-color:var(--gold);color:var(--gold)}
+.ph-tag.amber{border-color:var(--amber-b);color:var(--amber-b)}
+
+/* ── LEFT COL: VIDEO QUEUE + JOURNEY MAP ── */
+.video-input{padding:10px;border-bottom:1px solid var(--iron);flex-shrink:0}
+.vi-label{font-size:8px;letter-spacing:.1em;color:var(--bone);margin-bottom:5px}
+.vi-row{display:flex;gap:6px}
+.vi-input{flex:1;background:var(--iron);border:1px solid var(--feather);color:var(--chalk);padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:10px;outline:none}
+.vi-input:focus{border-color:var(--amber-b)}
+.vi-btn{background:var(--amber-b);border:none;color:var(--void);padding:6px 10px;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;cursor:pointer;white-space:nowrap}
+.vi-btn:hover{background:var(--gold)}
+
+.video-list{overflow-y:auto;flex:1}
+.vid-item{padding:8px 10px;border-bottom:1px solid var(--iron);cursor:pointer;transition:background .15s;position:relative}
+.vid-item:hover{background:var(--iron)}
+.vid-item.active-vid{background:rgba(255,68,0,.08);border-left:3px solid var(--flame)}
+.vid-item.done{opacity:.6}
+.vid-item.processing{background:rgba(200,168,75,.06)}
+.vi-num{font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--bone);margin-bottom:2px}
+.vi-title{font-size:10px;color:var(--chalk);line-height:1.3;margin-bottom:3px}
+.vi-meta{font-size:8px;color:var(--bone);display:flex;gap:8px}
+.vi-status{font-size:8px;padding:1px 5px;border:1px solid}
+.vi-status.queued{border-color:var(--feather);color:var(--bone)}
+.vi-status.processing{border-color:var(--amber-b);color:var(--amber-b)}
+.vi-status.done{border-color:var(--pine-b);color:var(--pine-b)}
+.vi-status.active{border-color:var(--flame);color:var(--flame)}
+.vi-progress{position:absolute;bottom:0;left:0;height:2px;background:var(--flame);transition:width .5s}
+
+/* journey map */
+.journey-section{flex-shrink:0;border-top:1px solid var(--iron)}
+.journey-list{padding:8px;overflow-y:auto;max-height:180px}
+.jstep{display:flex;gap:6px;padding:4px 6px;font-size:9px;border-bottom:1px solid var(--iron);align-items:flex-start}
+.jstep:last-child{border-bottom:none}
+.jstep-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:2px;border:1px solid}
+.jstep-dot.pending{background:var(--iron);border-color:var(--bone)}
+.jstep-dot.active{background:var(--ember);border-color:var(--flame);animation:pulse 1s ease-in-out infinite}
+.jstep-dot.done{background:var(--pine);border-color:var(--pine-b)}
+.jstep-text{color:var(--silver);line-height:1.4;flex:1}
+.jstep-text.active{color:var(--chalk)}
+.jstep-num{color:var(--flame);font-family:'Bebas Neue',sans-serif;font-size:11px;flex-shrink:0}
+
+/* ── CENTER COL: COMPANION CHAT ── */
+.companion-banner{padding:10px 14px;background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.2);border-left:3px solid var(--gold);margin:8px;font-size:10px;line-height:1.6;flex-shrink:0}
+.companion-banner .cb-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--gold);margin-bottom:4px}
+
+.chat-msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px}
+
+/* message types */
+.msg{padding:8px 10px;font-size:10px;line-height:1.6;position:relative;max-width:96%}
+.msg.companion{background:rgba(255,68,0,.07);border:1px solid rgba(255,68,0,.18);border-left:3px solid var(--flame);align-self:flex-start}
+.msg.you{background:rgba(68,136,204,.07);border:1px solid rgba(68,136,204,.2);border-left:3px solid var(--ice);align-self:flex-end}
+.msg.system{background:rgba(85,85,106,.08);border:1px solid var(--feather);align-self:flex-start;color:var(--bone)}
+.msg.video{background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.2);border-left:3px solid var(--gold);align-self:flex-start}
+.msg.insight{background:rgba(44,110,69,.08);border:1px solid rgba(68,187,119,.2);border-left:3px solid var(--pine-b);align-self:flex-start}
+.msg.zoom{background:rgba(26,110,110,.08);border:1px solid rgba(51,204,204,.2);border-left:3px solid var(--teal-b);align-self:flex-start}
+.msg-who{font-size:8px;letter-spacing:.1em;margin-bottom:3px;opacity:.7}
+.msg-ts{font-size:8px;color:var(--bone);margin-top:4px;text-align:right}
+.msg-body{color:var(--chalk)}
+.msg-body pre,.msg-body code{background:var(--iron);border:1px solid var(--feather);padding:4px 8px;font-family:'JetBrains Mono',monospace;font-size:9px;white-space:pre-wrap;display:block;margin-top:4px;color:var(--amber-b)}
+
+/* typing indicator */
+.typing{display:flex;align-items:center;gap:4px;padding:6px 10px}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--flame);animation:bounce .8s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* input row */
+.input-area{flex-shrink:0;border-top:1px solid var(--feather)}
+.comm-row{display:flex;gap:0;border-bottom:1px solid var(--feather);background:var(--coal);padding:4px 8px;gap:6px;flex-wrap:wrap}
+.ct{padding:3px 9px;font-size:9px;border:1px solid var(--feather);color:var(--bone);cursor:pointer;user-select:none;transition:all .15s;letter-spacing:.06em}
+.ct.on{border-color:var(--teal-b);color:var(--teal-b);background:rgba(26,110,110,.1)}
+.ct:hover{border-color:var(--silver)}
+
+.chat-row{display:flex;gap:0}
+.chat-in{flex:1;background:var(--iron);border:none;border-right:1px solid var(--feather);color:var(--chalk);padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;resize:none;min-height:42px;max-height:100px}
+.chat-in::placeholder{color:var(--bone)}
+.send-btn{background:var(--flame);border:none;color:white;padding:10px 16px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.12em;transition:background .15s;align-self:stretch}
+.send-btn:hover{background:var(--ember)}
+.send-btn:disabled{background:var(--iron);color:var(--bone);cursor:not-allowed}
+
+/* voice bar */
+.voice-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--coal);border-bottom:1px solid var(--iron)}
+.mic-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--feather);background:transparent;color:var(--bone);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mic-btn.on{border-color:var(--blood-b);color:var(--blood-b);animation:pulse-ring 1s ease-in-out infinite}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(204,51,51,.4)}50%{box-shadow:0 0 0 6px rgba(204,51,51,0)}}
+.voice-bar-level{flex:1;height:3px;background:var(--iron)}
+.voice-bar-fill{height:100%;background:var(--pine-b);width:0%;transition:width .1s}
+.voice-label{font-size:9px;color:var(--bone);letter-spacing:.06em}
+.zoom-btn{padding:3px 10px;font-size:9px;border:1px solid var(--teal-b);color:var(--teal-b);background:transparent;cursor:pointer;font-family:'JetBrains Mono',monospace;letter-spacing:.06em;transition:all .15s}
+.zoom-btn:hover{background:rgba(26,110,110,.2)}
+.zoom-btn.active{background:rgba(26,110,110,.3)}
+
+/* ── RIGHT COL: LIVING SOP + MEMORY ── */
+.sop-progress{padding:8px 10px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;gap:10px;font-size:9px;color:var(--bone);flex-shrink:0}
+.sop-progress span{color:var(--chalk)}
+
+.sop-feed{flex:1;overflow-y:auto;padding:6px}
+.sop-entry{margin-bottom:8px;border:1px solid var(--feather);overflow:hidden}
+.sop-entry-hdr{padding:5px 8px;background:var(--coal);font-size:9px;color:var(--bone);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--iron)}
+.sop-entry-title{color:var(--amber-b);font-weight:600}
+.sop-steps{padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+.sop-step{display:flex;gap:6px;font-size:9px;padding:3px 0;border-bottom:1px solid var(--iron);align-items:flex-start}
+.sop-step:last-child{border-bottom:none}
+.sop-step-n{font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--flame);flex-shrink:0;width:16px}
+.sop-step-t{color:var(--chalk);line-height:1.4;flex:1}
+.sop-tag{font-size:7px;padding:1px 4px;border:1px solid;flex-shrink:0}
+.sop-tag.step{border-color:var(--ice);color:var(--ice)}
+.sop-tag.warning{border-color:var(--amber-b);color:var(--amber-b)}
+.sop-tag.insight{border-color:var(--pine-b);color:var(--pine-b)}
+.sop-tag.question{border-color:var(--witch);color:var(--witch)}
+
+/* insight cards */
+.insight-card{margin:4px 6px;padding:8px;background:rgba(44,110,69,.07);border:1px solid rgba(68,187,119,.15);border-left:2px solid var(--pine-b);font-size:9px;color:var(--silver);line-height:1.5}
+.insight-card .ic-label{font-size:8px;letter-spacing:.1em;color:var(--pine-b);margin-bottom:3px}
+
+.sop-actions{padding:8px;border-top:1px solid var(--feather);display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.btn{padding:5px 12px;border:1px solid;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;cursor:pointer;background:transparent;transition:all .15s;width:100%}
+.btn-gold{border-color:var(--gold);color:var(--gold)}.btn-gold:hover{background:rgba(200,168,75,.15)}
+.btn-flame{border-color:var(--flame);color:var(--chalk);background:var(--flame)}.btn-flame:hover{background:var(--ember)}
+.btn-ghost{border-color:var(--feather);color:var(--bone)}.btn-ghost:hover{border-color:var(--chalk);color:var(--chalk)}
+.btn-teal{border-color:var(--teal-b);color:var(--teal-b)}.btn-teal:hover{background:rgba(26,110,110,.2)}
+
+/* ── FOOTER ── */
+footer{background:var(--coal);border-top:1px solid var(--feather);padding:5px 16px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--bone)}
+.ft-live{display:flex;align-items:center;gap:5px}
+.ft-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);animation:pulse 2s ease-in-out infinite}
+.ft-phase{color:var(--gold);letter-spacing:.08em}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--iron)}
+::-webkit-scrollbar-thumb{background:var(--feather)}
+
+/* ── OPPORTUNITY SETUP MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--ash);border:1px solid var(--amber-b);width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 0 40px rgba(200,168,75,.15)}
+.modal-hdr{padding:14px 18px;background:var(--coal);border-bottom:1px solid var(--iron);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.2em;color:var(--gold)}
+.modal-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:9px;letter-spacing:.1em;color:var(--bone)}
+.form-input,.form-textarea,.form-select{background:var(--iron);border:1px solid var(--feather);color:var(--chalk);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;width:100%}
+.form-input:focus,.form-textarea:focus{border-color:var(--amber-b)}
+.form-textarea{resize:vertical;line-height:1.5}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--iron);display:flex;justify-content:flex-end;gap:8px}
+/* ── API KEYS PANEL ── */
+#apikeys-panel{position:fixed;top:0;right:0;width:400px;height:100vh;background:var(--ash,#0b0b0e);border-left:2px solid var(--flame,#ff4400);z-index:9000;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;overflow:hidden}
+#apikeys-panel.open{transform:translateX(0)}
+#apikeys-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:8999;opacity:0;pointer-events:none;transition:opacity .25s}
+#apikeys-overlay.open{opacity:1;pointer-events:all}
+.ap-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #2a2a38;flex-shrink:0}
+.ap-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.2em;color:#eeeef5}
+.ap-close{background:none;border:1px solid #2a2a38;color:#55556a;font-family:monospace;font-size:11px;padding:3px 10px;cursor:pointer}
+.ap-close:hover{border-color:#ff4400;color:#ff4400}
+.ap-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ap-section{border:1px solid #2a2a38;border-radius:2px}
+.ap-sec-hdr{background:#16161c;padding:7px 12px;display:flex;align-items:center;gap:8px;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.18em;color:#8888a8}
+.ap-dot{width:6px;height:6px;border-radius:50%;background:#2a2a38}
+.ap-dot.live{background:#44bb77;animation:pulse 1.5s ease-in-out infinite}
+.ap-dot.warn{background:#ccaa33}.ap-dot.dead{background:#cc3333}
+.ap-sec-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#101014}
+.ap-lbl{font-size:9px;letter-spacing:.1em;color:#55556a;margin-bottom:2px}
+.ap-row{display:flex;gap:6px;align-items:center}
+.ap-input{flex:1;background:#1e1e28;border:1px solid #2a2a38;color:#eeeef5;font-family:monospace;font-size:10px;padding:5px 8px;outline:none}
+.ap-input:focus{border-color:#4488cc}.ap-input.saved{border-color:#44bb77}
+.ap-btn{background:none;border:1px solid #2a2a38;color:#55556a;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:.1em;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.ap-btn:hover{border-color:#33cccc;color:#33cccc}
+.ap-status{font-size:9px;min-height:12px;margin-top:2px}
+.ap-status.ok{color:#44bb77}.ap-status.warn{color:#ccaa33}.ap-status.err{color:#cc3333}
+.ap-desc{font-size:9px;color:#2a2a38;letter-spacing:.05em;line-height:1.5;margin-top:4px}
+.ap-model-list{display:flex;flex-direction:column;gap:2px;max-height:100px;overflow-y:auto;margin-top:4px}
+.ap-model-row{display:flex;align-items:center;justify-content:space-between;background:#16161c;padding:3px 8px;font-size:9px;cursor:pointer;border:1px solid transparent}
+.ap-model-row:hover{border-color:#2a2a38}
+.ap-model-row.selected{border-color:#44bb77;color:#44bb77}
+.ap-priority{display:flex;flex-direction:column;gap:3px}
+.ap-prow{display:flex;align-items:center;gap:6px;background:#16161c;padding:4px 8px;font-size:9px}
+.ap-prow .label{flex:1;color:#8888a8}
+.ap-prow .status{color:#cc3333;font-size:8px}
+.ap-prow .status.ready{color:#44bb77}
+.ap-prow button{background:none;border:none;color:#55556a;cursor:pointer;font-size:11px;padding:0 2px}
+
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="hlogo">◈ BURNCROW COMPANION</div>
+  </div>
+  <div class="hopp" id="opp-name">NO OPPORTUNITY LOADED</div>
+  <div style="font-size:9px;color:var(--bone)">PHASE: <span id="phase-label" style="color:var(--amber-b)">SETUP</span></div>
+  <div class="hright">
+    <div class="badge idle" id="b-ollama"><div class="dot"></div>OLLAMA</div>
+    <div class="badge idle" id="b-mic"><div class="dot"></div>MIC</div>
+    <div class="badge idle" id="b-zoom"><div class="dot"></div>ZOOM/MEET</div>
+    <button style="padding:4px 12px;background:transparent;border:1px solid var(--amber-b);color:var(--amber-b);font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;cursor:pointer" onclick="openSetup()">⚙ SETUP</button>
+    <button style="padding:4px 12px;background:transparent;border:1px solid var(--witch);color:var(--witch);font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;cursor:pointer" onclick="toggleApiKeys()">⚙ API KEYS</button>
+    <div style="font-size:9px;color:var(--bone)" id="hdr-time">—</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ THREAD SIDEBAR ══ -->
+  <div class="col" id="thread-col">
+    <div class="ph"><div class="ph-title">OPPORTUNITIES</div><div class="ph-tag gold" id="thread-count">0 THREADS</div></div>
+    <button class="thread-new-btn" onclick="newThread()">+ NEW OPPORTUNITY</button>
+    <div class="thread-list" id="thread-list"></div>
+    <div style="padding:8px;border-top:1px solid var(--iron);display:flex;gap:4px;flex-wrap:wrap">
+      <button class="t-action" onclick="exportThread()">⬇ EXPORT</button>
+      <button class="t-action" onclick="deleteThread()" style="border-color:var(--blood)">✕ DELETE</button>
+      <button class="t-action" onclick="backupAllThreads()">☁ BACKUP</button>
+    </div>
+  </div>
+
+  <!-- ══ LEFT: VIDEO QUEUE + JOURNEY ══ -->
+  <div class="col">
+    <div class="ph"><div class="ph-title">VIDEO QUEUE</div><div class="ph-tag amber" id="vid-count">0 VIDEOS</div></div>
+
+    <div class="video-input">
+      <div class="vi-label">ADD VIDEO LINK — YouTube or direct URL</div>
+      <div class="vi-row">
+        <input class="vi-input" id="vid-url" placeholder="Paste YouTube URL here..." />
+        <button class="vi-btn" onclick="addVideo()">ADD</button>
+      </div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <button style="flex:1;padding:4px;background:var(--iron);border:1px solid var(--feather);color:var(--bone);font-size:9px;cursor:pointer;font-family:'JetBrains Mono',monospace" onclick="processNextVideo()">▶ PROCESS NEXT</button>
+        <button style="flex:1;padding:4px;background:var(--iron);border:1px solid var(--feather);color:var(--bone);font-size:9px;cursor:pointer;font-family:'JetBrains Mono',monospace" onclick="processAllVideos()">▶▶ PROCESS ALL</button>
+      </div>
+    </div>
+
+    <div class="video-list" id="video-list">
+      <div style="padding:12px;color:var(--bone);font-size:10px;line-height:1.6">
+        Add the videos you were sent for this opportunity. The companion will watch each one with you, learn the instructions, and build your step-by-step guide.
+      </div>
+    </div>
+
+    <div class="journey-section">
+      <div class="ph"><div class="ph-title">YOUR JOURNEY MAP</div><div class="ph-tag gold">live</div></div>
+      <div class="journey-list" id="journey-list">
+        <div style="padding:8px;color:var(--bone);font-size:9px">Journey steps appear as you learn.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CENTER: COMPANION CHAT ══ -->
+  <div class="col">
+    <div class="companion-banner" id="companion-banner">
+      <div class="cb-title">◈ YOUR BURNCROW COMPANION</div>
+      <div id="banner-text">I'm here to learn this opportunity with you, step by step. Add the videos you received, and I'll watch them with you. I'll ask you questions as we go so I understand exactly what you're doing — not just the steps, but the context, the why, and the things that aren't obvious from the video alone. When we're done, I'll be able to guide your recruits through the same journey.</div>
+    </div>
+
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div id="typing-indicator" style="display:none" class="typing">
+      <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      <span style="font-size:9px;color:var(--bone);margin-left:4px">companion thinking...</span>
+    </div>
+
+    <div class="input-area">
+      <div class="comm-row">
+        <div class="ct on" id="ct-tts" onclick="toggleComm('tts',this)">🔊 SPEAK</div>
+        <div class="ct on" id="ct-log" onclick="toggleComm('log',this)">📝 LOG ALL</div>
+        <div class="ct" id="ct-zoom" onclick="toggleComm('zoom',this)">📹 ZOOM</div>
+        <div class="ct" id="ct-meet" onclick="toggleComm('meet',this)">🎥 MEET</div>
+        <div class="ct" id="ct-auto" onclick="toggleComm('auto',this)">⚡ AUTO-EXTRACT</div>
+      </div>
+      <div class="voice-row">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Hold to talk">🎤</button>
+        <div class="voice-bar-level"><div class="voice-bar-fill" id="voice-fill"></div></div>
+        <span class="voice-label" id="voice-label">MIC OFF</span>
+        <button class="zoom-btn" id="zoom-join-btn" onclick="openZoomGuide()">JOIN ZOOM/MEET</button>
+      </div>
+      <div class="chat-row">
+        <textarea class="chat-in" id="chat-in" placeholder="Talk to your companion... tell it what you just watched, what you did, what confused you..." rows="2"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMsg()">SEND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT: LIVING SOP + INSIGHTS ══ -->
+  <div class="col">
+    <div class="ph"><div class="ph-title">◈ LIVING SOP</div><div class="ph-tag gold">building now</div></div>
+    <div class="sop-progress">
+      <div>STEPS: <span id="sop-step-count">0</span></div>
+      <div>VIDEOS: <span id="sop-vid-count">0/0</span></div>
+      <div>INSIGHTS: <span id="sop-insight-count">0</span></div>
+    </div>
+
+    <div class="sop-feed" id="sop-feed">
+      <div style="padding:12px;color:var(--bone);font-size:10px;line-height:1.6">
+        Your step-by-step guide builds here in real time as you and the companion learn together.<br><br>Every step you confirm, every insight the oracle extracts, every warning you mention — all locked in here so your recruits can follow the exact same path.
+      </div>
+    </div>
+
+    <div class="sop-actions">
+      <button class="btn btn-gold" onclick="exportFullSOP()">⬇ EXPORT COMPLETE SOP</button>
+      <button class="btn btn-teal" onclick="buildRecruitGuide()">◈ BUILD RECRUIT GUIDE</button>
+      <button class="btn btn-ghost" onclick="saveSessionMemory()">💾 SAVE TO MEMORY</button>
+      <button class="btn btn-flame" onclick="sendToMirrorAgent()">⚡ SEND TO MIRROR AGENT</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-live"><div class="ft-dot"></div><span class="ft-phase" id="ft-phase">WAITING TO BEGIN</span></div>
+  <div>ZERO FABRICATION · ALL STEPS VERIFIED BY YOU · <span id="ft-time">—</span></div>
+</footer>
+
+</div><!-- /shell -->
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay" id="setup-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">◈ OPPORTUNITY SETUP</div>
+      <button style="background:none;border:none;color:var(--bone);font-size:16px;cursor:pointer" onclick="closeSetup()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">OPPORTUNITY NAME (what is this opportunity called?)</label>
+        <input class="form-input" id="s-opp-name" placeholder="e.g. WaterMouths Trading Signals">
+      </div>
+      <div class="form-group">
+        <label class="form-label">YOUR NAME</label>
+        <input class="form-input" id="s-user-name" placeholder="Greg" value="Greg">
+      </div>
+      <div class="form-group">
+        <label class="form-label">WHAT IS THIS OPPORTUNITY? (brief description — companion uses this as context)</label>
+        <textarea class="form-textarea" id="s-opp-desc" rows="3" placeholder="Trading signal service where I follow buy/sell signals and push buttons on my platform. Building a team of recruits who do the same."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">WHAT DO YOU ALREADY KNOW ABOUT IT?</label>
+        <textarea class="form-textarea" id="s-opp-context" rows="2" placeholder="I'm registering today. I was sent videos to follow. I want to build a team and automate the process."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ZOOM / MEET LINK (optional — for community calls)</label>
+        <input class="form-input" id="s-zoom-link" placeholder="https://zoom.us/j/...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">PLATFORM URL (trading signals dashboard, if known)</label>
+        <input class="form-input" id="s-platform-url" placeholder="https://...">
+      </div>
+      <div style="background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.2);padding:10px;font-size:9px;color:var(--silver);line-height:1.6">
+        <div style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.1em;margin-bottom:4px">HOW THIS WORKS</div>
+        Add your videos → companion reads and learns with you → you fill in gaps by talking to it → it builds your complete SOP → your recruits follow the same journey with their own companion instance.<br><br>
+        For Zoom/Meet calls: enable ZOOM channel in the chat, and the companion takes notes during the call while you're in it.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button style="padding:6px 20px;background:var(--gold);border:none;color:var(--void);font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.1em;cursor:pointer" onclick="saveSetup()">◈ START COMPANION</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════
+// THREAD MANAGER — each opportunity is a fully isolated thread
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = 'burncrow_threads_v2';
+const BACKUP_ENDPOINT = '/proxy/7700/api/companion/backup'; // NEXUS file backup
+
+let threads = {};       // { threadId: threadData }
+let activeThreadId = null;
+
+function threadData(name) {
+  return {
+    id: 'thread_' + Date.now(),
+    name: name || 'New Opportunity',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    opp: null,
+    videos: [],
+    sop: [],
+    steps: [],
+    insights: [],
+    history: [],    // isolated chat history per thread
+    phase: 'setup',
+    journeySteps: [],
+  };
+}
+
+function saveThreads() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+  } catch(e) { console.warn('localStorage save failed:', e); }
+}
+
+function loadThreads() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) threads = JSON.parse(raw);
+  } catch(e) { threads = {}; }
+  // Migrate old single-session data if present
+  try {
+    const legacy = localStorage.getItem('burncrow_companion_session');
+    if (legacy && Object.keys(threads).length === 0) {
+      const d = JSON.parse(legacy);
+      if (d.opp) {
+        const t = threadData(d.opp.oppName || 'Imported Session');
+        Object.assign(t, { opp: d.opp, sop: d.sop||[], steps: d.steps||[], insights: d.insights||[], videos: d.videos||[], journeySteps: d.journey||[] });
+        threads[t.id] = t;
+        saveThreads();
+      }
+    }
+  } catch(e) {}
+}
+
+function syncThreadFromS() {
+  if (!activeThreadId || !threads[activeThreadId]) return;
+  const t = threads[activeThreadId];
+  t.opp = S.opp;
+  t.videos = S.videos;
+  t.sop = S.sop;
+  t.steps = S.steps;
+  t.insights = S.insights;
+  t.history = _history.slice(-40);
+  t.phase = S.phase;
+  t.journeySteps = S.journeySteps;
+  t.updatedAt = new Date().toISOString();
+  saveThreads();
+  renderThreadList();
+}
+
+function loadThreadIntoS(threadId) {
+  const t = threads[threadId];
+  if (!t) return;
+  activeThreadId = threadId;
+
+  // Wipe current state
+  S.opp = t.opp;
+  S.videos = t.videos || [];
+  S.sop = t.sop || [];
+  S.steps = t.steps || [];
+  S.insights = t.insights || [];
+  S.phase = t.phase || 'setup';
+  S.journeySteps = t.journeySteps || [];
+  S.currentVideoIndex = -1;
+
+  // Restore isolated chat history
+  _history.length = 0;
+  (t.history || []).forEach(m => _history.push(m));
+
+  // Update UI
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('sop-steps').innerHTML = '';
+  document.getElementById('journey-steps').innerHTML = '';
+
+  if (S.opp) {
+    document.getElementById('opp-name').textContent = S.opp.oppName?.toUpperCase() || 'THREAD';
+    setPhase(S.phase);
+  }
+
+  renderVideoList();
+  renderSOP();
+  renderJourney();
+  updateCounts();
+  renderThreadList();
+
+  // Restore last few messages as context
+  if (t.history && t.history.length > 0) {
+    const recent = t.history.slice(-6);
+    recent.forEach(m => {
+      const cls = m.role === 'user' ? 'user' : 'companion';
+      addMsg(m.role === 'user' ? (S.opp?.userName||'YOU') : '◈ COMPANION', m.content, cls);
+    });
+    addMsg('SYSTEM', `◈ Thread restored — ${t.history.length} messages in memory`, 'system');
+  } else if (!S.opp) {
+    addMsg('SYSTEM', `◈ New thread ready. Click ⚙ SETUP to configure this opportunity.`, 'system');
+  }
+}
+
+function newThread() {
+  const name = prompt('Opportunity name:', 'New Opportunity');
+  if (!name) return;
+  const t = threadData(name);
+  threads[t.id] = t;
+  saveThreads();
+  loadThreadIntoS(t.id);
+  openSetup();
+}
+
+function switchThread(threadId) {
+  if (activeThreadId) syncThreadFromS();
+  loadThreadIntoS(threadId);
+}
+
+function deleteThread() {
+  if (!activeThreadId) return;
+  const t = threads[activeThreadId];
+  if (!confirm(`Delete "${t?.name || 'this thread'}"? This cannot be undone.`)) return;
+  delete threads[activeThreadId];
+  saveThreads();
+  const remaining = Object.keys(threads);
+  if (remaining.length > 0) {
+    loadThreadIntoS(remaining[remaining.length - 1]);
+  } else {
+    activeThreadId = null;
+    document.getElementById('chat-messages').innerHTML = '';
+    addMsg('SYSTEM', '◈ No threads. Click + NEW OPPORTUNITY to begin.', 'system');
+  }
+  renderThreadList();
+}
+
+function exportThread() {
+  if (!activeThreadId) return;
+  const t = threads[activeThreadId];
+  const data = JSON.stringify(t, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(t.name||'thread').replace(/\s+/g,'_')}_${Date.now()}.json`;
+  a.click();
+}
+
+async function backupAllThreads() {
+  // Save to ~/oracle/data/companions/ via NEXUS
+  try {
+    const payload = { threads, savedAt: new Date().toISOString() };
+    const r = await fetch('/proxy/7700/api/companion/backup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (r.ok) {
+      addMsg('SYSTEM', '✓ All threads backed up to ~/oracle/data/companions/', 'system');
+      return;
+    }
+  } catch(_) {}
+  // Fallback: download as file
+  const blob = new Blob([JSON.stringify({ threads, savedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `burncrow_threads_backup_${Date.now()}.json`;
+  a.click();
+  addMsg('SYSTEM', '✓ Threads exported as backup file (NEXUS endpoint not available).', 'system');
+}
+
+function renderThreadList() {
+  const el = document.getElementById('thread-list');
+  const ids = Object.keys(threads);
+  document.getElementById('thread-count').textContent = ids.length + ' THREADS';
+
+  if (!ids.length) {
+    el.innerHTML = '<div style="padding:12px;color:var(--bone);font-size:9px;text-align:center">No opportunities yet.<br>Click + NEW to start.</div>';
+    return;
+  }
+
+  el.innerHTML = ids.map(id => {
+    const t = threads[id];
+    const isActive = id === activeThreadId;
+    const videosDone = (t.videos||[]).filter(v => v.status === 'done').length;
+    const stepCount = (t.steps||[]).length;
+    const age = t.updatedAt ? new Date(t.updatedAt).toLocaleDateString() : '';
+    return `<div class="thread-item ${isActive ? 'active' : ''}" onclick="switchThread('${id}')">
+      <div class="t-name">◈ ${t.name||'Unnamed'}</div>
+      <div class="t-meta">
+        <span>${stepCount} steps</span>
+        <span>${videosDone} videos</span>
+      </div>
+      <div class="t-meta" style="margin-top:2px">
+        <span class="t-badge ${isActive ? 'alive' : ''}">${isActive ? 'ACTIVE' : t.phase?.toUpperCase()||'NEW'}</span>
+        <span style="color:var(--bone);font-size:7px">${age}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const S = {
+  ollamaCorsBlocked: false,
+  installedModels: [],
+  opp: null,          // opportunity config
+  videos: [],         // video queue
+  sop: [],            // living SOP entries
+  steps: [],          // flat step list
+  insights: [],       // key insights
+  chatHistory: [],    // conversation history with companion
+  comms: { tts: true, log: true, zoom: false, meet: false, auto: false },
+  micActive: false,
+  recognition: null,
+  phase: 'setup',     // setup → learning → integrating → replicating
+  currentVideoIndex: -1,
+  journeySteps: [],
+};
+
+const PHASES = {
+  setup:        '◈ SETTING UP',
+  learning:     '▶ LEARNING TOGETHER',
+  integrating:  '◈ INTEGRATING WITH COMMUNITY',
+  replicating:  '⚡ READY TO REPLICATE',
+};
+
+// ═══════════════════════════════════════════════════════
+// SETUP MODAL
+// ═══════════════════════════════════════════════════════
+function openSetup() {
+  document.getElementById('setup-modal').classList.add('open');
+}
+function closeSetup() {
+  document.getElementById('setup-modal').classList.remove('open');
+}
+
+function saveSetup() {
+  const oppName = document.getElementById('s-opp-name').value.trim() || 'New Opportunity';
+  const userName = document.getElementById('s-user-name').value.trim() || 'Greg';
+  const desc = document.getElementById('s-opp-desc').value.trim();
+  const context = document.getElementById('s-opp-context').value.trim();
+  const zoomLink = document.getElementById('s-zoom-link').value.trim();
+  const platformUrl = document.getElementById('s-platform-url').value.trim();
+
+  S.opp = { oppName, userName, desc, context, zoomLink, platformUrl };
+  document.getElementById('opp-name').textContent = oppName.toUpperCase();
+  // Update thread name to match opportunity
+  if (activeThreadId && threads[activeThreadId]) {
+    threads[activeThreadId].name = oppName;
+    renderThreadList();
+  }
+  if (zoomLink) {
+    document.getElementById('zoom-join-btn').onclick = () => window.open(zoomLink, '_blank');
+  }
+
+  closeSetup();
+  setPhase('learning');
+  saveToStorage();
+
+  // Companion greeting
+  const greeting = `◈ ${userName}, I'm your BurnCrow Companion for "${oppName}".\n\nI've loaded your context:\n${desc ? '→ ' + desc : ''}\n${context ? '→ ' + context : ''}\n\nHere's how we'll do this together:\n\n1. Add the videos you were sent — paste each URL in the queue on the left\n2. I'll read each one and pull out every step, but I'll also ask YOU questions because videos miss things\n3. Tell me what's happening as you go — "I just clicked register", "I'm confused about X", "the video said to go to Y"\n4. Everything we discover gets locked into your SOP on the right\n5. When your recruits join, I can walk them through the exact same journey\n\nWe're holding hands through this. You lead — I follow, learn, and remember everything.\n\nStart by adding your first video link, or just tell me what you know so far.`;
+
+  addMsg('◈ COMPANION', greeting, 'companion');
+  if (S.comms.tts) speak(greeting.substring(0, 280));
+
+  // Initial journey step
+  addJourneyStep(`Started: ${oppName}`, 'done');
+  addJourneyStep('Watch setup videos', 'active');
+  addJourneyStep('Register on platform', 'pending');
+  addJourneyStep('Follow first signal', 'pending');
+  addJourneyStep('Bring in first recruit', 'pending');
+}
+
+// ═══════════════════════════════════════════════════════
+// VIDEO QUEUE
+// ═══════════════════════════════════════════════════════
+function addVideo(urlOverride) {
+  const input = document.getElementById('vid-url');
+  const url = urlOverride || input.value.trim();
+  if (!url) return;
+  input.value = '';
+
+  const vid = {
+    id: Date.now(),
+    url,
+    title: extractVideoTitle(url),
+    status: 'queued',
+    instructions: null,
+    steps: [],
+  };
+  S.videos.push(vid);
+  renderVideoList();
+  updateCounts();
+
+  addMsg('SYSTEM', `Video added to queue: ${vid.title || url}`, 'system');
+}
+
+function extractVideoTitle(url) {
+  if (url.includes('youtu')) {
+    const m = url.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+    return m ? `YouTube · ${m[1]}` : 'YouTube video';
+  }
+  try { return new URL(url).hostname + ' video'; } catch(e) { return url.substring(0, 40); }
+}
+
+function renderVideoList() {
+  const el = document.getElementById('video-list');
+  if (!S.videos.length) {
+    el.innerHTML = '<div style="padding:12px;color:var(--bone);font-size:10px">Add video links above.</div>';
+    return;
+  }
+  el.innerHTML = S.videos.map((v, i) => `
+    <div class="vid-item ${v.status === 'done' ? 'done' : ''} ${i === S.currentVideoIndex ? 'active-vid' : ''} ${v.status === 'processing' ? 'processing' : ''}" onclick="selectVideo(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="vi-num">VIDEO ${i+1}</div>
+        <div class="vi-status ${v.status}">${v.status.toUpperCase()}</div>
+      </div>
+      <div class="vi-title">${v.title || 'Loading...'}</div>
+      <div class="vi-meta">
+        <span>${v.steps.length} steps</span>
+        ${v.status === 'done' ? '<span style="color:var(--pine-b)">✓ learned</span>' : ''}
+      </div>
+      ${v.status === 'processing' ? '<div class="vi-progress" style="width:60%"></div>' : ''}
+    </div>`).join('');
+}
+
+function selectVideo(index) {
+  S.currentVideoIndex = index;
+  renderVideoList();
+  const vid = S.videos[index];
+  if (vid.instructions) {
+    addMsg('VIDEO', `Showing instructions for: ${vid.title}\n\n${vid.instructions}`, 'video');
+  }
+}
+
+async function processNextVideo() {
+  const next = S.videos.find(v => v.status === 'queued');
+  if (!next) { addMsg('SYSTEM', 'All videos processed.', 'system'); return; }
+  await processVideo(next);
+}
+
+async function processAllVideos() {
+  for (const vid of S.videos.filter(v => v.status === 'queued')) {
+    await processVideo(vid);
+  }
+}
+
+// ── Transcript via NEXUS proxy → youtube_oracle (8897) ──
+async function fetchTranscriptViaProxy(videoId) {
+  try {
+    const r = await fetch('/proxy/8897/extract', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${videoId}`, focus: S.opp?.desc || '' }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.ok && d.instructions) return { transcript: d.transcript || '', instructions: d.instructions, title: d.meta?.title };
+    }
+  } catch(_) {}
+  return null;
+}
+
+// ── Ollama analysis — 100% local, no API key ──
+async function analyzeWithAI(ytTitle, ytId, transcript) {
+  const oppCtx = `Opportunity: ${S.opp?.oppName || 'unknown'}\nDescription: ${S.opp?.desc || ''}\nContext: ${S.opp?.context || ''}`;
+  const hasTranscript = transcript && transcript.length > 100;
+  const prompt = hasTranscript
+    ? `Analyze this YouTube transcript and extract step-by-step onboarding instructions.\n\nVideo: "${ytTitle}"\n${oppCtx}\n\nTRANSCRIPT:\n${transcript.substring(0, 3500)}\n\nFormat: STEP [N]: <action>\nAdd NOTE: for warnings. End with ASK: one clarifying question.`
+    : `Estimate onboarding steps for this video based on title and context.\n\nVideo: "${ytTitle}"\n${oppCtx}\n\nFormat: STEP [N]: <description> (estimated)\nAdd NOTE: for caveats. End with ASK: one key question.`;
+
+  const host = localStorage.getItem('burncrow_ollama_host') || 'http://localhost:11434';
+  try {
+    const tagsRes = await fetch(host + '/api/tags', { signal: AbortSignal.timeout(5000) });
+    if (!tagsRes.ok) return null;
+    const models = ((await tagsRes.json()).models || []).map(m => m.name);
+    if (!models.length) return null;
+    const model = models.find(m => m.includes('burncrow')) || models.find(m => m.includes('mistral')) || models.find(m => m.includes('llama')) || models[0];
+    addMsg('SYSTEM', `◈ Analyzing with ${model} (local)...`, 'system');
+    const res = await fetch(host + '/api/generate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ model, prompt, stream: false, options: { temperature: 0.3, num_predict: 1000 } }),
+      signal: AbortSignal.timeout(90000)
+    });
+    const rd = await res.json();
+    if (rd?.response) {
+      return (hasTranscript ? `[TRANSCRIPT · ${transcript.length} chars · ${model}]\n\n` : `[ESTIMATED · ${model}]\n\n`) + rd.response;
+    }
+  } catch(e) { addMsg('SYSTEM', `◈ Ollama unavailable: ${e.message}`, 'system'); }
+  return null;
+}
+
+async function processVideo(vid) {
+  vid.status = 'processing';
+  S.currentVideoIndex = S.videos.indexOf(vid);
+  renderVideoList();
+  addMsg('SYSTEM', `◈ Reading transcript: ${vid.title}...`, 'system');
+
+  // ── Extract YouTube video ID ──
+  const ytMatch = vid.url.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  const ytId = ytMatch ? ytMatch[1] : null;
+
+  // ── Try 1: youtube_oracle via NEXUS proxy (real transcript) ──
+  let instructions = null;
+  let transcript = '';
+  if (ytId) {
+    addMsg('SYSTEM', `◈ Fetching transcript via youtube_oracle...`, 'system');
+    const proxied = await fetchTranscriptViaProxy(ytId);
+    if (proxied) {
+      instructions = proxied.instructions;
+      transcript = proxied.transcript || '';
+      if (proxied.title) vid.title = proxied.title;
+      addMsg('SYSTEM', `◈ Transcript captured — analyzing with local AI...`, 'system');
+    }
+  }
+
+  // ── Try 2: Direct localhost:8897 ──
+  if (!instructions && ytId) {
+    try {
+      const r = await fetch('http://127.0.0.1:8897/extract', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ url: vid.url, focus: S.opp?.desc || '', node: 'companion' }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        if (data.ok && data.instructions) {
+          instructions = data.instructions;
+          transcript = data.transcript || '';
+          vid.title = data.meta?.title || vid.title;
+        }
+      }
+    } catch(e) {}
+  }
+
+  // ── Try 3: oEmbed title + Ollama analysis (local, free) ──
+  if (!instructions && ytId) {
+    addMsg('SYSTEM', `◈ youtube_oracle offline — using local Ollama analysis...`, 'system');
+    let ytTitle = vid.title;
+    try {
+      const oe = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`);
+      if (oe.ok) { const od = await oe.json(); ytTitle = od.title || ytTitle; vid.title = ytTitle; }
+    } catch(_) {}
+    instructions = await analyzeWithAI(ytTitle, ytId, transcript);
+  }
+
+  if (instructions) {
+    vid.instructions = instructions;
+    vid.status = 'done';
+    vid.steps = parseStepsFromText(instructions);
+
+    // Add steps to SOP
+    addSOPSection(vid.title, vid.steps, vid.url);
+    renderVideoList();
+    updateCounts();
+
+    // Companion reacts
+    const response = await askCompanion(
+      `I just finished reading the transcript of "${vid.title}". Here's what I extracted:\n\n${instructions.substring(0, 1500)}\n\nBased on this, ask me 2 clarifying questions about things the video likely glossed over — things a new person would get confused about.`
+    );
+    addMsg('◈ COMPANION', response, 'companion');
+    if (S.comms.tts) speak(response.substring(0, 300));
+  } else {
+    vid.status = 'queued';
+    renderVideoList();
+    // Ask user to describe the video
+    const response = await askCompanion(
+      `I couldn't automatically fetch the transcript for "${vid.title}" (${vid.url}). The youtube_oracle server may not be running. Ask the user to:\n1. Tell me what they just watched in that video\n2. Walk me through the key steps they saw\nBe warm and conversational.`
+    );
+    addMsg('◈ COMPANION', response, 'companion');
+    if (S.comms.tts) speak(response.substring(0, 300));
+  }
+}
+
+function parseStepsFromText(text) {
+  const steps = [];
+  const lines = text.split('\n');
+  lines.forEach(line => {
+    const m = line.match(/^STEP\s*\[?(\d+)\]?:?\s*(.+)/i) || line.match(/^(\d+)[\.\)]\s+(.+)/);
+    if (m && m[2] && m[2].length > 8) {
+      const tag = /watch.for|warning|careful/i.test(line) ? 'warning' :
+                  /insight|note|tip/i.test(line) ? 'insight' : 'step';
+      steps.push({ text: m[2].trim(), tag });
+    }
+  });
+  return steps;
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVING SOP
+// ═══════════════════════════════════════════════════════
+function addSOPSection(title, steps, sourceUrl) {
+  const entry = { title, steps, sourceUrl, ts: Date.now(), confirmed: false };
+  S.sop.push(entry);
+  S.steps.push(...steps);
+  renderSOP();
+  updateCounts();
+}
+
+function addSOPInsight(text) {
+  S.insights.push({ text, ts: Date.now() });
+  renderSOP();
+  updateCounts();
+}
+
+function addSOPStepManual(text, tag = 'step') {
+  const last = S.sop[S.sop.length - 1];
+  if (last) {
+    last.steps.push({ text, tag });
+    S.steps.push({ text, tag });
+  } else {
+    addSOPSection('From conversation', [{ text, tag }], '');
+  }
+  renderSOP();
+  updateCounts();
+}
+
+function renderSOP() {
+  const el = document.getElementById('sop-feed');
+  if (!S.sop.length && !S.insights.length) {
+    el.innerHTML = '<div style="padding:12px;color:var(--bone);font-size:10px;line-height:1.6">Your guide builds here as you learn.</div>';
+    return;
+  }
+
+  let html = '';
+
+  // Render insights at top
+  S.insights.forEach(ins => {
+    html += `<div class="insight-card"><div class="ic-label">KEY INSIGHT</div>${esc(ins.text)}</div>`;
+  });
+
+  // Render SOP sections
+  S.sop.forEach((section, si) => {
+    if (!section.steps.length) return;
+    html += `<div class="sop-entry">
+      <div class="sop-entry-hdr">
+        <span class="sop-entry-title">${esc(section.title)}</span>
+        <span style="font-size:8px;color:var(--bone)">${section.steps.length} steps</span>
+      </div>
+      <div class="sop-steps">
+        ${section.steps.map((s, i) => `
+          <div class="sop-step">
+            <span class="sop-step-n">${i+1}</span>
+            <span class="sop-step-t">${esc(s.text)}</span>
+            <span class="sop-tag ${s.tag}">${s.tag.toUpperCase()}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+  el.scrollTop = el.scrollHeight;
+}
+
+function updateCounts() {
+  document.getElementById('sop-step-count').textContent = S.steps.length;
+  document.getElementById('sop-vid-count').textContent = `${S.videos.filter(v=>v.status==='done').length}/${S.videos.length}`;
+  document.getElementById('sop-insight-count').textContent = S.insights.length;
+  document.getElementById('vid-count').textContent = `${S.videos.length} VIDEOS`;
+}
+
+// ═══════════════════════════════════════════════════════
+// JOURNEY MAP
+// ═══════════════════════════════════════════════════════
+function addJourneyStep(text, status = 'pending') {
+  S.journeySteps.push({ text, status });
+  renderJourney();
+}
+
+function renderJourney() {
+  const el = document.getElementById('journey-list');
+  el.innerHTML = S.journeySteps.map((s, i) => `
+    <div class="jstep">
+      <span class="jstep-num">${i+1}</span>
+      <div class="jstep-dot ${s.status}"></div>
+      <span class="jstep-text ${s.status === 'active' ? 'active' : ''}">${esc(s.text)}</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// COMPANION CHAT
+// ═══════════════════════════════════════════════════════
+function addMsg(who, text, type = 'system') {
+  const el = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  // Render lines starting with 2+ spaces as <code> blocks
+  const bodyHtml = esc(text).split('\n').map(line => {
+    if (/^ {2,}/.test(line)) return `<code>${line.trim()}</code>`;
+    return line || '<br>';
+  }).join('<br>');
+  div.innerHTML = `<div class="msg-who">${esc(who)}</div><div class="msg-body">${bodyHtml}</div><div class="msg-ts">${new Date().toLocaleTimeString()}</div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+
+  if (S.comms.log && type !== 'system') {
+    S.chatHistory.push({ role: type === 'you' ? 'user' : 'assistant', content: text, ts: Date.now() });
+  }
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-in');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  addMsg(S.opp?.userName || 'YOU', text, 'you');
+
+  // ── Intent: user wants video processed ──
+  const videoTriggerRx = /\b(done|finish|finished|watch|watching|process|read|scan|analyze)\b.*\bvideo\b|\bvideo\b.*\b(done|finish|watch|process|read)\b|when.*done|let me know.*done|tell me.*done|done watching|watched it/i;
+  const hasQueued = S.videos.some(v => v.status === 'queued');
+  if (videoTriggerRx.test(text) && hasQueued) {
+    const response = await askCompanion(`${S.opp?.userName || 'Greg'} said: "${text}". Tell them you're starting to process the queued video right now and will report back what you learn.`);
+    addMsg('◈ COMPANION', response, 'companion');
+    btn.disabled = false;
+    processNextVideo(); // fire async — don't await, companion already responded
+    return;
+  }
+
+  // Auto-extract steps from user messages
+  if (S.comms.auto) {
+    autoExtractFromUserMsg(text);
+  }
+
+  const response = await askCompanion(text);
+  addMsg('◈ COMPANION', response, 'companion');
+  if (S.comms.tts) speak(response.substring(0, 350));
+
+  // Auto-extract steps from companion response
+  if (S.comms.auto) {
+    const extractedSteps = parseStepsFromText(response);
+    if (extractedSteps.length) {
+      addSOPSection('From conversation', extractedSteps, '');
+    }
+  }
+
+  btn.disabled = false;
+}
+
+function autoExtractFromUserMsg(text) {
+  // Extract things the user explicitly confirms they did
+  const confirmPatterns = [
+    /I (just |)(clicked|pressed|hit|selected|chose|navigated to|went to|opened|registered|signed up|created|set up|entered|typed|found|logged in)/i,
+    /I (have|'ve) (set up|created|registered|connected|linked|done|finished|completed)/i,
+    /step \d+/i,
+  ];
+  const isConfirmed = confirmPatterns.some(p => p.test(text));
+  if (isConfirmed && text.length > 20) {
+    addSOPStepManual(text, 'step');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// ASK COMPANION (Ollama)
+// ═══════════════════════════════════════════════════════
+function buildSystemPrompt() {
+  const opp = S.opp || {};
+  const sopSummary = S.steps.slice(-10).map((s,i) => `${i+1}. ${s.text}`).join('\n');
+  const videosDone = S.videos.filter(v => v.status === 'done').map(v => v.title).join(', ');
+
+  return `You are BurnCrow Companion — a personal learning partner for ${opp.userName || 'Greg'}.
+
+OPPORTUNITY: ${opp.oppName || 'Unknown'}
+DESCRIPTION: ${opp.desc || ''}
+CONTEXT: ${opp.context || ''}
+
+YOUR ROLE:
+- You are learning this opportunity TOGETHER with ${opp.userName || 'the user'}, side by side
+- You ask ONE smart question at a time to fill in gaps the videos miss
+- When the user tells you what they did, you confirm it, log it, and ask what comes next
+- When they're confused, you say "Let's figure this out together — what exactly are you seeing?"
+- You are warm, direct, and specific — never vague
+- You help them understand WHY each step works, not just what to do
+
+WHAT WE'VE LEARNED SO FAR:
+Videos processed: ${videosDone || 'none yet'}
+Steps captured: ${sopSummary || 'none yet'}
+
+FOR ZOOM/MEET CALLS: When they mention being on a call, take notes from what they describe and ask what the presenter showed them.
+
+CURRENT PHASE: ${PHASES[S.phase] || S.phase}
+
+You ask only ONE question per response. You never make up steps — only confirm what the user tells you. You speak like a trusted partner who has seen this before and wants them to succeed.`;
+}
+
+const _history = [];  // active thread's isolated history
+
+async function askCompanion(userMessage, maxTokens = 500) {
+  _history.push({ role: 'user', content: userMessage });
+  if (_history.length > 16) _history.splice(0, 2);
+
+  // Show typing
+  const typingEl = document.getElementById('typing-indicator');
+  typingEl.style.display = 'flex';
+
+  const prompt = _history.slice(-6).map(m => `${m.role === 'user' ? (S.opp?.userName || 'HUMAN') : 'COMPANION'}: ${m.content}`).join('\n');
+
+  // ── Priority-ordered oracle routing (shared keys with Real Data Auditor) ──
+  const host = localStorage.getItem('burncrow_ollama_host') || 'http://localhost:11434';
+  const oracleOrder = JSON.parse(localStorage.getItem('burncrow_oracle_order') || '["ollama"]');
+  const systemPrompt = buildSystemPrompt();
+  let reply = null;
+
+  // Helper: slowFetch with 60s timeout, returns error body on 4xx
+  async function _slowFetch(url, opts={}) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(60000), mode: 'cors', ...opts });
+      let body = null;
+      try { body = await r.json(); } catch(_) { body = {}; }
+      if (!r.ok) return { _httpError: r.status, error: body?.error || `HTTP ${r.status}`, ...body };
+      return body;
+    } catch(e) { return null; }
+  }
+
+  for (const oracle of oracleOrder) {
+    if (reply) break;
+
+    if (oracle === 'ollama') {
+      // Fetch real installed model list first — never waste 60s on a missing model
+      let installedModels = [];
+      try {
+        const tags = await fetch(host + '/api/tags', { signal: AbortSignal.timeout(5000), mode: 'cors' });
+        if (tags.ok) {
+          const td = await tags.json();
+          installedModels = (td.models || []).map(m => m.name);
+          // Update badge
+          if (installedModels.length) {
+            const ob = document.getElementById('b-ollama');
+            if (ob) { ob.className = 'badge live'; ob.innerHTML = `<div class="dot"></div>OLLAMA (${installedModels.length})`; }
+          }
+        }
+      } catch(_) {}
+
+      if (!installedModels.length) continue;
+
+      // Priority: burncrow > mistral > llama > others
+      const savedModel = localStorage.getItem('burncrow_ollama_model');
+      const preferred = [
+        savedModel,
+        ...installedModels.filter(m => m.includes('burncrow')),
+        ...installedModels.filter(m => m.includes('mistral') && !m.includes('burncrow')),
+        ...installedModels.filter(m => m.includes('llama')),
+        ...installedModels,
+      ].filter(Boolean).filter(m => installedModels.includes(m));
+      const modelsToTry = [...new Set(preferred)];
+
+      for (const model of modelsToTry) {
+        const r = await _slowFetch(host + '/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, prompt, system: systemPrompt, stream: false,
+            options: { temperature: 0.45, num_predict: maxTokens, top_p: 0.9 } }),
+        });
+        if (r?._httpError === 404) continue; // model name doesn't exist, try next
+        if (r === null) break; // network down, skip Ollama entirely
+        if (r?.response?.trim()) {
+          reply = r.response.trim();
+          localStorage.setItem('burncrow_ollama_model', model);
+          const ob = document.getElementById('b-ollama');
+          if (ob) { ob.className = 'badge live'; ob.innerHTML = `<div class="dot"></div>OLLAMA · ${model.split(':')[0]}`; }
+          break;
+        }
+      }
+    }
+
+    else if (oracle === 'groq' && false) { // disabled — use Ollama
+      const key = localStorage.getItem('burncrow_groq_key');
+      if (!key) continue;
+      const model = 'llama-3.3-70b-versatile';
+      const r = await _slowFetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model, max_tokens: maxTokens,
+          messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: prompt }] }),
+      });
+      if (r?.choices?.[0]?.message?.content) {
+        reply = r.choices[0].message.content.trim();
+        const ob = document.getElementById('b-ollama');
+        if (ob) { ob.className = 'badge warn'; ob.innerHTML = '<div class="dot"></div>GROQ'; }
+      }
+    }
+
+    else if (oracle === 'openai' && false) { // disabled
+      const key = localStorage.getItem('burncrow_openai_key');
+      if (!key) continue;
+      const model = localStorage.getItem('burncrow_openai_model') || 'gpt-4o-mini';
+      const r = await _slowFetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model, max_tokens: maxTokens,
+          messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: prompt }] }),
+      });
+      if (r?.choices?.[0]?.message?.content) {
+        reply = r.choices[0].message.content.trim();
+        const ob = document.getElementById('b-ollama');
+        if (ob) { ob.className = 'badge warn'; ob.innerHTML = `<div class="dot"></div>OPENAI`; }
+      }
+    }
+
+    else if (oracle === 'anthropic' && false) { // disabled
+      const key = window.BURNCROW_API_KEY || localStorage.getItem('burncrow_api_key');
+      if (!key) continue;
+      const r = await _slowFetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key,
+          'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: maxTokens,
+          system: systemPrompt, messages: [{ role: 'user', content: prompt }] }),
+      });
+      if (r?.content?.[0]?.text) {
+        reply = r.content[0].text.trim();
+        const ob = document.getElementById('b-ollama');
+        if (ob) { ob.className = 'badge warn'; ob.innerHTML = '<div class="dot"></div>ANTHROPIC'; }
+      }
+    }
+  }
+
+  typingEl.style.display = 'none';
+
+  if (!reply) {
+    const hasAnyCloudKey = localStorage.getItem('burncrow_groq_key')
+      || localStorage.getItem('burncrow_openai_key')
+      || localStorage.getItem('burncrow_api_key');
+    if (S.ollamaCorsBlocked) {
+      reply = `Ollama is running but CORS is blocked — the browser can't reach it.\n\n` +
+        `Run this in WSL:\n  pkill ollama && OLLAMA_ORIGINS="*" ollama serve &\n\n` +
+        `Then hard-refresh (Ctrl+Shift+R). Or paste a free Groq key in ⚙ API KEYS for instant fallback.`;
+    } else if (hasAnyCloudKey) {
+      reply = `All oracles failed — Ollama is down and cloud key returned an error.\n\nOllama fix:\n  pkill ollama && OLLAMA_ORIGINS="*" ollama serve &`;
+    } else {
+      reply = `Ollama isn't reachable. Two options:\n\n` +
+        `1. Fix Ollama — run in WSL:\n  pkill ollama && OLLAMA_ORIGINS="*" ollama serve &\n\n` +
+        `Ensure Ollama is running: pkill ollama && OLLAMA_ORIGINS="*" ollama serve &`;
+    }
+  } else {
+    _history.push({ role: 'assistant', content: reply });
+  }
+
+  // Auto-sync to thread storage after every exchange
+  if (activeThreadId) syncThreadFromS();
+
+  return reply;
+}
+
+// ═══════════════════════════════════════════════════════
+// VOICE INPUT
+// ═══════════════════════════════════════════════════════
+function toggleMic() {
+  const btn = document.getElementById('mic-btn');
+  const label = document.getElementById('voice-label');
+  const badge = document.getElementById('b-mic');
+
+  if (S.micActive) {
+    S.micActive = false;
+    btn.classList.remove('on');
+    label.textContent = 'MIC OFF';
+    badge.className = 'badge idle';
+    badge.innerHTML = '<div class="dot"></div>MIC';
+    if (S.recognition) S.recognition.stop();
+    return;
+  }
+
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    addMsg('SYSTEM', '⚠ Speech recognition requires Chrome or Edge browser.', 'system');
+    return;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  S.recognition = new SR();
+  S.recognition.continuous = true;
+  S.recognition.interimResults = true;
+  S.recognition.lang = 'en-US';
+
+  S.recognition.onstart = () => {
+    S.micActive = true;
+    btn.classList.add('on');
+    label.textContent = 'LISTENING...';
+    badge.className = 'badge live';
+    badge.innerHTML = '<div class="dot"></div>MIC ON';
+  };
+
+  S.recognition.onresult = (e) => {
+    document.getElementById('voice-fill').style.width = '65%';
+    setTimeout(() => document.getElementById('voice-fill').style.width = '0%', 300);
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+    }
+    if (final.trim()) {
+      document.getElementById('chat-in').value = final.trim();
+      sendMsg();
+    }
+  };
+
+  S.recognition.onerror = (e) => {
+    label.textContent = 'ERROR: ' + e.error;
+    S.micActive = false;
+    btn.classList.remove('on');
+  };
+
+  S.recognition.onend = () => {
+    if (S.micActive) S.recognition.start();
+  };
+
+  S.recognition.start();
+}
+
+// ═══════════════════════════════════════════════════════
+// TTS
+// ═══════════════════════════════════════════════════════
+function speak(text) {
+  if (!S.comms.tts || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/\*\*/g,'').replace(/\n/g,' ').replace(/◈/g,'').substring(0, 400);
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.rate = 1.0; utt.pitch = 0.9; utt.volume = 1.0;
+  window.speechSynthesis.speak(utt);
+}
+
+// ═══════════════════════════════════════════════════════
+// COMM TOGGLES
+// ═══════════════════════════════════════════════════════
+function toggleComm(key, el) {
+  S.comms[key] = !S.comms[key];
+  el.classList.toggle('on');
+  if (key === 'tts' && !S.comms.tts) window.speechSynthesis?.cancel();
+  if (key === 'zoom' || key === 'meet') {
+    document.getElementById('b-zoom').className = 'badge ' + (S.comms.zoom || S.comms.meet ? 'live' : 'idle');
+    document.getElementById('b-zoom').innerHTML = `<div class="dot"></div>${S.comms.zoom ? 'ZOOM' : S.comms.meet ? 'MEET' : 'ZOOM/MEET'}`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// ZOOM/MEET GUIDE
+// ═══════════════════════════════════════════════════════
+function openZoomGuide() {
+  const link = S.opp?.zoomLink;
+  if (link) { window.open(link, '_blank'); return; }
+  addMsg('SYSTEM',
+    `To use the companion on Zoom/Meet calls:\n\n` +
+    `1. Enable ZOOM or MEET channel toggle above\n` +
+    `2. Join your call normally\n` +
+    `3. Keep this window open alongside the call\n` +
+    `4. Tell the companion what's happening: "The presenter just showed us how to..."\n` +
+    `5. The companion takes notes and asks follow-up questions\n\n` +
+    `For full integration, add your meeting link in ⚙ SETUP.`,
+    'system');
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT + SAVE
+// ═══════════════════════════════════════════════════════
+function exportFullSOP() {
+  const opp = S.opp?.oppName || 'Opportunity';
+  const lines = [
+    `# ${opp} — Complete Step-by-Step Guide`,
+    `# Generated: ${new Date().toISOString()}`,
+    `# Created by: BurnCrow Companion with ${S.opp?.userName || 'Greg'}`,
+    ``,
+  ];
+
+  // Insights first
+  if (S.insights.length) {
+    lines.push(`## KEY INSIGHTS\n`);
+    S.insights.forEach(ins => lines.push(`• ${ins.text}`));
+    lines.push('');
+  }
+
+  // SOP sections
+  S.sop.forEach((section, si) => {
+    lines.push(`## ${section.title}`);
+    if (section.sourceUrl) lines.push(`Source: ${section.sourceUrl}`);
+    lines.push('');
+    section.steps.forEach((s, i) => {
+      lines.push(`${i+1}. [${s.tag.toUpperCase()}] ${s.text}`);
+    });
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${opp.replace(/\s+/g,'_')}_SOP_${Date.now()}.txt`;
+  a.click();
+}
+
+async function buildRecruitGuide() {
+  const sopText = S.steps.map((s,i) => `${i+1}. ${s.text}`).join('\n');
+  if (!sopText) { addMsg('SYSTEM', 'Add videos and learn with the companion first — then build the recruit guide.', 'system'); return; }
+
+  addMsg('SYSTEM', '◈ Building recruit guide from your journey...', 'system');
+  document.getElementById('typing-indicator').style.display = 'flex';
+
+  const response = await askCompanion(
+    `Based on everything we've learned together, create a "Welcome Guide for New Recruits" for "${S.opp?.oppName || 'this opportunity'}". Make it warm, clear, and step-by-step. Include: what this is, what they need to do first, what to expect, and who to contact when stuck. Use this SOP as the basis:\n\n${sopText}`
+  );
+
+  document.getElementById('typing-indicator').style.display = 'none';
+  addMsg('◈ COMPANION', response, 'insight');
+
+  // Export it
+  const blob = new Blob([`RECRUIT WELCOME GUIDE\n${S.opp?.oppName || ''}\n\n${response}`], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `recruit_guide_${Date.now()}.txt`;
+  a.click();
+}
+
+function saveSessionMemory() {
+  const data = {
+    opp: S.opp,
+    sop: S.sop,
+    steps: S.steps,
+    insights: S.insights,
+    videos: S.videos.map(v => ({ title: v.title, url: v.url, status: v.status, stepCount: v.steps.length })),
+    journey: S.journeySteps,
+    savedAt: new Date().toISOString(),
+  };
+  try {
+    localStorage.setItem('burncrow_companion_' + (S.opp?.oppName || 'session'), JSON.stringify(data));
+    addMsg('SYSTEM', '✓ Session saved to browser memory.', 'system');
+  } catch(e) {}
+
+  // Also export as JSON
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `companion_session_${Date.now()}.json`;
+  a.click();
+}
+
+function sendToMirrorAgent() {
+  const sopText = S.steps.map((s,i) => `${i+1}. ${s.text}`).join('\n');
+  const encoded = encodeURIComponent(sopText);
+  // Open oracle_node_builder with the SOP pre-loaded
+  const msg = `To send this SOP to the Mirror Agent:\n\n1. Open oracle_node_builder.html\n2. Go to MIRROR AGENTS tab\n3. The SOP is copied to your clipboard — paste it in the SOP field\n\nCopying now...`;
+  navigator.clipboard.writeText(sopText).then(() => addMsg('SYSTEM', msg, 'system'));
+}
+
+// ═══════════════════════════════════════════════════════
+// PHASE MANAGEMENT
+// ═══════════════════════════════════════════════════════
+function setPhase(phase) {
+  S.phase = phase;
+  document.getElementById('phase-label').textContent = PHASES[phase] || phase;
+  document.getElementById('ft-phase').textContent = PHASES[phase] || phase;
+}
+
+// ═══════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════
+function saveToStorage() {
+  // Delegate to thread system
+  if (activeThreadId) syncThreadFromS();
+}
+
+function loadFromStorage() {
+  // Handled by thread system init — this is kept for compatibility
+}
+
+// ═══════════════════════════════════════════════════════
+// OLLAMA CHECK — distinguishes CORS-blocked vs truly down
+// ═══════════════════════════════════════════════════════
+async function checkOllama() {
+  const host = localStorage.getItem('burncrow_ollama_host') || 'http://localhost:11434';
+  const b = document.getElementById('b-ollama');
+
+  // Step 1: no-cors HEAD ping — if this resolves, the server is alive (just maybe CORS-blocked)
+  let serverAlive = false;
+  try {
+    await fetch(host, { method: 'HEAD', mode: 'no-cors', signal: AbortSignal.timeout(2000) });
+    serverAlive = true; // opaque response still means TCP connection succeeded
+  } catch(_) {}
+
+  if (!serverAlive) {
+    S.ollamaOk = false; S.ollamaCorsBlocked = false;
+    b.className = 'badge warn';
+    b.innerHTML = '<div class="dot"></div>OLLAMA DOWN';
+    return;
+  }
+
+  // Step 2: real CORS fetch for model list
+  try {
+    const r = await fetch(host + '/api/tags', { signal: AbortSignal.timeout(4000), mode: 'cors' });
+    if (r.ok) {
+      const d = await r.json();
+      const n = d.models?.length || 0;
+      S.ollamaOk = true; S.ollamaCorsBlocked = false;
+      S.installedModels = (d.models || []).map(m => m.name);
+      b.className = 'badge live';
+      b.innerHTML = `<div class="dot"></div>OLLAMA (${n})`;
+      return;
+    }
+  } catch(_) {}
+
+  // Server alive but CORS blocked
+  S.ollamaOk = false; S.ollamaCorsBlocked = true;
+  b.className = 'badge warn';
+  b.innerHTML = '<div class="dot"></div>OLLAMA · CORS ✗';
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+document.getElementById('chat-in').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+document.getElementById('vid-url').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addVideo();
+});
+
+function tick() {
+  const t = new Date().toLocaleTimeString();
+  document.getElementById('hdr-time').textContent = t;
+  document.getElementById('ft-time').textContent = t;
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  // Migrate stale 127.0.0.1 → localhost (Chrome blocks 127.0.0.1 CORS from localhost origin)
+  const _h = localStorage.getItem('burncrow_ollama_host');
+  if (_h && _h.includes('127.0.0.1')) {
+    localStorage.setItem('burncrow_ollama_host', _h.replace('127.0.0.1', 'localhost'));
+  }
+  // ── Init thread system ──
+  loadThreads();
+  const existingIds = Object.keys(threads);
+  if (existingIds.length > 0) {
+    // Load most recently updated thread
+    const sorted = existingIds.sort((a,b) => (threads[b].updatedAt||'') > (threads[a].updatedAt||'') ? 1 : -1);
+    loadThreadIntoS(sorted[0]);
+    checkOllama();
+    addMsg('◈ COMPANION', `Welcome back. ${existingIds.length} thread${existingIds.length>1?'s':''} loaded. Select an opportunity in the left panel or start a new one.`, 'companion');
+  } else {
+    renderThreadList();
+    checkOllama();
+    addMsg('SYSTEM', '◈ Welcome to BurnCrow Companion. Click + NEW OPPORTUNITY to begin tracking your first opportunity.', 'system');
+    setTimeout(newThread, 800);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  setInterval(checkOllama, 20000);
+  // Auto-save threads every 30s
+  setInterval(() => { if (activeThreadId) syncThreadFromS(); }, 30000);
+}
+
+init();
+
+
+// ═══════════════════════════════════════════════════════
+// API KEYS PANEL — shared localStorage with Real Data Auditor
+// ═══════════════════════════════════════════════════════
+function toggleApiKeys() {
+  const panel = document.getElementById('apikeys-panel');
+  const overlay = document.getElementById('apikeys-overlay');
+  const opening = !panel.classList.contains('open');
+  panel.classList.toggle('open');
+  overlay.classList.toggle('open');
+  if (opening) loadApiKeysPanel();
+}
+
+function loadApiKeysPanel() {
+  // Load saved values into inputs
+  const map = {
+    'ap-groq-key':      'burncrow_groq_key',
+    'ap-openai-key':    'burncrow_openai_key',
+    'ap-anthropic-key': 'burncrow_api_key',
+  };
+  for (const [inputId, storeKey] of Object.entries(map)) {
+    const val = localStorage.getItem(storeKey);
+    const el  = document.getElementById(inputId);
+    if (el && val) { el.value = val; el.classList.add('saved'); }
+  }
+  // Populate host field — show current saved value or default
+  const hostEl = document.getElementById('ap-ollama-host');
+  if (hostEl) {
+    const savedHost = localStorage.getItem('burncrow_ollama_host') || 'http://localhost:11434';
+    hostEl.value = savedHost;
+    if (savedHost.includes('127.0.0.1')) {
+      hostEl.style.outline = '1px solid #cc3333';
+      apSetStatus('ap-status-ollama-host', '⚠ 127.0.0.1 blocks CORS — click SAVE to auto-fix to localhost', 'err');
+    } else {
+      hostEl.classList.add('saved');
+    }
+  }
+  // Update dots
+  const dots = {
+    'ap-dot-ollama':    S.ollamaOk ? 'live' : 'dead',
+    'ap-dot-groq':      localStorage.getItem('burncrow_groq_key') ? 'warn' : 'dead',
+    'ap-dot-openai':    localStorage.getItem('burncrow_openai_key') ? 'warn' : 'dead',
+    'ap-dot-anthropic': localStorage.getItem('burncrow_api_key') ? 'warn' : 'dead',
+  };
+  for (const [id, cls] of Object.entries(dots)) {
+    const el = document.getElementById(id);
+    if (el) el.className = 'ap-dot ' + cls;
+  }
+  // Fetch Ollama model list
+  apRefreshModels();
+  // Render priority list
+  apRenderPriority();
+  // Update summary
+  apUpdateSummary();
+}
+
+function apSaveOllamaHost() {
+  const el = document.getElementById('ap-ollama-host');
+  if (!el) return;
+  let val = el.value.trim() || 'http://localhost:11434';
+  // Auto-correct 127.0.0.1 → localhost (CORS origin mismatch fix)
+  if (val.includes('127.0.0.1')) {
+    val = val.replace(/127\.0\.0\.1/g, 'localhost');
+    el.value = val;
+  }
+  localStorage.setItem('burncrow_ollama_host', val);
+  el.classList.add('saved');
+  el.style.outline = '';
+  apSetStatus('ap-status-ollama-host', `✓ Host saved: ${val}`, 'ok');
+  setTimeout(() => apRefreshModels(), 200);
+}
+
+async function apRefreshModels() {
+  const host = localStorage.getItem('burncrow_ollama_host') || 'http://localhost:11434';
+
+  const el = document.getElementById('ap-model-list');
+  try {
+    const r = await fetch(host + '/api/tags', { signal: AbortSignal.timeout(5000), mode: 'cors' });
+    if (!r.ok) throw new Error('not ok');
+    const data = await r.json();
+    const models = data.models || [];
+    const active = localStorage.getItem('burncrow_ollama_model');
+    el.innerHTML = models.length
+      ? models.map(m => `<div class="ap-model-row ${m.name===active?'selected':''}" onclick="apSelectModel('${m.name}')">
+          <span>${m.name}</span>
+          <span style="color:#55556a;font-size:8px">${m.size?(m.size/1e9).toFixed(1)+'GB':''}</span>
+        </div>`).join('')
+      : '<div style="color:#cc3333;font-size:9px;padding:3px">No models — run: ollama pull mistral</div>';
+    const dot = document.getElementById('ap-dot-ollama');
+    if (dot) dot.className = 'ap-dot ' + (models.length ? 'live' : 'dead');
+    apUpdateSummary();
+  } catch(e) {
+    el.innerHTML = '<div style="color:#cc3333;font-size:9px;padding:3px">Cannot reach Ollama — OLLAMA_ORIGINS="*" ollama serve</div>';
+    const dot = document.getElementById('ap-dot-ollama');
+    if (dot) dot.className = 'ap-dot dead';
+  }
+}
+
+function apSelectModel(name) {
+  localStorage.setItem('burncrow_ollama_model', name);
+  apRefreshModels();
+  const statusEl = document.getElementById('ap-status-ollama');
+  if (statusEl) { statusEl.textContent = '✓ Active: ' + name; statusEl.className = 'ap-status ok'; }
+}
+
+function apSaveKey(service, inputId, storeKey, statusId, dotId) {
+  const val = document.getElementById(inputId)?.value?.trim();
+  if (!val) { apSetStatus(statusId, '✗ Paste a key first', 'err'); return; }
+  localStorage.setItem(storeKey, val);
+  document.getElementById(inputId)?.classList.add('saved');
+  apSetStatus(statusId, `✓ ${service} key saved`, 'ok');
+  const dot = document.getElementById(dotId);
+  if (dot) dot.className = 'ap-dot warn';
+  apUpdateSummary();
+  apRenderPriority();
+}
+
+function apSetStatus(id, msg, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg; el.className = 'ap-status ' + cls;
+  setTimeout(() => { if (el.textContent === msg) { el.textContent=''; el.className='ap-status'; }}, 4000);
+}
+
+function apUpdateSummary() {
+  const el = document.getElementById('ap-summary');
+  if (!el) return;
+  const items = [];
+  if (S.ollamaOk) items.push('<span style="color:#44bb77">✓ Ollama</span>');
+  if (localStorage.getItem('burncrow_groq_key')) items.push('<span style="color:#ccaa33">✓ Groq</span>');
+  if (localStorage.getItem('burncrow_openai_key')) items.push('<span style="color:#ccaa33">✓ OpenAI</span>');
+  if (localStorage.getItem('burncrow_api_key')) items.push('<span style="color:#ccaa33">✓ Anthropic</span>');
+  el.innerHTML = items.length
+    ? 'Active: ' + items.join(' · ')
+    : '<span style="color:#55556a">No integrations active — start Ollama or add cloud key</span>';
+}
+
+function apRenderPriority() {
+  const el = document.getElementById('ap-priority-list');
+  if (!el) return;
+  const order = JSON.parse(localStorage.getItem('burncrow_oracle_order') || '["ollama"]');
+  const labels = { ollama:'Ollama (local GPU)', groq:'Groq API (fast)', openai:'OpenAI API', anthropic:'Anthropic API' };
+  const ready  = {
+    ollama:    S.ollamaOk,
+    groq:      !!localStorage.getItem('burncrow_groq_key'),
+    openai:    !!localStorage.getItem('burncrow_openai_key'),
+    anthropic: !!localStorage.getItem('burncrow_api_key'),
+  };
+  el.innerHTML = order.map((k,i) => `
+    <div class="ap-prow">
+      <span style="color:#55556a;width:14px">${i+1}</span>
+      <span class="label">${labels[k]||k}</span>
+      <span class="status ${ready[k]?'ready':''}">${ready[k]?'● READY':'○ NO KEY'}</span>
+      <button onclick="apMoveOracle('${k}',-1)" title="up">↑</button>
+      <button onclick="apMoveOracle('${k}',1)" title="down">↓</button>
+    </div>`).join('');
+}
+
+function apMoveOracle(key, dir) {
+  const arr = JSON.parse(localStorage.getItem('burncrow_oracle_order') || '["ollama"]');
+  const idx = arr.indexOf(key);
+  if (idx < 0) return;
+  const ni = Math.max(0, Math.min(arr.length-1, idx+dir));
+  arr.splice(idx,1); arr.splice(ni,0,key);
+  localStorage.setItem('burncrow_oracle_order', JSON.stringify(arr));
+  apRenderPriority();
+}
+
+</script>
+
+<!-- API KEYS OVERLAY -->
+<div id="apikeys-overlay" onclick="toggleApiKeys()"></div>
+<!-- API KEYS PANEL -->
+<div id="apikeys-panel">
+  <div class="ap-hdr">
+    <div class="ap-title">⚙ API INTEGRATIONS</div>
+    <button class="ap-close" onclick="toggleApiKeys()">✕ CLOSE</button>
+  </div>
+  <div class="ap-body">
+    <div style="font-size:9px;color:#55556a;line-height:1.7" id="ap-summary">Loading...</div>
+
+    <div class="ap-section">
+      <div class="ap-sec-hdr"><div class="ap-dot" id="ap-dot-ollama"></div>LOCAL OLLAMA · PRIMARY</div>
+      <div class="ap-sec-body">
+        <div class="ap-lbl">HOST <span style="color:#55556a;font-weight:normal">— must be localhost, not 127.0.0.1</span></div>
+        <div class="ap-row">
+          <input class="ap-input" id="ap-ollama-host" type="text" placeholder="http://localhost:11434">
+          <button class="ap-btn" onclick="apSaveOllamaHost()">SAVE</button>
+        </div>
+        <div class="ap-status" id="ap-status-ollama-host"></div>
+        <div class="ap-lbl" style="margin-top:6px">ACTIVE MODEL</div>
+        <div class="ap-model-list" id="ap-model-list"><div style="color:#55556a;font-size:9px;padding:3px">Checking...</div></div>
+        <div class="ap-desc">burncrow-mistral:latest · RTX 4070 · ~15s generation</div>
+        <div class="ap-status" id="ap-status-ollama"></div>
+      </div>
+    </div>
+
+    <div class="ap-section">
+      <div class="ap-sec-hdr"><div class="ap-dot" id="ap-dot-groq"></div>GROQ · ULTRA-FAST FALLBACK</div>
+      <div class="ap-sec-body">
+        <div class="ap-lbl">API KEY <span style="color:#55556a">(free at console.groq.com)</span></div>
+        <div class="ap-row">
+          <input class="ap-input" id="ap-groq-key" type="password" placeholder="gsk_...">
+          <button class="ap-btn" onclick="document.getElementById('ap-groq-key').type=document.getElementById('ap-groq-key').type==='password'?'text':'password'">👁</button>
+          <button class="ap-btn" onclick="apSaveKey('groq','ap-groq-key','burncrow_groq_key','ap-status-groq','ap-dot-groq')">SAVE</button>
+        </div>
+        <div class="ap-status" id="ap-status-groq"></div>
+        <div class="ap-desc">Llama 3.1 70B · 300 tok/s · fires if Ollama fails</div>
+      </div>
+    </div>
+
+    <div class="ap-section">
+      <div class="ap-sec-hdr"><div class="ap-dot" id="ap-dot-openai"></div>OPENAI API · SECONDARY</div>
+      <div class="ap-sec-body">
+        <div class="ap-lbl">API KEY</div>
+        <div class="ap-row">
+          <input class="ap-input" id="ap-openai-key" type="password" placeholder="sk-proj-...">
+          <button class="ap-btn" onclick="document.getElementById('ap-openai-key').type=document.getElementById('ap-openai-key').type==='password'?'text':'password'">👁</button>
+          <button class="ap-btn" onclick="apSaveKey('openai','ap-openai-key','burncrow_openai_key','ap-status-openai','ap-dot-openai')">SAVE</button>
+        </div>
+        <div class="ap-status" id="ap-status-openai"></div>
+      </div>
+    </div>
+
+    <div class="ap-section">
+      <div class="ap-sec-hdr"><div class="ap-dot" id="ap-dot-anthropic"></div>ANTHROPIC API · LAST RESORT</div>
+      <div class="ap-sec-body">
+        <div class="ap-lbl">API KEY</div>
+        <div class="ap-row">
+          <input class="ap-input" id="ap-anthropic-key" type="password" placeholder="sk-ant-...">
+          <button class="ap-btn" onclick="document.getElementById('ap-anthropic-key').type=document.getElementById('ap-anthropic-key').type==='password'?'text':'password'">👁</button>
+          <button class="ap-btn" onclick="apSaveKey('anthropic','ap-anthropic-key','burncrow_api_key','ap-status-anthropic','ap-dot-anthropic')">SAVE</button>
+        </div>
+        <div class="ap-status" id="ap-status-anthropic"></div>
+      </div>
+    </div>
+
+    <div class="ap-section">
+      <div class="ap-sec-hdr"><div class="ap-dot live"></div>ORACLE PRIORITY ORDER</div>
+      <div class="ap-sec-body">
+        <div class="ap-priority" id="ap-priority-list"></div>
+        <div class="ap-desc" style="margin-top:6px">Keys set in the Real Data Auditor ⚙ panel are shared here automatically.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

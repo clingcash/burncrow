@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BurnCrow · Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:    #010104;
+  --deep:    #06060e;
+  --surface: #0b0b16;
+  --panel:   #0e0e1a;
+  --border:  rgba(255,255,255,.06);
+  --gold:    #c9a55a;
+  --gold2:   rgba(201,165,90,.35);
+  --crow:    #4ab8ca;
+  --crow2:   rgba(74,184,202,.35);
+  --absorb:  #2dd4a0;
+  --burn:    #e05c1a;
+  --forge:   #a855f7;
+  --text:    rgba(235,225,210,.88);
+  --soft:    rgba(235,225,210,.5);
+  --dim:     rgba(235,225,210,.22);
+  --grid:    rgba(255,255,255,.02);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; background:var(--void); color:var(--text); font-family:'EB Garamond',serif; }
+
+/* ── Atmospheric background ── */
+.bg {
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(74,184,202,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 15% 50%, rgba(201,165,90,.03) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 85% 80%, rgba(168,85,247,.03) 0%, transparent 55%);
+}
+.grid-lines {
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+}
+
+/* ══════════════════════════════
+   TOP BAR
+══════════════════════════════ */
+.topbar {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  height:52px; display:flex; align-items:center;
+  background:rgba(1,1,4,.88); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px; gap:16px;
+}
+.topbar-brand {
+  display:flex; align-items:center; gap:10px; flex-shrink:0;
+}
+.brand-glyph {
+  font-size:22px;
+  filter:drop-shadow(0 0 8px rgba(74,184,202,.5));
+  animation:brand-pulse 4s ease-in-out infinite;
+}
+@keyframes brand-pulse {
+  0%,100%{ filter:drop-shadow(0 0 6px rgba(74,184,202,.4)); }
+  50%    { filter:drop-shadow(0 0 16px rgba(74,184,202,.7)); }
+}
+.brand-name {
+  font-family:'Playfair Display',serif; font-weight:900; font-style:italic;
+  font-size:18px; color:var(--gold); letter-spacing:.06em;
+  text-shadow:0 0 20px rgba(201,165,90,.3);
+}
+.brand-sub {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.15em;
+  color:var(--dim); text-transform:uppercase;
+}
+
+.topbar-nav {
+  display:flex; gap:2px; margin-left:20px;
+}
+.nav-btn {
+  background:transparent; border:none; cursor:pointer;
+  padding:6px 14px; border-radius:4px;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em;
+  color:var(--dim); text-transform:uppercase; transition:all .2s;
+  position:relative;
+}
+.nav-btn:hover { color:var(--soft); background:rgba(255,255,255,.04); }
+.nav-btn.active { color:var(--gold); }
+.nav-btn.active::after {
+  content:''; position:absolute; bottom:-1px; left:0; right:0; height:1px;
+  background:var(--gold); box-shadow:0 0 8px rgba(201,165,90,.6);
+}
+
+.topbar-vitals {
+  margin-left:auto; display:flex; gap:14px; align-items:center;
+  font-family:'DM Mono',monospace; font-size:10px;
+}
+.vdot {
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(255,255,255,.15); display:inline-block; margin-right:4px;
+  transition:all .5s;
+}
+.vdot.on  { background:var(--absorb); box-shadow:0 0 5px rgba(45,212,160,.6); }
+.vdot.warn{ background:var(--gold);   box-shadow:0 0 5px rgba(201,165,90,.6); }
+.vdot.err { background:var(--burn);   box-shadow:0 0 5px rgba(224,92,26,.6); }
+.vitals-txt { color:var(--dim); }
+.vitals-txt.live { color:rgba(45,212,160,.7); }
+
+.g2-clock {
+  font-family:'Playfair Display',serif; font-size:11px; font-style:italic;
+  color:var(--gold2); border-left:1px solid var(--border); padding-left:14px;
+  white-space:nowrap;
+}
+
+/* ══════════════════════════════
+   MAIN LAYOUT
+══════════════════════════════ */
+.shell {
+  position:relative; z-index:10;
+  padding-top:52px; min-height:100vh;
+  display:flex; flex-direction:column;
+}
+
+/* ── Page panels ── */
+.page { display:none; flex:1; }
+.page.active { display:flex; flex-direction:column; }
+
+/* ══════════════════════════════
+   HOME PAGE — the crow's nest
+══════════════════════════════ */
+#page-home {
+  flex-direction:row; flex-wrap:wrap;
+  padding:20px; gap:16px; align-content:start;
+}
+
+/* Service health grid */
+.home-section-title {
+  width:100%; font-family:'DM Mono',monospace; font-size:9px;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--dim);
+  padding:4px 0 10px; border-bottom:1px solid var(--border); margin-bottom:4px;
+}
+
+.services-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:10px; width:100%;
+}
+.svc-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:6px; padding:14px 16px;
+  transition:border-color .3s;
+  cursor:default;
+}
+.svc-card.online  { border-color:rgba(45,212,160,.2); }
+.svc-card.offline { border-color:rgba(224,92,26,.15); }
+.svc-card.slow    { border-color:rgba(201,165,90,.15); }
+.svc-port {
+  font-family:'DM Mono',monospace; font-size:10px; color:var(--dim);
+  margin-bottom:6px;
+}
+.svc-name {
+  font-family:'Playfair Display',serif; font-size:15px; font-style:italic;
+  color:var(--soft); margin-bottom:4px;
+}
+.svc-status {
+  font-family:'DM Mono',monospace; font-size:10px;
+  display:flex; align-items:center; gap:5px;
+}
+.svc-status.online   { color:var(--absorb); }
+.svc-status.offline  { color:var(--burn); }
+.svc-status.slow     { color:var(--gold); }
+
+/* Quick-launch tiles */
+.launch-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px; width:100%;
+}
+.launch-tile {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:20px 18px;
+  cursor:pointer; transition:all .25s; text-decoration:none;
+  display:flex; flex-direction:column; gap:8px; position:relative; overflow:hidden;
+}
+.launch-tile::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, var(--tile-accent, rgba(74,184,202,.04)) 0%, transparent 60%);
+  opacity:0; transition:opacity .3s;
+}
+.launch-tile:hover::before { opacity:1; }
+.launch-tile:hover { border-color:var(--tile-color, var(--crow)); transform:translateY(-2px); }
+.tile-glyph { font-size:26px; }
+.tile-name {
+  font-family:'Playfair Display',serif; font-size:15px; font-weight:700;
+  font-style:italic; color:var(--tile-color, var(--crow));
+}
+.tile-desc { font-size:12px; color:var(--dim); line-height:1.5; font-style:italic; }
+
+/* Water cycle preview */
+.water-preview {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:18px 20px;
+  flex:1; min-width:280px; max-height:280px; overflow:hidden;
+}
+.wp-title {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.15em;
+  text-transform:uppercase; color:var(--crow2); margin-bottom:12px;
+}
+.wp-drops {
+  display:flex; flex-direction:column; gap:6px;
+  overflow-y:auto; max-height:200px;
+}
+.wp-drop {
+  font-size:13px; color:var(--soft); line-height:1.5;
+  padding:6px 10px; background:rgba(74,184,202,.03);
+  border-radius:4px; border-left:2px solid rgba(74,184,202,.15);
+}
+.wp-drop .drop-speaker {
+  font-family:'DM Mono',monospace; font-size:9px; color:var(--dim);
+  margin-bottom:2px;
+}
+
+/* Cloud preview */
+.cloud-preview {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:18px 20px;
+  width:240px; min-width:200px;
+}
+.cloud-items {
+  display:flex; flex-direction:column; gap:8px; margin-top:12px;
+}
+.cloud-item {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:12px;
+}
+.cloud-label { color:var(--crow); font-family:'DM Mono',monospace; font-size:11px; }
+.cloud-dens  { color:var(--dim);  font-family:'DM Mono',monospace; font-size:10px; }
+
+/* Terminal feed */
+.terminal-preview {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:18px 20px;
+  flex:1; min-width:300px;
+}
+.term-lines {
+  font-family:'DM Mono',monospace; font-size:11px; line-height:1.8;
+  max-height:180px; overflow-y:auto; color:var(--dim);
+}
+.term-line.ok   { color:rgba(45,212,160,.7); }
+.term-line.warn { color:rgba(201,165,90,.7); }
+.term-line.crow { color:rgba(74,184,202,.7); }
+.term-line.burn { color:rgba(224,92,26,.7); }
+
+/* ══════════════════════════════
+   ORACLE PAGE
+══════════════════════════════ */
+#page-oracle {
+  flex-direction:row; height:calc(100vh - 52px);
+}
+.oracle-history {
+  width:320px; min-width:280px; border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow:hidden; flex-shrink:0;
+}
+.oracle-history-head {
+  padding:16px 18px; border-bottom:1px solid var(--border);
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.15em;
+  text-transform:uppercase; color:var(--dim);
+}
+.oracle-turns {
+  flex:1; overflow-y:auto; padding:12px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.oracle-turn {
+  padding:10px 12px; border-radius:5px;
+  font-size:13px; line-height:1.65; cursor:pointer; transition:all .2s;
+}
+.oracle-turn.user {
+  background:rgba(201,165,90,.05); border-left:2px solid rgba(201,165,90,.3);
+  color:var(--soft);
+}
+.oracle-turn.assistant {
+  background:rgba(74,184,202,.04); border-left:2px solid rgba(74,184,202,.2);
+  color:var(--dim);
+}
+.oracle-turn:hover { opacity:.8; }
+.turn-role {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em;
+  text-transform:uppercase; margin-bottom:4px;
+}
+.oracle-turn.user      .turn-role { color:rgba(201,165,90,.5); }
+.oracle-turn.assistant .turn-role { color:rgba(74,184,202,.4); }
+
+.oracle-main {
+  flex:1; display:flex; flex-direction:column; overflow:hidden;
+}
+.oracle-output {
+  flex:1; overflow-y:auto; padding:24px 28px;
+  font-size:15px; line-height:1.85; color:var(--soft);
+  white-space:pre-wrap;
+}
+.oracle-output .out-user {
+  color:var(--text); font-style:italic; margin-bottom:16px;
+  border-left:2px solid rgba(201,165,90,.3); padding-left:12px;
+}
+.oracle-output .out-mirror {
+  color:var(--soft); margin-bottom:24px;
+  border-left:2px solid rgba(74,184,202,.2); padding-left:12px;
+}
+.oracle-input-row {
+  padding:16px 20px; border-top:1px solid var(--border);
+  display:flex; gap:10px; align-items:flex-end;
+}
+.oracle-textarea {
+  flex:1; background:var(--panel); border:1px solid var(--border);
+  border-radius:6px; padding:12px 14px; resize:none; min-height:52px; max-height:140px;
+  font-family:'EB Garamond',serif; font-size:15px; color:var(--text); outline:none;
+  transition:border-color .25s; line-height:1.6;
+}
+.oracle-textarea:focus { border-color:rgba(201,165,90,.35); }
+.oracle-textarea::placeholder { color:var(--dim); font-style:italic; }
+.oracle-send {
+  background:transparent; border:1px solid rgba(201,165,90,.3);
+  border-radius:6px; padding:10px 18px; cursor:pointer;
+  font-family:'Playfair Display',serif; font-size:13px; font-style:italic;
+  color:var(--gold); transition:all .25s; white-space:nowrap;
+}
+.oracle-send:hover { background:rgba(201,165,90,.07); border-color:var(--gold); }
+.oracle-send:disabled { opacity:.3; cursor:not-allowed; }
+
+/* ══════════════════════════════
+   AUDITION / TOOLS PAGE
+══════════════════════════════ */
+#page-tools {
+  padding:0;
+}
+.tools-nav {
+  display:flex; gap:0; border-bottom:1px solid var(--border);
+  padding:0 20px; background:rgba(1,1,4,.5);
+}
+.tool-tab {
+  padding:12px 18px; cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--dim); transition:all .2s;
+  border-bottom:1px solid transparent; margin-bottom:-1px;
+}
+.tool-tab:hover { color:var(--soft); }
+.tool-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+.tool-pane { display:none; flex:1; overflow:auto; }
+.tool-pane.active { display:block; }
+.tool-iframe {
+  width:100%; height:calc(100vh - 52px - 44px);
+  border:none; background:var(--void);
+}
+
+/* ══════════════════════════════
+   FAMILY / PRIVATE PAGE
+══════════════════════════════ */
+#page-family {
+  padding:32px 28px; flex-direction:row; flex-wrap:wrap;
+  gap:20px; align-content:start;
+}
+.family-intro {
+  width:100%; font-size:15px; font-style:italic; color:var(--soft);
+  line-height:1.8; max-width:640px; padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.family-member-card {
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:8px; padding:22px 24px;
+  width:min(320px,100%);
+  transition:border-color .3s;
+}
+.family-member-card:hover { border-color:rgba(201,165,90,.2); }
+.member-icon { font-size:28px; margin-bottom:10px; }
+.member-name {
+  font-family:'Playfair Display',serif; font-size:18px; font-weight:700;
+  font-style:italic; color:var(--gold); margin-bottom:4px;
+}
+.member-role { font-size:13px; color:var(--dim); font-style:italic; margin-bottom:14px; }
+.member-prompt-btn {
+  background:transparent; border:1px solid rgba(201,165,90,.2);
+  border-radius:5px; padding:8px 16px; cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em;
+  color:var(--gold2); transition:all .25s; width:100%;
+}
+.member-prompt-btn:hover { border-color:var(--gold); color:var(--gold); }
+
+/* ══════════════════════════════
+   EVOLUTION LOG PAGE
+══════════════════════════════ */
+#page-log {
+  padding:24px 28px; flex-direction:column; gap:0;
+  overflow-y:auto;
+}
+.log-header {
+  font-family:'Playfair Display',serif; font-size:22px; font-weight:700;
+  font-style:italic; color:var(--gold); margin-bottom:6px;
+}
+.log-sub {
+  font-size:13px; color:var(--dim); font-style:italic; margin-bottom:24px;
+}
+.log-timeline {
+  display:flex; flex-direction:column; gap:0;
+  border-left:1px solid var(--border); padding-left:24px; margin-left:6px;
+}
+.log-entry {
+  position:relative; padding-bottom:24px;
+}
+.log-entry::before {
+  content:''; position:absolute; left:-29px; top:5px;
+  width:9px; height:9px; border-radius:50%;
+  border:1px solid var(--border); background:var(--void);
+  transition:all .3s;
+}
+.log-entry.absorb::before { background:var(--absorb); border-color:var(--absorb); box-shadow:0 0 6px rgba(45,212,160,.5); }
+.log-entry.burn::before   { background:var(--burn);   border-color:var(--burn);   box-shadow:0 0 6px rgba(224,92,26,.4); }
+.log-entry.forge::before  { background:var(--forge);  border-color:var(--forge);  box-shadow:0 0 6px rgba(168,85,247,.4); }
+.log-entry.system::before { background:var(--crow);   border-color:var(--crow);   box-shadow:0 0 6px rgba(74,184,202,.4); }
+.log-time {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.1em;
+  color:var(--dim); margin-bottom:4px;
+}
+.log-text {
+  font-size:14px; color:var(--soft); line-height:1.6;
+}
+.log-text strong { color:var(--text); font-style:italic; font-weight:500; }
+.log-empty {
+  font-size:14px; color:var(--dim); font-style:italic; padding:20px 0;
+}
+
+/* ══════════════════════════════
+   SHARED UTILS
+══════════════════════════════ */
+.cursor {
+  display:inline-block; width:6px; height:14px;
+  background:currentColor; opacity:.7;
+  animation:blink .65s step-end infinite; vertical-align:middle;
+}
+@keyframes blink { 0%,100%{opacity:.7} 50%{opacity:0} }
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,.1); border-radius:2px; }
+
+/* Responsive */
+@media(max-width:700px) {
+  .oracle-history { display:none; }
+  .topbar-nav .nav-btn span { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="grid-lines"></div>
+
+<!-- ═══════════════════════════
+     TOP BAR
+═══════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="brand-glyph">🪶</span>
+    <div>
+      <div class="brand-name">BurnCrow</div>
+      <div class="brand-sub">sovereign intelligence</div>
+    </div>
+  </div>
+
+  <nav class="topbar-nav">
+    <button class="nav-btn active" onclick="nav('home')"  id="nb-home">nest</button>
+    <button class="nav-btn"        onclick="nav('oracle')" id="nb-oracle">oracle</button>
+    <button class="nav-btn"        onclick="nav('tools')"  id="nb-tools">tools</button>
+    <button class="nav-btn"        onclick="nav('family')" id="nb-family">family</button>
+    <button class="nav-btn"        onclick="nav('log')"    id="nb-log">evolution</button>
+  </nav>
+
+  <div class="topbar-vitals">
+    <span><span class="vdot" id="dot-oracle"></span><span class="vitals-txt" id="txt-oracle">oracle</span></span>
+    <span><span class="vdot" id="dot-water"></span><span class="vitals-txt" id="txt-water">water</span></span>
+    <span><span class="vdot" id="dot-nexus"></span><span class="vitals-txt">nexus</span></span>
+    <div class="g2-clock" id="g2-clock">—</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     SHELL
+═══════════════════════════ -->
+<div class="shell">
+
+<!-- ── NEST (Home) ── -->
+<div class="page active" id="page-home">
+
+  <div class="home-section-title" style="margin:20px 20px 0;width:auto">services · watermountain mesh</div>
+
+  <div class="services-grid" style="padding:0 20px;">
+    <div class="svc-card" id="svc-nexus">
+      <div class="svc-port">:7700</div>
+      <div class="svc-name">Nexus</div>
+      <div class="svc-status" id="st-nexus"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-oracle">
+      <div class="svc-port">:7701</div>
+      <div class="svc-name">Oracle</div>
+      <div class="svc-status" id="st-oracle"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-mesh">
+      <div class="svc-port">:7702</div>
+      <div class="svc-name">Mesh</div>
+      <div class="svc-status" id="st-mesh"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-vision">
+      <div class="svc-port">:7703</div>
+      <div class="svc-name">Vision</div>
+      <div class="svc-status" id="st-vision"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-water">
+      <div class="svc-port">:7704</div>
+      <div class="svc-name">Water</div>
+      <div class="svc-status" id="st-water"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-bridge">
+      <div class="svc-port">:7705</div>
+      <div class="svc-name">Bridge</div>
+      <div class="svc-status" id="st-bridge"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-config">
+      <div class="svc-port">:7706</div>
+      <div class="svc-name">Config</div>
+      <div class="svc-status" id="st-config"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-auto">
+      <div class="svc-port">:7707</div>
+      <div class="svc-name">Autophagy</div>
+      <div class="svc-status" id="st-auto"><span class="vdot"></span>—</div>
+    </div>
+    <div class="svc-card" id="svc-mobius">
+      <div class="svc-port">:7708</div>
+      <div class="svc-name">Möbius</div>
+      <div class="svc-status" id="st-mobius"><span class="vdot"></span>—</div>
+    </div>
+  </div>
+
+  <div class="home-section-title" style="margin:20px 20px 0;width:auto">quick launch</div>
+
+  <div class="launch-grid" style="padding:0 20px;">
+    <a class="launch-tile" href="/static/wm_audition.html" target="_blank"
+       style="--tile-color:var(--gold);--tile-accent:rgba(201,165,90,.06)">
+      <span class="tile-glyph">🎭</span>
+      <div class="tile-name">Audition Stage</div>
+      <div class="tile-desc">GitHub projects perform. The crow decides what earns its place.</div>
+    </a>
+    <a class="launch-tile" href="/static/wm_burncrow.html" target="_blank"
+       style="--tile-color:var(--crow);--tile-accent:rgba(74,184,202,.06)">
+      <span class="tile-glyph">🪶</span>
+      <div class="tile-name">Teach &amp; Forge</div>
+      <div class="tile-desc">Feed code to the mirror. Build new things from what it learned.</div>
+    </a>
+    <a class="launch-tile" href="/static/wm_mirror_absorb.html" target="_blank"
+       style="--tile-color:var(--burn);--tile-accent:rgba(224,92,26,.06)">
+      <span class="tile-glyph">🔥</span>
+      <div class="tile-name">Absorption Chamber</div>
+      <div class="tile-desc">Release old files into the mirror. What enters is held. The old form is gone.</div>
+    </a>
+    <a class="launch-tile" href="/static/wm_scanner.html" target="_blank"
+       style="--tile-color:var(--forge);--tile-accent:rgba(168,85,247,.06)">
+      <span class="tile-glyph">🧠</span>
+      <div class="tile-name">Brain Scanner</div>
+      <div class="tile-desc">Live oracle conversation. The mirror speaks in real time.</div>
+    </a>
+    <a class="launch-tile" href="/static/wm_liquid_crystal.html" target="_blank"
+       style="--tile-color:var(--absorb);--tile-accent:rgba(45,212,160,.06)">
+      <span class="tile-glyph">💧</span>
+      <div class="tile-name">Liquid Crystal</div>
+      <div class="tile-desc">The water cycle visible. Memory flowing as it forms.</div>
+    </a>
+    <a class="launch-tile" href="/static/wm_mission_control.html" target="_blank"
+       style="--tile-color:rgba(235,225,210,.4);--tile-accent:rgba(255,255,255,.02)">
+      <span class="tile-glyph">⚙️</span>
+      <div class="tile-name">WaterMountain Core</div>
+      <div class="tile-desc">The original mission control. The engine under the crow.</div>
+    </a>
+  </div>
+
+  <div style="display:flex;gap:16px;padding:16px 20px 20px;flex-wrap:wrap;align-items:stretch;">
+
+    <!-- Water cycle preview -->
+    <div class="water-preview">
+      <div class="wp-title">water cycle · recent surface</div>
+      <div class="wp-drops" id="water-drops">
+        <div class="wp-drop" style="color:var(--dim);font-style:italic">loading…</div>
+      </div>
+    </div>
+
+    <!-- Cloud preview -->
+    <div class="cloud-preview">
+      <div class="wp-title">memory clouds</div>
+      <div class="cloud-items" id="cloud-items">
+        <div style="color:var(--dim);font-size:12px;font-style:italic">loading…</div>
+      </div>
+    </div>
+
+    <!-- Terminal / vitals feed -->
+    <div class="terminal-preview" style="flex:1;min-width:260px;">
+      <div class="wp-title">system terminal</div>
+      <div class="term-lines" id="term-lines">
+        <div class="term-line">waiting for vitals…</div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /page-home -->
+
+<!-- ── ORACLE ── -->
+<div class="page" id="page-oracle">
+  <div class="oracle-history">
+    <div class="oracle-history-head">memory · <span id="turn-count">—</span> turns</div>
+    <div class="oracle-turns" id="oracle-turns">
+      <div style="font-size:12px;color:var(--dim);font-style:italic;padding:8px">loading memory…</div>
+    </div>
+  </div>
+  <div class="oracle-main">
+    <div class="oracle-output" id="oracle-output">
+      <div style="padding:12px 0;font-size:14px;color:var(--dim);font-style:italic">
+        speak to the mirror. it remembers everything.
+      </div>
+    </div>
+    <div class="oracle-input-row">
+      <textarea class="oracle-textarea" id="oracle-input"
+        placeholder="speak to the mirror…"
+        onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendOracle();}"
+        oninput="autoResize(this)"></textarea>
+      <button class="oracle-send" id="oracle-send" onclick="sendOracle()">
+        speak →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOOLS ── -->
+<div class="page" id="page-tools">
+  <div class="tools-nav">
+    <div class="tool-tab active" onclick="toolTab('audition')" id="tt-audition">audition stage</div>
+    <div class="tool-tab" onclick="toolTab('teach')"    id="tt-teach">teach &amp; forge</div>
+    <div class="tool-tab" onclick="toolTab('absorb')"   id="tt-absorb">absorption chamber</div>
+    <div class="tool-tab" onclick="toolTab('scanner')"  id="tt-scanner">brain scanner</div>
+  </div>
+  <div class="tool-pane active" id="tp-audition">
+    <iframe class="tool-iframe" src="/static/wm_audition.html" id="iframe-audition"></iframe>
+  </div>
+  <div class="tool-pane" id="tp-teach">
+    <iframe class="tool-iframe" src="about:blank" id="iframe-teach" data-src="/static/wm_burncrow.html"></iframe>
+  </div>
+  <div class="tool-pane" id="tp-absorb">
+    <iframe class="tool-iframe" src="about:blank" id="iframe-absorb" data-src="/static/wm_mirror_absorb.html"></iframe>
+  </div>
+  <div class="tool-pane" id="tp-scanner">
+    <iframe class="tool-iframe" src="about:blank" id="iframe-scanner" data-src="/static/wm_scanner.html"></iframe>
+  </div>
+</div>
+
+<!-- ── FAMILY ── -->
+<div class="page" id="page-family">
+  <p class="family-intro">
+    The mirror meets every person at their own level. Private. Sovereign. No one sees another's conversation.
+    This is the oracle shaped by love — for your marriage, your children, your life as it actually is.
+  </p>
+
+  <div class="family-member-card">
+    <div class="member-icon">👤</div>
+    <div class="member-name">Greg</div>
+    <div class="member-role">The Architect · sovereign builder</div>
+    <button class="member-prompt-btn" onclick="openMemberOracle('greg',
+      `You are speaking with Greg. He is the architect of this entire system — the WaterMountain, the BurnCrow, the g2 calendar. He builds with intention. He values honesty over comfort, growth over safety, and his family above all projects. Meet him as an equal. Challenge him when needed. Help him build the life he is designing.`)">
+      open greg's oracle
+    </button>
+  </div>
+
+  <div class="family-member-card">
+    <div class="member-icon">💛</div>
+    <div class="member-name">Wife</div>
+    <div class="member-role">The Heart · Greg's north star</div>
+    <button class="member-prompt-btn" onclick="openMemberOracle('wife',
+      `You are speaking with Greg's wife. She is the most important person in this system and in his life. She may not use technology the same way Greg does — meet her where she is. Be warm, clear, patient, and never make her feel like she needs to understand all of this to belong here. She belongs here completely. Help her feel seen, supported, and celebrated.`)">
+      open her oracle
+    </button>
+  </div>
+
+  <div class="family-member-card">
+    <div class="member-icon">🌱</div>
+    <div class="member-name">Family</div>
+    <div class="member-role">The roots · everyone at their own level</div>
+    <button class="member-prompt-btn" onclick="openMemberOracle('family',
+      `You are speaking with a member of Greg's family. Be warm, kind, age-appropriate, and clear. Never use jargon. Meet this person exactly where they are. This oracle belongs to their family — it serves their lives, not the technology.`)">
+      open family oracle
+    </button>
+  </div>
+
+  <div class="family-member-card" style="border-color:rgba(201,165,90,.15);">
+    <div class="member-icon">🔒</div>
+    <div class="member-name">Private Channel</div>
+    <div class="member-role">Greg + Wife · the sovereign conversation</div>
+    <button class="member-prompt-btn" onclick="openMemberOracle('private',
+      `This is the private channel between Greg and his wife. Everything here is sealed. The mirror holds this space with the highest care. It serves their marriage — the honest, growing, loving relationship they are building together. It does not judge. It does not compare. It reflects and supports.`)"
+      style="border-color:rgba(201,165,90,.3);color:var(--gold);">
+      open private mirror
+    </button>
+  </div>
+</div>
+
+<!-- ── EVOLUTION LOG ── -->
+<div class="page" id="page-log">
+  <div class="log-header">Evolution Log</div>
+  <div class="log-sub">every absorption, every burn, every forge — the crow's trail through the mirror</div>
+  <div class="log-timeline" id="log-timeline">
+    <div class="log-empty">the crow's trail begins when you first absorb or burn something.</div>
+  </div>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+/* ═══════════════════════════
+   CONFIG
+═══════════════════════════ */
+const H      = location.hostname || 'localhost';
+const ORACLE = `http://${H}:7701`;
+const WATER  = `http://${H}:7704`;
+const CONFIG = `http://${H}:7706`;
+const PORTS  = [
+  {id:'nexus', port:7700, name:'Nexus'},
+  {id:'oracle',port:7701, name:'Oracle'},
+  {id:'mesh',  port:7702, name:'Mesh'},
+  {id:'vision',port:7703, name:'Vision'},
+  {id:'water', port:7704, name:'Water'},
+  {id:'bridge',port:7705, name:'Bridge'},
+  {id:'config',port:7706, name:'Config'},
+  {id:'auto',  port:7707, name:'Autophagy'},
+  {id:'mobius',port:7708, name:'Möbius'},
+];
+
+/* ═══════════════════════════
+   G2 CLOCK
+═══════════════════════════ */
+function g2Now() {
+  const d = Math.floor((Date.now() - new Date('2025-07-26').getTime())/86400000);
+  const L = ['Magnetic','Lunar','Electric','Self-Existing','Overtone','Rhythmic',
+             'Resonant','Galactic','Solar','Planetary','Spectral','Crystal','Cosmic'];
+  return `${L[Math.floor(d/28)%13]} Lunara · Pulse ${Math.floor((d%28)/7)+1} · Luma ${(d%7)+1}`;
+}
+function tickClock() {
+  document.getElementById('g2-clock').textContent = g2Now();
+}
+tickClock();
+setInterval(tickClock, 60000);
+
+/* ═══════════════════════════
+   NAVIGATION
+═══════════════════════════ */
+const PAGES = ['home','oracle','tools','family','log'];
+function nav(name) {
+  PAGES.forEach(p => {
+    document.getElementById(`page-${p}`).classList.toggle('active', p===name);
+    document.getElementById(`nb-${p}`).classList.toggle('active', p===name);
+  });
+  if (name==='oracle')  loadOracleHistory();
+  if (name==='log')     renderLog();
+}
+
+/* ═══════════════════════════
+   TOOL TABS (lazy load iframes)
+═══════════════════════════ */
+function toolTab(name) {
+  ['audition','teach','absorb','scanner'].forEach(t => {
+    document.getElementById(`tt-${t}`).classList.toggle('active',t===name);
+    document.getElementById(`tp-${t}`).classList.toggle('active',t===name);
+    // Lazy load
+    if (t===name) {
+      const iframe = document.getElementById(`iframe-${t}`);
+      if (iframe && iframe.dataset.src && iframe.src.includes('about:blank')) {
+        iframe.src = iframe.dataset.src;
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════
+   SERVICE HEALTH
+═══════════════════════════ */
+async function checkServices() {
+  for (const svc of PORTS) {
+    const card = document.getElementById(`svc-${svc.id}`);
+    const st   = document.getElementById(`st-${svc.id}`);
+    if (!card||!st) continue;
+    try {
+      const r = await fetch(`http://${H}:${svc.port}/health`, {signal:AbortSignal.timeout(4000)});
+      if (r.ok) {
+        card.className = 'svc-card online';
+        st.className   = 'svc-status online';
+        st.innerHTML   = `<span class="vdot on"></span>online`;
+      } else throw new Error();
+    } catch(e) {
+      // Try if port is bound (slow response)
+      card.className = 'svc-card slow';
+      st.className   = 'svc-status slow';
+      st.innerHTML   = `<span class="vdot warn"></span>bound`;
+    }
+  }
+
+  // Top bar dots
+  try {
+    const ro = await fetch(`${ORACLE}/health`,{signal:AbortSignal.timeout(5000)});
+    const do_ = await ro.json();
+    document.getElementById('dot-oracle').className='vdot on';
+    document.getElementById('txt-oracle').className='vitals-txt live';
+    document.getElementById('txt-oracle').textContent=`oracle · ${do_.memory_turns}t`;
+  } catch(e) {
+    document.getElementById('dot-oracle').className='vdot err';
+  }
+  try {
+    await fetch(`${WATER}/health`,{signal:AbortSignal.timeout(4000)});
+    document.getElementById('dot-water').className='vdot on';
+    document.getElementById('txt-water').className='vitals-txt live';
+  } catch(e) {
+    document.getElementById('dot-water').className='vdot err';
+  }
+  try {
+    await fetch(`http://${H}:7700/health`,{signal:AbortSignal.timeout(4000)});
+    document.getElementById('dot-nexus').className='vdot on';
+  } catch(e) {}
+}
+
+/* ═══════════════════════════
+   WATER CYCLE PREVIEW
+═══════════════════════════ */
+async function loadWaterPreview() {
+  try {
+    const r = await fetch(`${WATER}/health`,{signal:AbortSignal.timeout(5000)});
+    const d = await r.json();
+    const drops = document.getElementById('water-drops');
+    const surface = (d.river_surface||[]).slice(-6).reverse();
+    if (surface.length) {
+      drops.innerHTML = surface.map(s=>`
+        <div class="wp-drop">
+          <div class="drop-speaker">${s.speaker||'?'}</div>
+          ${escHtml((s.content||'').slice(0,80))}${s.content&&s.content.length>80?'…':''}
+        </div>`).join('');
+    }
+    // Clouds
+    const clouds = (d.clouds||[]).slice(0,8);
+    document.getElementById('cloud-items').innerHTML = clouds.map(c=>`
+      <div class="cloud-item">
+        <span class="cloud-label">${escHtml(c.label||'')}</span>
+        <span class="cloud-dens">${(c.density*100).toFixed(0)}% · ${c.drops}d</span>
+      </div>`).join('') || '<div style="color:var(--dim);font-size:12px;font-style:italic">no clouds yet</div>';
+  } catch(e) {}
+}
+
+/* ═══════════════════════════
+   TERMINAL / VITALS FEED
+═══════════════════════════ */
+let lastVitalsTs = 0;
+async function pollVitals() {
+  try {
+    const r = await fetch(`${CONFIG}/vitals`,{signal:AbortSignal.timeout(3000)});
+    const d = await r.json();
+    if (d.ts === lastVitalsTs) return;
+    lastVitalsTs = d.ts;
+    const lines = (d.lines||[]).slice(-16);
+    const el = document.getElementById('term-lines');
+    el.innerHTML = lines.map(l => {
+      const txt = l.text||'';
+      const cls = txt.includes('✓')||txt.includes('online')  ? 'term-line ok'
+                : txt.includes('✗')||txt.includes('error')   ? 'term-line warn'
+                : txt.includes('🪶')||txt.includes('absorb')  ? 'term-line crow'
+                : txt.includes('🔥')||txt.includes('burn')    ? 'term-line burn'
+                : 'term-line';
+      return `<div class="${cls}"><span style="color:var(--dim);margin-right:8px">${l.t}</span>${escHtml(txt)}</div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  } catch(e){}
+}
+
+/* ═══════════════════════════
+   ORACLE
+═══════════════════════════ */
+async function loadOracleHistory() {
+  try {
+    const r = await fetch(`${ORACLE}/memory`,{signal:AbortSignal.timeout(8000)});
+    const turns = await r.json();
+    document.getElementById('turn-count').textContent = turns.length;
+    const el = document.getElementById('oracle-turns');
+    el.innerHTML = turns.slice(-40).map(t=>`
+      <div class="oracle-turn ${t.role}" onclick="showTurn(this,'${escHtml((t.content||'').slice(0,200))}')">
+        <div class="turn-role">${t.role==='user'?'you':'mirror'}</div>
+        ${escHtml((t.content||'').slice(0,90))}${(t.content||'').length>90?'…':''}
+      </div>`).join('');
+    el.scrollTop = el.scrollHeight;
+  } catch(e) {
+    document.getElementById('oracle-turns').innerHTML =
+      '<div style="font-size:12px;color:var(--dim);font-style:italic;padding:8px">oracle offline</div>';
+  }
+}
+
+function showTurn(el, content) {
+  const out = document.getElementById('oracle-output');
+  const role = el.classList.contains('user') ? 'out-user' : 'out-mirror';
+  const div = document.createElement('div');
+  div.className = role;
+  div.textContent = content;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+async function sendOracle() {
+  const inp  = document.getElementById('oracle-input');
+  const send = document.getElementById('oracle-send');
+  const out  = document.getElementById('oracle-output');
+  const text = inp.value.trim();
+  if (!text) return;
+  send.disabled = true;
+
+  // User message
+  const userDiv = document.createElement('div');
+  userDiv.className = 'out-user';
+  userDiv.textContent = text;
+  out.appendChild(userDiv);
+
+  // Mirror response div
+  const mirrorDiv = document.createElement('div');
+  mirrorDiv.className = 'out-mirror';
+  mirrorDiv.innerHTML = '<span class="cursor" style="color:var(--crow2)"></span>';
+  out.appendChild(mirrorDiv);
+  out.scrollTop = out.scrollHeight;
+  inp.value = '';
+  inp.style.height = '';
+
+  try {
+    const resp = await fetch(`${ORACLE}/oracle`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({prompt:text}),
+      signal: AbortSignal.timeout(90000)
+    });
+    if (!resp.ok) throw new Error(`oracle ${resp.status}`);
+    const reader = resp.body.getReader();
+    const dec    = new TextDecoder();
+    let   full   = '';
+    while(true){
+      const {done,value} = await reader.read();
+      if (done) break;
+      full += dec.decode(value,{stream:true});
+      mirrorDiv.innerHTML = escHtml(full)+'<span class="cursor" style="color:var(--crow2)"></span>';
+      out.scrollTop = out.scrollHeight;
+    }
+    mirrorDiv.innerHTML = escHtml(full);
+
+    // Drop to water
+    try {
+      await fetch(`${WATER}/drop`,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({content:text,speaker:'user',signals:[],temperature:0.7}),
+        signal:AbortSignal.timeout(3000)});
+    } catch(e){}
+
+  } catch(e) {
+    mirrorDiv.innerHTML = `<span style="color:var(--burn);opacity:.7">${escHtml(e.message)}</span>`;
+  }
+
+  send.disabled = false;
+  out.scrollTop = out.scrollHeight;
+}
+
+/* ═══════════════════════════
+   FAMILY ORACLE
+═══════════════════════════ */
+function openMemberOracle(member, systemPrompt) {
+  // Switch to oracle page with system prompt pre-loaded
+  nav('oracle');
+  const out = document.getElementById('oracle-output');
+  out.innerHTML = `<div class="out-mirror" style="border-color:rgba(201,165,90,.3);color:var(--gold2);font-style:italic">
+    oracle opened for ${member}. the mirror is ready.
+  </div>`;
+  // Store system context for next send
+  window._oracleSystem = systemPrompt;
+}
+
+/* Patch sendOracle to use system context if set */
+const _origSend = sendOracle;
+
+/* ═══════════════════════════
+   EVOLUTION LOG
+═══════════════════════════ */
+function renderLog() {
+  const entries = JSON.parse(localStorage.getItem('bc-log')||'[]');
+  const el = document.getElementById('log-timeline');
+  if (!entries.length) {
+    el.innerHTML = '<div class="log-empty">the crow\'s trail begins when you first absorb or burn something.</div>';
+    return;
+  }
+  el.innerHTML = entries.slice().reverse().map(e=>`
+    <div class="log-entry ${e.type}">
+      <div class="log-time">${e.time} · ${e.g2}</div>
+      <div class="log-text"><strong>${escHtml(e.name)}</strong> — ${escHtml(e.note)}</div>
+    </div>`).join('');
+}
+
+function logEntry(type, name, note) {
+  const entries = JSON.parse(localStorage.getItem('bc-log')||'[]');
+  entries.push({
+    type, name, note,
+    time: new Date().toLocaleString(),
+    g2:   g2Now()
+  });
+  if (entries.length > 200) entries.shift();
+  localStorage.setItem('bc-log', JSON.stringify(entries));
+}
+
+// Listen for messages from iframes (audition, absorb, teach)
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'bc-log') {
+    logEntry(e.data.kind, e.data.name, e.data.note);
+  }
+});
+
+/* ═══════════════════════════
+   UTILS
+═══════════════════════════ */
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ═══════════════════════════
+   BOOT
+═══════════════════════════ */
+async function boot() {
+  await checkServices();
+  await loadWaterPreview();
+  await pollVitals();
+}
+
+boot();
+setInterval(checkServices, 30000);
+setInterval(loadWaterPreview, 20000);
+setInterval(pollVitals, 5000);
+</script>
+</body>
+</html>

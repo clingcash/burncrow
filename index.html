@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BURNCROW ORACLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #020207;
+  color: #9090bb;
+  font-family: "Share Tech Mono", monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+.logo {
+  font-family: "Orbitron", sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: #e0e0ff;
+  letter-spacing: .3em;
+  margin-bottom: 6px;
+}
+.logo span { color: #ff3c00; text-shadow: 0 0 20px rgba(255,60,0,.6); }
+.tagline {
+  font-size: 9px;
+  letter-spacing: .5em;
+  color: #555580;
+  margin-bottom: 48px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 860px;
+  width: 100%;
+}
+.card {
+  background: #06060e;
+  border: 1px solid #1e1e3a;
+  border-radius: 6px;
+  padding: 24px 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card:hover {
+  border-color: rgba(255,60,0,.4);
+  background: rgba(255,60,0,.04);
+  transform: translateY(-2px);
+}
+.card.primary { border-color: rgba(255,60,0,.3); }
+.card-icon { font-size: 22px; }
+.card-name {
+  font-family: "Orbitron", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0e0ff;
+  letter-spacing: .2em;
+}
+.card-desc { font-size: 10px; color: #555580; line-height: 1.5; }
+.card-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #252545; margin-top: 4px;
+}
+.card-dot.live { background: #00ff88; box-shadow: 0 0 6px #00ff88; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.status-bar {
+  margin-top: 40px;
+  font-size: 9px;
+  color: #555580;
+  letter-spacing: .2em;
+  text-align: center;
+}
+#live-narration {
+  max-width: 600px;
+  text-align: center;
+  font-size: 11px;
+  color: #9090bb;
+  line-height: 1.7;
+  margin-top: 32px;
+  padding: 16px 20px;
+  background: #06060e;
+  border: 1px solid #1e1e3a;
+  border-radius: 6px;
+  min-height: 48px;
+}
+</style>
+</head>
+<body>
+
+<div class="logo">BURN<span>CROW</span></div>
+<div class="tagline">SOVEREIGN TRADING ORACLE — SYSTEM INDEX</div>
+
+<div class="grid">
+  <a class="card primary" href="command_center.html">
+    <div class="card-icon">⌘</div>
+    <div class="card-name">COMMAND CENTER</div>
+    <div class="card-desc">Dev interface. Mind, body, spirit panels. Live terminal. Oracle chat.</div>
+    <div class="card-dot live" id="dot-cmd"></div>
+  </a>
+  <a class="card" href="burncrow_oracle_v6.html">
+    <div class="card-icon">◈</div>
+    <div class="card-name">ORACLE v6</div>
+    <div class="card-desc">Full trading dashboard. Signals, trades, portfolio, organism health.</div>
+    <div class="card-dot" id="dot-v6"></div>
+  </a>
+  <a class="card" href="burncrow_broadcast_v3.html">
+    <div class="card-icon">📡</div>
+    <div class="card-name">BROADCAST</div>
+    <div class="card-desc">Live market feed. Commentary desk. Lunar phase. Observer stream.</div>
+    <div class="card-dot" id="dot-bc"></div>
+  </a>
+  <a class="card" href="burncrow_bloodflow.html">
+    <div class="card-icon">◉</div>
+    <div class="card-name">BLOODFLOW</div>
+    <div class="card-desc">Organism body map. Brain, heart, mirror, soul, spine nodes. Vitals.</div>
+    <div class="card-dot" id="dot-bf"></div>
+  </a>
+  <a class="card" href="burncrow_filmroom_v3.html">
+    <div class="card-icon">🎬</div>
+    <div class="card-name">FILM ROOM</div>
+    <div class="card-desc">Trade review and analysis. Replay decisions. Study patterns.</div>
+    <div class="card-dot" id="dot-fr"></div>
+  </a>
+  <a class="card" href="oracle_mobile.html">
+    <div class="card-icon">📱</div>
+    <div class="card-name">MOBILE</div>
+    <div class="card-desc">Mobile dashboard. Live prices. 60-second binary predictor. Portfolio.</div>
+    <div class="card-dot" id="dot-mob"></div>
+  </a>
+</div>
+
+<div id="live-narration">Loading oracle state...</div>
+
+<div class="status-bar" id="status-bar">CONNECTING...</div>
+
+<script>
+const BASE = 'http://192.168.1.18:7700';
+
+// Check service health dots
+const checks = [
+  ['dot-cmd', `${BASE}/proxy/7715/health`],
+  ['dot-v6',  `${BASE}/proxy/8800/health`],
+  ['dot-bc',  `${BASE}/proxy/7725/health`],
+  ['dot-bf',  `${BASE}/proxy/7716/soul`],
+  ['dot-fr',  `${BASE}/proxy/8802/health`],
+  ['dot-mob', `${BASE}/proxy/7709/health`],
+];
+
+checks.forEach(([id, url]) => {
+  fetch(url, {signal: AbortSignal.timeout(3000)})
+    .then(r => { if(r.ok) document.getElementById(id).classList.add('live'); })
+    .catch(() => {});
+});
+
+// Load oracle narration
+function loadNarration() {
+  // Try observer first, fall back to oracle_self
+  fetch(`${BASE}/proxy/7725/reflection`, {signal: AbortSignal.timeout(5000)})
+    .then(r => r.json())
+    .then(d => {
+      if (d.reflection) {
+        document.getElementById('live-narration').textContent = d.reflection.slice(0, 320) + (d.reflection.length > 320 ? '...' : '');
+      }
+    })
+    .catch(() => {
+      fetch(`${BASE}/proxy/7715/self/narrate`, {signal: AbortSignal.timeout(3000)})
+        .then(r => r.json())
+        .then(d => {
+          if (d.narration) document.getElementById('live-narration').textContent = d.narration;
+        })
+        .catch(() => {
+          document.getElementById('live-narration').textContent = 'Oracle offline.';
+        });
+    });
+}
+
+// Load bank status
+fetch(`${BASE}/proxy/8802/health`, {signal: AbortSignal.timeout(3000)})
+  .then(r => r.json())
+  .then(d => {
+    const pnl = d.pnl || 0;
+    const val = d.total_value || 0;
+    document.getElementById('status-bar').textContent =
+      `PORTFOLIO $${val.toFixed(2)} — P&L $${pnl.toFixed(2)} — ${new Date().toLocaleTimeString()}`;
+  })
+  .catch(() => {
+    document.getElementById('status-bar').textContent = `SYSTEM TIME ${new Date().toLocaleTimeString()}`;
+  });
+
+loadNarration();
+setInterval(loadNarration, 90000);
+</script>
+</body>
+</html>

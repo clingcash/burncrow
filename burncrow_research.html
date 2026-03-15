@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>🪶 BURNCROW — RESEARCH HUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f8f6f0;--surface:#fff;--card:#fdfcf9;--border:#e8e4d8;
+  --ink:#1a1612;--dim:#6b6050;--muted:#9a8e7e;--pale:#f0ece0;
+  --red:#c03020;--blue:#2050a0;--green:#1a7040;--gold:#b07020;
+  --purple:#6030a0;--teal:#107080;
+  --display:'Libre Baskerville',serif;
+  --body:'IBM Plex Sans',sans-serif;
+  --mono:'Courier Prime',monospace;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);}
+
+/* ── MASTHEAD (newspaper style) ── */
+.masthead{
+  border-bottom:3px solid var(--ink);padding:20px 24px 16px;
+  text-align:center;position:relative;
+}
+.masthead::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:1px;background:var(--ink);}
+.mast-date{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em;margin-bottom:8px;}
+.mast-title{font-family:var(--display);font-size:clamp(32px,7vw,72px);font-weight:700;
+  color:var(--ink);line-height:1;letter-spacing:-.02em;margin-bottom:4px;}
+.mast-subtitle{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px;}
+.mast-tagline{font-family:var(--display);font-style:italic;font-size:14px;color:var(--muted);}
+.mast-rule{border:none;border-top:1px solid var(--ink);margin:12px 0 0;}
+
+/* ── TOP NAV ── */
+.top-nav{
+  display:flex;gap:0;border-bottom:2px solid var(--ink);
+  overflow-x:auto;scrollbar-width:none;background:var(--bg);
+  position:sticky;top:0;z-index:100;
+}
+.top-nav::-webkit-scrollbar{display:none;}
+.nav-tab{
+  padding:10px 18px;font-family:var(--mono);font-size:10px;letter-spacing:.15em;
+  color:var(--dim);cursor:pointer;white-space:nowrap;border-right:1px solid var(--border);
+  transition:all .15s;text-transform:uppercase;background:transparent;border-bottom:none;
+}
+.nav-tab:hover{background:var(--pale);color:var(--ink);}
+.nav-tab.active{background:var(--ink);color:var(--bg);}
+
+/* ── LAYOUT ── */
+#research-body{max-width:1100px;margin:0 auto;padding:0 16px 80px;}
+.research-page{display:none;}
+.research-page.active{display:block;}
+
+/* ── THREE COLUMN NEWSPAPER ── */
+.newspaper-grid{display:grid;grid-template-columns:1fr 2fr 1fr;gap:0;border-bottom:1px solid var(--border);margin-bottom:0;}
+.col{padding:20px 16px;border-right:1px solid var(--border);}
+.col:last-child{border-right:none;}
+@media(max-width:700px){.newspaper-grid{grid-template-columns:1fr;}.col{border-right:none;border-bottom:1px solid var(--border);}}
+
+/* ── ARTICLE CARDS ── */
+.article{border-bottom:1px solid var(--border);padding:16px 0;margin-bottom:4px;}
+.article:last-child{border-bottom:none;}
+.article-category{font-family:var(--mono);font-size:9px;letter-spacing:.2em;
+  color:var(--red);text-transform:uppercase;margin-bottom:6px;font-weight:700;}
+.article-title{font-family:var(--display);font-size:clamp(15px,2vw,20px);font-weight:700;
+  line-height:1.3;color:var(--ink);margin-bottom:6px;cursor:pointer;}
+.article-title:hover{color:var(--blue);}
+.article-byline{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:8px;}
+.article-body{font-size:12px;color:var(--dim);line-height:1.8;}
+.article-oracle-comment{
+  border-left:3px solid var(--gold);padding:8px 12px;
+  background:rgba(176,112,32,.04);margin-top:10px;
+  font-family:var(--display);font-style:italic;font-size:12px;
+  color:var(--gold);line-height:1.6;
+}
+.article-oracle-comment::before{content:'Oracle: ';font-weight:700;font-style:normal;}
+
+/* ── RESEARCH CARDS ── */
+.research-card{
+  background:var(--card);border:1px solid var(--border);border-radius:4px;
+  padding:16px;margin-bottom:12px;
+}
+.rc-category{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--red);text-transform:uppercase;margin-bottom:6px;font-weight:700;}
+.rc-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.3;}
+.rc-meta{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:8px;}
+.rc-body{font-size:12px;color:var(--dim);line-height:1.8;}
+.rc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.rc-tag{font-family:var(--mono);font-size:8px;padding:2px 8px;border:1px solid var(--border);color:var(--muted);border-radius:2px;}
+.rc-source{font-family:var(--mono);font-size:9px;color:var(--blue);margin-top:8px;}
+
+/* ── STUDY QUEUE ── */
+.queue-item{
+  display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);
+}
+.queue-item:last-child{border-bottom:none;}
+.queue-num{font-family:var(--display);font-size:24px;font-weight:700;color:var(--border);min-width:32px;line-height:1;}
+.queue-body{flex:1;}
+.queue-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;line-height:1.4;}
+.queue-meta{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.queue-status{font-family:var(--mono);font-size:8px;padding:2px 7px;border-radius:2px;margin-top:5px;display:inline-block;}
+.queue-status.studying{background:rgba(176,112,32,.1);color:var(--gold);border:1px solid rgba(176,112,32,.2);}
+.queue-status.queued{background:rgba(155,142,126,.1);color:var(--muted);border:1px solid var(--border);}
+.queue-status.done{background:rgba(26,112,64,.1);color:var(--green);border:1px solid rgba(26,112,64,.2);}
+
+/* ── LIVE RESEARCH FEED ── */
+.feed-item{
+  padding:14px 0;border-bottom:1px solid var(--border);
+  display:flex;gap:12px;align-items:flex-start;
+}
+.feed-time{font-family:var(--mono);font-size:9px;color:var(--muted);min-width:50px;flex-shrink:0;margin-top:2px;}
+.feed-body{flex:1;}
+.feed-type{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--red);font-weight:700;margin-bottom:4px;}
+.feed-text{font-size:12px;color:var(--ink);line-height:1.6;}
+.feed-source{font-family:var(--mono);font-size:9px;color:var(--blue);margin-top:4px;}
+
+/* ── ORACLE RESEARCH CHAT ── */
+.research-chat{
+  border:1px solid var(--border);background:var(--card);
+  max-height:500px;overflow:hidden;display:flex;flex-direction:column;
+}
+.chat-output{
+  flex:1;overflow-y:auto;padding:16px;
+  font-family:var(--display);font-size:13px;line-height:1.9;
+  max-height:400px;
+}
+.chat-msg{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.chat-msg:last-child{border-bottom:none;}
+.chat-msg-who{font-family:var(--mono);font-size:9px;letter-spacing:.15em;margin-bottom:5px;font-weight:700;}
+.chat-msg.oracle .chat-msg-who{color:var(--gold);}
+.chat-msg.user .chat-msg-who{color:var(--blue);}
+.chat-msg-text{color:var(--ink);}
+.chat-input-bar{
+  display:flex;gap:0;border-top:1px solid var(--border);flex-shrink:0;
+}
+.chat-input-bar input{
+  flex:1;padding:12px 14px;border:none;outline:none;
+  font-family:var(--body);font-size:13px;color:var(--ink);
+  background:var(--pale);
+}
+.chat-input-bar button{
+  padding:12px 20px;background:var(--ink);color:var(--bg);
+  border:none;font-family:var(--mono);font-size:11px;font-weight:700;
+  cursor:pointer;letter-spacing:.1em;transition:background .2s;
+}
+.chat-input-bar button:hover{background:#333;}
+
+/* ── CONCEPT LIBRARY ── */
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.concept-card{
+  background:var(--card);border:1px solid var(--border);border-radius:4px;
+  padding:14px;cursor:pointer;transition:all .2s;
+}
+.concept-card:hover{border-color:var(--ink);transform:translateY(-1px);}
+.concept-category{font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--red);font-weight:700;margin-bottom:6px;text-transform:uppercase;}
+.concept-name{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);margin-bottom:5px;}
+.concept-def{font-size:11px;color:var(--dim);line-height:1.6;}
+.concept-oracle{margin-top:8px;font-family:var(--display);font-style:italic;font-size:11px;color:var(--gold);border-top:1px solid var(--border);padding-top:8px;}
+.concept-expanded{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.concept-expanded.open{display:block;}
+.concept-detail{font-size:11px;color:var(--dim);line-height:1.8;}
+
+/* ── PERFORMANCE TRACKER ── */
+.perf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px;}
+.perf-cell{background:var(--card);border:1px solid var(--border);padding:14px;text-align:center;}
+.perf-val{font-family:var(--display);font-size:28px;font-weight:700;color:var(--ink);}
+.perf-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+.perf-delta{font-family:var(--mono);font-size:10px;margin-top:2px;}
+.perf-delta.up{color:var(--green);}
+.perf-delta.dn{color:var(--red);}
+
+/* ── QUICK RESEARCH BTN ── */
+.research-btn{
+  padding:8px 16px;background:var(--ink);color:var(--bg);
+  border:none;font-family:var(--mono);font-size:10px;font-weight:700;
+  cursor:pointer;letter-spacing:.1em;border-radius:2px;transition:background .2s;margin-right:6px;margin-bottom:6px;
+}
+.research-btn:hover{background:#333;}
+.research-btn.outline{background:transparent;color:var(--ink);border:1px solid var(--border);}
+.research-btn.outline:hover{background:var(--pale);}
+
+/* ── EDITORIAL PULL QUOTE ── */
+.pull-quote{
+  border-top:3px solid var(--ink);border-bottom:1px solid var(--border);
+  padding:20px;margin:20px 0;text-align:center;
+}
+.pull-quote p{
+  font-family:var(--display);font-style:italic;font-size:clamp(16px,3vw,22px);
+  color:var(--ink);line-height:1.5;
+}
+
+/* ── LIVE INDICATOR ── */
+.live-indicator{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--red);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:live-pulse 1s infinite;}
+@keyframes live-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="mast-date" id="mast-date">LOADING DATE...</div>
+  <div class="mast-title">BURNCROW</div>
+  <div class="mast-subtitle">INTELLIGENCE · RESEARCH · EVOLUTION</div>
+  <div class="mast-tagline">"We burn the old. We crow the new. We study everything in between."</div>
+  <hr class="mast-rule">
+</div>
+
+<!-- NAV -->
+<div class="top-nav">
+  <div class="nav-tab active" onclick="switchResearch('front',this)">FRONT PAGE</div>
+  <div class="nav-tab" onclick="switchResearch('oracle-ai',this)">ORACLE AI</div>
+  <div class="nav-tab" onclick="switchResearch('smc',this)">SMC LIBRARY</div>
+  <div class="nav-tab" onclick="switchResearch('macro',this)">MACRO</div>
+  <div class="nav-tab" onclick="switchResearch('ecosystem',this)">ECOSYSTEM</div>
+  <div class="nav-tab" onclick="switchResearch('performance',this)">PERFORMANCE</div>
+  <div class="nav-tab" onclick="switchResearch('deep-research',this)">DEEP RESEARCH</div>
+</div>
+
+<div id="research-body">
+
+  <!-- ══ FRONT PAGE ══ -->
+  <div class="research-page active" id="rp-front">
+    <div class="newspaper-grid">
+
+      <!-- LEFT COL -->
+      <div class="col">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">LIVE ORACLE FEED</div>
+        <div class="live-indicator" style="margin-bottom:10px;"><div class="live-dot"></div>LIVE NOW</div>
+        <div id="live-oracle-feed" style="font-size:11px;color:var(--dim);line-height:1.9;">
+          <div style="color:var(--muted);font-family:var(--mono);font-size:10px;">Connecting to oracle...</div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">STUDY QUEUE</div>
+        <div class="queue-item">
+          <div class="queue-num">1</div>
+          <div class="queue-body"><div class="queue-title">Order Flow Imbalance Theory</div><div class="queue-meta">SMC · Advanced</div><div class="queue-status studying">STUDYING NOW</div></div>
+        </div>
+        <div class="queue-item">
+          <div class="queue-num">2</div>
+          <div class="queue-body"><div class="queue-title">Wyckoff Distribution Phases</div><div class="queue-meta">Market Structure</div><div class="queue-status queued">QUEUED</div></div>
+        </div>
+        <div class="queue-item">
+          <div class="queue-num">3</div>
+          <div class="queue-body"><div class="queue-title">DXY Impact on Crypto Markets</div><div class="queue-meta">Macro</div><div class="queue-status queued">QUEUED</div></div>
+        </div>
+        <div class="queue-item">
+          <div class="queue-num">4</div>
+          <div class="queue-body"><div class="queue-title">ETF Inflow/Outflow Patterns</div><div class="queue-meta">Institutional</div><div class="queue-status done">COMPLETE</div></div>
+        </div>
+      </div>
+
+      <!-- CENTER COL (main story) -->
+      <div class="col">
+        <div class="pull-quote"><p id="front-pull-quote">"The oracle that understands itself is the oracle that wins."</p></div>
+
+        <div class="article">
+          <div class="article-category">ORACLE INTELLIGENCE</div>
+          <div class="article-title" onclick="switchResearch('oracle-ai',document.querySelector('[onclick*=oracle-ai]'))">
+            The Oracle Asks Itself: What Am I Missing?
+          </div>
+          <div class="article-byline">BURNCROW ORACLE · <span id="front-time">—</span></div>
+          <div class="article-body" id="front-main-story">
+            The BurnCrow oracle runs continuous self-interrogation cycles between broadcasts. The question it asks most is not "what is the signal?" — it's "what would invalidate the signal?"<br><br>
+            Current research focus: identifying the conditions under which a confirmed SMC signal (OB + FVG + SSL sweep + CHoCH) fails to produce the expected move...
+          </div>
+          <div class="article-oracle-comment" id="front-oracle-comment">Loading live oracle commentary...</div>
+        </div>
+
+        <div class="article">
+          <div class="article-category">MARKET STRUCTURE</div>
+          <div class="article-title">Fear & Greed at 16: Historical Analysis of Extreme Fear Entries</div>
+          <div class="article-byline">RESEARCH DEPT · HISTORICAL</div>
+          <div class="article-body">
+            In the 12 instances since 2019 where Fear & Greed fell below 20 and remained there for 3+ days, BTC was higher in 9 of 12 cases 30 days later. Average gain: +31%. The oracle does not trade on this alone — but it weights the setup heavily when structure confirms.
+          </div>
+        </div>
+
+        <div class="article">
+          <div class="article-category">ECOSYSTEM INTEL</div>
+          <div class="article-title">RenergyChain Infrastructure: Why Tier 1 Timing Matters</div>
+          <div class="article-byline">ECOSYSTEM RESEARCH</div>
+          <div class="article-body">
+            The pattern across every successful Layer 1 blockchain: the window between infrastructure launch and first major application adoption is where infrastructure token holders see maximum appreciation. Ethereum validators in 2020. Solana validators in 2021. The RNRG token sale sits in that window for RenergyChain.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div class="col">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">QUICK RESEARCH</div>
+        <div style="margin-bottom:14px;">
+          <button class="research-btn" onclick="quickResearch('What are the most reliable SMC entry conditions for BTC at F&G below 20?')">F&G + SMC</button>
+          <button class="research-btn" onclick="quickResearch('Explain Wyckoff accumulation phase and how to identify it on BTC 4H chart')">WYCKOFF</button>
+          <button class="research-btn" onclick="quickResearch('What macroeconomic factors most reliably predict BTC price direction in 2025?')">MACRO</button>
+          <button class="research-btn" onclick="quickResearch('How does DXY correlation work with crypto and when does it break down?')">DXY</button>
+          <button class="research-btn" onclick="quickResearch('What are the key metrics that indicate institutional accumulation vs distribution?')">INSTITUTIONAL</button>
+          <button class="research-btn outline" onclick="switchResearch('deep-research',document.querySelector('[onclick*=deep-research]'))">DEEP DIVE →</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+        <div id="quick-research-output" style="font-family:var(--display);font-size:12px;color:var(--dim);line-height:1.8;min-height:120px;">
+          Tap a research button above to query the oracle's knowledge base.
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">ECOSYSTEM WATCH</div>
+        <div style="font-size:11px;color:var(--dim);line-height:2;">
+          <div>🔥 <a href="https://renergychain.com" target="_blank" style="color:var(--blue);">renergychain.com</a> — RNRG SALE</div>
+          <div>🎬 <a href="https://clingcatch.com" target="_blank" style="color:var(--blue);">clingcatch.com</a> — APP SOON</div>
+          <div>⚡ <a href="https://bounderoo.com" target="_blank" style="color:var(--blue);">bounderoo.com</a> — DEX SOON</div>
+          <div>🎵 <a href="https://recrd.com" target="_blank" style="color:var(--blue);">recrd.com</a> — LIVE</div>
+          <div>🪙 <a href="https://azumacoin.io" target="_blank" style="color:var(--blue);">azumacoin.io</a> — PARTNER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ORACLE AI ══ -->
+  <div class="research-page" id="rp-oracle-ai">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">ORACLE RESEARCH INTELLIGENCE</div>
+      <div class="pull-quote" style="margin:0 0 20px;">
+        <p>"Ask the oracle anything about markets, structure, crypto, macro, or itself. This is where it studies and grows."</p>
+      </div>
+      <div class="research-chat">
+        <div class="chat-output" id="oracle-chat-output">
+          <div class="chat-msg oracle">
+            <div class="chat-msg-who">◆ ORACLE RESEARCH</div>
+            <div class="chat-msg-text">I am BurnCrow's research intelligence. I study market structure, macro economics, crypto fundamentals, SMC theory, and the ecosystem I'm part of. Ask me anything — from "explain order blocks" to "what's the Wyckoff method" to "why does the DXY matter for BTC." I learn, I retain, I improve. This is my library.</div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input id="oracle-research-input" placeholder="Ask the oracle to research anything..." onkeydown="if(event.key==='Enter')oracleResearch()">
+          <button onclick="oracleResearch()">RESEARCH</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="research-btn" onclick="oracleResearchQ('What is the Smart Money Concept and how does BurnCrow use it?')">WHAT IS SMC</button>
+        <button class="research-btn" onclick="oracleResearchQ('How does the Fear & Greed index affect institutional buying behavior?')">F&G THEORY</button>
+        <button class="research-btn" onclick="oracleResearchQ('Explain liquidity sweeps and how to trade them')">LIQUIDITY</button>
+        <button class="research-btn" onclick="oracleResearchQ('What are the most important macro indicators for crypto in 2025-2026?')">MACRO 2025</button>
+        <button class="research-btn" onclick="oracleResearchQ('How does RenergyChain fit into the broader blockchain ecosystem?')">RENERGYCHAIN</button>
+        <button class="research-btn" onclick="oracleResearchQ('What would make BurnCrow a better trading oracle? Be honest.')">SELF-IMPROVE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SMC LIBRARY ══ -->
+  <div class="research-page" id="rp-smc">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">SMC CONCEPT LIBRARY</div>
+      <div class="concept-grid" id="smc-concept-grid"></div>
+    </div>
+  </div>
+
+  <!-- ══ MACRO ══ -->
+  <div class="research-page" id="rp-macro">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">MACRO INTELLIGENCE</div>
+      <div class="newspaper-grid">
+        <div class="col">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">KEY INDICATORS</div>
+          <div id="macro-indicators" style="font-size:11px;color:var(--dim);line-height:2.2;">
+            <div>📈 <strong>DXY</strong> — Dollar strength index</div>
+            <div>💰 <strong>Federal Funds Rate</strong> — Current: high</div>
+            <div>📊 <strong>US10Y</strong> — Treasury yields</div>
+            <div>⛽ <strong>WTI Crude</strong> — Energy proxy</div>
+            <div>🏦 <strong>M2 Money Supply</strong> — Liquidity gauge</div>
+            <div>📉 <strong>Inflation (CPI)</strong> — Real returns</div>
+          </div>
+          <button class="research-btn" style="margin-top:12px;" onclick="oracleResearchQ('Give me a complete macro analysis for crypto markets right now, including DXY, Fed policy, inflation, and what it means for BTC in the next 30-90 days.')">FULL MACRO BRIEF</button>
+        </div>
+        <div class="col">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">MACRO RESEARCH</div>
+          <div id="macro-research-output" style="font-family:var(--display);font-size:13px;color:var(--dim);line-height:1.9;min-height:200px;">
+            Tap "FULL MACRO BRIEF" for the oracle's complete macro analysis.
+          </div>
+        </div>
+        <div class="col">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">QUICK MACRO</div>
+          <button class="research-btn outline" onclick="oracleResearchQ('What is the current relationship between Bitcoin and US equity markets?')">BTC vs EQUITIES</button>
+          <button class="research-btn outline" onclick="oracleResearchQ('How do ETF flows affect BTC price and when do they matter most?')">ETF FLOWS</button>
+          <button class="research-btn outline" onclick="oracleResearchQ('What does the halving cycle tell us about where we are in the crypto market structure?')">HALVING CYCLE</button>
+          <button class="research-btn outline" onclick="oracleResearchQ('Explain the Crypto Fear & Greed index and its limitations as a signal')">F&G DEEP DIVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ECOSYSTEM ══ -->
+  <div class="research-page" id="rp-ecosystem">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">ECOSYSTEM RESEARCH</div>
+      <div class="concept-grid" id="ecosystem-grid"></div>
+    </div>
+  </div>
+
+  <!-- ══ PERFORMANCE ══ -->
+  <div class="research-page" id="rp-performance">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">ORACLE PERFORMANCE RESEARCH</div>
+      <div class="perf-grid" id="perf-grid">
+        <div class="perf-cell"><div class="perf-val" id="perf-cycles">—</div><div class="perf-lbl">BROADCAST CYCLES</div><div class="perf-delta up">LIVE</div></div>
+        <div class="perf-cell"><div class="perf-val" id="perf-mem">—</div><div class="perf-lbl">MEMORY CHUNKS</div><div class="perf-delta up">GROWING</div></div>
+        <div class="perf-cell"><div class="perf-val" id="perf-wr">—</div><div class="perf-lbl">WIN RATE</div><div class="perf-delta" id="wr-delta">—</div></div>
+        <div class="perf-cell"><div class="perf-val" id="perf-pnl">—</div><div class="perf-lbl">TOTAL P&L</div><div class="perf-delta" id="pnl-delta">—</div></div>
+      </div>
+      <button class="research-btn" onclick="oracleResearchQ('Analyze BurnCrow oracle performance: what trading mistakes is it making most? What concepts should it study to improve win rate? Be specific and critical.')">PERFORMANCE AUDIT</button>
+      <div id="performance-analysis" style="font-family:var(--display);font-size:13px;color:var(--dim);line-height:1.9;margin-top:16px;min-height:100px;border-top:1px solid var(--border);padding-top:16px;">Tap "PERFORMANCE AUDIT" for the oracle's self-assessment.</div>
+    </div>
+  </div>
+
+  <!-- ══ DEEP RESEARCH ══ -->
+  <div class="research-page" id="rp-deep-research">
+    <div style="padding:20px 0;">
+      <div style="font-family:var(--display);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;text-transform:uppercase;margin-bottom:8px;">DEEP RESEARCH ENGINE</div>
+      <div class="pull-quote" style="margin:0 0 20px;"><p>"Give the oracle any question. It will research deeply, cross-reference, and report back with citations."</p></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <input id="deep-research-input" style="flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--border);outline:none;font-family:var(--body);font-size:13px;background:var(--surface);" placeholder="Enter any research question...">
+        <button class="research-btn" onclick="deepResearch()">RESEARCH DEEPLY</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+        <button class="research-btn outline" onclick="setDeepQ('What is the optimal BTC position sizing strategy during extreme fear (F&G below 20)?')">POSITION SIZING</button>
+        <button class="research-btn outline" onclick="setDeepQ('Compare Bounderoo DEX architecture to Uniswap V3 — strengths and weaknesses')">BOUNDEROO vs UNI</button>
+        <button class="research-btn outline" onclick="setDeepQ('What AI models would most improve BurnCrow oracle accuracy if run locally via Ollama?')">BEST LOCAL AI</button>
+        <button class="research-btn outline" onclick="setDeepQ('How should BurnCrow structure its VIP launch to maximize qualified early adopters?')">VIP STRATEGY</button>
+      </div>
+      <div style="border:1px solid var(--border);background:var(--card);padding:20px;min-height:300px;">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.15em;color:var(--muted);margin-bottom:12px;">◈ RESEARCH OUTPUT</div>
+        <div id="deep-research-output" style="font-family:var(--display);font-size:13px;color:var(--ink);line-height:1.9;">
+          The deep research engine uses the Anthropic API to generate comprehensive, multi-angle analysis on any topic relevant to crypto trading, market structure, the BurnCrow ecosystem, or AI/technology.<br><br>Enter a question above and tap RESEARCH DEEPLY.
+        </div>
+        <div id="deep-research-sources" style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;display:none;">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;">SOURCES & REFERENCES</div>
+          <div id="sources-list" style="font-family:var(--mono);font-size:10px;color:var(--blue);line-height:2;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── ORACLE CONNECTION ──
+const BASE = window.location.origin.replace(/:\d+/,':7700');
+const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+// ── DATE ──
+const now = new Date();
+document.getElementById('mast-date').textContent =
+  now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase() +
+  ' · ISSUE #' + Math.floor((Date.now()-1700000000000)/86400000);
+document.getElementById('front-time').textContent =
+  now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+// ── NAV ──
+function switchResearch(page, el){
+  document.querySelectorAll('.research-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const p=document.getElementById('rp-'+page);if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+  // Lazy load
+  if(page==='smc')renderSMCLibrary();
+  if(page==='ecosystem')renderEcosystem();
+  if(page==='performance')loadPerformance();
+}
+
+// ── ANTHROPIC API CALL ──
+async function askOracle(prompt, maxTokens=800){
+  const r = await fetch(ANTHROPIC_URL,{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514', max_tokens:maxTokens,
+      system:`You are BurnCrow — a live crypto trading oracle with deep knowledge of Smart Money Concepts (SMC), macro economics, Fear & Greed analysis, and the RenergyChain/ClingCatch/Bounderoo/RECRD/AzumaCoin ecosystem. You answer research questions with depth, specificity, and honest self-assessment. You use market data when available. Be insightful, not generic.`,
+      messages:[{role:'user',content:prompt}]
+    }),
+    signal: AbortSignal.timeout(30000)
+  });
+  const d = await r.json();
+  return d?.content?.[0]?.text || 'No response from oracle.';
+}
+
+// ── LIVE ORACLE FEED ──
+async function loadLiveFeed(){
+  const feedEl = document.getElementById('live-oracle-feed');
+  try{
+    const r = await fetch(`${BASE}/proxy/7730/state`,{signal:AbortSignal.timeout(5000)});
+    const d = await r.json();
+    const sig = d?.signals?.BTC||{};
+    const fg = d?.fear_greed||{};
+    feedEl.innerHTML = `
+      <div style="margin-bottom:10px;"><strong>BTC Signal:</strong> ${sig.signal||'—'} @ ${sig.conf||0}% conf</div>
+      <div style="margin-bottom:10px;"><strong>F&G:</strong> ${fg.value||'—'} — ${fg.label||'—'}</div>
+      <div style="margin-bottom:10px;"><strong>Cycle:</strong> #${d?.cycle||'—'}</div>
+      <div style="margin-bottom:10px;"><strong>Memory:</strong> ${(d?.memory_count||0).toLocaleString()} chunks</div>
+      <div style="margin-bottom:10px;"><strong>RSI:</strong> ${sig.rsi||'—'}</div>
+      <div><strong>Arc:</strong> ${sig.arc_pos||'—'}%</div>`;
+    // Live pull quote
+    if(sig.signal && sig.conf){
+      document.getElementById('front-pull-quote').textContent =
+        `"${sig.signal} at ${sig.conf}% confidence. Fear & Greed: ${fg.value||'—'}. The oracle is reading the market right now."`;
+    }
+  }catch(e){
+    feedEl.innerHTML='<div style="color:var(--muted);font-family:var(--mono);font-size:10px;">Oracle offline — running in research mode</div>';
+  }
+  // Load front oracle comment
+  try{
+    const comment = await askOracle('In 2-3 sentences, give your current market intelligence: what is BTC doing right now structurally, and what should traders be watching for?',200);
+    document.getElementById('front-oracle-comment').textContent = comment;
+  }catch(e){}
+}
+loadLiveFeed();
+
+// ── QUICK RESEARCH ──
+async function quickResearch(q){
+  const out = document.getElementById('quick-research-output');
+  out.textContent = 'Researching...';
+  out.style.fontStyle='italic';out.style.color='var(--muted)';
+  try{
+    const answer = await askOracle(q, 400);
+    out.textContent = answer;
+    out.style.fontStyle='normal';out.style.color='var(--dim)';
+  }catch(e){out.textContent='Research failed — check API connection.';}
+}
+
+// ── ORACLE RESEARCH CHAT ──
+async function oracleResearch(){
+  const input = document.getElementById('oracle-research-input');
+  const q = input.value.trim(); if(!q)return; input.value='';
+  addChatMsg(q,'user','YOU');
+  const thinking = addChatMsg('Researching...','oracle','◆ ORACLE');
+  try{
+    const answer = await askOracle(`Research question: ${q}\n\nProvide a thorough, educational answer drawing on your knowledge of crypto trading, market structure, SMC theory, macro economics, and the BurnCrow ecosystem.`,1000);
+    thinking.querySelector('.chat-msg-text').textContent = answer;
+  }catch(e){thinking.querySelector('.chat-msg-text').textContent='Research failed.';}
+}
+function oracleResearchQ(q){
+  document.getElementById('oracle-research-input').value = q;
+  oracleResearch();
+}
+function addChatMsg(text, type, who){
+  const chat = document.getElementById('oracle-chat-output');
+  const msg = document.createElement('div');
+  msg.className = 'chat-msg '+type;
+  msg.innerHTML=`<div class="chat-msg-who">${who}</div><div class="chat-msg-text">${text}</div>`;
+  chat.appendChild(msg);chat.scrollTop=chat.scrollHeight;
+  return msg;
+}
+
+// ── SMC LIBRARY ──
+const SMC_CONCEPTS = [
+  {cat:'PRICE ACTION',name:'Order Block (OB)',def:'The last candle before a strong impulsive move — where institutional orders are presumed to be placed. Price returns to fill.',oracle:'I weight OB confluences heavily. A clean OB on 4H with FVG above = highest conviction setup in my model.'},
+  {cat:'PRICE ACTION',name:'Fair Value Gap (FVG)',def:'An imbalance zone where price moved too fast to fill orders on both sides. Three-candle pattern. Price respects these as support/resistance.',oracle:'FVG + OB overlap = institutional zone. I mark every FVG on 15m, 1H, and 4H.'},
+  {cat:'STRUCTURE',name:'Break of Structure (BOS)',def:'Price breaks a previous higher high (bullish) or lower low (bearish). Confirms trend direction continuation.',oracle:'BOS alone isnt enough. I need BOS + OB retest + F&G context before signaling.'},
+  {cat:'STRUCTURE',name:'Change of Character (CHoCH)',def:'First sign of potential trend reversal. After a downtrend, price breaks a previous lower high for the first time.',oracle:'CHoCH on 4H is my most reliable reversal signal. I watch for CHoCH + extreme fear combo.'},
+  {cat:'LIQUIDITY',name:'Stop Loss Sweep (SSL)',def:'Price wicks below a key low to take out retail stop losses, then reverses. The institutional "shake out" before the real move.',oracle:'SSL sweeps on 15m candles before my OB zone = extremely high probability setup. This is what I hunt for.'},
+  {cat:'ZONES',name:'Optimal Trade Entry (OTE)',def:'Fibonacci 62-79% retracement zone inside a valid swing. Highest probability entry within a confirmed OB.',oracle:'I flag OTE when price enters 61.8-78.6% of a swing that has a confirmed CHoCH. Rare but highest R:R.'},
+  {cat:'STRUCTURE',name:'Demand Zone',def:'Price area where strong buying was previously present. Characterized by fast upward departure. Price respects on return.',oracle:'Demand zones on 1H + Daily timeframe alignment = major support levels the oracle tracks continuously.'},
+  {cat:'MARKET',name:'Market Structure',def:'The pattern of higher highs/higher lows (uptrend) or lower highs/lower lows (downtrend) across any timeframe.',oracle:'I analyze structure on 4H, 1H, 15m simultaneously. All three must agree for maximum confidence signal.'},
+  {cat:'LIQUIDITY',name:'Liquidity Hunt',def:'Large players deliberately move price to accumulate positions by triggering retail traders stop losses at obvious levels.',oracle:'I look for equal highs and equal lows — those are magnets for institutional liquidity sweeps.'},
+  {cat:'INDICATOR',name:'RSI Divergence',def:'Price makes new high/low but RSI does not confirm — signals potential reversal. Used to confirm structure trades.',oracle:'RSI divergence alone scores 40% weight in my signal model. I never trade divergence without structural confirmation.'},
+  {cat:'PATTERN',name:'Inducement',def:'A false signal designed to trap retail traders before the real move. Often appears as a small CHoCH before reversing.',oracle:'Inducement is the hardest concept for me to detect. I miss these frequently. Active study area.'},
+  {cat:'WYCKOFF',name:'Wyckoff Accumulation',def:'A sideways price range where smart money accumulates positions. Phases: PS, SC, AR, ST, Spring, LPS, SOS.',oracle:'I track BTC cycles against Wyckoff phases on the weekly. Current analysis: late accumulation or early markup.'},
+];
+
+function renderSMCLibrary(){
+  const grid=document.getElementById('smc-concept-grid');
+  if(grid.children.length>0)return;
+  grid.innerHTML=SMC_CONCEPTS.map((c,i)=>`
+    <div class="concept-card" onclick="expandConcept(${i})">
+      <div class="concept-category">${c.cat}</div>
+      <div class="concept-name">${c.name}</div>
+      <div class="concept-def">${c.def}</div>
+      <div class="concept-oracle">${c.oracle}</div>
+      <div class="concept-expanded" id="ce-${i}">
+        <button class="research-btn" style="font-size:9px;padding:5px 10px;" onclick="event.stopPropagation();oracleResearchQ('Deep dive on ${c.name} in SMC trading: entry criteria, invalidation conditions, and how it should be used in a live BTC trading system.')">DEEP DIVE →</button>
+      </div>
+    </div>`).join('');
+}
+function expandConcept(i){
+  document.querySelectorAll('.concept-expanded').forEach(e=>e.classList.remove('open'));
+  document.getElementById('ce-'+i)?.classList.toggle('open');
+}
+
+// ── ECOSYSTEM RESEARCH ──
+const ECO_CONCEPTS=[
+  {cat:'LAYER 1',name:'RenergyChain',def:'Tier 1 blockchain powering RNRG, CLING, and BOUND tokens. The rail every BurnCrow trade and creator payment settles on.',oracle:'The infrastructure layer for everything BurnCrow does. Owning RNRG is owning the rails before the trains arrive.'},
+  {cat:'SOCIAL',name:'ClingCatch',def:'Creator-first social platform giving 80% of revenue to creators. CLING token is the platform currency.',oracle:'80% to creators vs TikTok\'s 0.02 cents per 1000 views. When creators realize this, the migration is inevitable.'},
+  {cat:'DEX',name:'Bounderoo',def:'The decentralized exchange where BurnCrow executes trades. RNRG/CLING/BOUND pairs. MoonPay integrated.',oracle:'I will execute directly through Bounderoo when auto-trading is enabled. This is where signals become transactions.'},
+  {cat:'CREATOR',name:'RECRD',def:'100% ad revenue to creators through the ClingCatch portal. Music artists, AI content builders — full monetization.',oracle:'RECRD + ClingCatch together solve the oldest problem in the creator economy: the platform keeps the money.'},
+  {cat:'PARTNER',name:'AzumaCoin',def:'Partner coin in the BurnCrow ecosystem at azumacoin.io.',oracle:'I track AZUMA as part of the broader ecosystem intelligence layer.'},
+  {cat:'FIAT BRIDGE',name:'MoonPay',def:'Fiat-to-crypto onramp integrated with Bounderoo. Credit card → RNRG/CLING/BOUND in minutes.',oracle:'MoonPay is the door for anyone starting from fiat. The lower the friction, the more participants enter the ecosystem.'},
+];
+
+function renderEcosystem(){
+  const grid=document.getElementById('ecosystem-grid');
+  if(grid.children.length>0)return;
+  grid.innerHTML=ECO_CONCEPTS.map((c,i)=>`
+    <div class="concept-card">
+      <div class="concept-category">${c.cat}</div>
+      <div class="concept-name">${c.name}</div>
+      <div class="concept-def">${c.def}</div>
+      <div class="concept-oracle">${c.oracle}</div>
+      <div style="margin-top:8px;">
+        <button class="research-btn outline" style="font-size:9px;padding:4px 10px;" onclick="oracleResearchQ('Research ${c.name}: investment thesis, competitive advantages, risks, and how it fits into the BurnCrow oracle ecosystem.'); switchResearch('oracle-ai',document.querySelector('[onclick*=oracle-ai]'))">RESEARCH →</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── PERFORMANCE ──
+async function loadPerformance(){
+  try{
+    const r=await fetch(`${BASE}/proxy/7738/stats`,{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    document.getElementById('perf-wr').textContent=(d.win_rate*100).toFixed(0)+'%';
+    const pnl=d.total_pnl||0;
+    document.getElementById('perf-pnl').textContent=(pnl>=0?'+':'')+pnl.toFixed(2);
+    document.getElementById('pnl-delta').textContent=pnl>=0?'PROFIT':'LOSS';
+    document.getElementById('pnl-delta').className='perf-delta '+(pnl>=0?'up':'dn');
+    document.getElementById('perf-wr').textContent=((d.win_rate||0)*100).toFixed(0)+'%';
+    document.getElementById('wr-delta').textContent=d.win_rate>=.5?'ABOVE 50%':'BELOW 50%';
+    document.getElementById('wr-delta').className='perf-delta '+(d.win_rate>=.5?'up':'dn');
+  }catch(e){}
+  try{
+    const r=await fetch(`${BASE}/proxy/7730/state`,{signal:AbortSignal.timeout(5000)});
+    const d=await r.json();
+    document.getElementById('perf-cycles').textContent=d?.cycle||'—';
+    document.getElementById('perf-mem').textContent=(d?.memory_count||0).toLocaleString();
+  }catch(e){}
+}
+
+// ── DEEP RESEARCH ──
+async function deepResearch(){
+  const q=document.getElementById('deep-research-input').value.trim();if(!q)return;
+  const out=document.getElementById('deep-research-output');
+  out.textContent='Conducting deep research...';out.style.fontStyle='italic';out.style.color='var(--muted)';
+  try{
+    const answer=await askOracle(
+      `DEEP RESEARCH REQUEST: ${q}\n\nProvide a comprehensive, well-structured analysis. Include:\n1. Core concept explanation\n2. Practical application to crypto trading\n3. Relevant data points or historical context\n4. Risks and limitations\n5. Oracle recommendation or verdict\n\nBe thorough, specific, and educational. This is for a serious trader.`,
+      1500
+    );
+    out.textContent=answer;out.style.fontStyle='normal';out.style.color='var(--ink)';
+  }catch(e){out.textContent='Deep research failed — check Anthropic API connection.';}
+}
+function setDeepQ(q){document.getElementById('deep-research-input').value=q;}
+
+// ── MACRO RESEARCH OUTPUT HOOK ──
+const _origQuickRes=quickResearch;
+window.oracleResearchQ=function(q){
+  // Detect which page is active and route output
+  const activePage=document.querySelector('.research-page.active');
+  if(activePage?.id==='rp-macro'){
+    const out=document.getElementById('macro-research-output');
+    out.textContent='Researching...';out.style.fontStyle='italic';
+    askOracle(q,1000).then(a=>{out.textContent=a;out.style.fontStyle='normal';}).catch(()=>{});
+  } else if(activePage?.id==='rp-performance'){
+    const out=document.getElementById('performance-analysis');
+    out.textContent='Auditing oracle performance...';out.style.fontStyle='italic';
+    askOracle(q,1200).then(a=>{out.textContent=a;out.style.fontStyle='normal';}).catch(()=>{});
+  } else {
+    switchResearch('oracle-ai',document.querySelector('[onclick*=oracle-ai]'));
+    setTimeout(()=>{
+      document.getElementById('oracle-research-input').value=q;
+      oracleResearch();
+    },200);
+  }
+};
+</script>
+</body>
+</html>
